@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Callie's Heist</title>
-<meta name="description" content="Callie the calico cat sneaks through the Grand Whisker Museum at night to snatch the Moonstone. A free 3D stealth game for the browser.">
+<meta name="description" content="Callie the calico cat sneaks through a museum, a mansion, a toy shop and a snowy lab on twelve sneaky heists. A free 3D stealth game for the browser.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   html, body { margin:0; height:100%; background:#141a33; overflow:hidden; overscroll-behavior:none; font-family:Fredoka, sans-serif; }
@@ -20,6 +20,8 @@
   .chip.time { font-weight:600; font-size:16px; padding:7px 14px; }
   .chip.dim { opacity:.55; }
   .chip.got { background:#c9f2cf; }
+  .chip.door { background:#ffe27a; display:none; }
+  .chip.door.on { display:flex; }
   .round { width:44px; height:44px; border-radius:50%; border:none; background:rgba(255,248,236,.92); color:#2b2340; font:700 18px Fredoka, sans-serif; box-shadow:0 3px 0 rgba(0,0,0,.25); cursor:pointer; }
   #toast { position:fixed; left:50%; top:calc(74px + env(safe-area-inset-top)); transform:translateX(-50%) scale(.9); opacity:0; transition:opacity .25s, transform .25s;
            background:#fff8ec; color:#2b2340; padding:10px 22px; border-radius:24px; font-weight:600; font-size:19px; box-shadow:0 5px 0 rgba(0,0,0,.25); pointer-events:none; text-align:center; max-width:90vw; }
@@ -47,6 +49,7 @@
   .lvBtn small { color:#6e6385; font-weight:400; font-size:15px; }
   .lvBtn .n { width:42px; height:42px; flex:none; border-radius:50%; background:#7a4fc4; color:#fff; font-weight:700; font-size:22px; display:flex; align-items:center; justify-content:center; }
   .lvBtn .st { margin-left:auto; font-size:24px; letter-spacing:2px; white-space:nowrap; }
+  .lvBtn .tot { margin-left:auto; font-size:20px; font-weight:700; white-space:nowrap; }
   .lvBtn[disabled] { opacity:.5; cursor:default; }
   .stars { font-size:46px; letter-spacing:6px; margin:4px 0 6px; }
   .star { color:#d8cfc0; } .star.on { color:#f2b62b; text-shadow:0 3px 0 #b8861b; }
@@ -66,20 +69,23 @@
   #jumpBtn { right:calc(40px + env(safe-area-inset-right)); bottom:calc(44px + env(safe-area-inset-bottom)); width:92px; height:92px; }
   #sneakBtn { right:calc(146px + env(safe-area-inset-right)); bottom:calc(30px + env(safe-area-inset-bottom)); width:78px; height:78px; font-size:16px; }
   #sneakBtn.on { background:rgba(170,130,255,.65); }
+  #pawBtn { right:calc(54px + env(safe-area-inset-right)); bottom:calc(150px + env(safe-area-inset-bottom)); width:70px; height:70px; font-size:16px; }
   body.touch.playing .tbtn, body.touch.playing #stickHint { display:flex; }
   body.touch.moving #stickHint { display:none; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="loading">Sneaking into the museum…<small>Getting the 3D engine ready</small></div>
+<div id="loading">Sneaking in…<small>Getting the 3D engine ready</small></div>
 <div id="flash"></div>
 
 <div class="hud" id="hudL">
   <div class="chip name" id="hudName">The Lobby</div>
-  <div class="chip"><svg viewBox="0 0 32 32"><ellipse cx="14" cy="16" rx="10" ry="6.5" fill="#ff9a3c"/><path d="M23 16 L30 10 L30 22Z" fill="#ff9a3c"/><circle cx="9" cy="14.5" r="1.6" fill="#2b2340"/></svg><span id="hudFish">0 / 0</span></div>
+  <div class="chip" id="hudFishChip"><svg viewBox="0 0 32 32"><ellipse cx="14" cy="16" rx="10" ry="6.5" fill="#ff9a3c"/><path d="M23 16 L30 10 L30 22Z" fill="#ff9a3c"/><circle cx="9" cy="14.5" r="1.6" fill="#2b2340"/></svg><span id="hudFish">0 / 0</span></div>
   <div class="chip dim" id="hudPrize"><svg viewBox="0 0 32 32"><path d="M16 3 L27 13 L16 29 L5 13Z" fill="#9fd8ff" stroke="#3b6fae" stroke-width="2"/><path d="M5 13 H27 M16 3 L12 13 L16 29 L20 13Z" stroke="#3b6fae" stroke-width="1.5" fill="none"/></svg><span id="hudPrizeTxt">Keycard</span></div>
   <div class="chip time" id="hudTime">0:00</div>
+  <div class="chip time door" id="hudDoor">Doors open: 8</div>
+  <div class="chip time door" id="hudHide" style="background:#d9ccff">Hidden</div>
 </div>
 <div class="hud" id="hudR"><button class="round" id="pauseBtn" aria-label="Pause">II</button></div>
 <div id="toast"></div>
@@ -88,6 +94,7 @@
 <div id="stick"><div id="knob"></div></div>
 <div class="tbtn" id="sneakBtn">Sneak</div>
 <div class="tbtn" id="jumpBtn">Jump</div>
+<div class="tbtn" id="pawBtn">Paw</div>
 
 <!-- title -->
 <div class="overlay" id="title"><div class="card">
@@ -108,7 +115,7 @@
   </svg>
   <h1>Callie's Heist</h1>
   <h2>A sneaky 3D cat caper</h2>
-  <p>Callie the calico has her eye on the shiniest thing in town: the <b>Moonstone</b> at the Grand Whisker Museum. Can you sneak her past the guard dogs?</p>
+  <p>Callie the calico has her eye on the shiniest things in town. Sneak her through the <b>Grand Whisker Museum</b>, then loose in <b>Barkington Manor</b>: a whole house and garden to explore.</p>
   <div class="btns">
     <button class="big" id="playBtn">Play</button>
     <button class="big soft" id="howBtn">? How to Play</button>
@@ -121,18 +128,26 @@
 <div class="overlay" id="howto"><div class="card how">
   <h1 style="text-align:center">How to Play</h1>
   <div class="row"><div class="ic" style="background:#7a4fc4">★</div><div><b>Grab the loot, then escape.</b> Each level has one prize. Pick it up, then hop into the glowing green air vent.</div></div>
-  <div class="row"><div class="ic" style="background:#e3b52c">◣</div><div><b>Stay out of the light.</b> Guard dogs and cameras see in yellow cones. If Callie stands in one, a <b>?</b> appears and their meter fills. Hide behind pedestals, plants and statues to break their line of sight.</div></div>
+  <div class="row"><div class="ic" style="background:#e3b52c">◣</div><div><b>Stay out of the light.</b> Guards and cameras see in coloured cones. If Callie stands in one, a <b>?</b> appears and their meter fills. Hide behind furniture and statues to break their line of sight.</div></div>
   <div class="row"><div class="ic" style="background:#e24a3b">!</div><div><b>Spotted?</b> If the meter fills (or a guard bumps into you), Callie goes back to the last checkpoint. The level start is a checkpoint, and so is the prize once you have it.</div></div>
   <div class="row"><div class="ic" style="background:#5d4b8a">≈</div><div><b>Sneak.</b> Sneaking is slower, but Callie is lower, quieter and harder to spot. If you run near a guard, they'll hear you and turn around.</div></div>
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
+  <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
   <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat, and never get caught.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
   <div class="btns"><button class="big" id="howBack">Got it!</button></div>
 </div></div>
 
+<!-- world select -->
+<div class="overlay" id="worlds"><div class="card">
+  <h1>Where to?</h1>
+  <div class="lv" id="wList"></div>
+  <div class="btns"><button class="big soft" id="wBack">‹ Back</button></div>
+</div></div>
+
 <!-- level select -->
 <div class="overlay" id="levels"><div class="card">
-  <h1>Pick a heist</h1>
+  <h1 id="lvTitle">Pick a heist</h1>
   <div class="lv" id="lvList"></div>
   <div class="btns"><button class="big soft" id="lvBack">‹ Back</button></div>
 </div></div>
@@ -167,14 +182,14 @@
   <div class="btns"><button class="big" id="nextBtn">Next heist</button><button class="big alt" id="replayBtn">Play again</button><button class="big soft" id="doneLevels">Pick a heist</button></div>
 </div></div>
 
-<!-- finale -->
+<!-- end of a place -->
 <div class="overlay" id="final"><div class="card">
   <h1>Heist complete!</h1>
-  <h2>Callie got the Moonstone</h2>
+  <h2 id="finalSub">Callie got the Moonstone</h2>
   <div class="stars" id="finalStars"></div>
-  <p>Callie carried the Moonstone all the way home, curled up on it and had the best nap of her life.</p>
-  <p>In the morning she gave it back. <i>Mostly</i> because it didn't fit in her cat bed.</p>
-  <div class="btns"><button class="big" id="finalLevels">Pick a heist</button><button class="big home" id="finalClub">‹ Game Clubhouse</button></div>
+  <p id="finalP1"></p>
+  <p id="finalP2"></p>
+  <div class="btns"><button class="big" id="finalNext">Next place</button><button class="big soft" id="finalLevels">Pick a heist</button><button class="big home" id="finalClub">‹ Game Clubhouse</button></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js"></script>
@@ -196,14 +211,31 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+/* ---------------- places ---------------- */
+const WORLDS = [
+  { id:'museum', name:'Grand Whisker Museum', color:'#7a4fc4', guard:'dog', blurb:'Guard dogs, cameras and lasers',
+    clear:'#141a33', hemi:'#d6dcff', ground:'#4a3a5a', hemiI:.78, wall:'#7a2f45', dado:'#4a2a30', trim:'#c99a34', frame:'#c99a2e', music:{ shift:0, tempo:.2 },
+    ending:['Callie carried the Moonstone all the way home, curled up on it and had the best nap of her life.', 'In the morning she gave it back. <i>Mostly</i> because it didn\'t fit in her cat bed.'] },
+  { id:'mansion', name:'Barkington Manor', color:'#3f8a5a', guard:'butler', blurb:'A whole house and garden. Go anywhere!',
+    clear:'#0e1426', hemi:'#dfe6ff', ground:'#2a3a30', hemiI:.8, wall:'#2f5a4a', dado:'#4a2c1c', trim:'#c99a34', frame:'#b8862a', music:{ shift:-2, tempo:.22 },
+    ending:['Callie lined up her loot on the windowsill at home and admired it all night long.', 'In the morning Sir Barkington found a muddy paw print on his pillow and a thank-you note. He laughed so hard his slippers fell off.'] },
+];
+
 /* ---------------- levels ----------------
    #  wall          .  floor          S  start         X  exit air vent
-   P  the prize     f  fish treat     c  pedestal with an exhibit (hide behind / jump on)
-   p  empty plinth  T  tall statue    o  potted plant  b  bench
+   P  the prize     f  fish treat     c  pedestal / table / block / crate (hide behind, jump on)
+   p  low stool     T  tall statue / bookshelf / tower / machine     o  plant / teddy / tank
+   b  bench / sofa / toy car / console
    L  low laser (jump over)   H  high laser (sneak under)   B  blinking laser
-   guards: patrol routes as [col,row] tiles.  cams: wall tile + which way it looks (n/s/e/w). */
+   q  creaky floorboard (mansion)
+   J  bounce pad   h  high shelf   g  high shelf with a fish   Q  prize on a high shelf (toys)
+   i  ice   D  steel door   u  door button (lab)
+   guards: patrol routes as [col,row] tiles, or { at, face, sleep:true } for a sleeping guard.
+   cams: wall camera { at:wall tile, dir:n/s/e/w } or floor searchlight { at:floor tile, spin }.
+   trains: toy trains that shuttle { from, to }. */
 const LEVELS = [
-  { name:'The Lobby', prize:'keycard', prizeName:'Keycard',
+  // ---------- the museum ----------
+  { world:0, name:'The Lobby', prize:'keycard', prizeName:'Keycard',
     brief:'First, Callie needs the <b>security keycard</b>. It\'s on a stand in the lobby. Sneak past the night guards, grab it, and slip out through the air vent.',
     map:[
       '####################',
@@ -221,7 +253,7 @@ const LEVELS = [
     ],
     guards:[ [[10,3],[18,3]], [[11,7],[17,7],[17,9],[11,9]] ],
     cams:[] },
-  { name:'Hall of Statues', prize:'key', prizeName:'Vault key',
+  { world:0, name:'Hall of Statues', prize:'key', prizeName:'Vault key',
     brief:'The <b>golden vault key</b> sits in the middle of the Hall of Statues. A guard walks the hall and a camera watches from the wall. Watch out for lasers in the doorways.',
     map:[
       '######################',
@@ -241,7 +273,7 @@ const LEVELS = [
     ],
     guards:[ [[6,3],[14,3],[14,11],[6,11]], [[18,2],[18,6]] ],
     cams:[ { at:[10,0], dir:'s', sweep:.85, speed:.55 } ] },
-  { name:'The Moonstone Vault', prize:'gem', prizeName:'Moonstone',
+  { world:0, name:'The Moonstone Vault', prize:'gem', prizeName:'Moonstone', alarm:true,
     brief:'This is it: the <b>Moonstone</b>! It\'s locked in the vault behind a blinking laser. When Callie grabs it, the alarm rings and the guards hurry, so plan your escape.',
     map:[
       '######################',
@@ -261,7 +293,73 @@ const LEVELS = [
     ],
     guards:[ [[1,9],[20,9]], [[9,7],[15,7]], [[9,12],[13,12]] ],
     cams:[ { at:[21,4], dir:'w', sweep:.75, speed:.5 }, { at:[0,8], dir:'e', sweep:.6, speed:.45 } ] },
+
+  // ---------- Barkington Manor: one open level, house + garden, two storeys ----------
+  { world:1, name:'Barkington Manor', open:true, need:3, house:[6, 4, 24, 15],
+    brief:'Barkington Manor is a whole house and garden, and Callie can go anywhere. Steal <b>at least 3 of the 5 treasures</b> in any order, then slip out through the gap under the hedge.<br><b>Cat tricks:</b> jump in through open windows, sneak through cat flaps, climb the ivy to the upper floor, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables so the guards go and look. Cats hate water!',
+    loot:[ { type:'necklace', name:'Pearl necklace' }, { type:'bell', name:'Silver bell' }, { type:'koi', name:'Ruby koi' }, { type:'bone', name:'Golden bone' }, { type:'collar', name:'Diamond collar' } ],
+    stairs:[ { at:[16, 11], dir:'n' } ],
+    floors:[
+      [ // ground floor and garden
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y,,A,,,,,,,,,,,,,,,,,,,,,,A,,Y',
+        'Y,S,,,,,,,,Y,,,,,,,,,Y,,,,,,,Y',
+        'Y,,,,,,,,,,,,,,,,,,,,,,,,,,,,Y',
+        'Y,,,,,##W###W#####W###W##,,,,Y',
+        'Y,,,,,#T.T.T#o...o#cc.cc#,,,,Y',
+        'Y,,,,,W.......t...#..t..W,,,,Y',
+        'Y,A,,,#.t.t.#.....#.....#,,,,Y',
+        'Y,,,,,I.P...#.....#k.P..F,,,,Y',
+        'Y,,,,,#T...o#.....#.....#,,,,Y',
+        'Y,,,,,#..........##.##.##,K,,Y',
+        'Y,,,,,Wb...k#.....#.....W,,,,Y',
+        'Y,,,,Y#.....#......ccc..#,,,,Y',
+        'Y,,,,,Fq.T..#.....#.....#,Y,,Y',
+        'Y,,,,,#.....qb....#o...o#,,,,Y',
+        'Y,,,,,###W####...####W###,,,,Y',
+        'Y,,,,,,,,,,,,,===,,,,,,,,,,,,Y',
+        'Y,,wwwww,,,,,,===,,,,,,,,,,,,Y',
+        'Y,,wllPw,,,,,,===,,,,,,,,,,,,Y',
+        'Y,,lwwww,,O,,,===,,,O,,,,,,,,Y',
+        'Y,,wwwww,,,,,,===,,,,,,,,,,,,Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYXYY',
+      ],
+      [ // upper floor (spaces are open air)
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '      ##W###W#####W###W##     ',
+        '      #T.P.T#.....#o.P.o#     ',
+        '      W...........#.UUU.W     ',
+        '      #.t.t.#...........#     ',
+        '      .....q#.....#..k..#     ',
+        '      #T...b#... .#.....#     ',
+        '      ###.###... .###.###     ',
+        '      W......... .#.....W     ',
+        '      #.U.k.#..........o#     ',
+        '      #.U...#..q..#t...t#     ',
+        '      #.....#.....#.....#     ',
+        '      ##W######W#####W###     ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    guards:[
+      { route:[[3, 3], [27, 3], [27, 16], [3, 16]], style:'dog' },
+      { route:[[14, 13], [16, 13], [16, 12], [16, 8], [14, 8], [14, 5, 1], [14, 8], [16, 8], [16, 12], [16, 13]] },
+      { route:[[8, 6, 1], [15, 6, 1]] },
+      { at:[21, 7, 1], face:'n', sleep:true },
+      { at:[20, 6], face:'s', sleep:true },
+      { at:[25, 10], face:'w', sleep:true, style:'dog' },
+    ],
+    cams:[ { at:[12, 8], dir:'w', sweep:.6, speed:.45 } ] },
 ];
+const worldLevels = w => LEVELS.map((l, i) => i).filter(i => LEVELS[i].world === w);
 
 /* ---------------- audio: a little synth ---------------- */
 let actx = null, muted = localStorage.getItem('ch_muted') === '1', master = null;
@@ -303,21 +401,32 @@ const sfx = {
   vent: () => [784, 659, 523, 392].forEach((f, i) => tone(f, .12, 'triangle', .06, null, i * .06)),
   win: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .26, 'triangle', .08, null, i * .15)),
   click: () => tone(660, .05, 'triangle', .05),
+  creak: () => { tone(140, .35, 'sawtooth', .05, 95); tone(210, .25, 'sawtooth', .025, 160, .08); },
+  boing: () => tone(160, .35, 'sine', .14, 640),
+  wind: () => [900, 1100, 900, 1100].forEach((f, i) => tone(f, .05, 'square', .018, null, i * .1)),
+  door: () => { noise(.3, .05); tone(220, .3, 'triangle', .05, 330); },
+  doorShut: () => { noise(.2, .07); tone(180, .2, 'square', .04, 90); },
+  tick: () => tone(1500, .03, 'square', .025),
+  crash: () => { noise(.45, .16); [1400, 1100, 1700].forEach((f, i) => tone(f, .12, 'triangle', .04, f * .7, i * .05)); },
+  paw: () => tone(700, .06, 'triangle', .04, 500),
+  splash: () => { noise(.5, .18); tone(300, .3, 'sine', .06, 120); },
+  climb: () => tone(500 + Math.random() * 200, .04, 'triangle', .025),
+  wake: () => { tone(300, .1, 'sine', .07, 520); tone(520, .14, 'sine', .07, 760, .1); },
 };
 // sneaky walking-bass loop, only while you play
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 const BASS = [40, 0, 47, 0, 40, 0, 46, 45, 40, 0, 47, 0, 43, 45, 46, 47];
 const MEL = [0, 0, 0, 0, 76, 0, 79, 0, 0, 0, 78, 0, 75, 0, 0, 0, 0, 0, 0, 0, 76, 0, 79, 0, 83, 0, 82, 0, 79, 0, 0, 0];
 let musicNext = 0, musicStep = 0;
-function musicTick(on, fast) {
+function musicTick(on, fast, mus) {
   if (!actx) return;
   if (!on || muted || actx.state !== 'running') { musicNext = actx.currentTime + .05; return; }
-  const stepT = fast ? .15 : .2;
+  const stepT = fast ? .15 : mus.tempo, sh = mus.shift;
   if (musicNext < actx.currentTime) musicNext = actx.currentTime + .05;
   while (musicNext < actx.currentTime + .3) {
     const b = BASS[musicStep % 16], m = MEL[musicStep % 32];
-    if (b) noteAt(mtof(b), musicNext, stepT * 1.6, 'triangle', .11);
-    if (m && musicStep % 64 < 32) noteAt(mtof(m), musicNext, stepT * 1.3, 'sine', .035);
+    if (b) noteAt(mtof(b + sh), musicNext, stepT * 1.6, 'triangle', .11);
+    if (m && musicStep % 64 < 32) noteAt(mtof(m + sh), musicNext, stepT * 1.3, 'sine', .035);
     if (fast && musicStep % 4 === 0) noteAt(mtof(88), musicNext, .1, 'square', .015);
     musicNext += stepT; musicStep++;
   }
@@ -331,7 +440,6 @@ addEventListener('resize', () => engine.resize());
 const scene = new BABYLON.Scene(engine);
 scene.clearColor = new BABYLON.Color4(.08, .1, .2, 1);
 scene.skipPointerMovePicking = true;
-scene.ambientColor = hex('#1a1730');
 const camera = new BABYLON.FreeCamera('cam', new V3(0, 12, -20), scene);
 camera.inputs.clear(); camera.minZ = .2; camera.maxZ = 300; camera.fov = .85;
 
@@ -353,7 +461,6 @@ function mat(col, o = {}) {
   if (o.alpha != null) m.alpha = o.alpha;
   if (o.unlit) { m.disableLighting = true; m.emissiveColor = hex(col); }
   if (o.tex) { m.diffuseTexture = o.tex; m.diffuseColor = C3.White(); }
-  if (o.both) m.backFaceCulling = false;
   return (MATS[key] = m);
 }
 function paintTex(name, w, h, draw) {
@@ -361,44 +468,111 @@ function paintTex(name, w, h, draw) {
   const c = t.getContext(); draw(c, rng(name.length * 97 + w), w, h); t.update();
   return t;
 }
-const floorTex = paintTex('floor', 256, 256, (c, r, s) => {
-  const q = s / 2;
-  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#3d4a6e' : '#d9cfbd'; c.fillRect(i * q, j * q, q, q); }
-  c.globalAlpha = .18; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
-  for (let k = 0; k < 10; k++) { c.beginPath(); let x = r() * s, y = r() * s; c.moveTo(x, y); for (let n = 0; n < 4; n++) { x += (r() - .5) * 60; y += (r() - .5) * 60; c.lineTo(x, y); } c.stroke(); }
-  c.globalAlpha = .5; c.strokeStyle = '#1e2238'; c.lineWidth = 2; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke();
-});
-floorTex.wrapU = floorTex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
-// silly cat-museum paintings
-const PAINTINGS = [
-  (c, w, h) => { c.fillStyle = '#7fb6e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff9a3c'; c.beginPath(); c.ellipse(w * .45, h * .5, 34, 20, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * .62, h * .5); c.lineTo(w * .78, h * .32); c.lineTo(w * .78, h * .68); c.fill(); c.fillStyle = '#222'; c.beginPath(); c.arc(w * .36, h * .45, 4, 0, 7); c.fill(); },
-  (c, w, h) => { c.fillStyle = '#f3e1b6'; c.fillRect(0, 0, w, h); c.fillStyle = '#9a9aa8'; c.beginPath(); c.ellipse(w * .5, h * .6, 30, 22, 0, 0, 7); c.fill(); c.beginPath(); c.arc(w * .36, h * .36, 12, 0, 7); c.arc(w * .64, h * .36, 12, 0, 7); c.fill(); c.fillStyle = '#f4a3b4'; c.beginPath(); c.arc(w * .5, h * .64, 4, 0, 7); c.fill(); },
-  (c, w, h) => { c.fillStyle = '#2b2a52'; c.fillRect(0, 0, w, h); c.fillStyle = '#f6edc0'; c.beginPath(); c.arc(w * .55, h * .45, 24, 0, 7); c.fill(); c.fillStyle = '#2b2a52'; c.beginPath(); c.arc(w * .63, h * .4, 22, 0, 7); c.fill(); c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) c.fillRect((i * 37) % w, (i * 23) % h, 3, 3); },
-  (c, w, h) => { c.fillStyle = '#c9e8c2'; c.fillRect(0, 0, w, h); c.fillStyle = '#d7263d'; c.beginPath(); c.arc(w * .5, h * .52, 26, 0, 7); c.fill(); c.strokeStyle = '#8a1220'; c.lineWidth = 3; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(w * .5 + i * 6, h * .52, 22, 1, 2.4); c.stroke(); } c.beginPath(); c.moveTo(w * .7, h * .7); c.bezierCurveTo(w * .85, h * .8, w * .8, h * .95, w * .95, h * .9); c.stroke(); },
-  (c, w, h) => { const cols = ['#e9892f', '#7a4fc4', '#3b82c4', '#f2b62b', '#58c86a']; for (let i = 0; i < 6; i++) { c.fillStyle = cols[i % 5]; c.fillRect((i % 3) * w / 3, Math.floor(i / 3) * h / 2, w / 3, h / 2); } },
-  (c, w, h) => { c.fillStyle = '#e8d2b0'; c.fillRect(0, 0, w, h); c.fillStyle = '#2d4a8a'; c.beginPath(); c.ellipse(w * .5, h * .95, 34, 30, 0, 0, 7); c.fill(); c.fillStyle = '#c9955a'; c.beginPath(); c.arc(w * .5, h * .45, 24, 0, 7); c.fill(); c.fillStyle = '#7a4a28'; c.beginPath(); c.ellipse(w * .3, h * .5, 8, 18, 0, 0, 7); c.ellipse(w * .7, h * .5, 8, 18, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(w * .5, h * .55, 5, 0, 7); c.fill(); },
-];
-const paintingMats = PAINTINGS.map((draw, i) => {
-  const t = paintTex('painting' + i, 128, 100, (c, r, w, h) => {
-    c.save(); c.translate(12, 12); draw(c, w - 24, h - 24); c.restore();
-    c.lineWidth = 12; c.strokeStyle = '#c99a2e'; c.strokeRect(6, 6, w - 12, h - 12);
-    c.lineWidth = 2; c.strokeStyle = '#7a5a12'; c.strokeRect(1, 1, w - 2, h - 2); c.strokeRect(12, 12, w - 24, h - 24);
-  });
-  return mat('#ffffff', { tex:t, emit:'#3a3a3a' });
-});
-function bubbleTex(ch, bg, fg) {
+const FLOOR_TEX = {
+  museum: (c, r, s) => {
+    const q = s / 2;
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#3d4a6e' : '#d9cfbd'; c.fillRect(i * q, j * q, q, q); }
+    c.globalAlpha = .18; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+    for (let k = 0; k < 10; k++) { c.beginPath(); let x = r() * s, y = r() * s; c.moveTo(x, y); for (let n = 0; n < 4; n++) { x += (r() - .5) * 60; y += (r() - .5) * 60; c.lineTo(x, y); } c.stroke(); }
+    c.globalAlpha = .5; c.strokeStyle = '#1e2238'; c.lineWidth = 2; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke();
+  },
+  mansion: (c, r, s) => {
+    const n = 4, hgt = s / n;
+    for (let i = 0; i < n; i++) {
+      const off = (i % 2) * s / 2;
+      for (let k = -1; k < 2; k++) {
+        c.fillStyle = ['#8a5a34', '#7a4d2b', '#94633a', '#80522f'][Math.floor(r() * 4)];
+        c.fillRect(off + k * s, i * hgt, s, hgt);
+        c.fillStyle = '#4a2c18'; c.fillRect(off + k * s, i * hgt, 2, hgt);
+      }
+      c.fillStyle = '#4a2c18'; c.fillRect(0, i * hgt, s, 2);
+      c.globalAlpha = .25; c.strokeStyle = '#5a3820'; c.lineWidth = 1;
+      for (let g = 0; g < 4; g++) { const y = i * hgt + 6 + r() * (hgt - 12); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(s * .3, y + (r() - .5) * 8, s * .6, y + (r() - .5) * 8, s, y); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+  },
+  toys: (c, r, s) => {
+    const q = s / 2, cols = ['#ff9e9e', '#9ed6ff', '#ffe48a', '#a8e69a'];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { c.fillStyle = cols[i * 2 + j]; c.fillRect(i * q, j * q, q, q); }
+    c.strokeStyle = 'rgba(0,0,0,.15)'; c.lineWidth = 3; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke();
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { c.fillStyle = cols[(i * 2 + j + 1) % 4]; c.beginPath(); c.arc(i * q + q, j * q + q / 2, 10, 0, 7); c.fill(); }
+  },
+  lab: (c, r, s) => {
+    c.fillStyle = '#4c5767'; c.fillRect(0, 0, s, s);
+    c.strokeStyle = '#5c687a'; c.lineWidth = 3;
+    for (let k = -s; k < s; k += 22) { c.beginPath(); c.moveTo(k, s); c.lineTo(k + s, 0); c.stroke(); }
+    c.strokeStyle = '#2b323d'; c.lineWidth = 6; c.strokeRect(0, 0, s, s);
+    c.fillStyle = '#9aa6b6'; for (const [x, y] of [[12, 12], [s - 12, 12], [12, s - 12], [s - 12, s - 12]]) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
+  },
+};
+FLOOR_TEX.grass = (c, r, s) => {
+  c.fillStyle = '#356a34'; c.fillRect(0, 0, s, s);
+  for (let i = 0; i < 700; i++) { c.fillStyle = ['#2e5e2e', '#3f7a3c', '#33683a', '#4a8a44'][Math.floor(r() * 4)]; c.globalAlpha = .7; c.fillRect(r() * s, r() * s, 2, 4 + r() * 6); }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 8; i++) { c.fillStyle = ['#ffe6f0', '#fff6a8', '#cfe0ff'][i % 3]; c.beginPath(); c.arc(r() * s, r() * s, 2.2, 0, 7); c.fill(); }
+};
+const floorTex = {};
+for (const k in FLOOR_TEX) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
+
+// wall art for each place
+const ART = {
+  museum: [
+    (c, w, h) => { c.fillStyle = '#7fb6e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff9a3c'; c.beginPath(); c.ellipse(w * .45, h * .5, 34, 20, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * .62, h * .5); c.lineTo(w * .78, h * .32); c.lineTo(w * .78, h * .68); c.fill(); c.fillStyle = '#222'; c.beginPath(); c.arc(w * .36, h * .45, 4, 0, 7); c.fill(); },
+    (c, w, h) => { c.fillStyle = '#f3e1b6'; c.fillRect(0, 0, w, h); c.fillStyle = '#9a9aa8'; c.beginPath(); c.ellipse(w * .5, h * .6, 30, 22, 0, 0, 7); c.fill(); c.beginPath(); c.arc(w * .36, h * .36, 12, 0, 7); c.arc(w * .64, h * .36, 12, 0, 7); c.fill(); c.fillStyle = '#f4a3b4'; c.beginPath(); c.arc(w * .5, h * .64, 4, 0, 7); c.fill(); },
+    (c, w, h) => { c.fillStyle = '#2b2a52'; c.fillRect(0, 0, w, h); c.fillStyle = '#f6edc0'; c.beginPath(); c.arc(w * .55, h * .45, 24, 0, 7); c.fill(); c.fillStyle = '#2b2a52'; c.beginPath(); c.arc(w * .63, h * .4, 22, 0, 7); c.fill(); c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) c.fillRect((i * 37) % w, (i * 23) % h, 3, 3); },
+    (c, w, h) => { c.fillStyle = '#c9e8c2'; c.fillRect(0, 0, w, h); c.fillStyle = '#d7263d'; c.beginPath(); c.arc(w * .5, h * .52, 26, 0, 7); c.fill(); c.strokeStyle = '#8a1220'; c.lineWidth = 3; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(w * .5 + i * 6, h * .52, 22, 1, 2.4); c.stroke(); } },
+    (c, w, h) => { const cols = ['#e9892f', '#7a4fc4', '#3b82c4', '#f2b62b', '#58c86a']; for (let i = 0; i < 6; i++) { c.fillStyle = cols[i % 5]; c.fillRect((i % 3) * w / 3, Math.floor(i / 3) * h / 2, w / 3, h / 2); } },
+  ],
+  mansion: [
+    (c, w, h) => { c.fillStyle = '#e8d2b0'; c.fillRect(0, 0, w, h); c.fillStyle = '#26262e'; c.beginPath(); c.ellipse(w * .5, h * .95, 34, 30, 0, 0, 7); c.fill(); c.fillStyle = '#b4b4c2'; c.beginPath(); c.arc(w * .5, h * .45, 24, 0, 7); c.fill(); c.fillStyle = '#6a6a7c'; c.beginPath(); c.ellipse(w * .3, h * .5, 8, 18, 0, 0, 7); c.ellipse(w * .7, h * .5, 8, 18, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(w * .5, h * .55, 5, 0, 7); c.fill(); c.strokeStyle = '#d9a93a'; c.lineWidth = 2; c.beginPath(); c.arc(w * .6, h * .4, 7, 0, 7); c.stroke(); },
+    (c, w, h) => { c.fillStyle = '#5a2a2a'; c.fillRect(0, 0, w, h); c.fillStyle = '#f3ead8'; c.fillRect(w * .3, h * .45, w * .4, 8); for (const x of [.3, .7]) for (const y of [-6, 14]) { c.beginPath(); c.arc(w * x, h * .45 + y, 7, 0, 7); c.fill(); } },
+    (c, w, h) => { c.fillStyle = '#8fc3e8'; c.fillRect(0, 0, w, h); c.fillStyle = '#5aa845'; c.beginPath(); c.moveTo(0, h); c.quadraticCurveTo(w * .3, h * .3, w * .6, h * .7); c.quadraticCurveTo(w * .8, h * .4, w, h * .6); c.lineTo(w, h); c.fill(); c.fillStyle = '#fff6c0'; c.beginPath(); c.arc(w * .8, h * .25, 9, 0, 7); c.fill(); },
+    (c, w, h) => { c.fillStyle = '#2a3a5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9955a'; c.beginPath(); c.arc(w * .5, h * .5, 22, 0, 7); c.fill(); c.fillStyle = '#7a4a28'; c.beginPath(); c.ellipse(w * .3, h * .55, 7, 16, 0, 0, 7); c.ellipse(w * .7, h * .55, 7, 16, 0, 0, 7); c.fill(); c.fillStyle = '#26262e'; c.fillRect(w * .36, h * .12, w * .28, 14); c.fillRect(w * .3, h * .24, w * .4, 4); },
+  ],
+  toys: [
+    (c, w, h) => { c.fillStyle = '#2b2a52'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9e9f2'; c.beginPath(); c.ellipse(w * .5, h * .45, 10, 24, 0, 0, 7); c.fill(); c.fillStyle = '#d7263d'; c.beginPath(); c.moveTo(w * .5, h * .1); c.lineTo(w * .43, h * .28); c.lineTo(w * .57, h * .28); c.fill(); c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(w * .45, h * .7); c.lineTo(w * .5, h * .95); c.lineTo(w * .55, h * .7); c.fill(); },
+    (c, w, h) => { c.fillStyle = '#bfe6ff'; c.fillRect(0, 0, w, h); ['#d7263d', '#ff9a3c', '#ffd24a', '#58c86a', '#3b82c4', '#7a4fc4'].forEach((col, i) => { c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.arc(w * .5, h * .95, 46 - i * 6, Math.PI, 0); c.stroke(); }); },
+    (c, w, h) => { c.fillStyle = '#ffd24a'; c.fillRect(0, 0, w, h); c.fillStyle = '#3fb7a5'; c.fillRect(w * .3, h * .25, w * .4, h * .55); c.fillStyle = '#0b2a2a'; c.fillRect(w * .35, h * .35, w * .3, h * .2); c.fillStyle = '#7ff0ff'; c.fillRect(w * .39, h * .4, 6, 6); c.fillRect(w * .56, h * .4, 6, 6); c.fillStyle = '#d7263d'; c.beginPath(); c.arc(w * .5, h * .14, 5, 0, 7); c.fill(); },
+    (c, w, h) => { c.fillStyle = '#ff9ec8'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffe27a'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 11 : 26; c.lineTo(w * .5 + Math.cos(a) * rr, h * .52 + Math.sin(a) * rr); } c.fill(); },
+  ],
+  lab: [
+    (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7ff0ff'; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, h * .6 - Math.sin(x * .12) * 14 - x * .15); c.stroke(); c.strokeStyle = 'rgba(127,240,255,.25)'; for (let y = 10; y < h; y += 12) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } },
+    (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.strokeStyle = '#bfe6ff'; c.lineWidth = 3; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.beginPath(); c.moveTo(w * .5, h * .5); c.lineTo(w * .5 + Math.cos(a) * 26, h * .5 + Math.sin(a) * 26); c.stroke(); } },
+    (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.fillStyle = '#58e070'; for (let i = 0; i < 6; i++) c.fillRect(8 + i * 14, h - 10 - (i * 37 % 40) - 10, 9, (i * 37 % 40) + 10); },
+  ],
+};
+const artMats = {};
+function artFor(world) {
+  if (artMats[world.id]) return artMats[world.id];
+  return (artMats[world.id] = ART[world.id].map((draw, i) => {
+    const t = paintTex('art_' + world.id + i, 128, 100, (c, r, w, h) => {
+      c.save(); c.translate(12, 12); draw(c, w - 24, h - 24); c.restore();
+      c.lineWidth = 12; c.strokeStyle = world.frame; c.strokeRect(6, 6, w - 12, h - 12);
+      c.lineWidth = 2; c.strokeStyle = 'rgba(0,0,0,.4)'; c.strokeRect(1, 1, w - 2, h - 2); c.strokeRect(12, 12, w - 24, h - 24);
+    });
+    return mat('#ffffff', { tex:t, emit:world.id === 'lab' ? '#a0a0a0' : '#3a3a3a' });
+  }));
+}
+function bubbleTex(ch, bg, fg, size = 74) {
   const t = new BABYLON.DynamicTexture('bub' + ch, { width:128, height:128 }, scene, true); t.hasAlpha = true;
   const c = t.getContext(); c.clearRect(0, 0, 128, 128);
   c.fillStyle = bg; c.strokeStyle = '#2b2340'; c.lineWidth = 6;
   c.beginPath(); c.arc(64, 56, 46, 0, 7); c.fill(); c.stroke();
   c.beginPath(); c.moveTo(52, 98); c.lineTo(64, 122); c.lineTo(76, 98); c.fill();
-  c.fillStyle = fg; c.font = 'bold 74px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 64, 60);
+  c.fillStyle = fg; c.font = `bold ${size}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 64, 60);
   t.update();
   const m = new BABYLON.StandardMaterial('bubm' + ch, scene); m.diffuseTexture = t; m.useAlphaFromDiffuseTexture = true;
   m.emissiveColor = C3.White(); m.disableLighting = true; m.backFaceCulling = false;
   return m;
 }
-const BUB_Q = bubbleTex('?', '#ffe27a', '#2b2340'), BUB_X = bubbleTex('!', '#ff5a4a', '#ffffff');
+const BUB_Q = bubbleTex('?', '#ffe27a', '#2b2340'), BUB_X = bubbleTex('!', '#ff5a4a', '#ffffff'),
+      BUB_Z = bubbleTex('z', '#d9ccff', '#2b2340', 70), BUB_W = bubbleTex('···', '#bff6ff', '#2b2340', 56);
+function letterMat(ch, bg, fg) {
+  const t = paintTex('letter' + ch, 128, 128, (c, r, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = fg; c.font = 'bold 86px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, w / 2, h / 2 + 4); });
+  return mat('#ffffff', { tex:t });
+}
+const LETTERS = [letterMat('C', '#ff6b6b', '#fff'), letterMat('A', '#4ab0f0', '#fff'), letterMat('T', '#ffd24a', '#7a3a00')];
 
 /* ---------------- tiny mesh helpers ---------------- */
 const MB = BABYLON.MeshBuilder;
@@ -406,6 +580,7 @@ function part(m, parent, material, x = 0, y = 0, z = 0) { m.parent = parent; m.m
 const sph = (parent, d, material, x, y, z, sx = 1, sy = 1, sz = 1, seg = 16) => { const m = part(MB.CreateSphere('s', { diameter:d, segments:seg }, scene), parent, material, x, y, z); m.scaling.set(sx, sy, sz); return m; };
 const box = (parent, w, h, d, material, x, y, z) => part(MB.CreateBox('b', { width:w, height:h, depth:d }, scene), parent, material, x, y, z);
 const cyl = (parent, o, material, x, y, z) => part(MB.CreateCylinder('c', { tessellation:20, ...o }, scene), parent, material, x, y, z);
+const tor = (parent, o, material, x, y, z) => part(MB.CreateTorus('t', { tessellation:24, ...o }, scene), parent, material, x, y, z);
 const node = (parent, x = 0, y = 0, z = 0) => { const n = new BABYLON.TransformNode('n', scene); n.parent = parent; n.position.set(x, y, z); return n; };
 
 /* ---------------- Callie the calico ---------------- */
@@ -427,7 +602,7 @@ function makeCallie() {
     const inner = cyl(head, { diameterTop:0, diameterBottom:.16, height:.2, tessellation:12 }, CM.pink, sx * .175, .27, .03); inner.scaling.z = .4; inner.rotation.z = -sx * .38;
   };
   ear(-1, CM.orange); ear(1, CM.black);
-  const mask = part(MB.CreateTorus('mask', { diameter:.62, thickness:.085, tessellation:36 }, scene), head, CM.mask, 0, .07, 0); mask.scaling.set(1.05, 1.3, 1.05);
+  const mask = tor(head, { diameter:.62, thickness:.085, tessellation:36 }, CM.mask, 0, .07, 0); mask.scaling.set(1.05, 1.3, 1.05);
   sph(head, .11, CM.mask, -.05, .07, -.35, 1, 1, .8); sph(head, .11, CM.mask, .05, .07, -.35, 1, 1, .8);
   const tail2 = cyl(head, { diameter:.05, height:.22, tessellation:8 }, CM.mask, .07, -.02, -.37); tail2.rotation.z = .5;
   for (const sx of [-1, 1]) {
@@ -439,7 +614,6 @@ function makeCallie() {
     for (let k = 0; k < 3; k++) { const w = cyl(head, { diameter:.012, height:.32, tessellation:4 }, CM.whisker, sx * .22, -.09 + (k - 1) * .035, .26); w.rotation.z = Math.PI / 2 + sx * (k - 1) * .14; w.rotation.y = -sx * .3; }
   }
   sph(head, .08, CM.pink, 0, -.045, .345, 1.3, .8, .8);
-  // legs pivot at the hip so they can swing
   const legs = [];
   for (const [x, z, m] of [[-.15, .27, CM.white], [.15, .27, CM.white], [-.15, -.27, CM.black], [.15, -.27, CM.white]]) {
     const hip = node(body, x, .36, z);
@@ -450,9 +624,8 @@ function makeCallie() {
   const tailRoot = node(body, 0, .55, -.43);
   const TAIL_COLS = [CM.white, CM.white, CM.orange, CM.orange, CM.orange, CM.black, CM.black, CM.orange, CM.orange, CM.black, CM.black, CM.black];
   const tail = TAIL_COLS.map((m, i) => sph(tailRoot, .16 - i * .005, m, 0, 0, 0, 1, 1, 1, 10));
-  const meshes = root.getChildMeshes();
-  meshes.forEach(m => { shadows.addShadowCaster(m); glow.addExcludedMesh(m); });
-  return { root, body, head, legs, tail, tailRoot, phase:0, squash:0, poof:0, sneakK:0 };
+  root.getChildMeshes().forEach(m => { shadows.addShadowCaster(m); glow.addExcludedMesh(m); });
+  return { root, body, head, legs, tail, tailRoot, phase:0, squash:0, poof:0, sneakK:0, swipe:0 };
 }
 const callie = makeCallie();
 function poseCallie(dt, t, spd, air, vy, sneak) {
@@ -470,7 +643,6 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
   });
   c.head.rotation.x = sk * .15 + (air ? -.1 : 0);
   c.head.rotation.z = Math.sin(t * 1.3) * .04 * (1 - spd);
-  // tail curls up behind her, waving
   const up = lerp(1, .25, sk), puff = 1 + c.poof * .7;
   let x = 0, y = 0, z = 0;
   c.tail.forEach((s, i) => {
@@ -480,170 +652,323 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
     z -= .042 - k * .02 * up;
     s.position.set(x, y, z); s.scaling.setAll(puff);
   });
+  if (c.swipe > 0) { c.swipe = Math.max(0, c.swipe - dt * 3); c.legs[1].rotation.x = -1.6 * Math.sin(c.swipe * Math.PI); }
   c.squash = Math.max(0, c.squash - dt * 4);
   const q = Math.sin(c.squash * Math.PI) * .25;
   c.root.scaling.set(1 + q * .6, 1 - q, 1 + q * .6);
   c.poof = Math.max(0, c.poof - dt * .8);
 }
 
-/* ---------------- guard dogs ---------------- */
-const GM = { suit:mat('#2d4a8a'), suitDk:mat('#22386a'), fur:mat('#c9955a'), muzzle:mat('#ecd2a6'), ear:mat('#7a4a28'), nose:mat('#1a1414', { spec:.5 }),
-             shoe:mat('#1d1d24'), gold:mat('#f2c440', { emit:'#5a4008', spec:.5 }), belt:mat('#4a3424'), torch:mat('#5b6270', { spec:.4 }), lens:mat('#fff3b0', { emit:'#ffe27a' }), eye:mat('#111111', { spec:.5 }) };
-function makeGuard(parent) {
+/* ---------------- guards: dogs in uniform, and wind-up robots ---------------- */
+const GM = { nose:mat('#1a1414', { spec:.5 }), shoe:mat('#1d1d24'), gold:mat('#f2c440', { emit:'#5a4008', spec:.5 }), belt:mat('#4a3424'),
+             torch:mat('#5b6270', { spec:.4 }), lens:mat('#fff3b0', { emit:'#ffe27a' }), eye:mat('#111111', { spec:.5 }), shirt:mat('#f6f6fa'), tie:mat('#c8283a'), furW:mat('#ffffff') };
+const GSTYLE = {
+  dog:{ suit:'#2d4a8a', dk:'#22386a', fur:'#c9955a', muz:'#ecd2a6', ear:'#7a4a28' },
+  butler:{ suit:'#26262e', dk:'#1a1a20', fur:'#b4b4c2', muz:'#ececf2', ear:'#6a6a7c' },
+  parka:{ suit:'#e9892f', dk:'#3a4250', fur:'#d8dce6', muz:'#ffffff', ear:'#5a6070' },
+};
+function addBubbles(root, y) {
+  const mk = (m, s) => { const p = part(MB.CreatePlane('bub', { size:s }, scene), root, m, 0, y, 0); p.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; p.setEnabled(false); glow.addExcludedMesh(p); return p; };
+  return { bq:mk(BUB_Q, .8), bx:mk(BUB_X, .9), bz:mk(BUB_Z, .75), bw:mk(BUB_W, .75) };
+}
+function makeGuard(parent, style) {
+  if (style === 'robot') return makeRobot(parent);
+  const S = GSTYLE[style], suit = mat(S.suit), dk = mat(S.dk), fur = mat(S.fur), muz = mat(S.muz), earM = mat(S.ear);
   const root = node(parent);
   const body = node(root);
-  const legs = [-1, 1].map(sx => { const hip = node(body, sx * .17, .72, 0); cyl(hip, { diameter:.27, height:.66 }, GM.suitDk, 0, -.33, 0); box(hip, .26, .14, .4, GM.shoe, 0, -.68, .06); return hip; });
-  sph(body, 1, GM.suit, 0, 1.15, 0, .92, 1.0, .78);
-  cyl(body, { diameter:.88, height:.12 }, GM.belt, 0, .86, 0).scaling.z = .82;
-  box(body, .14, .1, .05, GM.gold, 0, .86, .36);
-  const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
-  const arms = [-1, 1].map(sx => { const sh = node(body, sx * .47, 1.45, 0); const a = cyl(sh, { diameter:.2, height:.6 }, GM.suit, 0, -.28, 0); sph(sh, .2, GM.fur, 0, -.6, 0, 1, 1, 1, 10); sh.rotation.z = sx * .15; return sh; });
-  // right arm holds the flashlight out in front
+  const legs = [-1, 1].map(sx => { const hip = node(body, sx * .17, .72, 0); cyl(hip, { diameter:.27, height:.66 }, dk, 0, -.33, 0); box(hip, .26, .14, .4, GM.shoe, 0, -.68, .06); return hip; });
+  sph(body, 1, suit, 0, 1.15, 0, .92, 1.0, .78);
+  cyl(body, { diameter:.88, height:.12 }, style === 'parka' ? dk : GM.belt, 0, .86, 0).scaling.z = .82;
+  if (style === 'dog') {
+    box(body, .14, .1, .05, GM.gold, 0, .86, .36);
+    const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
+  } else if (style === 'butler') {
+    sph(body, .5, GM.shirt, 0, 1.28, .28, .7, 1.1, .4);
+    sph(body, .12, GM.tie, -.07, 1.6, .37, 1, .7, .5); sph(body, .12, GM.tie, .07, 1.6, .37, 1, .7, .5); sph(body, .06, GM.tie, 0, 1.6, .39);
+  } else {
+    box(body, .06, .7, .05, GM.torch, 0, 1.15, .4);
+    sph(body, .2, GM.gold, .22, 1.35, .36, 1, 1, .3);
+  }
+  const arms = [-1, 1].map(sx => { const sh = node(body, sx * .47, 1.45, 0); cyl(sh, { diameter:.2, height:.6 }, suit, 0, -.28, 0); sph(sh, .2, style === 'parka' ? dk : fur, 0, -.6, 0, 1, 1, 1, 10); sh.rotation.z = sx * .15; return sh; });
   arms[1].rotation.x = -1.25; arms[1].rotation.z = .05;
-  const torch = cyl(arms[1], { diameter:.12, height:.34, tessellation:12 }, GM.torch, 0, -.68, .02);
+  cyl(arms[1], { diameter:.12, height:.34, tessellation:12 }, GM.torch, 0, -.68, .02);
   cyl(arms[1], { diameterTop:.12, diameterBottom:.2, height:.12, tessellation:12 }, GM.torch, 0, -.88, .02);
-  const lens = cyl(arms[1], { diameter:.17, height:.02, tessellation:16 }, GM.lens, 0, -.945, .02);
+  cyl(arms[1], { diameter:.17, height:.02, tessellation:16 }, GM.lens, 0, -.945, .02);
   const head = node(body, 0, 1.95, .02);
-  sph(head, .72, GM.fur, 0, 0, 0, 1, .95, 1);
-  sph(head, .42, GM.muzzle, 0, -.1, .27, 1.1, .78, .9);
+  sph(head, .72, fur, 0, 0, 0, 1, .95, 1);
+  sph(head, .42, muz, 0, -.1, .27, 1.1, .78, .9);
   sph(head, .14, GM.nose, 0, -.02, .46, 1.2, .9, .9);
   for (const sx of [-1, 1]) {
     sph(head, .1, GM.eye, sx * .14, .08, .29, 1, 1.15, .6);
     sph(head, .035, CM.shine, sx * .14 + .02, .11, .325, 1, 1, .5, 8);
-    const e = sph(head, .5, GM.ear, sx * .36, -.05, -.02, .36, .9, .22); e.rotation.z = sx * .25;
+    if (style !== 'parka') { const e = sph(head, .5, earM, sx * .36, -.05, -.02, .36, .9, .22); e.rotation.z = sx * .25; }
   }
-  cyl(head, { diameter:.66, height:.2 }, GM.suit, 0, .3, -.02);
-  const brim = cyl(head, { diameter:.5, height:.04 }, GM.suitDk, 0, .22, .22); brim.scaling.z = .7;
-  const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
-  const bq = part(MB.CreatePlane('bq', { size:.8 }, scene), root, BUB_Q, 0, 3.0, 0); bq.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; bq.setEnabled(false);
-  const bx = part(MB.CreatePlane('bx', { size:.9 }, scene), root, BUB_X, 0, 3.05, 0); bx.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; bx.setEnabled(false);
-  glow.addExcludedMesh(bq); glow.addExcludedMesh(bx);
+  if (style === 'dog') {
+    cyl(head, { diameter:.66, height:.2 }, suit, 0, .3, -.02);
+    const brim = cyl(head, { diameter:.5, height:.04 }, dk, 0, .22, .22); brim.scaling.z = .7;
+    const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
+  } else if (style === 'butler') {
+    sph(head, .32, GM.eye, 0, .3, -.02, 1.1, .35, 1.1);   // slicked-down hair
+  } else {
+    sph(head, .9, suit, 0, .02, -.1, 1, 1, .9);           // parka hood
+    tor(head, { diameter:.72, thickness:.17 }, GM.furW, 0, .0, .14).rotation.x = Math.PI / 2;
+  }
+  const b = addBubbles(root, 3.0);
   const casters = body.getChildMeshes(); casters.forEach(m => shadows.addShadowCaster(m));
-  return { root, body, legs, arms, head, bq, bx, casters, phase:Math.random() * 6 };
+  return { root, body, legs, arms, head, ...b, casters, phase:Math.random() * 6 };
+}
+const RM = { body:mat('#3fb7a5', { spec:.4 }), dk:mat('#2a7f73', { spec:.3 }), metal:mat('#b8c0cc', { spec:.6 }), screen:mat('#0b2a2a', { spec:.6 }), eye:mat('#7ff0ff', { unlit:true }), red:mat('#ff4a4a', { unlit:true }) };
+function makeRobot(parent) {
+  const root = node(parent);
+  const body = node(root);
+  const legs = [-1, 1].map(sx => { const hip = node(body, sx * .2, .6, 0); cyl(hip, { diameter:.2, height:.55 }, RM.metal, 0, -.28, 0); box(hip, .3, .14, .42, RM.dk, 0, -.55, .06); return hip; });
+  box(body, .95, 1.0, .72, RM.body, 0, 1.12, 0);
+  box(body, .55, .4, .05, RM.dk, 0, 1.15, .37);
+  for (const [x, m] of [[-.12, RM.red], [.12, RM.eye]]) sph(body, .1, m, x, 1.15, .4, 1, 1, .5, 8);
+  const arms = [-1, 1].map(sx => { const sh = node(body, sx * .55, 1.5, 0); cyl(sh, { diameter:.17, height:.6 }, RM.metal, 0, -.28, 0); sph(sh, .22, RM.dk, 0, -.6, 0, 1, 1, 1, 10); sh.rotation.z = sx * .15; return sh; });
+  arms[1].rotation.x = -1.25; arms[1].rotation.z = .05;
+  cyl(arms[1], { diameter:.12, height:.34, tessellation:12 }, GM.torch, 0, -.68, .02);
+  cyl(arms[1], { diameter:.17, height:.02, tessellation:16 }, mat('#bff6ff', { emit:'#7ff0ff' }), 0, -.86, .02);
+  const head = node(body, 0, 1.95, 0);
+  box(head, .74, .56, .62, RM.body, 0, 0, 0);
+  box(head, .58, .3, .04, RM.screen, 0, .02, .31);
+  box(head, .12, .12, .03, RM.eye, -.13, .03, .335); box(head, .12, .12, .03, RM.eye, .13, .03, .335);
+  cyl(head, { diameter:.05, height:.3 }, RM.metal, 0, .42, 0); sph(head, .13, RM.red, 0, .6, 0, 1, 1, 1, 8);
+  // wind-up key on the back
+  const key = node(body, 0, 1.25, -.42);
+  cyl(key, { diameter:.07, height:.2 }, GM.gold, 0, 0, -.08).rotation.x = Math.PI / 2;
+  for (const sx of [-1, 1]) { const loop = tor(key, { diameter:.22, thickness:.05 }, GM.gold, sx * .13, 0, -.2); loop.rotation.z = Math.PI / 2; loop.rotation.y = Math.PI / 2; }
+  const b = addBubbles(root, 2.9);
+  const casters = body.getChildMeshes(); casters.forEach(m => shadows.addShadowCaster(m));
+  return { root, body, legs, arms, head, key, ...b, casters, phase:Math.random() * 6 };
 }
 
 /* ---------------- vision cones (fans clipped by walls) ---------------- */
 const CONE_N = 22;
-function makeCone(parent) {
+function makeCone(parent, low) {
   const m = new BABYLON.Mesh('cone', scene); m.parent = parent;
   const pos = new Float32Array((CONE_N + 2) * 3), nrm = [], idx = [];
   for (let i = 0; i < CONE_N + 2; i++) nrm.push(0, 1, 0);
   for (let i = 0; i < CONE_N; i++) idx.push(0, i + 2, i + 1);
   const vd = new BABYLON.VertexData(); vd.positions = pos; vd.normals = nrm; vd.indices = idx; vd.applyToMesh(m, true);
-  const mt = new BABYLON.StandardMaterial('conem', scene); mt.disableLighting = true; mt.emissiveColor = hex('#ffe27a'); mt.alpha = .26; mt.backFaceCulling = false; mt.zOffset = -2;
+  const mt = new BABYLON.StandardMaterial('conem', scene); mt.disableLighting = true; mt.emissiveColor = hex(low); mt.alpha = .26; mt.backFaceCulling = false; mt.zOffset = -2;
   m.material = mt; m.isPickable = false; m.alwaysSelectAsActiveMesh = true; glow.addExcludedMesh(m);
-  return { m, mt, pos };
+  return { m, mt, pos, low:hex(low) };
 }
-const CONE_Y = .035, CONE_LOW = hex('#ffe27a'), CONE_HI = hex('#ff4a3a');
-function updateCone(cone, ox, oz, face, fov, range, alert) {
-  const p = cone.pos; p[0] = ox; p[1] = CONE_Y; p[2] = oz;
+const CONE_Y = .035, CONE_HI = hex('#ff4a3a');
+function updateCone(cone, ox, oz, face, fov, range, alert, fy = 0) {
+  const p = cone.pos; p[0] = ox; p[1] = fy + CONE_Y; p[2] = oz;
   for (let i = 0; i <= CONE_N; i++) {
     const a = face - fov / 2 + fov * i / CONE_N, sx = Math.sin(a), sz = Math.cos(a);
-    const d = rayLen(ox, oz, sx, sz, range);
-    p[(i + 1) * 3] = ox + sx * d; p[(i + 1) * 3 + 1] = CONE_Y; p[(i + 1) * 3 + 2] = oz + sz * d;
+    const d = rayLen(ox, oz, sx, sz, range, fy);
+    p[(i + 1) * 3] = ox + sx * d; p[(i + 1) * 3 + 1] = fy + CONE_Y; p[(i + 1) * 3 + 2] = oz + sz * d;
   }
   cone.m.updateVerticesData(BABYLON.VertexBuffer.PositionKind, p);
-  C3.LerpToRef(CONE_LOW, CONE_HI, clamp(alert, 0, 1), cone.mt.emissiveColor);
+  C3.LerpToRef(cone.low, CONE_HI, clamp(alert, 0, 1), cone.mt.emissiveColor);
   cone.mt.alpha = .2 + clamp(alert, 0, 1) * .22;
 }
 
 /* ---------------- level building ---------------- */
-const TS = 2, WALL_H = 2.6;
+const TS = 2, WALL_H = 2.6, SHELF_H = 1.9;
 const DIRS = { n:[0, 1], s:[0, -1], e:[1, 0], w:[-1, 0] };
-let L = null, COL = [];
+let L = null, COL = [], W = WORLDS[0];
 const WALLBOX = { x:0, z:0, hw:1e9, hd:1e9, top:99 };
 function boxesAt(x, z) {
   const c = Math.round(x / TS), r = Math.round(-z / TS);
   if (!L || r < 0 || c < 0 || r >= L.rows || c >= L.cols) return [WALLBOX];
   return L.tileBoxes[r * L.cols + c];
 }
+function tileAt(x, z) {
+  const c = Math.round(x / TS), r = Math.round(-z / TS);
+  if (!L || r < 0 || c < 0 || r >= L.rows || c >= L.cols) return '#';
+  return L.map[r][c];
+}
 function addCol(c) {
   COL.push(c);
-  if (c.ground) return c;
+  if (c.ground || c.noLos) return c;
   const hw = c.type === 'cyl' ? c.r : c.hw, hd = c.type === 'cyl' ? c.r : c.hd;
-  if (c.type === 'cyl') { c.hw = c.hd = c.r * .85; }   // line-of-sight uses a slightly smaller square
+  if (c.type === 'cyl') { c.hw = c.hd = c.r * .85; }
   const c0 = Math.round((c.x - hw) / TS + .49), c1 = Math.round((c.x + hw) / TS - .49);
   const r0 = Math.round(-(c.z + hd) / TS + .49), r1 = Math.round(-(c.z - hd) / TS - .49);
   for (let r = Math.max(0, r0); r <= Math.min(L.rows - 1, r1); r++) for (let cc = Math.max(0, c0); cc <= Math.min(L.cols - 1, c1); cc++) L.tileBoxes[r * L.cols + cc].push(c);
   return c;
 }
 function inBox(b, x, z) { return Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd; }
-// can (ax,ay,az) see (bx,by,bz)? walks the line and checks heights of what's in the way
 function los(ax, ay, az, bx, by, bz) {
   const dx = bx - ax, dz = bz - az, n = Math.max(2, Math.ceil(Math.hypot(dx, dz) / .2));
   for (let i = 1; i < n; i++) {
     const t = i / n, x = ax + dx * t, z = az + dz * t, y = ay + (by - ay) * t;
-    for (const b of boxesAt(x, z)) if (y < b.top && inBox(b, x, z)) return false;
+    for (const b of boxesAt(x, z)) if (y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z)) return false;
   }
   return true;
 }
-function rayLen(ox, oz, sx, sz, range) {
+function rayLen(ox, oz, sx, sz, range, fy = 0) {
   for (let d = .3; d < range; d += .15) {
     const x = ox + sx * d, z = oz + sz * d;
-    for (const b of boxesAt(x, z)) if (b.top > 1.9 && inBox(b, x, z)) return d;
+    for (const b of boxesAt(x, z)) if (b.top > fy + 1.95 && (b.bottom ?? -99) < fy + .5 && inBox(b, x, z)) return d;
   }
   return range;
 }
 
-const LM = { wall:mat('#7a2f45'), dado:mat('#4a2a30'), trim:mat('#c99a34', { spec:.3 }), marble:mat('#ebe4d6', { spec:.15 }), marbleDk:mat('#cfc5b2'),
-             stone:mat('#a9a6b4'), stoneDk:mat('#8a8796'), wood:mat('#9a6638'), woodDk:mat('#6e4526'), pot:mat('#c8643a'), leaf:mat('#3f9a4a'), leaf2:mat('#58b85a'),
+const LM = { marble:mat('#ebe4d6', { spec:.15 }), marbleDk:mat('#cfc5b2'), stone:mat('#a9a6b4'), stoneDk:mat('#8a8796'), wood:mat('#9a6638'), woodDk:mat('#6e4526'),
+             pot:mat('#c8643a'), leaf:mat('#3f9a4a'), leaf2:mat('#58b85a'),
              vase:mat('#3b82c4', { spec:.4 }), vase2:mat('#e9892f', { spec:.4 }), yarn:mat('#d7263d'), yarnDk:mat('#8a1220'), bowl:mat('#bfe6ff', { alpha:.5, spec:.8 }), goldfish:mat('#ff8a2a', { emit:'#5a2a00' }),
-             laser:mat('#ff2a3a', { unlit:true }), emitter:mat('#3a3a48', { spec:.4 }), ventOff:mat('#7a3a3a', { emit:'#3a0a0a' }), ventOn:mat('#58e070', { emit:'#2aa040' }), grate:mat('#4a4f5e', { spec:.3 }),
-             fish:mat('#ff9a3c', { emit:'#8a3a00' }), card:mat('#3b82c4', { emit:'#1a3a6a', spec:.4 }), gem:mat('#c8ecff', { emit:'#4a8fd8', spec:1, alpha:.92 }),
-             camBody:mat('#d8d8e0', { spec:.3 }), camLed:mat('#ff3a3a', { unlit:true }) };
+             laser:mat('#ff2a3a', { unlit:true }), emitter:mat('#3a3a48', { spec:.4 }), ventOff:mat('#7a3a3a', { emit:'#3a0a0a' }), ventOn:mat('#58e070', { emit:'#2aa040' }), grate:mat('#4a4f5e', { spec:.3 }), slat:mat('#16181f'),
+             fish:mat('#ff9a3c', { emit:'#8a3a00' }), card:mat('#3b82c4', { emit:'#1a3a6a', spec:.4 }), frostcard:mat('#bfe6ff', { emit:'#3a7ab0', spec:.4 }), gem:mat('#c8ecff', { emit:'#4a8fd8', spec:1, alpha:.92 }),
+             camBody:mat('#d8d8e0', { spec:.3 }), camLed:mat('#ff3a3a', { unlit:true }),
+             // mansion
+             velvet:mat('#9a2a3a'), velvet2:mat('#5a3a8a'), lampShade:mat('#ffe2a8', { emit:'#c08a3a' }), brass:mat('#c99a34', { spec:.4 }), squeak:mat('#e0b47a'),
+             // toys
+             toyRed:mat('#ff5a5a'), toyBlue:mat('#4ab0f0'), toyYel:mat('#ffd24a'), toyGrn:mat('#58c86a'), toyPur:mat('#a77ae6'), bear:mat('#b87a44'), bearLt:mat('#e8c49a'), tire:mat('#2a2a30'),
+             shelf:mat('#d8a060'), shelfDk:mat('#a8703a'), spring:mat('#b8c0cc', { spec:.6 }), track:mat('#7a5a3a'),
+             // lab
+             ice:mat('#bfe4f5', { alpha:.72, spec:.9 }), crate:mat('#6f7d8c', { spec:.3 }), stripe:mat('#ffd24a'), server:mat('#3a4250', { spec:.3 }), ledG:mat('#58e070', { unlit:true }), ledB:mat('#7ff0ff', { unlit:true }),
+             tank:mat('#3b82c4', { spec:.5 }), barrel:mat('#f2c440', { spec:.3 }), steel:mat('#9aa6b6', { spec:.5 }), doorM:mat('#8a96a8', { spec:.5 }), btnOff:mat('#d7263d', { emit:'#4a0a10' }), btnOn:mat('#58e070', { emit:'#2aa040' }),
+             silver:mat('#d8dde6', { spec:.9, emit:'#3a3f4a' }), pearl:mat('#fffaf0', { spec:.9, emit:'#5a5650' }), searchLens:mat('#fff6c8', { emit:'#ffe27a' }) };
 LM.beamPrize = mat('#ffe27a', { unlit:true, alpha:.15 }); LM.beamExit = mat('#58e070', { unlit:true, alpha:.15 });
+Object.assign(LM, { hedge:mat('#2a5e30'), hedgeLt:mat('#3a7a3e'), water:mat('#2f5f9a', { alpha:.85, spec:.6 }), lily:mat('#4aa84c'), lilyFlower:mat('#ffb0d0'),
+  stonePath:mat('#8a857c'), ivy:mat('#3a8a3a'), ivy2:mat('#4c9c40'), bark:mat('#5a3a22'), kennel:mat('#c8483a'), roof:mat('#4a2e22'), blanket:mat('#5a3a8a'), pillow:mat('#f0ecf6'),
+  cloth:mat('#e8e0d0'), koi:mat('#e8402a', { emit:'#5a1008', spec:.6 }), bone:mat('#f2c440', { emit:'#6a4a08', spec:.7 }), carpet:mat('#8a2232'), shard:mat('#e9892f'), flapM:mat('#2a2024') });
+const TOY_COLS = [LM.toyRed, LM.toyBlue, LM.toyYel, LM.toyGrn, LM.toyPur];
 
 function buildExhibit(parent, r) {
   const k = Math.floor(r() * 4);
   if (k === 0) { const v = cyl(parent, { diameterTop:.3, diameterBottom:.26, height:.5 }, r() < .5 ? LM.vase : LM.vase2, 0, .25, 0); sph(parent, .46, v.material, 0, .25, 0, 1, .9, 1); cyl(parent, { diameter:.22, height:.12 }, v.material, 0, .55, 0); }
-  else if (k === 1) { sph(parent, .5, LM.yarn, 0, .25, 0); const t = part(MB.CreateTorus('y', { diameter:.42, thickness:.03, tessellation:24 }, scene), parent, LM.yarnDk, 0, .25, 0); t.rotation.x = 1; const t2 = part(MB.CreateTorus('y', { diameter:.42, thickness:.03, tessellation:24 }, scene), parent, LM.yarnDk, 0, .25, 0); t2.rotation.z = 1.2; }
+  else if (k === 1) { sph(parent, .5, LM.yarn, 0, .25, 0); tor(parent, { diameter:.42, thickness:.03 }, LM.yarnDk, 0, .25, 0).rotation.x = 1; tor(parent, { diameter:.42, thickness:.03 }, LM.yarnDk, 0, .25, 0).rotation.z = 1.2; }
   else if (k === 2) { sph(parent, .6, LM.bowl, 0, .3, 0, 1, .9, 1); const f = sph(parent, .16, LM.goldfish, .05, .28, 0, 1.4, .8, .6); f.rotation.y = .5; }
   else { cyl(parent, { diameter:.36, height:.18 }, LM.marbleDk, 0, .09, 0); sph(parent, .34, LM.marbleDk, 0, .36, 0); sph(parent, .14, LM.marbleDk, -.12, .5, 0, 1, 1, .5); sph(parent, .14, LM.marbleDk, .12, .5, 0, 1, 1, .5); }
 }
-function buildStatue(parent, r) {
-  const n = node(parent);
-  box(n, 1.4, .6, 1.4, LM.marble, 0, .3, 0);
-  box(n, 1.5, .08, 1.5, LM.trim, 0, .62, 0);
-  const s = r() < .5 ? LM.stone : LM.stoneDk;
-  sph(n, 1.2, s, 0, 1.25, 0, .85, 1.1, .9);
-  sph(n, .78, s, 0, 2.15, .1);
-  sph(n, .5, s, -.32, 2.5, .05, 1, 1, .3); sph(n, .5, s, .32, 2.5, .05, 1, 1, .3);
-  sph(n, .14, LM.stoneDk, 0, 2.12, .5);
-  const tl = part(MB.CreateTorus('tl', { diameter:.9, thickness:.08, tessellation:20 }, scene), n, s, 0, .95, -.45); tl.rotation.x = 1.3; tl.scaling.set(1, .6, 1);
-  n.rotation.y = (r() - .5) * .8;
-  return n;
+function plant(n, r) {
+  cyl(n, { diameterTop:.85, diameterBottom:.6, height:.7 }, LM.pot, 0, .35, 0);
+  for (let k = 0; k < 7; k++) { const a = k * 2.4, rr = k ? .28 : 0; sph(n, .55 + r() * .2, k % 2 ? LM.leaf : LM.leaf2, Math.cos(a) * rr, .95 + (k ? r() * .45 : .55), Math.sin(a) * rr); }
+}
+// props: same footprint and height everywhere, a different look in each place
+const PROPS = {
+  museum:{
+    c:(n, r) => { box(n, 1.2, .92, 1.2, LM.marble, 0, .46, 0).receiveShadows = true; box(n, 1.34, .1, 1.34, mat(W.trim), 0, .95, 0); box(n, 1.34, .12, 1.34, LM.marbleDk, 0, .06, 0); const ex = node(n, 0, 1, 0); buildExhibit(ex, r); ex.rotation.y = r() * 6; },
+    p:(n) => { cyl(n, { diameter:1.1, height:.8 }, LM.marble, 0, .4, 0).receiveShadows = true; cyl(n, { diameter:1.24, height:.08 }, mat(W.trim), 0, .82, 0); },
+    T:(n, r) => {
+      box(n, 1.4, .6, 1.4, LM.marble, 0, .3, 0); box(n, 1.5, .08, 1.5, mat(W.trim), 0, .62, 0);
+      const s = r() < .5 ? LM.stone : LM.stoneDk, m = node(n); m.rotation.y = (r() - .5) * .8;
+      sph(m, 1.2, s, 0, 1.25, 0, .85, 1.1, .9); sph(m, .78, s, 0, 2.15, .1);
+      sph(m, .5, s, -.32, 2.5, .05, 1, 1, .3); sph(m, .5, s, .32, 2.5, .05, 1, 1, .3); sph(m, .14, LM.stoneDk, 0, 2.12, .5);
+      const tl = tor(m, { diameter:.9, thickness:.08 }, s, 0, .95, -.45); tl.rotation.x = 1.3; tl.scaling.set(1, .6, 1);
+    },
+    o:(n, r) => plant(n, r),
+    b:(n) => { box(n, 1.7, .14, .62, LM.wood, 0, .4, 0); for (const sx of [-.7, .7]) box(n, .14, .4, .5, LM.woodDk, sx, .2, 0); },
+  },
+  mansion:{
+    c:(n, r) => {
+      box(n, 1.3, .1, 1.3, LM.woodDk, 0, .95, 0); for (const [x, z] of [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55]]) box(n, .1, .9, .1, LM.woodDk, x, .45, z);
+      box(n, 1.1, .5, 1.1, LM.woodDk, 0, .35, 0);
+      if (r() < .6) { cyl(n, { diameter:.22, height:.36 }, LM.brass, 0, 1.18, 0); cyl(n, { diameterTop:.32, diameterBottom:.55, height:.36 }, LM.lampShade, 0, 1.5, 0); }
+      else { const v = cyl(n, { diameterTop:.28, diameterBottom:.24, height:.45 }, LM.vase, 0, 1.22, 0); sph(n, .42, v.material, 0, 1.2, 0, 1, .9, 1); }
+    },
+    p:(n) => { cyl(n, { diameter:1.0, height:.7 }, LM.velvet2, 0, .4, 0); cyl(n, { diameter:1.05, height:.12 }, LM.brass, 0, .06, 0); sph(n, 1.0, LM.velvet2, 0, .74, 0, 1, .25, 1); },
+    T:(n, r) => {
+      const s = node(n); s.rotation.y = r() < .5 ? 0 : Math.PI / 2;
+      box(s, 1.44, 2.9, 1.2, LM.woodDk, 0, 1.45, 0); box(s, 1.54, .12, 1.3, LM.wood, 0, 2.94, 0);
+      const BOOKS = [LM.velvet, LM.tank, LM.toyGrn, LM.stripe, LM.velvet2, LM.bearLt];
+      for (const side of [-1, 1]) for (let row = 0; row < 4; row++) {
+        let x = -.62; while (x < .55) { const w = .08 + r() * .08, h = .4 + r() * .18; box(s, w, h, .1, BOOKS[Math.floor(r() * BOOKS.length)], x + w / 2, .35 + row * .68 + h / 2, side * .58); x += w + .01; }
+        box(s, 1.36, .05, .14, LM.wood, 0, .33 + row * .68, side * .58);
+      }
+    },
+    o:(n, r) => {
+      if (r() < .5) return plant(n, r);
+      box(n, .8, 1.5, .55, LM.woodDk, 0, .75, 0); box(n, .9, .12, .62, LM.wood, 0, 1.55, 0);
+      cyl(n, { diameter:.52, height:.04 }, mat('#f6eedc', { emit:'#3a3a30' }), 0, 1.15, .29).rotation.x = Math.PI / 2;
+      box(n, .03, .2, .02, GM.eye, 0, 1.2, .32); cyl(n, { diameter:.16, height:.03 }, LM.brass, 0, .55, .29).rotation.x = Math.PI / 2;
+    },
+    b:(n) => { box(n, 1.75, .3, .66, LM.velvet, 0, .3, 0); box(n, 1.75, .55, .18, LM.velvet, 0, .6, -.26); for (const sx of [-.84, .84]) box(n, .16, .5, .66, LM.velvet, sx, .45, 0); for (const sx of [-.75, .75]) box(n, .1, .15, .5, LM.brass, sx, .07, 0); },
+  },
+  toys:{
+    c:(n, r) => { const b = box(n, 1.2, 1.0, 1.2, LETTERS[Math.floor(r() * 3)], 0, .5, 0); b.rotation.y = (r() - .5) * .3; },
+    p:(n) => { cyl(n, { diameter:1.1, height:.8 }, LM.toyRed, 0, .4, 0); for (const y of [.06, .8]) tor(n, { diameter:1.12, thickness:.08 }, LM.marble, 0, y, 0); cyl(n, { diameter:1.06, height:.02 }, LM.bearLt, 0, .82, 0); },
+    T:(n, r) => {
+      let y = 0; [1.35, 1.0, .75].forEach((s, i) => { const b = box(n, s, s, s, i === 0 ? LETTERS[Math.floor(r() * 3)] : TOY_COLS[Math.floor(r() * 5)], 0, y + s / 2, 0); b.rotation.y = (r() - .5) * .6; y += s; });
+    },
+    o:(n) => {
+      sph(n, 1.1, LM.bear, 0, .55, 0, 1, 1, .9); sph(n, .55, LM.bearLt, 0, .5, .32, 1, 1, .5);
+      sph(n, .8, LM.bear, 0, 1.25, .05); sph(n, .34, LM.bearLt, 0, 1.18, .36, 1, .8, .7); sph(n, .1, GM.nose, 0, 1.24, .52);
+      for (const sx of [-1, 1]) { sph(n, .3, LM.bear, sx * .3, 1.6, 0, 1, 1, .6); sph(n, .08, GM.eye, sx * .14, 1.36, .35); sph(n, .36, LM.bear, sx * .5, .8, .15); sph(n, .38, LM.bear, sx * .3, .2, .45); }
+      sph(n, .3, LM.toyRed, 0, .95, .35, 1.4, .6, .5);
+    },
+    b:(n) => { box(n, 1.6, .32, .7, LM.toyRed, 0, .3, 0); box(n, .8, .3, .62, LM.toyYel, -.1, .6, 0); for (const [x, z] of [[-.55, -.36], [.55, -.36], [-.55, .36], [.55, .36]]) cyl(n, { diameter:.36, height:.14 }, LM.tire, x, .18, z).rotation.x = Math.PI / 2; },
+  },
+  lab:{
+    c:(n) => { box(n, 1.2, 1.0, 1.2, LM.crate, 0, .5, 0); box(n, 1.24, .12, 1.24, LM.stripe, 0, .75, 0); box(n, 1.24, .08, 1.24, LM.server, 0, .04, 0); },
+    p:(n) => { cyl(n, { diameter:1.0, height:.85 }, LM.barrel, 0, .43, 0); for (const y of [.2, .65]) tor(n, { diameter:1.02, thickness:.06 }, GM.eye, 0, y, 0); },
+    T:(n, r) => {
+      box(n, 1.4, 2.8, 1.2, LM.server, 0, 1.4, 0);
+      for (const side of [-1, 1]) for (let row = 0; row < 7; row++) for (let k = 0; k < 4; k++) if (r() < .7) box(n, .12, .06, .04, r() < .5 ? LM.ledG : LM.ledB, -.45 + k * .3, .4 + row * .34, side * .61);
+    },
+    o:(n) => { cyl(n, { diameter:.9, height:1.3 }, LM.tank, 0, .65, 0); sph(n, .9, LM.tank, 0, 1.3, 0, 1, .4, 1); tor(n, { diameter:.92, thickness:.06 }, LM.marble, 0, .9, 0); cyl(n, { diameter:.14, height:.2 }, LM.steel, 0, 1.55, 0); },
+    b:(n) => { box(n, 1.6, .47, .6, LM.steel, 0, .235, 0); const s = box(n, 1.2, .5, .06, mat('#0e2440', { emit:'#1a4a7a' }), 0, .7, -.18); s.rotation.x = -.25; },
+  },
+};
+function buildPrize(item, type) {
+  if (type === 'keycard' || type === 'frostcard') { box(item, .62, .4, .05, type === 'keycard' ? LM.card : LM.frostcard, 0, 0, 0); box(item, .62, .08, .06, CM.whisker, 0, .1, 0); box(item, .14, .11, .07, GM.gold, -.17, -.06, 0); }
+  else if (type === 'key') { tor(item, { diameter:.3, thickness:.07 }, GM.gold, 0, .2, 0).rotation.x = Math.PI / 2; cyl(item, { diameter:.07, height:.5 }, GM.gold, 0, -.12, 0); box(item, .14, .06, .05, GM.gold, .07, -.3, 0); box(item, .1, .06, .05, GM.gold, .05, -.18, 0); }
+  else if (type === 'gem') { const g = part(MB.CreateIcoSphere('gem', { radius:.42, subdivisions:1, flat:true }, scene), item, LM.gem, 0, 0, 0); g.scaling.set(1, 1.25, 1); }
+  else if (type === 'bell') { cyl(item, { diameterTop:.2, diameterBottom:.56, height:.5 }, LM.silver, 0, 0, 0); sph(item, .22, LM.silver, 0, .25, 0); tor(item, { diameter:.14, thickness:.04 }, LM.silver, 0, .38, 0).rotation.x = Math.PI / 2; sph(item, .14, GM.gold, 0, -.28, 0); }
+  else if (type === 'necklace') { for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; sph(item, .11, LM.pearl, Math.sin(a) * .3, Math.cos(a) * .36, 0, 1, 1, 1, 8); } sph(item, .2, mat('#ff9ec8', { emit:'#7a2a4a', spec:.8 }), 0, -.45, 0); }
+  else if (type === 'collar') { tor(item, { diameter:.6, thickness:.1 }, LM.velvet2, 0, 0, 0).rotation.x = Math.PI / 2; box(item, .14, .14, .1, GM.gold, 0, .3, 0); const g = part(MB.CreateIcoSphere('dia', { radius:.18, subdivisions:1, flat:true }, scene), item, LM.gem, 0, -.42, 0); g.scaling.y = 1.3; }
+  else if (type === 'yoyo') { for (const z of [-.08, .08]) cyl(item, { diameter:.5, height:.1 }, GM.gold, 0, 0, z).rotation.x = Math.PI / 2; cyl(item, { diameter:.016, height:.6, tessellation:4 }, CM.whisker, 0, .3, 0); }
+  else if (type === 'marble') { sph(item, .66, mat('#ffffff', { alpha:.45, spec:1, emit:'#3a3a5a' }), 0, 0, 0, 1, 1, 1, 24); TOY_COLS.forEach((m, i) => { const a = i / 5 * Math.PI * 2; sph(item, .2, m, Math.sin(a) * .13, Math.cos(a) * .13, 0, 1, 1, 1, 8); }); }
+  else if (type === 'crown') {
+    const band = cyl(item, { diameter:.6, height:.26, tessellation:24 }, LM.yarn, 0, 0, 0);
+    for (let i = 0; i < 3; i++) tor(item, { diameter:.6, thickness:.03 }, LM.yarnDk, 0, -.09 + i * .09, 0);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; cyl(item, { diameterTop:0, diameterBottom:.14, height:.2, tessellation:8 }, GM.gold, Math.sin(a) * .28, .22, Math.cos(a) * .28); }
+    sph(item, .2, LM.toyPur, 0, .34, 0);
+  }
+  else if (type === 'globe') { cyl(item, { diameterTop:.42, diameterBottom:.5, height:.2 }, LM.woodDk, 0, -.3, 0); sph(item, .6, mat('#e8f8ff', { alpha:.4, spec:1, emit:'#3a5a7a' }), 0, .06, 0, 1, 1, 1, 24); cyl(item, { diameterTop:0, diameterBottom:.24, height:.32, tessellation:10 }, LM.leaf, 0, .02, 0); for (let i = 0; i < 6; i++) sph(item, .04, CM.shine, Math.sin(i * 2.1) * .15, .2 - i * .03, Math.cos(i * 2.1) * .12, 1, 1, 1, 6); }
+  else if (type === 'koi') { const b = sph(item, .5, LM.koi, 0, 0, 0, 1.2, .62, .42); const tl = cyl(item, { diameterTop:0, diameterBottom:.34, height:.26, tessellation:3 }, LM.koi, .38, 0, 0); tl.rotation.z = Math.PI / 2; tl.scaling.z = .35; sph(item, .16, LM.pearl, -.05, .1, .1, 1.4, .8, .6); sph(item, .07, GM.eye, -.2, .04, .09, 1, 1, .6, 8); }
+  else if (type === 'bone') { const c = cyl(item, { diameter:.14, height:.6 }, LM.bone, 0, 0, 0); c.rotation.z = Math.PI / 2; for (const x of [-.32, .32]) for (const y of [-.07, .07]) sph(item, .17, LM.bone, x, y, 0, 1, 1, 1, 10); }
+  else if (type === 'crystal') {
+    const g = part(MB.CreateIcoSphere('cr', { radius:.3, subdivisions:1, flat:true }, scene), item, LM.gem, 0, 0, 0); g.scaling.set(1, 1.4, 1);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, s = cyl(item, { diameterTop:0, diameterBottom:.14, height:.4, tessellation:6 }, LM.gem, Math.sin(a) * .32, Math.cos(a) * .32, 0); s.rotation.z = -a; }
+  }
 }
 
 function buildLevel(idx) {
   if (L) disposeLevel();
+  if (LEVELS[idx].open) return buildOpen(idx);
   const def = LEVELS[idx], map = def.map, rows = map.length, cols = map[0].length;
+  W = WORLDS[def.world];
+  scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
+  hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
   const root = new BABYLON.TransformNode('level', scene);
-  L = { idx, def, map, rows, cols, root, tileBoxes:Array.from({ length:rows * cols }, () => []), faders:[], casters:[], treats:[], guards:[], cams:[], lasers:[], cones:[], start:null, exit:null, prize:null };
+  L = { idx, def, map, rows, cols, root, tileBoxes:Array.from({ length:rows * cols }, () => []), faders:[], casters:[], treats:[], guards:[], cams:[], lasers:[], cones:[],
+        pads:[], doors:[], buttons:[], trains:[], loot:[], need:1, knocks:[], walk:[], start:null, exit:null };
   COL = [];
   const R = rng(idx * 1013 + 7);
   const at = (c, r) => (r >= 0 && r < rows && c >= 0 && c < cols) ? map[r][c] : '#';
   const isWall = ch => ch === '#';
-  const W = (c, r) => [c * TS, -r * TS];
+  const Wt = (c, r) => [c * TS, -r * TS];
+  const PR_ = PROPS[W.id];
 
   // floor
   const fw = cols * TS, fh = rows * TS;
   const floor = MB.CreateGround('floor', { width:fw, height:fh }, scene);
   floor.parent = root; floor.position.set((cols - 1) * TS / 2, 0, -(rows - 1) * TS / 2);
-  const ft = floorTex; ft.uScale = cols; ft.vScale = rows;
+  const ft = floorTex[W.id]; ft.uScale = cols; ft.vScale = rows;
   floor.material = new BABYLON.StandardMaterial('floorm', scene); floor.material.diffuseTexture = ft; floor.material.specularColor = new C3(.25, .25, .3); floor.material.specularPower = 40;
   floor.receiveShadows = true; floor.isPickable = false; L.floorMat = floor.material;
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
 
   // walls: horizontal runs first, then vertical runs of what's left
+  const wallM = mat(W.wall), dadoM = mat(W.dado), trimM = mat(W.trim, { spec:.3 });
   const used = new Set(), runOf = {};
   const addRun = (c0, r0, c1, r1) => {
-    const [x0, z0] = W(c0, r0), [x1, z1] = W(c1, r1);
+    const [x0, z0] = Wt(c0, r0), [x1, z1] = Wt(c1, r1);
     const w = (c1 - c0 + 1) * TS, d = (r1 - r0 + 1) * TS, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
     const n = node(root, x, 0, z);
-    const main = box(n, w, WALL_H, d, LM.wall, 0, WALL_H / 2, 0); main.receiveShadows = true;
-    const dado = box(n, w + .06, .9, d + .06, LM.dado, 0, .45, 0);
-    const cap = box(n, w + .1, .12, d + .1, LM.trim, 0, WALL_H, 0);
-    const f = { main, meshes:[main, dado, cap], vis:1 };
+    const main = box(n, w, WALL_H, d, wallM, 0, WALL_H / 2, 0); main.receiveShadows = true;
+    const dado = box(n, w + .06, .9, d + .06, dadoM, 0, .45, 0);
+    const cap = box(n, w + .1, .12, d + .1, dadoM, 0, WALL_H, 0);
+    const stripe = box(n, w + .08, .08, d + .08, trimM, 0, WALL_H - .2, 0);
+    const f = { main, meshes:[main, dado, cap, stripe], vis:1 };
     L.faders.push(f);
     addCol({ type:'box', x, z, hw:w / 2, hd:d / 2, top:WALL_H, bottom:0 });
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { used.add(r * cols + c); runOf[r * cols + c] = { f, n }; }
@@ -658,76 +983,111 @@ function buildLevel(idx) {
     let e = r; while (e + 1 < rows && isWall(at(c, e + 1)) && !used.has((e + 1) * cols + c)) e++;
     addRun(c, r, c, e);
   }
-  // paintings on walls that face a room
+  // art on walls that face a room
+  const art = artFor(W);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     if (!isWall(at(c, r))) continue;
     for (const [dx, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nb = at(c + dx, r + dr);
-      if (isWall(nb) || 'LHB'.includes(nb) || R() > .2) continue;
-      if (isWall(at(c + dr, r + dx)) === false && isWall(at(c - dr, r - dx)) === false) continue;   // only on straight wall stretches
-      const run = runOf[r * cols + c], [x, z] = W(c, r), ddx = dx, ddz = -dr;
+      if (isWall(nb) || 'LHBD'.includes(nb) || R() > .2) continue;
+      if (!isWall(at(c + dr, r + dx)) && !isWall(at(c - dr, r - dx))) continue;
+      const run = runOf[r * cols + c], [x, z] = Wt(c, r), ddz = -dr;
       const p = MB.CreatePlane('art', { width:1.15, height:.9 }, scene);
-      p.parent = run.n; p.position.set(x + ddx * (TS / 2 + .03) - run.n.position.x, 1.6, z + ddz * (TS / 2 + .03) - run.n.position.z);
-      p.rotation.y = Math.atan2(ddx, ddz) + Math.PI; p.material = paintingMats[Math.floor(R() * paintingMats.length)]; p.isPickable = false;
+      p.parent = run.n; p.position.set(x + dx * (TS / 2 + .03) - run.n.position.x, 1.6, z + ddz * (TS / 2 + .03) - run.n.position.z);
+      p.rotation.y = Math.atan2(dx, ddz) + Math.PI; p.material = art[Math.floor(R() * art.length)]; p.isPickable = false;
       run.f.meshes.push(p);
     }
   }
 
   const caster = n => n.getChildMeshes().forEach(k => { shadows.addShadowCaster(k); L.casters.push(k); });
+  const addTreat = (x, z) => {
+    const n = node(root, x, .7, z);
+    sph(n, .5, LM.fish, 0, 0, 0, 1, .62, .34);
+    const tl = cyl(n, { diameterTop:0, diameterBottom:.32, height:.24, tessellation:3 }, LM.fish, .3, 0, 0); tl.rotation.z = Math.PI / 2; tl.scaling.z = .4;
+    sph(n, .06, GM.eye, -.14, .04, .07, 1, 1, .6, 8);
+    L.treats.push({ n, x, z, y:.7, got:false, t:0, ph:R() * 6 });
+  };
+  const addShelf = (x, z) => {
+    const n = node(root, x, 0, z);
+    box(n, TS, SHELF_H, TS, LM.shelf, 0, SHELF_H / 2, 0).receiveShadows = true;
+    box(n, TS + .04, .14, TS + .04, LM.shelfDk, 0, SHELF_H - .07, 0);
+    for (const y of [.45, 1.1]) box(n, TS + .02, .06, TS + .02, LM.shelfDk, 0, y, 0);
+    caster(n);
+    addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:SHELF_H, bottom:0 });
+    return n;
+  };
+  const addPrize = (x, z, base) => {
+    const n = node(root, x, base, z);
+    cyl(n, { diameter:1.0, height:.42 }, LM.marble, 0, .21, 0); cyl(n, { diameter:1.12, height:.06 }, mat(W.trim), 0, .44, 0);
+    addCol({ type:'cyl', x, z, r:.5, top:base + .45, bottom:0, noLos:base > 0 });
+    const item = node(n, 0, 1.25, 0);
+    buildPrize(item, def.prize);
+    const beam = cyl(n, { diameter:.8, height:30, tessellation:14 }, LM.beamPrize, 0, 15, 0); glow.addExcludedMesh(beam);
+    L.loot.push({ n, item, beam, x, z, top:base + .45, got:false, t:0, name:def.prizeName });
+  };
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const ch = at(c, r), [x, z] = W(c, r);
+    const ch = at(c, r), [x, z] = Wt(c, r);
     if (ch === 'S') L.start = { x, z };
     else if (ch === 'c') {
-      const n = node(root, x, 0, z);
-      box(n, 1.2, .92, 1.2, LM.marble, 0, .46, 0).receiveShadows = true;
-      box(n, 1.34, .1, 1.34, LM.trim, 0, .95, 0); box(n, 1.34, .12, 1.34, LM.marbleDk, 0, .06, 0);
-      const ex = node(n, 0, 1, 0); buildExhibit(ex, R); ex.rotation.y = R() * 6;
-      caster(n);
+      const n = node(root, x, 0, z); PR_.c(n, R); caster(n);
       addCol({ type:'box', x, z, hw:.62, hd:.62, top:1.0, bottom:0 });
-      addCol({ type:'cyl', x, z, r:.27, top:1.6, bottom:0 });
+      if (W.id === 'museum') addCol({ type:'cyl', x, z, r:.27, top:1.6, bottom:0 });
     } else if (ch === 'p') {
-      const n = node(root, x, 0, z);
-      cyl(n, { diameter:1.1, height:.8 }, LM.marble, 0, .4, 0).receiveShadows = true;
-      cyl(n, { diameter:1.24, height:.08 }, LM.trim, 0, .82, 0);
-      caster(n);
+      const n = node(root, x, 0, z); PR_.p(n, R); caster(n);
       addCol({ type:'cyl', x, z, r:.6, top:.86, bottom:0 });
     } else if (ch === 'T') {
-      const n = buildStatue(root, R); n.position.set(x, 0, z); caster(n);
-      L.faders.push({ main:n.getChildMeshes()[2], meshes:n.getChildMeshes(), vis:1 });
+      const n = node(root, x, 0, z); PR_.T(n, R); caster(n);
+      const ms = n.getChildMeshes();
+      L.faders.push({ main:ms[0], meshes:ms, vis:1 });
       addCol({ type:'box', x, z, hw:.72, hd:.72, top:3.0, bottom:0 });
     } else if (ch === 'o') {
-      const n = node(root, x, 0, z);
-      cyl(n, { diameterTop:.85, diameterBottom:.6, height:.7 }, LM.pot, 0, .35, 0);
-      for (let k = 0; k < 7; k++) { const a = k * 2.4, rr = k ? .28 : 0; sph(n, .55 + R() * .2, k % 2 ? LM.leaf : LM.leaf2, Math.cos(a) * rr, .95 + (k ? R() * .45 : .55), Math.sin(a) * rr); }
-      caster(n);
+      const n = node(root, x, 0, z); PR_.o(n, R); caster(n);
       addCol({ type:'cyl', x, z, r:.45, top:1.55, bottom:0 });
     } else if (ch === 'b') {
       const n = node(root, x, 0, z);
-      const horiz = isWall(at(c, r - 1)) || isWall(at(c, r + 1)) ? false : true;
-      box(n, 1.7, .14, .62, LM.wood, 0, .4, 0); for (const sx of [-.7, .7]) box(n, .14, .4, .5, LM.woodDk, sx, .2, 0);
-      n.rotation.y = horiz ? 0 : Math.PI / 2; caster(n);
-      addCol({ type:'box', x, z, hw:horiz ? .85 : .31, hd:horiz ? .31 : .85, top:.47, bottom:0 });
-    } else if (ch === 'f') {
-      const n = node(root, x, .7, z);
-      sph(n, .5, LM.fish, 0, 0, 0, 1, .62, .34);
-      const tl = cyl(n, { diameterTop:0, diameterBottom:.32, height:.24, tessellation:3 }, LM.fish, .3, 0, 0); tl.rotation.z = Math.PI / 2; tl.scaling.z = .4;
-      sph(n, .06, GM.eye, -.14, .04, .07, 1, 1, .6, 8);
-      L.treats.push({ n, x, z, got:false, t:0, ph:R() * 6 });
-    } else if (ch === 'P') {
+      const horiz = !(isWall(at(c, r - 1)) || isWall(at(c, r + 1)));
+      PR_.b(n, R); n.rotation.y = horiz ? 0 : Math.PI / 2; caster(n);
+      addCol({ type:'box', x, z, hw:horiz ? .85 : .33, hd:horiz ? .33 : .85, top:.47, bottom:0 });
+    } else if (ch === 'f') addTreat(x, z);
+    else if (ch === 'P') addPrize(x, z, 0);
+    else if (ch === 'h') { const n = addShelf(x, z); if (R() < .45) { const k = Math.floor(R() * 5); box(n, .4, .4, .4, TOY_COLS[k], (R() - .5) * 1.2, SHELF_H + .2, (R() - .5) * 1.2).rotation.y = R(); } }
+    else if (ch === 'g') { addShelf(x, z); addTreat(x, z); }
+    else if (ch === 'Q') { addShelf(x, z); addPrize(x, z, SHELF_H); }
+    else if (ch === 'J') {
       const n = node(root, x, 0, z);
-      cyl(n, { diameter:1.0, height:.42 }, LM.marble, 0, .21, 0); cyl(n, { diameter:1.12, height:.06 }, LM.trim, 0, .44, 0);
-      addCol({ type:'cyl', x, z, r:.5, top:.45, bottom:0 });
-      const item = node(n, 0, 1.25, 0);
-      if (def.prize === 'keycard') { box(item, .62, .4, .05, LM.card, 0, 0, 0); box(item, .62, .08, .06, CM.whisker, 0, .1, 0); box(item, .14, .11, .07, GM.gold, -.17, -.06, 0); }
-      else if (def.prize === 'key') { part(MB.CreateTorus('k', { diameter:.3, thickness:.07, tessellation:20 }, scene), item, GM.gold, 0, .2, 0).rotation.x = Math.PI / 2; cyl(item, { diameter:.07, height:.5 }, GM.gold, 0, -.12, 0); box(item, .14, .06, .05, GM.gold, .07, -.3, 0); box(item, .1, .06, .05, GM.gold, .05, -.18, 0); }
-      else { const g = part(MB.CreateIcoSphere('gem', { radius:.42, subdivisions:1, flat:true }, scene), item, LM.gem, 0, 0, 0); g.scaling.set(1, 1.25, 1); }
-      const beam = cyl(n, { diameter:.8, height:30, tessellation:14 }, LM.beamPrize, 0, 15, 0); glow.addExcludedMesh(beam);
-      L.prize = { n, item, beam, x, z, got:false, t:0 };
+      box(n, 1.0, .14, 1.0, LM.toyPur, 0, .07, 0);
+      const top = node(n);
+      for (let k = 0; k < 3; k++) tor(top, { diameter:.6, thickness:.06 }, LM.spring, 0, .17 + k * .05, 0);
+      cyl(top, { diameter:.9, height:.08 }, LM.toyYel, 0, .32, 0);
+      sph(top, .25, LM.toyRed, 0, .36, 0, 1, .4, 1);
+      caster(n);
+      const col = addCol({ type:'box', x, z, hw:.5, hd:.5, top:.36, bottom:0, bouncy:true });
+      L.pads.push({ top, col, sq:0 }); col.pad = L.pads[L.pads.length - 1];
+    } else if (ch === 'q') {
+      const b = box(root, TS - .06, .02, TS - .06, LM.squeak, x, .012, z); b.receiveShadows = true;
+      for (const k of [-.5, 0, .5]) box(root, TS - .1, .025, .04, LM.woodDk, x, .014, z + k);
+    } else if (ch === 'i') {
+      box(root, TS, .02, TS, LM.ice, x, .012, z);
+    } else if (ch === 'u') {
+      const n = node(root, x, 0, z);
+      cyl(n, { diameter:1.0, height:.04 }, LM.steel, 0, .02, 0);
+      const btn = cyl(n, { diameter:.7, height:.08 }, LM.btnOff, 0, .06, 0);
+      L.buttons.push({ x, z, btn });
+    } else if (ch === 'D') {
+      const alongZ = isWall(at(c, r - 1)) && isWall(at(c, r + 1));
+      const n = node(root, x, 0, z);
+      const panel = node(n);
+      const pw = TS, pd = .3;
+      const slab = box(panel, alongZ ? pd : pw, WALL_H - .05, alongZ ? pw : pd, LM.doorM, 0, (WALL_H - .05) / 2, 0); slab.receiveShadows = true;
+      for (let k = 0; k < 5; k++) { const s = box(panel, alongZ ? pd + .02 : .22, .14, alongZ ? .22 : pd + .02, k % 2 ? LM.stripe : GM.eye, alongZ ? 0 : -.8 + k * .4, .3, alongZ ? -.8 + k * .4 : 0); s.rotation[alongZ ? 'x' : 'z'] = .5; }
+      const light = sph(n, .18, LM.btnOff, 0, WALL_H + .15, 0, 1, 1, 1, 10);
+      const col = addCol({ type:'box', x, z, hw:alongZ ? .2 : TS / 2, hd:alongZ ? TS / 2 : .2, top:WALL_H, bottom:0 });
+      L.doors.push({ panel, light, col, alongZ, open:0 });
     } else if (ch === 'X') {
       const n = node(root, x, 0, z);
       box(n, 1.7, .05, 1.7, LM.grate, 0, .025, 0);
-      for (let k = -2; k <= 2; k++) box(n, 1.5, .04, .12, mat('#16181f'), 0, .05, k * .28);
-      const ring = part(MB.CreateTorus('vr', { diameter:1.75, thickness:.1, tessellation:4 }, scene), n, LM.ventOff, 0, .06, 0); ring.rotation.y = Math.PI / 4;
+      for (let k = -2; k <= 2; k++) box(n, 1.5, .04, .12, LM.slat, 0, .05, k * .28);
+      const ring = tor(n, { diameter:1.75, thickness:.1, tessellation:4 }, LM.ventOff, 0, .06, 0); ring.rotation.y = Math.PI / 4;
       const beam = cyl(n, { diameter:1.4, height:30, tessellation:14 }, LM.beamExit, 0, 15, 0); beam.setEnabled(false); glow.addExcludedMesh(beam);
       L.exit = { n, ring, beam, x, z };
     } else if ('LHB'.includes(ch)) {
@@ -740,17 +1100,291 @@ function buildLevel(idx) {
       L.lasers.push({ beam, x, z, h, alongZ, blink:ch === 'B', ph:(c + r) * .37, on:true });
     }
   }
-  // guards
-  for (const route of def.guards) {
-    const wp = route.map(([c, r]) => W(c, r));
-    const g = makeGuard(root);
-    L.casters.push(...g.casters);
-    const cone = makeCone(root); L.cones.push(cone);
-    L.guards.push({ m:g, wp, cone, x:wp[0][0], z:wp[0][1], face:0, i:0, wait:0, base:0, alert:0, look:null, seen:false, heard:false });
+  // fish on shelves float above the shelf
+  for (const t of L.treats) { const s = support(t.x, t.z, 9); t.y = (s ? s.top : 0) + .7; t.n.position.y = t.y; }
+  // toy trains
+  for (const td of def.trains || []) {
+    const [ax, az] = Wt(...td.from), [bx, bz] = Wt(...td.to), len = Math.hypot(bx - ax, bz - az);
+    const along = Math.atan2(bx - ax, bz - az);
+    const rail = node(root, (ax + bx) / 2, 0, (az + bz) / 2); rail.rotation.y = along;
+    for (const sx of [-.35, .35]) box(rail, .08, .04, len + 1.6, LM.track, sx, .02, 0);
+    for (let k = -len / 2 - .6; k <= len / 2 + .6; k += .5) box(rail, .95, .03, .16, LM.woodDk, 0, .015, k);
+    const n = node(root, ax, 0, az); n.rotation.y = along;
+    const col = TOY_COLS[(L.trains.length * 2) % 5];
+    box(n, .95, .5, 1.6, col, 0, .45, -.1);
+    cyl(n, { diameter:.62, height:.9 }, LM.toyGrn, 0, .55, .5).rotation.x = Math.PI / 2;
+    cyl(n, { diameterTop:.3, diameterBottom:.2, height:.3 }, GM.eye, 0, .95, .75);
+    box(n, .9, .4, .55, LM.toyYel, 0, .9, -.55);
+    for (const z of [-.6, .1, .7]) for (const sx of [-.5, .5]) cyl(n, { diameter:.36, height:.08 }, LM.tire, sx, .2, z).rotation.z = Math.PI / 2;
+    caster(n);
+    const c = addCol({ type:'box', x:ax, z:az, hw:.5, hd:.5, top:.8, bottom:0, noLos:true, mover:{ dx:0, dz:0 } });
+    L.trains.push({ n, c, ax, az, bx, bz, len, along, speed:td.speed || 2.4, s:0, dir:1, wait:0 });
   }
-  // security cameras
+  // guards
+  for (const gd of def.guards) {
+    const sleeper = !Array.isArray(gd);
+    const route = sleeper ? [gd.at] : gd;
+    const wp = route.map(([c, r]) => Wt(c, r));
+    const robot = W.guard === 'robot';
+    const g = makeGuard(root, W.guard);
+    L.casters.push(...g.casters);
+    const cone = makeCone(root, robot ? '#7ff0ff' : '#ffe27a'); L.cones.push(cone);
+    const face0 = sleeper ? Math.atan2(...DIRS[gd.face || 's']) : 0;
+    L.guards.push({ m:g, wp, cone, robot, sleep:sleeper, face0, x:wp[0][0], z:wp[0][1], face:0, i:0, wait:0, base:0, alert:0, look:null });
+  }
+  // security cameras and searchlights
   for (const cd of def.cams) {
-    const [c, r] = cd.at, [x, z] = W(c, r), [dx, dz] = DIRS[cd.dir];
+    const [c, r] = cd.at, [x, z] = Wt(c, r);
+    if (cd.spin) {
+      const n = node(root, x, 0, z);
+      cyl(n, { diameter:.5, height:.2 }, LM.steel, 0, .1, 0); cyl(n, { diameter:.16, height:3 }, LM.steel, 0, 1.5, 0);
+      const head = node(n, 0, 3.05, 0);
+      const lamp = node(head); lamp.rotation.x = .55;
+      cyl(lamp, { diameterTop:.36, diameterBottom:.5, height:.6 }, LM.server, 0, 0, .1).rotation.x = Math.PI / 2;
+      cyl(lamp, { diameter:.46, height:.04 }, LM.searchLens, 0, 0, .41).rotation.x = Math.PI / 2;
+      const led = sph(head, .1, LM.camLed, 0, .3, 0, 1, 1, 1, 8);
+      caster(n);
+      addCol({ type:'cyl', x, z, r:.28, top:3.2, bottom:0 });
+      const cone = makeCone(root, '#fff3c0'); L.cones.push(cone);
+      const base = R() * 6;
+      L.cams.push({ head, led, cone, x, z, y:3.0, base, face:base, spin:cd.spin, fov:.6, range:8, alert:0, t:0 });
+    } else {
+      const [dx, dz] = DIRS[cd.dir];
+      const ox = x + dx * (TS / 2 + .05), oz = z + dz * (TS / 2 + .05), base = Math.atan2(dx, dz);
+      const n = node(root, ox, 2.35, oz);
+      box(n, .14, .14, .5, LM.emitter, 0, .05, 0).rotation.y = base;
+      const head = node(n); head.rotation.y = base;
+      box(head, .3, .26, .5, LM.camBody, 0, 0, .25); cyl(head, { diameter:.18, height:.1 }, GM.nose, 0, 0, .53).rotation.x = Math.PI / 2;
+      const led = sph(head, .07, LM.camLed, .1, .09, .5, 1, 1, 1, 8);
+      head.rotation.x = .45;
+      const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
+      L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
+    }
+  }
+  return L;
+}
+/* ---------------- open levels: a house with storeys, plus a garden ---------------- */
+const STOREY = 3;
+function buildOpen(idx) {
+  const def = LEVELS[idx], floors = def.floors, rows = floors[0].length, cols = floors[0][0].length;
+  W = WORLDS[def.world];
+  scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
+  hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
+  const root = new BABYLON.TransformNode('level', scene), up = node(root);
+  L = { idx, def, map:floors[0], floors, rows, cols, root, up, tileBoxes:Array.from({ length:rows * cols }, () => []), faders:[], casters:[], treats:[], guards:[], cams:[], lasers:[], cones:[],
+        pads:[], doors:[], buttons:[], trains:[], loot:[], need:def.need, knocks:[], walk:[], start:null, exit:null };
+  COL = [];
+  const R = rng(idx * 1013 + 7);
+  const at = (s, c, r) => (r >= 0 && r < rows && c >= 0 && c < cols) ? floors[s][r][c] : (s ? ' ' : 'Y');
+  const Wt = (c, r) => [c * TS, -r * TS];
+  const [hc0, hr0, hc1, hr1] = def.house;
+  const indoor = (c, r) => c >= hc0 && c <= hc1 && r >= hr0 && r <= hr1;
+  const WALLY = '#WFI';
+  const caster = n => n.getChildMeshes().forEach(k => { shadows.addShadowCaster(k); L.casters.push(k); });
+  const wallM = mat(W.wall), dadoM = mat(W.dado), trimM = mat(W.trim, { spec:.3 });
+
+  // grass everywhere, then wooden floors, paths and water on top
+  const fw = cols * TS, fh = rows * TS;
+  const floor = MB.CreateGround('floor', { width:fw, height:fh }, scene);
+  floor.parent = root; floor.position.set((cols - 1) * TS / 2, 0, -(rows - 1) * TS / 2);
+  const gt = floorTex.grass; gt.uScale = cols; gt.vScale = rows;
+  floor.material = new BABYLON.StandardMaterial('floorm', scene); floor.material.diffuseTexture = gt; floor.material.specularColor = new C3(.05, .05, .05);
+  floor.receiveShadows = true; floor.isPickable = false; L.floorMat = floor.material;
+  addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
+  const src = (name, h, m) => { const b = MB.CreateBox(name, { width:TS, height:h, depth:TS }, scene); b.material = m; b.receiveShadows = true; b.isPickable = false; b.parent = root; b.position.y = -50; return b; };
+  const plankM = mat('#ffffff', { tex:floorTex.planks });
+  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
+  const inst = (s, parent, x, y, z) => { const i = s.createInstance('i'); i.parent = parent; i.position.set(x, y, z); i.isPickable = false; return i; };
+
+  // walls (and hedges): merge runs of the same tile into long boxes
+  const runOf = [{}, {}];
+  const addRun = (s, c0, r0, c1, r1, hedge) => {
+    const y0 = s * STOREY, hgt = hedge ? 2.2 : s ? 2.6 : STOREY, parent = s ? up : root;
+    const [x0, z0] = Wt(c0, r0), [x1, z1] = Wt(c1, r1);
+    const w = (c1 - c0 + 1) * TS, d = (r1 - r0 + 1) * TS, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+    const n = node(parent, x, y0, z), meshes = [];
+    if (hedge) {
+      meshes.push(box(n, w - .1, hgt, d - .1, LM.hedge, 0, hgt / 2, 0));
+      const k = Math.max(1, Math.round(Math.max(w, d) / 1.4));
+      for (let i = 0; i < k; i++) { const t = (i + .5) / k - .5; meshes.push(sph(n, 1.3, R() < .5 ? LM.hedge : LM.hedgeLt, w > d ? t * w : 0, hgt - .1, w > d ? 0 : t * d, 1, .55, 1, 10)); }
+    } else {
+      meshes.push(box(n, w, hgt, d, wallM, 0, hgt / 2, 0), box(n, w + .06, .9, d + .06, dadoM, 0, .45, 0), box(n, w + .1, .12, d + .1, dadoM, 0, hgt, 0), box(n, w + .08, .08, d + .08, trimM, 0, hgt - .2, 0));
+    }
+    meshes[0].receiveShadows = true;
+    L.faders.push({ main:meshes[0], meshes, vis:1 });
+    addCol({ type:'box', x, z, hw:w / 2, hd:d / 2, top:y0 + hgt, bottom:y0 });
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) runOf[s][r * cols + c] = { meshes, n };
+  };
+  for (const [s, ch] of [[0, '#'], [1, '#'], [0, 'Y']]) {
+    const used = new Set(), is = (c, r) => at(s, c, r) === ch;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (!is(c, r) || used.has(r * cols + c)) continue;
+      let e = c; while (e + 1 < cols && is(e + 1, r) && !used.has(r * cols + e + 1)) e++;
+      if (e > c) { addRun(s, c, r, e, r, ch === 'Y'); for (let k = c; k <= e; k++) used.add(r * cols + k); }
+    }
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+      if (!is(c, r) || used.has(r * cols + c)) continue;
+      let e = r; while (e + 1 < rows && is(c, e + 1) && !used.has((e + 1) * cols + c)) e++;
+      addRun(s, c, r, c, e, ch === 'Y'); for (let k = r; k <= e; k++) used.add(k * cols + c);
+    }
+  }
+  // special wall tiles: open windows, cat flaps and ivy
+  const wallTile = (s, c, r, kind) => {
+    const [x, z] = Wt(c, r), y0 = s * STOREY, hgt = s ? 2.6 : STOREY, n = node(s ? up : root, x, y0, z), meshes = [];
+    const seg = (b, t, climb) => { const m = box(n, TS, t - b, TS, wallM, 0, (b + t) / 2, 0); m.receiveShadows = true; meshes.push(m); addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:y0 + t, bottom:y0 + b, climb }); };
+    if (kind === 'W') {
+      seg(0, 1.0); seg(2.1, hgt);
+      meshes.push(box(n, TS + .1, .1, TS + .1, trimM, 0, 1.05, 0), box(n, TS + .06, .08, TS + .06, trimM, 0, 2.08, 0));
+      // open shutters either side, so you can tell it's a window you can jump through
+      const along = WALLY.includes(at(s, c - 1, r)) ? 'x' : 'z';
+      for (const sd of [-1, 1]) meshes.push(box(n, along === 'x' ? .5 : TS + .3, 1.0, along === 'x' ? TS + .3 : .5, LM.roof, along === 'x' ? sd * .7 : 0, 1.6, along === 'x' ? 0 : sd * .7));
+    } else if (kind === 'F') {
+      seg(.6, hgt);
+      meshes.push(box(n, TS + .06, .06, TS + .06, trimM, 0, .63, 0));
+    } else {
+      seg(0, hgt, true);
+      meshes.push(box(n, TS + .06, .9, TS + .06, dadoM, 0, .45, 0));
+      for (let k = 0; k < 110; k++) { const side = k % 4, ox = side < 2 ? (side ? 1 : -1) * (TS / 2 + .04) : (R() - .5) * 1.9, oz = side >= 2 ? (side === 2 ? 1 : -1) * (TS / 2 + .04) : (R() - .5) * 1.9;
+        meshes.push(sph(n, .3 + R() * .14, k % 3 ? LM.ivy : LM.ivy2, ox, .15 + R() * (hgt - .2), oz, side < 2 ? .35 : 1, 1, side < 2 ? 1 : .35, 8)); }
+    }
+    L.faders.push({ main:meshes[0], meshes, vis:1 });
+  };
+  // art on indoor walls
+  const art = artFor(W);
+  for (const s of [0, 1]) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const ch = at(s, c, r);
+    if (ch === 'W' || ch === 'F' || ch === 'I') { wallTile(s, c, r, ch); continue; }
+    if (ch !== '#' || !indoor(c, r)) continue;
+    for (const [dx, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nb = at(s, c + dx, r + dr);
+      if (WALLY.includes(nb) || nb === ' ' || !indoor(c + dx, r + dr) || R() > .22) continue;
+      if (!WALLY.includes(at(s, c + dr, r + dx)) && !WALLY.includes(at(s, c - dr, r - dx))) continue;
+      const run = runOf[s][r * cols + c]; if (!run) continue;
+      const [x, z] = Wt(c, r), ddz = -dr;
+      const p = MB.CreatePlane('art', { width:1.15, height:.9 }, scene);
+      p.parent = run.n; p.position.set(x + dx * (TS / 2 + .03) - run.n.position.x, 1.7, z + ddz * (TS / 2 + .03) - run.n.position.z);
+      p.rotation.y = Math.atan2(dx, ddz) + Math.PI; p.material = art[Math.floor(R() * art.length)]; p.isPickable = false;
+      run.meshes.push(p);
+    }
+  }
+  // stairs: six steps of half a metre, rising one storey over three tiles
+  const stairTiles = new Set();
+  for (const st of def.stairs || []) {
+    const [dx, dz] = DIRS[st.dir], [x0, z0] = Wt(...st.at), sx = x0 - dx * TS / 2, sz = z0 - dz * TS / 2;
+    const n = node(root);
+    for (let k = 0; k < 6; k++) {
+      const cx = sx + dx * (k + .5), cz = sz + dz * (k + .5), top = (k + 1) * .5, w = dx ? 1 : TS - .1, d = dz ? 1 : TS - .1;
+      box(n, w, top, d, LM.woodDk, cx, top / 2, cz).receiveShadows = true;
+      box(n, dx ? 1.02 : 1.2, .03, dz ? 1.02 : 1.2, LM.carpet, cx, top + .01, cz);
+      addCol({ type:'box', x:cx, z:cz, hw:w / 2, hd:d / 2, top, bottom:0 });
+    }
+    caster(n);
+    for (let k = 0; k < 3; k++) stairTiles.add((st.at[1] - dz * k) * cols + st.at[0] + dx * k);
+  }
+  const addLoot = (s, x, z) => {
+    const y0 = s * STOREY, parent = s ? up : root, n = node(parent, x, y0, z), info = def.loot[L.loot.length];
+    cyl(n, { diameter:.9, height:.42 }, LM.velvet, 0, .21, 0); cyl(n, { diameter:1.0, height:.06 }, mat(W.trim), 0, .44, 0);
+    addCol({ type:'cyl', x, z, r:.45, top:y0 + .45, bottom:y0 });
+    const item = node(n, 0, 1.25, 0); buildPrize(item, info.type);
+    const beam = cyl(root, { diameter:.8, height:30, tessellation:14 }, LM.beamPrize, x, y0 + 15, z); glow.addExcludedMesh(beam);
+    L.loot.push({ n, item, beam, x, z, top:y0 + .45, got:false, t:0, name:info.name });
+  };
+  for (const s of [0, 1]) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const ch = at(s, c, r), [x, z] = Wt(c, r), y0 = s * STOREY, parent = s ? up : root;
+    if (ch === ' ' || ch === 'Y') continue;
+    // floors
+    if (s === 0 && indoor(c, r) && !WALLY.includes(ch)) inst(S_FLOOR, root, x, .02, z);
+    if (s === 1 && !WALLY.includes(ch)) { inst(S_SLAB, up, x, STOREY - .1, z); addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:STOREY, bottom:STOREY - .2 }); }
+    if (ch === '=') inst(S_PATH, root, x, .015, z);
+    if (ch === 'w' || ch === 'l') inst(S_WATER, root, x, .025, z);
+    const propNode = () => node(parent, x, y0, z);
+    if (ch === 'S') L.start = { x, z };
+    else if (ch === 'X') {
+      const n = node(root, x, 0, z);
+      box(n, 1.7, .05, 1.7, LM.slat, 0, .025, 0);
+      const ring = tor(n, { diameter:1.75, thickness:.1, tessellation:4 }, LM.ventOff, 0, .06, 0); ring.rotation.y = Math.PI / 4;
+      const beam = cyl(n, { diameter:1.4, height:30, tessellation:14 }, LM.beamExit, 0, 15, 0); beam.setEnabled(false); glow.addExcludedMesh(beam);
+      L.exit = { n, ring, beam, x, z };
+    }
+    else if (ch === 'P') addLoot(s, x, z);
+    else if ('cpTob'.includes(ch)) {
+      const n = propNode();
+      if (ch === 'b') { const horiz = !(WALLY.includes(at(s, c, r - 1)) || WALLY.includes(at(s, c, r + 1))); PROPS.mansion.b(n, R); n.rotation.y = horiz ? 0 : Math.PI / 2; caster(n); addCol({ type:'box', x, z, hw:horiz ? .85 : .33, hd:horiz ? .33 : .85, top:y0 + .47, bottom:y0 }); continue; }
+      PROPS.mansion[ch](n, R); caster(n);
+      if (ch === 'c') addCol({ type:'box', x, z, hw:.62, hd:.62, top:y0 + 1.0, bottom:y0 });
+      else if (ch === 'p') addCol({ type:'cyl', x, z, r:.6, top:y0 + .86, bottom:y0 });
+      else if (ch === 'o') addCol({ type:'cyl', x, z, r:.45, top:y0 + 1.55, bottom:y0 });
+      else { addCol({ type:'box', x, z, hw:.72, hd:.72, top:y0 + 3.0, bottom:y0 }); const ms = n.getChildMeshes(); L.faders.push({ main:ms[0], meshes:ms, vis:1 }); }
+    }
+    else if (ch === 't') {   // table with a long cloth: sneak underneath to hide
+      const n = propNode();
+      box(n, 1.4, .08, 1.4, LM.woodDk, 0, .96, 0);
+      for (const [lx, lz] of [[-.6, -.6], [.6, -.6], [-.6, .6], [.6, .6]]) box(n, .09, .92, .09, LM.woodDk, lx, .46, lz);
+      box(n, 1.46, .34, 1.46, LM.cloth, 0, .8, 0);
+      if (R() < .6) { cyl(n, { diameter:.18, height:.3 }, LM.brass, 0, 1.15, 0); sph(n, .16, mat('#ffe6a0', { emit:'#c09030' }), 0, 1.36, 0); }
+      caster(n);
+      addCol({ type:'box', x, z, hw:.7, hd:.7, top:y0 + 1.0, bottom:y0 + .6, under:true });
+    }
+    else if (ch === 'U') {   // bed: hop on top, or sneak underneath to hide
+      const n = propNode();
+      box(n, TS, .14, TS, LM.woodDk, 0, .62, 0);
+      box(n, TS - .02, .26, TS - .02, LM.blanket, 0, .84, 0);
+      for (const [lx, lz] of [[-.9, -.9], [.9, -.9], [-.9, .9], [.9, .9]]) box(n, .12, .56, .12, LM.woodDk, lx, .28, lz);
+      sph(n, .7, LM.pillow, 0, 1.0, .55, 1.3, .35, .7);
+      caster(n);
+      addCol({ type:'box', x, z, hw:TS / 2 - .02, hd:TS / 2 - .02, top:y0 + 1.0, bottom:y0 + .56, under:true });
+    }
+    else if (ch === 'k') {   // side table with a vase Callie can paw off
+      const n = propNode();
+      box(n, 1.2, .1, 1.2, LM.woodDk, 0, .95, 0); box(n, 1.0, .55, 1.0, LM.woodDk, 0, .45, 0);
+      const item = node(n, 0, 1.0, 0);
+      const v = cyl(item, { diameterTop:.26, diameterBottom:.22, height:.42 }, LM.vase2, 0, .3, 0); sph(item, .4, LM.vase2, 0, .22, 0, 1, .9, 1);
+      cyl(item, { diameter:.2, height:.1 }, LM.vase2, 0, .52, 0);
+      caster(n);
+      addCol({ type:'box', x, z, hw:.6, hd:.6, top:y0 + 1.0, bottom:y0 });
+      L.knocks.push({ x, z, y0, item, done:false, t:0 });
+    }
+    else if (ch === 'q') { box(parent, TS - .06, .02, TS - .06, LM.squeak, x, y0 + .05, z); for (const k of [-.5, 0, .5]) box(parent, TS - .1, .025, .04, LM.woodDk, x, y0 + .055, z + k); }
+    else if (ch === 'l') { const n = node(root, x, 0, z); cyl(n, { diameter:1.3, height:.06 }, LM.lily, 0, .1, 0); sph(n, .22, LM.lilyFlower, .25, .18, .15, 1, .6, 1, 8); addCol({ type:'cyl', x, z, r:.65, top:.15, bottom:0 }); }
+    else if (ch === 'O') {
+      const n = node(root, x, 0, z);
+      cyl(n, { diameter:1.9, height:.6 }, LM.stone, 0, .3, 0); cyl(n, { diameter:1.6, height:.04 }, LM.water, 0, .58, 0);
+      cyl(n, { diameter:.4, height:1.4 }, LM.stone, 0, .9, 0); cyl(n, { diameterTop:.9, diameterBottom:.3, height:.3 }, LM.stone, 0, 1.6, 0); caster(n);
+      addCol({ type:'cyl', x, z, r:.95, top:.62, bottom:0 }); addCol({ type:'cyl', x, z, r:.25, top:1.75, bottom:0 });
+    }
+    else if (ch === 'K') {
+      const n = node(root, x, 0, z);
+      box(n, 1.5, 1.1, 1.3, LM.kennel, 0, .55, 0); box(n, .6, .7, .05, LM.flapM, 0, .4, .66);
+      for (const sd of [-1, 1]) { const rf = box(n, .95, .08, 1.45, LM.roof, sd * .4, 1.35, 0); rf.rotation.z = -sd * .65; }
+      caster(n);
+      addCol({ type:'box', x, z, hw:.75, hd:.65, top:1.4, bottom:0 });
+    }
+    else if (ch === 'A') {
+      const n = node(root, x, 0, z);
+      cyl(n, { diameterTop:.35, diameterBottom:.55, height:3.2 }, LM.bark, 0, 1.6, 0);
+      for (let k = 0; k < 5; k++) sph(n, 1.8 + R() * .8, k % 2 ? LM.hedge : LM.hedgeLt, (R() - .5) * 1.4, 3.6 + R() * 1.2, (R() - .5) * 1.4, 1, .85, 1, 10);
+      caster(n);
+      addCol({ type:'cyl', x, z, r:.3, top:3.2, bottom:0 });
+    }
+  }
+  // where guards can walk when they go to check out a noise (not through furniture, water or stairs)
+  for (const s of [0, 1]) {
+    const w = new Uint8Array(rows * cols);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) w[r * cols + c] = '.,=qSX'.includes(at(s, c, r)) && !(s === 0 && stairTiles.has(r * cols + c)) ? 1 : 0;
+    L.walk[s] = w;
+  }
+  // guards
+  for (const gd0 of def.guards) {
+    const gd = Array.isArray(gd0) ? { route:gd0 } : gd0, sleeper = !!gd.sleep;
+    const route = sleeper ? [gd.at] : gd.route, wp = route.map(([c, r]) => Wt(c, r));
+    const style = gd.style || W.guard, g = makeGuard(root, style);
+    L.casters.push(...g.casters);
+    const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
+    const face0 = sleeper ? Math.atan2(...DIRS[gd.face || 's']) : 0;
+    L.guards.push({ m:g, wp, cone, robot:false, sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
+  }
+  for (const cd of def.cams) {
+    const [c, r] = cd.at, [x, z] = Wt(c, r), [dx, dz] = DIRS[cd.dir];
     const ox = x + dx * (TS / 2 + .05), oz = z + dz * (TS / 2 + .05), base = Math.atan2(dx, dz);
     const n = node(root, ox, 2.35, oz);
     box(n, .14, .14, .5, LM.emitter, 0, .05, 0).rotation.y = base;
@@ -758,8 +1392,8 @@ function buildLevel(idx) {
     box(head, .3, .26, .5, LM.camBody, 0, 0, .25); cyl(head, { diameter:.18, height:.1 }, GM.nose, 0, 0, .53).rotation.x = Math.PI / 2;
     const led = sph(head, .07, LM.camLed, .1, .09, .5, 1, 1, 1, 8);
     head.rotation.x = .45;
-    const cone = makeCone(root); L.cones.push(cone);
-    L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, alert:0, t:0, seen:false });
+    const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
+    L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
   return L;
 }
@@ -783,10 +1417,11 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') keys.cl = true;
   if (e.code === 'KeyE') keys.cr = true;
   if (e.code === 'KeyM') toggleMute();
+  if (e.code === 'KeyF') input.paw = true;
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
   if (e.code === 'KeyR' && (state === 'play' || state === 'paused')) restartLevel();
   if (e.code === 'Enter' || e.code === 'Space') {
-    if (state === 'title' && $('title').classList.contains('on')) showLevels();
+    if (state === 'title' && $('title').classList.contains('on')) showWorlds();
     else if (state === 'brief') beginPlay();
   }
 });
@@ -833,6 +1468,8 @@ canvas.addEventListener('wheel', e => { camDistWant = clamp(camDistWant + e.delt
 const jb = $('jumpBtn');
 jb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input.jumpPressed = true; input.jumpHeld = true; jb.classList.add('on'); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => jb.addEventListener(t, () => { input.jumpHeld = false; jb.classList.remove('on'); }));
+const pb = $('pawBtn');
+pb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input.paw = true; pb.classList.add('on'); setTimeout(() => pb.classList.remove('on'), 150); });
 const sb = $('sneakBtn');
 sb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input.sneakToggle = !input.sneakToggle; sb.classList.toggle('on', input.sneakToggle); });
 ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive:false }));
@@ -843,14 +1480,15 @@ function readGamepad() {
   const j = gp.buttons[0] && gp.buttons[0].pressed;
   if (j && !input.gpJump) input.jumpPressed = true;
   input.gpJump = j;
+  const pw = gp.buttons[2] && gp.buttons[2].pressed; if (pw && !input.gpPaw) input.paw = true; input.gpPaw = pw;
   const sn = (gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[6] && gp.buttons[6].value > .4);
   return { mx:dz(gp.axes[0]), my:-dz(gp.axes[1]), cx:dz(gp.axes[2] || 0), cy:dz(gp.axes[3] || 0), sneak:sn, start:gp.buttons[9] && gp.buttons[9].pressed };
 }
 const sneaking = gp => !!(keys.sneak || input.sneakToggle || (gp && gp.sneak));
 
 /* ---------------- player ---------------- */
-const PR = .36, STEP_UP = .5, RUN_V = 6.2, SNEAK_V = 2.9, JUMP_V = 9.6;
-const P = { x:0, y:0, z:0, vx:0, vy:0, vz:0, face:0, grounded:true, coyote:0, jumpBuf:0, onC:null, sneak:false, h:.9 };
+const PR = .36, STEP_UP = .5, RUN_V = 6.2, SNEAK_V = 2.9, JUMP_V = 9.6, BOUNCE_V = 12.5;
+const P = { x:0, y:0, z:0, vx:0, vy:0, vz:0, face:0, grounded:true, coyote:0, jumpBuf:0, onC:null, sneak:false, h:.9, speed:0, bouncing:false, hidden:false, climbing:false };
 let yaw = 0, pitch = .78, camDistWant = 9, camDist = 9;
 const camTgt = new V3(0, 1, 0);
 
@@ -889,14 +1527,16 @@ function moveInput(gp) {
 }
 
 /* ---------------- game state ---------------- */
-let state = 'loading', levelIdx = 0, worldT = 0, gameT = 0, fishGot = 0, timesCaught = 0, hasPrize = false, alarm = false;
-let checkpoint = { x:0, z:0 }, caughtT = 0, doneT = 0, caughtBy = null;
+let state = 'loading', levelIdx = 0, worldIdx = 0, worldT = 0, gameT = 0, fishGot = 0, lootGot = 0, timesCaught = 0, hasPrize = false, alarm = false;
+let checkpoint = { x:0, z:0 }, caughtT = 0, doneT = 0, caughtBy = null, doorT = 0, lastSqueak = -1, hinted = {};
 const save = (() => { try { return JSON.parse(localStorage.getItem('ch_save')) || {}; } catch (e) { return {}; } })();
 save.stars = save.stars || []; save.best = save.best || [];
 const persist = () => localStorage.setItem('ch_save', JSON.stringify(save));
-const unlocked = i => i === 0 || (save.stars[i - 1] || 0) > 0;
+const unlocked = i => { const w = worldLevels(LEVELS[i].world); return w[0] === i || (save.stars[i - 1] || 0) > 0; };
+const worldStars = w => worldLevels(w).reduce((a, i) => a + (save.stars[i] || 0), 0);
 
 function catSeenBy(ex, ey, ez, face, fov, range) {
+  if (P.hidden) return 0;
   const dx = P.x - ex, dz = P.z - ez, d = Math.hypot(dx, dz);
   if (d > range || d < .01) return 0;
   if (Math.abs(angDiff(face, Math.atan2(dx, dz))) > fov / 2) return 0;
@@ -904,11 +1544,87 @@ function catSeenBy(ex, ey, ez, face, fov, range) {
   if (!los(ex, ey, ez, P.x, cy, P.z)) return 0;
   return 1 - d / range * .55;
 }
-const G_FOV = .95, G_RANGE = 8.5, G_EYE = 1.95, CAM_FOV = .8, CAM_RANGE = 9;
-function guardSpeed() { return alarm ? 3.2 : 2.3; }
+const G_FOV = .95, G_RANGE = 8.5, G_EYE = 1.95;
+function guardSpeed(g) { return (g.robot ? 2.6 : 2.3) * (alarm ? 1.38 : 1); }
+function wake(g) { if (g.asleep) { g.asleep = false; sfx.wake(); } g.awakeT = 6; }
+function noiseAt(x, z, y, radius, investigate) {
+  for (const g of L.guards) {
+    if (g.robot || Math.abs(g.y - y) > 2 || Math.hypot(x - g.x, z - g.z) > radius) continue;
+    wake(g);
+    if (investigate) { g.alert = Math.max(g.alert, .15); goInvestigate(g, x, z); }
+    else { g.alert = Math.max(g.alert, .5); g.look = { x, z }; }
+  }
+}
+function makeNoise(radius) { noiseAt(P.x, P.z, P.y, radius, false); }
+// grid path-finding on one storey, for guards who go to look at a noise
+function tilePath(s, fx, fz, tx, tz) {
+  const cols = L.cols, rows = L.rows, walk = L.walk[s];
+  if (!walk) return null;
+  const idx = (x, z) => clamp(Math.round(-z / TS), 0, rows - 1) * cols + clamp(Math.round(x / TS), 0, cols - 1);
+  const a = idx(fx, fz); let b = idx(tx, tz);
+  if (!walk[b]) {   // the noise came from furniture: go to a free tile next to it
+    const br = Math.floor(b / cols), bc = b % cols; let best = -1;
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const r = br + dr, c = bc + dc; if (r >= 0 && c >= 0 && r < rows && c < cols && walk[r * cols + c]) { best = r * cols + c; break; } }
+    if (best < 0) return null; b = best;
+  }
+  const prev = new Int32Array(rows * cols).fill(-2); prev[a] = -1; const q = [a];
+  while (q.length) {
+    const cur = q.shift(); if (cur === b) break;
+    const r = Math.floor(cur / cols), c = cur % cols;
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nr = r + dr, nc = c + dc; if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue; const n = nr * cols + nc; if (prev[n] !== -2 || !walk[n]) continue; prev[n] = cur; q.push(n); }
+  }
+  if (prev[b] === -2) return null;
+  const path = []; for (let k = b; k !== -1 && k !== a; k = prev[k]) path.unshift([(k % cols) * TS, -Math.floor(k / cols) * TS]);
+  return path;
+}
+function goInvestigate(g, x, z) {
+  const path = L.walk.length ? tilePath(g.y > 2.4 ? 1 : 0, g.x, g.z, x, z) : null;
+  if (!path) { g.look = { x, z }; return; }
+  if (!g.home) g.home = { x:g.x, z:g.z };
+  g.inv = { path, i:0, look:0, back:false, tx:x, tz:z };
+}
 function stepGuard(g, dt) {
+  const near = Math.hypot(P.x - g.x, P.z - g.z), sameFloor = Math.abs(P.y - g.y) < 1.6;
+  const touch = near < .95 && sameFloor && !P.hidden;
+  g.seen = false;
+  if (g.asleep) {
+    g.alert = 0;
+    if (touch) { wake(g); return true; }
+    if (!P.sneak && P.speed > 3 && near < 3.4 && sameFloor) { wake(g); g.alert = .5; g.look = { x:P.x, z:P.z }; }
+    else return false;
+  }
+  if (g.robot) {
+    if (g.wind > 0) {
+      g.wind -= dt; g.alert = Math.max(0, g.alert - dt * .6);
+      if (g.wind <= 0) g.windT = 5 + Math.random() * 2.5;
+      return touch;
+    }
+    g.windT -= dt;
+    if (g.windT <= 0 && g.alert < .22) { g.wind = 2.4; sfx.wind(); return touch; }
+  }
   const sus = g.alert > .22;
-  if (!sus) {
+  if (sus && g.look) {
+    const want = Math.atan2(g.look.x - g.x, g.look.z - g.z);
+    g.face += clamp(angDiff(g.face, want), -3 * dt, 3 * dt);
+  } else if (g.inv) {
+    // walking over to see what made that noise, then back again
+    const iv = g.inv;
+    if (iv.look > 0) {
+      iv.look -= dt; g.face += dt * 1.4;
+      if (iv.look <= 0) {
+        if (iv.back) { g.inv = null; g.home = null; }
+        else {
+          const path = tilePath(g.y > 2.4 ? 1 : 0, g.x, g.z, g.home.x, g.home.z);
+          if (path) g.inv = { path:path.concat([[g.home.x, g.home.z]]), i:0, look:0, back:true }; else { g.inv = null; g.home = null; }
+        }
+      }
+    } else if (iv.i >= iv.path.length) { iv.look = iv.back ? .01 : 3; if (!iv.back) g.face = Math.atan2(iv.tx - g.x, iv.tz - g.z); }
+    else {
+      const [tx, tz] = iv.path[iv.i], dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz);
+      if (d < .08) iv.i++;
+      else { const want = Math.atan2(dx, dz), ad = angDiff(g.face, want); g.face += ad * Math.min(1, dt * 8); if (Math.abs(ad) < .8) { const st = Math.min(d, guardSpeed(g) * 1.15 * dt); g.x += dx / d * st; g.z += dz / d * st; g.walking = true; } }
+    }
+  } else {
     if (g.wp.length === 1) { g.face = g.base + Math.sin(worldT * .7 + g.x) * .9; }
     else if (g.wait > 0) {
       g.wait -= dt;
@@ -920,38 +1636,36 @@ function stepGuard(g, dt) {
       else {
         const want = Math.atan2(dx, dz), ad = angDiff(g.face, want);
         g.face += ad * Math.min(1, dt * 6);
-        if (Math.abs(ad) < .5) { const s = Math.min(d, guardSpeed() * dt); g.x += dx / d * s; g.z += dz / d * s; g.walking = true; }
+        if (Math.abs(ad) < .5) { const st = Math.min(d, guardSpeed(g) * dt); g.x += dx / d * st; g.z += dz / d * st; g.walking = true; }
       }
     }
-  } else if (g.look) {
-    const want = Math.atan2(g.look.x - g.x, g.look.z - g.z);
-    g.face += clamp(angDiff(g.face, want), -3 * dt, 3 * dt);
   }
-  // eyes
-  const s = catSeenBy(g.x, G_EYE, g.z, g.face, G_FOV, G_RANGE);
-  const near = Math.hypot(P.x - g.x, P.z - g.z);
-  g.heard = false;
+  // follow the floor, up and down the stairs
+  { const f = support(g.x, g.z, g.y + .6); if (f) g.y = f.top; }
+  const s = catSeenBy(g.x, g.y + G_EYE, g.z, g.face, G_FOV, g.robot ? 9 : G_RANGE);
   if (s > 0) {
     g.alert += dt * 1.55 * s * (P.sneak ? .45 : 1) * (alarm ? 1.3 : 1);
-    g.look = { x:P.x, z:P.z };
-  } else if (!P.sneak && P.speed > 3 && near < 4.2 && los(g.x, 1, g.z, P.x, .5, P.z)) {
-    // heard running paws! turn to look
-    g.heard = true; g.alert = Math.min(.6, g.alert + dt * 1.2); g.look = { x:P.x, z:P.z };
+    g.look = { x:P.x, z:P.z }; g.seen = true;
+  } else if (!g.robot && !P.sneak && P.speed > 3 && near < 4.2 && sameFloor && los(g.x, g.y + 1, g.z, P.x, P.y + .5, P.z)) {
+    g.alert = Math.min(.6, g.alert + dt * 1.2); g.look = { x:P.x, z:P.z };
   } else g.alert = Math.max(0, g.alert - dt * .38);
   if (g.alert > .22 && !g.wasSus) sfx.huh();
   g.wasSus = g.alert > .22;
-  g.seen = s > 0;
-  if (g.alert >= 1 || (near < .95 && Math.abs(P.y) < 1.2)) return true;
-  return false;
+  // sleepy guards nod off again once things are quiet
+  if (g.sleep && !alarm && !g.inv) {
+    if (g.alert < .05) g.awakeT -= dt; else g.awakeT = 6;
+    if (g.awakeT <= 0 && Math.hypot(g.x - g.wp[0][0], g.z - g.wp[0][1]) < .3) { g.asleep = true; g.face = g.base = g.face0; g.alert = 0; }
+  }
+  return g.alert >= 1 || touch;
 }
 function stepCam(cm, dt) {
   cm.t += dt;
   if (cm.alert > .22 && cm.look) cm.face += clamp(angDiff(cm.face, Math.atan2(cm.look.x - cm.x, cm.look.z - cm.z)), -1.5 * dt, 1.5 * dt);
+  else if (cm.spin) cm.face += cm.spin * dt * (alarm ? 1.4 : 1);
   else { const want = cm.base + Math.sin(cm.t * cm.speed) * cm.sweep; cm.face += clamp(angDiff(cm.face, want), -1.2 * dt, 1.2 * dt); }
-  const s = catSeenBy(cm.x, cm.y - .2, cm.z, cm.face, CAM_FOV, CAM_RANGE);
+  const s = catSeenBy(cm.x, cm.y - .2, cm.z, cm.face, cm.fov, cm.range);
   if (s > 0) { cm.alert += dt * 1.25 * s * (P.sneak ? .5 : 1); cm.look = { x:P.x, z:P.z }; }
   else cm.alert = Math.max(0, cm.alert - dt * .35);
-  cm.seen = s > 0;
   if (cm.alert > .22 && !cm.wasSus) sfx.huh();
   cm.wasSus = cm.alert > .22;
   return cm.alert >= 1;
@@ -962,9 +1676,23 @@ function hitLaser(l) {
   if (!(l.h > P.y + .02 && l.h < P.y + P.h)) return false;
   return l.alongZ ? (Math.abs(P.x - l.x) < .24 + PR * .4 && Math.abs(P.z - l.z) < TS / 2) : (Math.abs(P.z - l.z) < .24 + PR * .4 && Math.abs(P.x - l.x) < TS / 2);
 }
+function stepTrains(dt) {
+  for (const t of L.trains) {
+    const c = t.c, ox = c.x, oz = c.z;
+    if (t.wait > 0) t.wait -= dt;
+    else {
+      t.s += t.dir * t.speed * dt / t.len;
+      if (t.s >= 1 || t.s <= 0) { t.s = clamp(t.s, 0, 1); t.dir *= -1; t.wait = .8; }
+    }
+    c.x = lerp(t.ax, t.bx, t.s); c.z = lerp(t.az, t.bz, t.s);
+    c.mover.dx = c.x - ox; c.mover.dz = c.z - oz;
+  }
+}
+function hint(key, msg) { if (!hinted[key]) { hinted[key] = true; toast(msg, 3); } }
 
 function step(dt, gp) {
   worldT += dt;
+  if (L.trains.length) stepTrains(dt);
   if (state === 'caught') {
     caughtT -= dt;
     if (caughtT <= 0) respawn();
@@ -972,54 +1700,105 @@ function step(dt, gp) {
   }
   if (state !== 'play') return;
   gameT += dt;
+  if (P.grounded && P.onC && P.onC.mover) { P.x += P.onC.mover.dx; P.z += P.onC.mover.dz; }
   P.sneak = sneaking(gp);
   P.h = P.sneak ? .55 : .9;
+  const tile = tileAtY(P.x, P.z, P.y), onIce = tile === 'i' && P.grounded && P.y < .1;
   const m = moveInput(gp);
-  const maxv = P.sneak ? SNEAK_V : RUN_V, acc = P.grounded ? 50 : 24;
+  const maxv = (P.sneak ? SNEAK_V : RUN_V) * (onIce ? 1.2 : 1), acc = onIce ? 5 : P.grounded ? 50 : 24;
   let dvx = m.x * maxv - P.vx, dvz = m.z * maxv - P.vz; const dl = Math.hypot(dvx, dvz), mx = acc * dt;
   if (dl > mx) { dvx *= mx / dl; dvz *= mx / dl; }
   P.vx += dvx; P.vz += dvz;
   if (m.mag > .1) P.face = Math.atan2(m.x, m.z);
   P.speed = Math.hypot(P.vx, P.vz);
+  if (onIce && P.speed > 2) hint('ice', 'Wheee! Ice is slippery.');
 
   if (input.jumpPressed) { P.jumpBuf = .15; input.jumpPressed = false; }
   P.jumpBuf -= dt; P.coyote = P.grounded ? .12 : P.coyote - dt;
-  if (P.jumpBuf > 0 && P.coyote > 0) { P.vy = JUMP_V; P.grounded = false; P.onC = null; P.coyote = 0; P.jumpBuf = 0; sfx.jump(); }
-  if (!P.grounded) P.vy = Math.max(P.vy - ((P.vy > 0 && (input.jumpHeld || input.gpJump)) ? 24 : 40) * dt, -30);
+  if (P.jumpBuf > 0 && P.coyote > 0) { P.vy = JUMP_V; P.grounded = false; P.onC = null; P.coyote = 0; P.jumpBuf = 0; P.bouncing = false; sfx.jump(); }
+  // walk into ivy to climb it
+  P.climbing = false;
+  if (m.mag > .3 && !P.sneak) for (const c of COL) if (c.climb && P.y < c.top - .02 && P.y >= c.bottom - .1 && inside(c, P.x, P.z, PR + .15)) {
+    const cx = clamp(P.x, c.x - c.hw, c.x + c.hw), cz = clamp(P.z, c.z - c.hd, c.z + c.hd), dx = cx - P.x, dz = cz - P.z, d = Math.hypot(dx, dz) || 1;
+    if ((m.x * dx + m.z * dz) / d > .4) { P.climbing = true; break; }
+  }
+  if (P.climbing) { P.vy = 3.6; P.grounded = false; P.onC = null; P.bouncing = false; P.vx *= .5; P.vz *= .5; hint('climb', 'Climbing the ivy!'); if (Math.random() < dt * 8) sfx.climb(); }
+  else if (!P.grounded) {
+    P.vy = Math.max(P.vy - ((P.bouncing || (P.vy > 0 && (input.jumpHeld || input.gpJump))) ? 24 : 40) * dt, -30);
+    if (P.vy <= 0) P.bouncing = false;
+  }
 
   P.x += P.vx * dt; P.z += P.vz * dt;
   pushOut();
   const prevY = P.y;
   if (!P.grounded) P.y += P.vy * dt;
+  // bump your head on ceilings
+  if (P.vy > 0) for (const c of COL) if (!c.ground && c.bottom >= prevY + P.h - .05 && P.y + P.h > c.bottom && inside(c, P.x, P.z, 0)) { P.y = c.bottom - P.h; P.vy = 0; }
   const s = support(P.x, P.z, prevY + STEP_UP);
   if (P.grounded) {
     if (!s || prevY - s.top > .4) { P.grounded = false; P.onC = null; P.vy = 0; }
     else { P.y = s.top; P.onC = s; }
   } else if (s && P.vy <= 0 && P.y <= s.top) {
-    P.y = s.top; if (P.vy < -6) { callie.squash = 1; sfx.land(); }
-    P.vy = 0; P.grounded = true; P.onC = s;
+    P.y = s.top;
+    if (s.bouncy) { P.vy = BOUNCE_V; P.bouncing = true; s.pad.sq = 1; sfx.boing(); callie.squash = .6; hint('pad', 'Boing! Steer to land on a shelf.'); }
+    else { if (P.vy < -6) { callie.squash = 1; sfx.land(); } P.vy = 0; P.grounded = true; P.onC = s; }
   }
+  // walking onto a spring pad bounces you too
+  if (P.grounded && P.onC && P.onC.bouncy) { P.vy = BOUNCE_V; P.grounded = false; P.bouncing = true; P.onC.pad.sq = 1; sfx.boing(); }
+  // tucked under a bed or a tablecloth?
+  const wasHidden = P.hidden;
+  P.hidden = P.sneak && P.grounded && COL.some(c => c.under && inside(c, P.x, P.z, -.15) && P.y + P.h <= c.bottom + .02 && P.y > c.bottom - 1);
+  if (P.hidden && !wasHidden) hint('hide', 'Hidden! Nobody can see you under here.');
+  if (L.floors && P.y < .12 && tileAt(P.x, P.z) === 'w') return splash();
+  // paw things off tables
+  if (L.knocks.length) {
+    const nk = L.knocks.find(k => !k.done && Math.hypot(k.x - P.x, k.z - P.z) < 2.3 && Math.abs(P.y - k.y0) < 1.5);
+    if (nk) hint('paw', isTouch ? 'Tap Paw to knock the vase off!' : 'Press F to knock the vase off!');
+    if (input.paw) { input.paw = false; callie.swipe = 1; sfx.paw(); if (nk) { nk.done = true; nk.t = 0; const d = Math.hypot(nk.x - P.x, nk.z - P.z) || 1; nk.dx = (nk.x - P.x) / d; nk.dz = (nk.z - P.z) / d; } }
+  } else if (input.paw) { input.paw = false; callie.swipe = 1; sfx.paw(); }
+
+  // creaky floorboards
+  const ti = Math.round(-P.z / TS) * L.cols + Math.round(P.x / TS);
+  if (tile === 'q' && P.grounded && P.y < .1 && !P.sneak && P.speed > 1) {
+    if (lastSqueak !== ti) { lastSqueak = ti; sfx.creak(); makeNoise(8); hint('creak', 'Creak! Sneak over the pale boards.'); }
+  } else if (tile !== 'q') lastSqueak = -1;
+
+  // door buttons
+  for (const b of L.buttons) if (Math.hypot(P.x - b.x, P.z - b.z) < .7 && P.y < .3) {
+    if (doorT < 7.5) { if (doorT <= 0) { sfx.door(); toast('Doors open! Hurry!'); } doorT = 8; }
+  }
+  if (doorT > 0) {
+    const prev = Math.ceil(doorT); doorT -= dt;
+    if (doorT <= 0) { doorT = 0; sfx.doorShut(); }
+    else if (Math.ceil(doorT) !== prev && doorT < 4) sfx.tick();
+  }
+  for (const d of L.doors) d.col.top = doorT > 0 ? 0 : WALL_H;
 
   // treats + prize + exit
-  for (const t of L.treats) if (!t.got && Math.hypot(t.x - P.x, t.z - P.z) < .95 && P.y < 1.6) {
+  for (const t of L.treats) if (!t.got && Math.hypot(t.x - P.x, t.z - P.z) < .95 && Math.abs(P.y - (t.y - .7)) < 1.0) {
     t.got = true; t.t = 0; fishGot++; sfx.fish();
     if (fishGot === L.treats.length) toast('All the fish treats! ★');
   }
-  const pz = L.prize;
-  if (!hasPrize && Math.hypot(pz.x - P.x, pz.z - P.z) < 1.05) {
-    hasPrize = true; pz.t = 0; sfx.prize(); checkpoint = { x:pz.x, z:pz.z };
-    pz.beam.setEnabled(false); L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn;
-    $('hudPrize').classList.remove('dim'); $('hudPrize').classList.add('got');
-    if (L.def.prize === 'gem') { alarm = true; sfx.alarm(); toast('The alarm! Guards are hurrying. Get to the vent!', 3.5); }
-    else toast(`Got the ${L.def.prizeName.toLowerCase()}! Now get to the green vent.`, 3);
+  for (const pz of L.loot) if (!pz.got && Math.hypot(pz.x - P.x, pz.z - P.z) < 1.05 && Math.abs(P.y - pz.top) < 1.3) {
+    pz.got = true; pz.t = 0; lootGot++; sfx.prize(); checkpoint = { x:pz.x, z:pz.z, y:P.y };
+    pz.beam.setEnabled(false);
+    const ready = lootGot >= L.need, first = ready && !hasPrize;
+    hasPrize = ready;
+    if (first) { L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; $('hudPrize').classList.remove('dim'); $('hudPrize').classList.add('got'); }
+    if (L.loot.length > 1) {
+      $('hudPrizeTxt').textContent = `Treasures ${lootGot}/${L.loot.length}`;
+      toast(`${pz.name}! (${lootGot} of ${L.loot.length})` + (first ? ' You can escape now, or keep looting!' : lootGot === L.loot.length ? ' That\'s all of them!' : ''), 3.2);
+    } else if (L.def.alarm) {
+      alarm = true; sfx.alarm(); toast('The alarm! Everyone\'s awake and hurrying. Get to the vent!', 3.5);
+      for (const g of L.guards) if (g.asleep) { g.asleep = false; g.awakeT = 99; }
+    } else toast(`Got the ${L.def.prizeName.toLowerCase()}! Now get to the green vent.`, 3);
   }
   const ex = L.exit;
   if (Math.hypot(ex.x - P.x, ex.z - P.z) < 1.0 && P.y < .5) {
     if (hasPrize) return finishLevel();
-    if (!ex.nagged) { ex.nagged = true; sfx.locked(); toast(`Grab the ${L.def.prizeName.toLowerCase()} first!`); }
+    if (!ex.nagged) { ex.nagged = true; sfx.locked(); toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
   } else ex.nagged = false;
 
-  // who's watching?
   for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
   for (const c of L.cams) if (stepCam(c, dt)) return getCaught(c);
   for (const l of L.lasers) if (hitLaser(l)) { sfx.zap(); return getCaught(l); }
@@ -1028,23 +1807,39 @@ function getCaught(who) {
   state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
   P.vx = P.vz = 0; callie.poof = 1; callie.squash = 1;
   sfx.caught(); $('flash').classList.add('on');
-  toast(who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : 'The camera spotted you!', 1.5);
+  toast(who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
 }
 function respawn() {
   $('flash').classList.remove('on');
-  placeCat(checkpoint.x, checkpoint.z, hasPrize);
+  placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
   resetWatchers();
   state = 'play';
 }
-function placeCat(x, z, nudge) {
-  Object.assign(P, { x, y:0, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0 });
-  if (nudge) { const s = support(x, z, 5); if (s) P.y = s.top; }
+function tileAtY(x, z, y) {
+  if (!L.floors) return tileAt(x, z);
+  const c = Math.round(x / TS), r = Math.round(-z / TS);
+  if (r < 0 || c < 0 || r >= L.rows || c >= L.cols) return '#';
+  return L.floors[y > 2.4 ? 1 : 0][r][c];
+}
+function splash() {
+  sfx.splash(); toast('Splash! Callie hates baths.');
+  placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
+}
+function placeCat(x, z, y = 0) {
+  Object.assign(P, { x, y, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0, bouncing:false, hidden:false, climbing:false });
+  { const s = support(x, z, y + .6); if (s) { P.y = s.top; P.onC = s; } }
   callie.root.position.set(P.x, P.y, P.z);
 }
 function resetWatchers() {
-  for (const g of L.guards) { g.x = g.wp[0][0]; g.z = g.wp[0][1]; g.i = g.wp.length > 1 ? 1 : 0; g.wait = 0; g.alert = 0; g.look = null; g.wasSus = false;
-    g.face = g.base = g.wp.length > 1 ? Math.atan2(g.wp[1][0] - g.x, g.wp[1][1] - g.z) : Math.atan2(L.cols * TS / 2 - g.x, -L.rows * TS / 2 - g.z); }
+  for (const g of L.guards) {
+    g.x = g.wp[0][0]; g.z = g.wp[0][1]; g.i = g.wp.length > 1 ? 1 : 0; g.wait = 0; g.alert = 0; g.look = null; g.wasSus = false;
+    g.face = g.base = g.sleep ? g.face0 : g.wp.length > 1 ? Math.atan2(g.wp[1][0] - g.x, g.wp[1][1] - g.z) : Math.atan2(L.cols * TS / 2 - g.x, -L.rows * TS / 2 - g.z);
+    g.asleep = g.sleep && !alarm; g.awakeT = alarm ? 99 : 6;
+    g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null;
+    { const f = support(g.x, g.z, (g.s0 || 0) * STOREY + .6); g.y = f ? f.top : 0; }
+  }
   for (const c of L.cams) { c.alert = 0; c.face = c.base; c.t = 0; c.look = null; c.wasSus = false; }
+  doorT = 0; lastSqueak = -1;
   caughtBy = null;
 }
 
@@ -1081,11 +1876,10 @@ function updateCamera(dt, gp) {
   const dir = new V3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   camera.position.copyFrom(camTgt.add(dir.scale(camDist)));
   camera.setTarget(camTgt);
-  // walls and statues between the camera and Callie fade out
   camRay.origin.copyFrom(camTgt); camRay.direction.copyFrom(dir); camRay.length = camDist;
   for (const f of L.faders) {
     f.main.isPickable = true; const h = camRay.intersectsMesh(f.main, false); f.main.isPickable = false;
-    const want = h.hit ? .2 : 1;
+    const want = h.hit ? .12 : 1;
     if (Math.abs(f.vis - want) > .01) { f.vis = lerp(f.vis, want, Math.min(1, dt * 9)); f.meshes.forEach(m => m.visibility = f.vis); }
   }
 }
@@ -1102,7 +1896,7 @@ engine.runRenderLoop(() => {
   input.gpStart = gp && gp.start;
   if (state !== 'paused') { acc += dt; while (acc >= STEP) { step(STEP, gp); acc -= STEP; } }
   const t = worldT;
-  musicTick(state === 'play' || state === 'caught', alarm);
+  musicTick(state === 'play' || state === 'caught', alarm, W.music);
   // Callie
   const live = state === 'play' || state === 'caught' || state === 'brief' || state === 'done' || state === 'paused';
   callie.root.setEnabled(live);
@@ -1114,52 +1908,82 @@ engine.runRenderLoop(() => {
   } else if (live) {
     callie.root.position.set(P.x, P.y + (state === 'caught' ? Math.max(0, Math.sin((1.5 - caughtT) * 6)) * .35 : 0), P.z);
     callie.root.rotation.y += angDiff(callie.root.rotation.y, P.face) * Math.min(1, dt * 14);
-    poseCallie(dt, t, state === 'play' ? Math.min(1, Math.hypot(P.vx, P.vz) / RUN_V) : 0, !P.grounded, P.vy, P.sneak);
+    poseCallie(dt, t, state === 'play' ? Math.min(1, Math.hypot(P.vx, P.vz) / RUN_V) : 0, !P.grounded && !P.climbing, P.vy, P.sneak);
+    if (P.climbing) { callie.body.rotation.x = -1.0; callie.legs.forEach((l, i) => l.rotation.x = -1.2 + Math.sin(t * 14 + i * 1.6) * .5); }
   }
+  // upstairs is cut away while Callie is downstairs
+  if (L.up) L.up.setEnabled(state === 'title' || state === 'menu' || P.y > 2.4);
   // guards
   for (const g of L.guards) {
     const r = g.m;
-    r.root.position.set(g.x, 0, g.z);
+    r.root.position.set(g.x, g.y || 0, g.z);
     r.root.rotation.y = g.face;
     const walk = g.walking && state === 'play' ? 1 : 0; g.walking = false;
-    g.m.phase += dt * 7 * walk;
+    r.phase += dt * 7 * walk;
     r.legs[0].rotation.x = Math.sin(r.phase) * .5 * walk; r.legs[1].rotation.x = -Math.sin(r.phase) * .5 * walk;
     r.arms[0].rotation.x = -Math.sin(r.phase) * .4 * walk;
-    r.body.position.y = Math.abs(Math.sin(r.phase)) * .05 * walk;
-    r.head.rotation.y = g.alert > .22 ? 0 : Math.sin(t * .9 + g.x) * .15;
+    const winding = g.robot && g.wind > 0;
+    r.body.position.y = g.asleep ? -.06 : Math.abs(Math.sin(r.phase)) * .05 * walk + (winding ? Math.abs(Math.sin(t * 12)) * .04 : 0);
+    r.head.rotation.x = g.asleep ? .45 + Math.sin(t * 1.6) * .05 : winding ? .25 : 0;
+    r.head.rotation.y = g.asleep || g.alert > .22 ? 0 : Math.sin(t * .9 + g.x) * .15;
+    if (r.key) r.key.rotation.z += dt * (winding ? 14 : 2);
     const caughtMe = state === 'caught' && caughtBy === g;
-    r.bx.setEnabled(caughtMe); r.bq.setEnabled(!caughtMe && g.alert > .12);
+    r.bx.setEnabled(caughtMe); r.bq.setEnabled(!caughtMe && !g.asleep && (g.alert > .12 || (g.inv && !g.inv.back)));
+    r.bz.setEnabled(!!g.asleep && !caughtMe); r.bw.setEnabled(winding && !caughtMe);
     if (r.bq.isEnabled()) r.bq.scaling.setAll(.7 + g.alert * .5);
-    updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, G_RANGE, caughtMe ? 1 : g.alert);
+    if (r.bz.isEnabled()) { r.bz.position.y = 2.8 + Math.sin(t * 2) * .12; r.bz.scaling.setAll(.85 + Math.sin(t * 2) * .1); }
+    const blind = (g.asleep || winding) && !caughtMe, vis = !L.up || (g.y || 0) < 2.4 || L.up.isEnabled();
+    r.root.setEnabled(vis);
+    g.cone.m.setEnabled(!blind && vis);
+    if (!blind && vis) updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, g.robot ? 9 : G_RANGE, caughtMe ? 1 : g.alert, g.y || 0);
   }
   for (const c of L.cams) {
     c.head.rotation.y = c.face;
     c.led.setEnabled(Math.sin(t * (c.alert > .22 ? 18 : 4)) > 0 || state === 'caught' && caughtBy === c);
-    updateCone(c.cone, c.x, c.z, c.face, CAM_FOV, CAM_RANGE, state === 'caught' && caughtBy === c ? 1 : c.alert);
+    updateCone(c.cone, c.x, c.z, c.face, c.fov, c.range, state === 'caught' && caughtBy === c ? 1 : c.alert);
   }
   for (const l of L.lasers) { const on = laserOn(l); if (on !== l.on) { l.on = on; l.beam.setEnabled(on); } if (on) l.beam.scaling.x = l.beam.scaling.z = 1 + Math.sin(t * 30 + l.ph) * .25; }
+  for (const p of L.pads) { p.sq = Math.max(0, p.sq - dt * 3); p.top.scaling.y = 1 - Math.sin(p.sq * Math.PI) * .5; }
+  for (const tr of L.trains) { tr.n.position.set(tr.c.x, Math.abs(Math.sin(t * 9)) * .02, tr.c.z); tr.n.rotation.y = tr.along + (tr.dir < 0 ? Math.PI : 0); }
+  for (const d of L.doors) {
+    d.open = lerp(d.open, doorT > 0 ? 1 : 0, Math.min(1, dt * 6));
+    if (d.alongZ) d.panel.position.z = d.open * TS * .95; else d.panel.position.x = d.open * TS * .95;
+    d.light.material = doorT > 0 ? LM.btnOn : LM.btnOff;
+  }
+  for (const b of L.buttons) { b.btn.material = doorT > 0 ? LM.btnOn : LM.btnOff; b.btn.position.y = doorT > 0 ? .03 : .06; }
   // treats + prize
   for (const f of L.treats) {
-    if (!f.got) { f.n.rotation.y = t * 2 + f.ph; f.n.position.y = .7 + Math.sin(t * 3 + f.ph) * .1; if (!f.n.isEnabled()) { f.n.setEnabled(true); f.n.scaling.setAll(1); } continue; }
+    if (!f.got) { f.n.rotation.y = t * 2 + f.ph; f.n.position.y = f.y + Math.sin(t * 3 + f.ph) * .1; if (!f.n.isEnabled()) { f.n.setEnabled(true); f.n.scaling.setAll(1); } continue; }
     if (f.t > .35) { if (f.n.isEnabled()) f.n.setEnabled(false); continue; }
     f.t += dt; f.n.position.y += dt * 4; f.n.scaling.setAll(Math.max(.01, 1 - f.t * 3));
   }
-  const pz = L.prize;
-  if (!hasPrize) { pz.item.setEnabled(true); pz.item.scaling.setAll(1); pz.item.rotation.y = t * 1.5; pz.item.position.y = 1.25 + Math.sin(t * 2.2) * .12; }
-  else if (pz.t < 1) { pz.t += dt; pz.item.position.y += dt * 3; pz.item.rotation.y += dt * 12; pz.item.scaling.setAll(Math.max(.01, 1 - pz.t)); if (pz.t >= 1) pz.item.setEnabled(false); }
-  pz.beam.scaling.x = pz.beam.scaling.z = 1 + Math.sin(t * 3) * .1;
+  for (const pz of L.loot) {
+    if (!pz.got) { pz.item.setEnabled(true); pz.item.scaling.setAll(1); pz.item.rotation.y = t * 1.5; pz.item.position.y = 1.25 + Math.sin(t * 2.2 + pz.x) * .12; }
+    else if (pz.t < 1) { pz.t += dt; pz.item.position.y += dt * 3; pz.item.rotation.y += dt * 12; pz.item.scaling.setAll(Math.max(.01, 1 - pz.t)); if (pz.t >= 1) pz.item.setEnabled(false); }
+    pz.beam.scaling.x = pz.beam.scaling.z = 1 + Math.sin(t * 3 + pz.x) * .1;
+  }
+  // vases tumbling off tables
+  for (const k of L.knocks) if (k.done && !k.crashed) {
+    k.t += dt; const f = Math.min(1, k.t / .45);
+    k.item.position.set(k.dx * f * 1.1, 1.0 - f * f * .98, k.dz * f * 1.1); k.item.rotation.x = f * 1.7;
+    if (f >= 1) { k.crashed = true; sfx.crash(); k.item.scaling.set(1.5, .2, 1.5); noiseAt(k.x, k.z, k.y0, 11, true); hint('crash', 'Crash! Guards nearby will come to look.'); }
+  }
   L.exit.beam.scaling.x = L.exit.beam.scaling.z = 1 + Math.sin(t * 4) * .12;
   L.exit.ring.rotation.y = Math.PI / 4 + (hasPrize ? t * 1.5 : 0);
   updateCamera(dt, gp);
   // hud
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('on'); }
-  const hud = `${fishGot}|${Math.floor(gameT)}|${hasPrize}`;
-  if (hud !== lastHud) { lastHud = hud; $('hudFish').textContent = `${fishGot} / ${L.treats.length}`; $('hudTime').textContent = fmt(gameT); }
+  $('hudHide').classList.toggle('on', P.hidden && state === 'play');
+  const hud = `${fishGot}|${Math.floor(gameT)}|${hasPrize}|${Math.ceil(doorT)}`;
+  if (hud !== lastHud) {
+    lastHud = hud; $('hudFish').textContent = `${fishGot} / ${L.treats.length}`; $('hudTime').textContent = fmt(gameT);
+    $('hudDoor').classList.toggle('on', doorT > 0); $('hudDoor').textContent = `Doors open: ${Math.ceil(doorT)}`;
+  }
   scene.render();
 });
 
 /* ---------------- menus + flow ---------------- */
-const OVERLAYS = ['title', 'howto', 'levels', 'brief', 'pause', 'done', 'final'];
+const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
@@ -1170,14 +1994,29 @@ function setKeyText() {
   $('titleKeys').innerHTML = isTouch ? '' : 'Press <b>Enter</b> to play · <b>M</b> mutes sound';
 }
 setKeyText();
+const starHtml = n => [0, 1, 2].map(k => `<span class="star${k < n ? ' on' : ''}">★</span>`).join('');
 function goTitle() { state = 'title'; setPlaying(false); alarm = false; if (!L || L.idx !== 0) buildLevel(0); resetRunState(); show('title'); }
-function showLevels() {
+function showWorlds() {
   sfx.click();
+  const list = $('wList'); list.innerHTML = '';
+  WORLDS.forEach((w, i) => {
+    const b = document.createElement('button'); b.className = 'lvBtn';
+    const n = worldLevels(i).length;
+    b.innerHTML = `<span class="n" style="background:${w.color}">${i + 1}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
+    b.onclick = () => showLevels(i);
+    list.appendChild(b);
+  });
+  if (state !== 'title') { state = 'menu'; setPlaying(false); }
+  show('worlds');
+}
+function showLevels(w = worldIdx) {
+  sfx.click(); worldIdx = w;
   const list = $('lvList'); list.innerHTML = '';
-  LEVELS.forEach((lv, i) => {
-    const b = document.createElement('button'); b.className = 'lvBtn'; b.disabled = !unlocked(i);
+  $('lvTitle').textContent = WORLDS[w].name;
+  worldLevels(w).forEach((i, k) => {
+    const lv = LEVELS[i], b = document.createElement('button'); b.className = 'lvBtn'; b.disabled = !unlocked(i);
     const st = save.stars[i] || 0;
-    b.innerHTML = `<span class="n">${i + 1}</span><span><b>${lv.name}</b><small>${unlocked(i) ? 'Steal: ' + lv.prizeName + (save.best[i] ? ' · best ' + fmt(save.best[i]) : '') : 'Locked: finish level ' + i + ' first'}</small></span><span class="st">${[0, 1, 2].map(k => `<span class="star${k < st ? ' on' : ''}">★</span>`).join('')}</span>`;
+    b.innerHTML = `<span class="n" style="background:${WORLDS[w].color}">${k + 1}</span><span><b>${lv.name}</b><small>${unlocked(i) ? 'Steal: ' + lv.prizeName + (save.best[i] ? ' · best ' + fmt(save.best[i]) : '') : 'Locked: finish heist ' + k + ' first'}</small></span><span class="st">${starHtml(st)}</span>`;
     b.onclick = () => { if (unlocked(i)) startLevel(i); };
     list.appendChild(b);
   });
@@ -1185,29 +2024,33 @@ function showLevels() {
   show('levels');
 }
 function resetRunState() {
-  gameT = 0; fishGot = 0; timesCaught = 0; hasPrize = false; alarm = false; doneT = 0;
+  gameT = 0; fishGot = 0; lootGot = 0; timesCaught = 0; hasPrize = false; alarm = false; doneT = 0; hinted = {};
   L.treats.forEach(t => { t.got = false; t.t = 0; });
-  L.prize.beam.setEnabled(true); L.prize.t = 0; L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOff; L.exit.nagged = false;
-  checkpoint = { x:L.start.x, z:L.start.z };
-  placeCat(L.start.x, L.start.z);
+  L.loot.forEach(p => { p.got = false; p.t = 0; p.beam.setEnabled(true); });
+  L.knocks.forEach(k => { k.done = false; k.crashed = false; k.t = 0; k.item.position.set(0, 1, 0); k.item.rotation.set(0, 0, 0); k.item.scaling.setAll(1); });
+  L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOff; L.exit.nagged = false;
+  for (const t of L.trains) { t.s = 0; t.dir = 1; t.wait = 0; t.c.x = t.ax; t.c.z = t.az; }
+  checkpoint = { x:L.start.x, z:L.start.z, y:0 };
+  placeCat(L.start.x, L.start.z, 0);
   callie.root.scaling.setAll(1);
-  // face into the level, with the camera behind
   const cx = (L.cols - 1) * TS / 2, cz = -(L.rows - 1) * TS / 2;
   P.face = Math.atan2(cx - P.x, cz - P.z); callie.root.rotation.y = P.face;
   yaw = P.face + Math.PI; pitch = .8; camDist = camDistWant; camTgt.set(P.x, .8, P.z);
   resetWatchers();
-  $('hudName').textContent = L.def.name; $('hudPrizeTxt').textContent = L.def.prizeName;
+  $('hudName').textContent = L.def.name; $('hudPrizeTxt').textContent = L.loot.length > 1 ? `Treasures 0/${L.loot.length}` : L.def.prizeName;
+  $('hudFishChip').style.display = L.treats.length ? '' : 'none';
   $('hudPrize').classList.add('dim'); $('hudPrize').classList.remove('got');
   lastHud = ''; $('flash').classList.remove('on');
 }
 function startLevel(i) {
-  sfx.click(); levelIdx = i;
+  sfx.click(); levelIdx = i; worldIdx = LEVELS[i].world;
   if (!L || L.idx !== i) buildLevel(i);
   resetRunState();
-  $('briefNum').textContent = `Level ${i + 1} of ${LEVELS.length}`; $('briefName').textContent = LEVELS[i].name; $('briefText').innerHTML = LEVELS[i].brief;
+  const wl = worldLevels(worldIdx);
+  $('briefNum').textContent = `${WORLDS[worldIdx].name} · heist ${wl.indexOf(i) + 1} of ${wl.length}`; $('briefName').textContent = LEVELS[i].name; $('briefText').innerHTML = LEVELS[i].brief;
   state = 'brief'; setPlaying(false); show('brief');
 }
-function beginPlay() { initAudio(); show(null); state = 'play'; setPlaying(true); canvas.focus(); toast(`Find the ${L.def.prizeName.toLowerCase()}!`); }
+function beginPlay() { initAudio(); show(null); state = 'play'; setPlaying(true); canvas.focus(); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
 function restartLevel() { startLevel(levelIdx); beginPlay(); }
 function togglePause() {
   if (state === 'play') { state = 'paused'; show('pause'); }
@@ -1215,43 +2058,52 @@ function togglePause() {
 }
 function toggleMute() { muted = !muted; localStorage.setItem('ch_muted', muted ? '1' : '0'); $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on'); }
 $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on');
+const lastOfWorld = i => { const wl = worldLevels(LEVELS[i].world); return wl[wl.length - 1] === i; };
 function finishLevel() {
   state = 'done'; doneT = 0; P.vx = P.vz = 0; sfx.vent(); setTimeout(sfx.win, 400);
-  const allFish = fishGot === L.treats.length, clean = timesCaught === 0;
+  const allFish = L.loot.length > 1 ? lootGot === L.loot.length : fishGot === L.treats.length, clean = timesCaught === 0;
   const stars = 1 + (allFish ? 1 : 0) + (clean ? 1 : 0);
   save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
   const nb = !save.best[levelIdx] || gameT < save.best[levelIdx];
   if (nb) save.best[levelIdx] = +gameT.toFixed(2);
   persist();
-  const starHtml = n => [0, 1, 2].map(k => `<span class="star${k < n ? ' on' : ''}">★</span>`).join('');
   $('doneTitle').textContent = 'Escaped!';
-  $('doneSub').textContent = `${L.def.name}: Callie got the ${L.def.prizeName.toLowerCase()}`;
+  const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${L.def.prizeName.toLowerCase()}`;
+  $('doneSub').textContent = `${L.def.name}: Callie got ${lootTxt}`;
   $('doneStars').innerHTML = starHtml(stars);
-  $('doneTally').innerHTML = `<div>✔ Got the ${L.def.prizeName.toLowerCase()} and escaped</div><div>${allFish ? '✔' : '✘'} Fish treats: ${fishGot} of ${L.treats.length}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>`;
-  $('nextBtn').style.display = levelIdx < LEVELS.length - 1 ? '' : 'none';
-  $('finalStars').innerHTML = starHtml(stars);
+  $('doneTally').innerHTML = `<div>✔ Got ${lootTxt} and escaped</div><div>${allFish ? '✔' : '✘'} ${L.loot.length > 1 ? `Every treasure: ${lootGot} of ${L.loot.length}` : `Fish treats: ${fishGot} of ${L.treats.length}`}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>`;
+  $('nextBtn').style.display = lastOfWorld(levelIdx) ? 'none' : '';
 }
 function showDone() {
   setPlaying(false);
-  if (levelIdx === LEVELS.length - 1) { const tot = save.stars.reduce((a, b) => a + (b || 0), 0); $('finalStars').innerHTML = `<span class="star on">★</span> ${tot} / ${LEVELS.length * 3}`; show('final'); }
-  else show('done');
+  if (lastOfWorld(levelIdx)) {
+    const w = WORLDS[worldIdx], n = worldLevels(worldIdx).length;
+    $('finalSub').textContent = L.loot.length > 1 ? `Callie got ${lootGot} of ${L.loot.length} treasures` : `Callie got the ${L.def.prizeName.toLowerCase()}`;
+    $('finalStars').innerHTML = `<span class="star on">★</span> ${worldStars(worldIdx)} / ${n * 3}`;
+    $('finalP1').innerHTML = w.ending[0]; $('finalP2').innerHTML = w.ending[1];
+    $('finalNext').style.display = worldIdx < WORLDS.length - 1 ? '' : 'none';
+    show('final');
+  } else show('done');
 }
 const goClub = () => { location.href = CLUBHOUSE_URL; };
-$('playBtn').onclick = showLevels;
+$('playBtn').onclick = showWorlds;
 $('howBtn').onclick = () => { sfx.click(); show('howto'); };
 $('howBack').onclick = () => { sfx.click(); show('title'); };
 $('clubBtn').onclick = goClub; $('pauseClub').onclick = goClub; $('finalClub').onclick = goClub;
-$('lvBack').onclick = () => { sfx.click(); goTitle(); };
+$('wBack').onclick = () => { sfx.click(); goTitle(); };
+$('lvBack').onclick = showWorlds;
 $('goBtn').onclick = beginPlay;
-$('briefBack').onclick = showLevels;
+$('briefBack').onclick = () => showLevels(worldIdx);
 $('pauseBtn').onclick = () => { initAudio(); togglePause(); };
 $('resumeBtn').onclick = togglePause;
 $('restartBtn').onclick = restartLevel;
 $('muteBtn').onclick = toggleMute;
-$('pauseLevels').onclick = showLevels;
+$('pauseLevels').onclick = () => showLevels(worldIdx);
 $('nextBtn').onclick = () => startLevel(levelIdx + 1);
 $('replayBtn').onclick = () => startLevel(levelIdx);
-$('doneLevels').onclick = showLevels; $('finalLevels').onclick = showLevels;
+$('doneLevels').onclick = () => showLevels(worldIdx);
+$('finalLevels').onclick = () => showLevels(worldIdx);
+$('finalNext').onclick = () => startLevel(worldLevels(worldIdx + 1)[0]);
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
 buildLevel(0); resetRunState();
