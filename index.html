@@ -31,6 +31,19 @@
   #fade { position:fixed; inset:0; background:#05060f; opacity:0; pointer-events:none; transition:opacity .35s; z-index:5; }
   #fade.on { opacity:1; }
   body.town #hudPrize, body.town #hudTime, body.town #restartBtn, body.town #pauseTown { display:none; }
+  #mapBtn { display:none; align-items:center; justify-content:center; }
+  body.town #mapBtn { display:flex; }
+  .card.mapCard { max-width:1040px; padding:18px 20px; }
+  .mapWrap { display:flex; gap:16px; align-items:flex-start; margin-top:8px; }
+  #mapCanvas { flex:1 1 auto; min-width:0; width:100%; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); cursor:pointer; background:#1e4a24; }
+  #mapPlaces { flex:0 0 250px; display:flex; flex-direction:column; gap:8px; text-align:left; }
+  .placeBtn { display:flex; align-items:center; gap:10px; border:none; border-radius:14px; padding:8px 12px; background:#ece3d4; color:#2b2340; font:600 15px Fredoka, sans-serif; box-shadow:0 3px 0 #c9bba6; cursor:pointer; text-align:left; }
+  .placeBtn .dot { width:14px; height:14px; border-radius:50%; flex:none; border:2px solid rgba(0,0,0,.25); }
+  .placeBtn small { display:block; color:#6e6385; font-weight:400; font-size:13px; }
+  .placeBtn.here { outline:3px solid #7a4fc4; }
+  .mapLegend { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; font-size:13px; color:#6e6385; margin-top:10px; }
+  .mapLegend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; background:var(--c); border:1.5px solid #2b2340; }
+  @media (max-width:760px) { .mapWrap { flex-direction:column; } #mapPlaces { flex:none; width:100%; } }
   .overlay { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(12,14,34,.5); padding:16px; overflow:auto; }
   .overlay.on { display:flex; }
   .card { background:#fff8ec; color:#2b2340; border-radius:28px; padding:24px 28px; max-width:580px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.45); margin:auto; }
@@ -91,7 +104,7 @@
   <div class="chip time door" id="hudDoor">Doors open: 8</div>
   <div class="chip time door" id="hudHide" style="background:#d9ccff">Hidden</div>
 </div>
-<div class="hud" id="hudR"><button class="round" id="pauseBtn" aria-label="Pause">II</button></div>
+<div class="hud" id="hudR"><button class="round" id="mapBtn" aria-label="Map" title="Map (Tab)"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6 L9 3 L15 6 L21 3 V18 L15 21 L9 18 L3 21Z" fill="none" stroke="#2b2340" stroke-width="2" stroke-linejoin="round"/><path d="M9 3 V18 M15 6 V21" stroke="#2b2340" stroke-width="2"/></svg></button><button class="round" id="pauseBtn" aria-label="Pause">II</button></div>
 <div id="toast"></div>
 
 <div id="stickHint">move</div>
@@ -163,6 +176,16 @@
   <p id="briefText"></p>
   <p class="keys" id="briefKeys"></p>
   <div class="btns"><button class="big" id="goBtn">Let's sneak!</button><button class="big soft" id="briefBack">‹ Back</button></div>
+</div></div>
+
+<!-- town map -->
+<div class="overlay" id="mapView"><div class="card mapCard">
+  <h1>Whiskerton</h1>
+  <h2 id="mapSub"></h2>
+  <div class="mapWrap"><canvas id="mapCanvas"></canvas><div id="mapPlaces"></div></div>
+  <div class="mapLegend"><span style="--c:#58e070">Open</span><span style="--c:#ff9ec8">Home</span><span style="--c:#ff5a4a">Locked</span><span style="--c:#e9b23b">Coming soon</span><span style="--c:#ff9a3c">Fish treat</span><span style="--c:#fbf6ee">Callie</span></div>
+  <p class="keys" id="mapKeys">Click a place to travel to its door · Tab or Esc to close</p>
+  <div class="btns"><button class="big" id="mapClose">Back to Callie</button></div>
 </div></div>
 
 <!-- pause -->
@@ -1802,6 +1825,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE') keys.cr = true;
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'KeyF') input.paw = true;
+  if (e.code === 'Tab') { e.preventDefault(); if (state === 'map') closeMap(); else openMap(); return; }
+  if (state === 'map' && e.code === 'Escape') { closeMap(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
   if (e.code === 'KeyR' && (state === 'play' || state === 'paused') && !L.def.hub) restartLevel();
   if (e.code === 'Enter' || e.code === 'Space') {
@@ -1866,7 +1891,7 @@ function readGamepad() {
   input.gpJump = j;
   const pw = gp.buttons[2] && gp.buttons[2].pressed; if (pw && !input.gpPaw) input.paw = true; input.gpPaw = pw;
   const sn = (gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[6] && gp.buttons[6].value > .4);
-  return { mx:dz(gp.axes[0]), my:-dz(gp.axes[1]), cx:dz(gp.axes[2] || 0), cy:dz(gp.axes[3] || 0), sneak:sn, start:gp.buttons[9] && gp.buttons[9].pressed };
+  return { mx:dz(gp.axes[0]), my:-dz(gp.axes[1]), cx:dz(gp.axes[2] || 0), cy:dz(gp.axes[3] || 0), sneak:sn, start:gp.buttons[9] && gp.buttons[9].pressed, select:gp.buttons[8] && gp.buttons[8].pressed };
 }
 const sneaking = gp => !!(keys.sneak || input.sneakToggle || (gp && gp.sneak));
 
@@ -2283,6 +2308,109 @@ function useEntrance(e) {
   const wl = worldLevels(b.world);
   fade(() => { document.body.classList.remove('town'); if (wl.length === 1) startLevel(wl[0]); else showLevels(b.world); });
 }
+/* ---------------- town map: drawn straight from the town data, so new places appear by themselves ---------------- */
+const MAP_TILE = { ',':'#2f5a32', '=':'#4a4a55', '-':'#8f8a80', 's':'#cfc7b4', 'l':'#8f8a80', 'b':'#8f8a80', 'O':'#8f8a80', 'Y':'#1a4220', 'A':'#2f5a32', '|':'#2f5a32', 'G':'#2f5a32', 'c':'#2f5a32', 'd':'#2f5a32', 'f':'#2f5a32', '#':'#2f5a32' };
+const MAP_STYLE = { museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
+const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
+let mapHits = [];
+function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (b.needs != null && !((save.stars[b.needs] || 0) > 0)) ? 'locked' : 'open'; }
+function drawMap() {
+  const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
+  const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.max(280, cv.clientWidth || 600), ts = cw / cols, chh = ts * rows;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.height = chh + 'px';
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cw, chh);
+  const px = x => (x / TS + .5) * ts, py = z => (-z / TS + .5) * ts;
+  // ground
+  const BASE = ',=-sY';
+  const groundOf = (r, k) => { const ch = map[r][k]; if (BASE.includes(ch)) return ch; for (const [dr, dk] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const n = (map[r + dr] || '')[k + dk]; if (n && BASE.includes(n)) return n; } return ','; };
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const ch = map[r][k]; c.fillStyle = MAP_TILE['lbO'.includes(ch) ? ch : groundOf(r, k)] || '#2f5a32'; c.fillRect(k * ts, r * ts, ts + .5, ts + .5); }
+  // details
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    const ch = map[r][k], cx = (k + .5) * ts, cy = (r + .5) * ts;
+    if (ch === 'A') { c.fillStyle = '#1e4a24'; c.beginPath(); c.arc(cx, cy, ts * .55, 0, 7); c.fill(); }
+    else if (ch === 'O') { c.fillStyle = '#cfc7b4'; c.beginPath(); c.arc(cx, cy, ts * .95, 0, 7); c.fill(); c.fillStyle = '#3a78c0'; c.beginPath(); c.arc(cx, cy, ts * .7, 0, 7); c.fill(); }
+    else if (ch === 'l') { c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(cx, cy, ts * .18, 0, 7); c.fill(); }
+    else if (ch === 'b') { c.fillStyle = '#9a6638'; c.fillRect(cx - ts * .4, cy - ts * .15, ts * .8, ts * .3); }
+    else if (ch === 'c' || ch === 'd') { c.fillStyle = ch === 'c' ? '#9a6638' : '#2f6a4a'; c.fillRect(cx - ts * .35, cy - ts * .35, ts * .7, ts * .7); }
+    else if (ch === '|') {
+      c.strokeStyle = '#111318'; c.lineWidth = Math.max(1.5, ts * .12); c.beginPath();
+      const f = (a, b) => '|G'.includes((map[b] || '')[a]);
+      if (f(k - 1, r) || f(k + 1, r)) { c.moveTo(k * ts, cy); c.lineTo((k + 1) * ts, cy); }
+      if (f(k, r - 1) || f(k, r + 1)) { c.moveTo(cx, r * ts); c.lineTo(cx, (r + 1) * ts); }
+      c.stroke();
+    }
+  }
+  // buildings
+  mapHits = [];
+  def.buildings.forEach((b, bi) => {
+    const [c0, r0, c1, r1] = b.rect, x = c0 * ts, y = r0 * ts, w = (c1 - c0 + 1) * ts, h = (r1 - r0 + 1) * ts, st = placeStatus(b);
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x + 3, y + 4, w, h);
+    c.fillStyle = MAP_STYLE[b.style] || '#cccccc'; c.fillRect(x, y, w, h);
+    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    if (st === 'soon') { c.save(); c.globalAlpha = .25; c.fillStyle = '#000'; c.fillRect(x, y, w, h); c.restore(); }
+    let fs = Math.max(10, Math.min(16, ts * .75)); c.font = `700 ${fs}px Fredoka, sans-serif`;
+    while (c.measureText(b.name).width > w - 8 && fs > 8) { fs -= 1; c.font = `700 ${fs}px Fredoka, sans-serif`; }
+    c.fillStyle = '#2b2340'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.name, x + w / 2, y + h / 2);
+    mapHits.push({ x, y, w, h, bi });
+  });
+  // doors / gates
+  for (const e of (L && L.entrances) || []) {
+    const st = placeStatus(e.b), x = px(e.x), y = py(e.z);
+    c.fillStyle = STATUS_COL[st]; c.strokeStyle = '#2b2340'; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, ts * .45, 0, 7); c.fill(); c.stroke();
+    mapHits.push({ x:x - ts, y:y - ts, w:ts * 2, h:ts * 2, bi:e.bi });
+  }
+  // fish treats not found yet
+  for (const t of (L && L.treats) || []) if (!t.got) {
+    const x = px(t.x), y = py(t.z);
+    c.fillStyle = '#ff9a3c'; c.beginPath(); c.ellipse(x, y, ts * .3, ts * .2, 0, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(x + ts * .25, y); c.lineTo(x + ts * .45, y - ts * .18); c.lineTo(x + ts * .45, y + ts * .18); c.fill();
+  }
+  // Callie, with an arrow for the way she faces
+  if (L && L.def.hub) {
+    const x = px(P.x), y = py(P.z), a = P.face, R0 = ts * .6;
+    c.fillStyle = '#7a4fc4'; c.beginPath(); c.moveTo(x + Math.sin(a) * R0 * 1.8, y - Math.cos(a) * R0 * 1.8); c.lineTo(x + Math.sin(a + 2.4) * R0, y - Math.cos(a + 2.4) * R0); c.lineTo(x + Math.sin(a - 2.4) * R0, y - Math.cos(a - 2.4) * R0); c.fill();
+    c.fillStyle = '#e98a2f'; c.beginPath(); c.moveTo(x - R0 * .9, y - R0 * .3); c.lineTo(x - R0 * .6, y - R0 * 1.3); c.lineTo(x - R0 * .1, y - R0 * .7); c.fill();
+    c.fillStyle = '#2a2426'; c.beginPath(); c.moveTo(x + R0 * .9, y - R0 * .3); c.lineTo(x + R0 * .6, y - R0 * 1.3); c.lineTo(x + R0 * .1, y - R0 * .7); c.fill();
+    c.fillStyle = '#fbf6ee'; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R0, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#1d1b2e'; c.fillRect(x - R0 * .85, y - R0 * .3, R0 * 1.7, R0 * .45);
+    c.fillStyle = '#58c86a'; c.beginPath(); c.arc(x - R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.arc(x + R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.fill();
+  }
+  // compass
+  c.fillStyle = 'rgba(255,248,236,.85)'; c.font = `700 ${Math.max(11, ts * .7)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.fillText('N ▲', cw - ts * 2, ts * 1.4);
+}
+function listPlaces() {
+  const def = LEVELS[TOWN_IDX], box = $('mapPlaces'); box.innerHTML = '';
+  def.buildings.forEach((b, bi) => {
+    const st = placeStatus(b), btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '');
+    let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? 'Locked: do a museum heist first' : '';
+    if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0); sub = `${wl.length} heist${wl.length > 1 ? 's' : ''} · ★ ${stars}/${wl.length * 3}`; }
+    btn.innerHTML = `<span class="dot" style="background:${STATUS_COL[st]}"></span><span><b>${b.name}</b><small>${sub}</small></span>`;
+    btn.onclick = () => travelTo(bi);
+    box.appendChild(btn);
+  });
+  const tot = save.stars.reduce((a, s) => a + (s || 0), 0);
+  $('mapSub').textContent = `Fish treats ${fishGot}/${L.treats.length} · ★ ${tot} stars earned`;
+}
+function openMap() {
+  if (state !== 'play' || !L || !L.def.hub) return;
+  sfx.click(); state = 'map'; show('mapView'); listPlaces();
+  requestAnimationFrame(drawMap);
+}
+function closeMap() { if (state !== 'map') return; sfx.click(); show(null); state = 'play'; canvas.focus(); }
+function travelTo(bi) {
+  sfx.click();
+  fade(() => { townSpot = bi; save.spot = bi; persist(); setupTown(bi); show(null); state = 'play'; canvas.focus(); });
+}
+$('mapCanvas').addEventListener('click', e => {
+  const r = $('mapCanvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const h = mapHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+  if (h) travelTo(h.bi);
+});
+$('mapBtn').onclick = () => { initAudio(); openMap(); };
+$('mapClose').onclick = closeMap;
+addEventListener('resize', () => { if (state === 'map') drawMap(); });
 /* ---------------- toast ---------------- */
 let toastTimer = 0;
 function toast(msg, secs = 2.2) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); toastTimer = secs; }
@@ -2332,13 +2460,14 @@ engine.runRenderLoop(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, .1);
   if (!L) { scene.render(); return; }
   const gp = readGamepad();
-  if (gp && gp.start && !input.gpStart) { if (state === 'brief') beginPlay(); else togglePause(); }
+  if (gp && gp.start && !input.gpStart) { if (state === 'brief') beginPlay(); else if (state === 'map') closeMap(); else togglePause(); }
   input.gpStart = gp && gp.start;
+  { const sel = !!(gp && gp.select); if (sel && !input.gpSelect) { if (state === 'map') closeMap(); else openMap(); } input.gpSelect = sel; }
   if (state !== 'paused') { acc += dt; while (acc >= STEP) { step(STEP, gp); acc -= STEP; } }
   const t = worldT;
   musicTick(state === 'play' || state === 'caught', alarm, W.music);
   // Callie
-  const live = state === 'play' || state === 'caught' || state === 'brief' || state === 'done' || state === 'paused';
+  const live = state === 'play' || state === 'caught' || state === 'brief' || state === 'done' || state === 'paused' || state === 'map';
   callie.root.setEnabled(live);
   if (state === 'done') {
     doneT += dt; const k = clamp(doneT / .7, 0, 1);
@@ -2428,7 +2557,7 @@ engine.runRenderLoop(() => {
 });
 
 /* ---------------- menus + flow ---------------- */
-const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final'];
+const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
