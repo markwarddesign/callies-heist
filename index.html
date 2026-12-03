@@ -514,6 +514,23 @@ FLOOR_TEX.grass = (c, r, s) => {
 const floorTex = {};
 for (const k in FLOOR_TEX) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
+// cut stone for the outside walls (one panel per repeat)
+const facadeTex = paintTex('facade', 256, 256, (c, r, w, h) => {
+  c.fillStyle = '#b3a385'; c.fillRect(0, 0, w, h);
+  const rowsN = 6, bh = h / rowsN;
+  for (let i = 0; i < rowsN; i++) { const off = i % 2 ? w / 4 : 0; for (let k = -1; k < 3; k++) { c.fillStyle = ['#e6dbc0', '#dccfb1', '#e2d5b8', '#d6c8a8'][Math.floor(r() * 4)]; c.fillRect(off + k * w / 2 + 3, i * bh + 3, w / 2 - 6, bh - 6); } }
+});
+// slate roof tiles
+const roofTex = paintTex('roofslate', 256, 256, (c, r, w, h) => {
+  c.fillStyle = '#2a3040'; c.fillRect(0, 0, w, h);
+  const rowsN = 8, bh = h / rowsN, bw = w / 8;
+  for (let i = 0; i < rowsN; i++) for (let k = -1; k < 9; k++) {
+    const x = k * bw + (i % 2 ? bw / 2 : 0), y = i * bh;
+    c.fillStyle = ['#4a5468', '#434c60', '#505a70', '#3e475a'][Math.floor(r() * 4)];
+    c.beginPath(); c.moveTo(x + 2, y + 2); c.lineTo(x + bw - 2, y + 2); c.lineTo(x + bw - 2, y + bh * .7); c.quadraticCurveTo(x + bw / 2, y + bh + 2, x + 2, y + bh * .7); c.closePath(); c.fill();
+  }
+});
+roofTex.wrapU = roofTex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; roofTex.uScale = 14; roofTex.vScale = 5;
 
 // wall art for each place
 const ART = {
@@ -1235,19 +1252,17 @@ function buildOpen(idx) {
     if (kind === 'W') {
       seg(0, 1.0); seg(2.1, hgt);
       meshes.push(box(n, TS + .1, .1, TS + .1, trimM, 0, 1.05, 0), box(n, TS + .06, .08, TS + .06, trimM, 0, 2.08, 0));
-      // open shutters either side, so you can tell it's a window you can jump through
-      const along = WALLY.includes(at(s, c - 1, r)) ? 'x' : 'z';
-      for (const sd of [-1, 1]) meshes.push(box(n, along === 'x' ? .5 : TS + .3, 1.0, along === 'x' ? TS + .3 : .5, LM.roof, along === 'x' ? sd * .7 : 0, 1.6, along === 'x' ? 0 : sd * .7));
     } else if (kind === 'F') {
       seg(.6, hgt);
       meshes.push(box(n, TS + .06, .06, TS + .06, trimM, 0, .63, 0));
     } else {
       seg(0, hgt, true);
       meshes.push(box(n, TS + .06, .9, TS + .06, dadoM, 0, .45, 0));
-      for (let k = 0; k < 110; k++) { const side = k % 4, ox = side < 2 ? (side ? 1 : -1) * (TS / 2 + .04) : (R() - .5) * 1.9, oz = side >= 2 ? (side === 2 ? 1 : -1) * (TS / 2 + .04) : (R() - .5) * 1.9;
+      for (let k = 0; k < 110; k++) { const side = k % 4, ox = side < 2 ? (side ? 1 : -1) * (TS / 2 + .2) : (R() - .5) * 1.9, oz = side >= 2 ? (side === 2 ? 1 : -1) * (TS / 2 + .2) : (R() - .5) * 1.9;
         meshes.push(sph(n, .3 + R() * .14, k % 3 ? LM.ivy : LM.ivy2, ox, .15 + R() * (hgt - .2), oz, side < 2 ? .35 : 1, 1, side < 2 ? 1 : .35, 8)); }
     }
     L.faders.push({ main:meshes[0], meshes, vis:1 });
+    runOf[s][r * cols + c] = { meshes, n };
   };
   // art on indoor walls
   const art = artFor(W);
@@ -1266,6 +1281,116 @@ function buildOpen(idx) {
       p.rotation.y = Math.atan2(dx, ddz) + Math.PI; p.material = art[Math.floor(R() * art.length)]; p.isPickable = false;
       run.meshes.push(p);
     }
+  }
+  // ---------- the outside of the house: stone walls, real windows, a front porch and a roof ----------
+  {
+    const facadeM = mat('#ffffff', { tex:facadeTex }), plinthM = mat('#6e665a'), corniceM = mat('#efe6d2', { spec:.1 }), frameM = mat('#f4efe4'),
+          shutterM = mat('#2f5f8a'), doorM = mat('#5a2f1e', { spec:.2 }), brickM = mat('#8a4a3a'), lampM = mat('#ffe2a0', { emit:'#e0a040' });
+    const roofM = mat('#ffffff', { tex:roofTex });
+    const T = .14;   // stone skin thickness
+    const X0 = hc0 * TS - TS / 2, X1 = hc1 * TS + TS / 2, ZN = -hr0 * TS + TS / 2, ZS = -hr1 * TS - TS / 2;
+    // add a mesh to the fading group of the wall tile it covers, so it fades with the wall
+    const own = (s, c, r, m) => {
+      const k = r * cols + c;
+      if (runOf[s][k]) runOf[s][k].meshes.push(m);
+      else { const f = { main:m, meshes:[m], vis:1 }; L.faders.push(f); runOf[s][k] = { meshes:f.meshes, n:m.parent }; }
+    };
+    for (const s of [0, 1]) {
+      const y0 = s * STOREY, hgt = s ? 2.6 : STOREY, parent = s ? up : root;
+      for (let r = hr0; r <= hr1; r++) for (let c = hc0; c <= hc1; c++) {
+        const normals = [];
+        if (r === hr0) normals.push([0, 1]); if (r === hr1) normals.push([0, -1]);
+        if (c === hc0) normals.push([-1, 0]); if (c === hc1) normals.push([1, 0]);
+        if (!normals.length) continue;
+        const ch = at(s, c, r), [x, z] = Wt(c, r);
+        for (const [nx, nz] of normals) {
+          const alongX = nx === 0;
+          let a0 = -TS / 2, a1 = TS / 2;   // stretch the skin at the corners so they close neatly
+          if (alongX) { if (c === hc0) a0 -= T; if (c === hc1) a1 += T; } else { if (r === hr1) a0 -= T; if (r === hr0) a1 += T; }
+          // a slab of stone on the face: from height b to t, centred at offset `at` along the wall, `w` wide, sticking out `out`
+          const piece = (b, t, m = facadeM, w = a1 - a0, off = (a0 + a1) / 2, out = 0) => {
+            const th = T + out, ox = nx * (TS / 2 + th / 2), oz = nz * (TS / 2 + th / 2);
+            const pm = box(parent, alongX ? w : th, t - b, alongX ? th : w, m, x + ox + (alongX ? off : 0), y0 + (b + t) / 2, z + oz + (alongX ? 0 : off));
+            pm.receiveShadows = true; own(s, c, r, pm); return pm;
+          };
+          if (ch === '#' || ch === 'I') piece(0, hgt);
+          else if (ch === 'W') {
+            piece(0, 1.0); piece(2.1, hgt);
+            for (const sd of [-1, 1]) piece(1.0, 2.1, facadeM, .25, sd * .875);
+            piece(.92, 1.06, frameM, 1.75, 0, .1); piece(2.06, 2.22, frameM, 1.75, 0, .1);
+            for (const sd of [-1, 1]) { piece(1.0, 2.1, frameM, .1, sd * .72, .05); piece(1.0, 2.1, shutterM, .5, sd * 1.12, .08); }
+          } else if (ch === 'F') {
+            piece(.6, hgt);
+            for (const sd of [-1, 1]) piece(0, .6, facadeM, .55, sd * .725);
+            piece(.55, .65, frameM, 1.0, 0, .06);
+            const flap = piece(.3, .58, doorM, .7, 0, -.08); flap.position.y += .02;
+          } else if (ch === '.') {   // a doorway in an outside wall
+            const lintel = s ? 2.2 : 2.4;
+            piece(lintel, hgt); piece(lintel - .12, lintel + .04, frameM, TS, 0, .1);
+          }
+        }
+      }
+      // bands that run all the way round: a dark plinth at the bottom, a ledge between storeys, a cornice at the top
+      const band = (y, h, out, m) => {
+        const w = X1 - X0 + 2 * (T + out), d = ZN - ZS + 2 * (T + out), cx = (X0 + X1) / 2, cz = (ZN + ZS) / 2;
+        for (const [bw, bd, bx, bz] of [[w, out + T, cx, ZN + (T + out) / 2], [w, out + T, cx, ZS - (T + out) / 2], [out + T, d, X0 - (T + out) / 2, cz], [out + T, d, X1 + (T + out) / 2, cz]])
+          box(parent, bw, h, bd, m, bx, y, bz);
+      };
+      if (s === 0) { band(.22, .44, .06, plinthM); band(STOREY - .05, .22, .16, corniceM); }
+      else band(STOREY + 2.6 - .1, .28, .22, corniceM);
+    }
+    // front porch: find the doorway in the south wall
+    const doorCols = []; for (let c = hc0; c <= hc1; c++) if (at(0, c, hr1) === '.') doorCols.push(c);
+    if (doorCols.length) {
+      const dx0 = doorCols[0] * TS - TS / 2, dx1 = doorCols[doorCols.length - 1] * TS + TS / 2, dcx = (dx0 + dx1) / 2, pz = ZS - T;
+      const n = node(root);
+      for (const sd of [-1, 1]) {
+        const px = dcx + sd * ((dx1 - dx0) / 2 + .55);
+        cyl(n, { diameter:.42, height:2.9 }, frameM, px, 1.45, pz - 1.7); cyl(n, { diameter:.6, height:.2 }, frameM, px, .1, pz - 1.7); cyl(n, { diameter:.6, height:.16 }, frameM, px, 2.86, pz - 1.7);
+        addCol({ type:'cyl', x:px, z:pz - 1.7, r:.26, top:2.95, bottom:0 });
+        // lanterns either side of the door
+        box(n, .14, .3, .14, plinthM, dcx + sd * ((dx1 - dx0) / 2 + .1), 2.1, pz - .1); sph(n, .24, lampM, dcx + sd * ((dx1 - dx0) / 2 + .1), 1.85, pz - .25, 1, 1.3, 1, 10);
+        // the front doors, swung open
+        const hinge = node(n, sd < 0 ? dx0 : dx1, 0, pz); hinge.rotation.y = sd * -1.2;
+        box(hinge, (dx1 - dx0) / 2 - .05, 2.35, .12, doorM, -sd * ((dx1 - dx0) / 4), 1.18, -.06);
+      }
+      const roofW = dx1 - dx0 + 2.4;
+      box(n, roofW, .22, 2.4, corniceM, dcx, 3.0, pz - 1.2);
+      const ped = MB.CreateCylinder('ped', { diameter:1, height:roofW, tessellation:3 }, scene); ped.parent = n; ped.material = roofM;
+      ped.rotation.z = Math.PI / 2; ped.rotation.x = Math.PI / 2; ped.scaling.set(2.6, 1, 1.4); ped.position.set(dcx, 3.45, pz - 1.15);
+      box(n, dx1 - dx0 + 1.4, .16, 1.6, plinthM, dcx, .08, pz - .8);
+      addCol({ type:'box', x:dcx, z:pz - .8, hw:(dx1 - dx0 + 1.4) / 2, hd:.8, top:.16, bottom:0 });
+      caster(n);
+    }
+    // the roof: two slate slopes, stone gables, a ridge and chimneys. It hides while Callie is indoors.
+    const roof = node(root); L.roof = roof;
+    const over = .8, ry = STOREY + 2.6, rw = X1 - X0 + over * 2, half = (ZN - ZS) / 2 + over, rh = 4.6, cx = (X0 + X1) / 2, cz = (ZN + ZS) / 2;
+    const slopeLen = Math.hypot(half, rh), ang = Math.atan2(rh, half);
+    for (const sd of [1, -1]) {
+      const b = box(roof, rw, .22, slopeLen, roofM, cx, ry + rh / 2 - over * rh / half, cz + sd * half / 2);
+      b.rotation.x = sd * ang;
+      L.faders.push({ main:b, meshes:[b], vis:1 });
+    }
+    box(roof, rw + .1, .3, .5, mat('#2a3040'), cx, ry + rh - over * rh / half + .05, cz).rotation.x = Math.PI / 4;
+    // gables (triangles of stone at each end)
+    const gH = rh * (half - over) / half;
+    const gableM = new BABYLON.StandardMaterial('gable', scene); gableM.diffuseTexture = facadeTex; gableM.backFaceCulling = false; gableM.twoSidedLighting = true; gableM.specularColor = new C3(.05, .05, .05);
+    for (const gx of [X0 - T, X1 + T]) {
+      const g = new BABYLON.Mesh('gable', scene); g.parent = roof;
+      const vd = new BABYLON.VertexData();
+      vd.positions = [gx, ry, ZS - T, gx, ry, ZN + T, gx, ry + gH, cz];
+      vd.indices = [0, 1, 2]; vd.uvs = [0, 0, 4, 0, 2, 1.6];
+      vd.normals = []; BABYLON.VertexData.ComputeNormals(vd.positions, vd.indices, vd.normals);
+      vd.applyToMesh(g); g.material = gableM; g.isPickable = false; g.receiveShadows = true;
+      // a round attic window in each gable
+      const ow = cyl(roof, { diameter:1.1, height:.1 }, mat('#ffd98a', { emit:'#8a6020' }), gx + Math.sign(gx - cx) * .03, ry + gH * .42, cz); ow.rotation.z = Math.PI / 2;
+      const rim = tor(roof, { diameter:1.15, thickness:.12 }, frameM, gx + Math.sign(gx - cx) * .05, ry + gH * .42, cz); rim.rotation.z = Math.PI / 2;
+    }
+    for (const chx of [cx - rw * .3, cx + rw * .28]) {
+      box(roof, 1.4, rh + 1.6, 1.2, brickM, chx, ry + (rh + 1.6) / 2, cz + half * .35);
+      box(roof, 1.6, .2, 1.4, corniceM, chx, ry + rh + 1.65, cz + half * .35);
+    }
+    roof.getChildMeshes().forEach(m => { m.isPickable = false; shadows.addShadowCaster(m); L.casters.push(m); });
   }
   // stairs: six steps of half a metre, rising one storey over three tiles
   const stairTiles = new Set();
@@ -1912,7 +2037,12 @@ engine.runRenderLoop(() => {
     if (P.climbing) { callie.body.rotation.x = -1.0; callie.legs.forEach((l, i) => l.rotation.x = -1.2 + Math.sin(t * 14 + i * 1.6) * .5); }
   }
   // upstairs is cut away while Callie is downstairs
-  if (L.up) L.up.setEnabled(state === 'title' || state === 'menu' || P.y > 2.4);
+  if (L.up) {
+    const [hc0, hr0, hc1, hr1] = L.def.house, pc = Math.round(P.x / TS), pr = Math.round(-P.z / TS);
+    const overview = state === 'title' || state === 'menu', inHouse = pc >= hc0 && pc <= hc1 && pr >= hr0 && pr <= hr1;
+    L.up.setEnabled(overview || !inHouse || P.y > 2.4);
+    L.roof.setEnabled(overview || !inHouse);
+  }
   // guards
   for (const g of L.guards) {
     const r = g.m;
