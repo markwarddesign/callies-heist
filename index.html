@@ -250,6 +250,9 @@ const WORLDS = [
   { id:'aquarium', name:'Night Aquarium', color:'#2a8a9a', guard:'keeper', blurb:'Glass tanks, catwalks and a nosy sea lion',
     clear:'#04101c', hemi:'#a8dcff', ground:'#0a2638', hemiI:.66, wall:'#1d4656', dado:'#10303e', trim:'#5fc8d8', frame:'#3a8a9a', music:{ shift:3, tempo:.21 },
     ending:['Callie spread her sea treasures out on the rug and batted the golden goldfish around until sunrise.', 'The next day the aquarium put up a new sign: <i>Please do not feed the cat.</i> Nobody knows who wrote it.'] },
+  { id:'play', name:'Boing Boing Play Place', color:'#e8508a', guard:'robot', blurb:'Trampolines, a ball pit, a slide and toy robots',
+    clear:'#140c26', hemi:'#ffe0f4', ground:'#2a1a40', hemiI:.8, wall:'#3a5ab8', dado:'#f2b62b', trim:'#ff7aa8', frame:'#ff7aa8', music:{ shift:5, tempo:.18 },
+    ending:['Callie bounced all the way home with her pockets full of prizes. Well, she doesn\'t have pockets, so she carried them one at a time.', 'In the morning the toy robots were found stacked in the ball pit, wound up and giggling. Nobody could explain it.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -451,6 +454,66 @@ const LEVELS = [
     ],
     seals:[ { at:[2, 14], face:'e', sweep:.9 } ],
     cams:[ { at:[18, 3], dir:'e', sweep:.7, speed:.4 } ] },
+  // ---------- Boing Boing Play Place: trampolines, a ball pit, a slide and wind-up toy robots ----------
+  { world:3, name:'Boing Boing Play Place', open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 24, 18], prizeName:'Prizes', boingNoise:true,
+    brief:'The play place is closed for the night, and the best prizes are up for grabs. Steal <b>at least 3 of the 5</b>, then sneak out through the ball return chute.<br><b>Cat tricks:</b> bounce on the <b>trampolines</b> to reach high ledges (and do flips!), climb the <b>rope nets</b> up the climbing frame, sneak through the <b>tubes</b>, ride the <b>slide</b>, and duck down in the <b>ball pit</b> to hide. Trampolines go BOING, so the night guard hears them. Toy robots stop to wind up.',
+    climbHint:'Up the rope net!', slide:{ to:[6, 3] },
+    loot:[ { type:'marble', name:'Giant marble' }, { type:'globe', name:'Snow globe' }, { type:'trophy', name:'Champion trophy' }, { type:'yoyo', name:'Golden yo-yo' }, { type:'crown', name:'Party crown' } ],
+    floors:[
+      [ // ground floor
+        'YYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y........................Y',
+        'Y.mmmmmm.................Y',
+        'Y.mmmmmm...........B.B.B.Y',
+        'Y.mmmmmmV....o...........Y',
+        'Y.mmPmmm...........B.B.B.Y',
+        'Y.mmmmmm....p............Y',
+        'Y.mmmmmm.N.......N.B.B.B.Y',
+        'Y........................Y',
+        'YX.......................Y',
+        'Y###.####........####.###Y',
+        'Yo.......#......#.T.T.T.TY',
+        'Y......k.#b....b#........Y',
+        'Y.t..t...#......#........Y',
+        'Y...........c............Y',
+        'Y.......P#......#..ccccccY',
+        'Y.t..t...#......#........Y',
+        'Y......k.#o....p#......P.Y',
+        'Y........#..S...#p.......Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the climbing frame, the bridge and the trampoline ledge
+        '                          ',
+        '                  ......P ',
+        '         v...P.....       ',
+        '          .     .         ',
+        '          u     .         ',
+        '          ...u...         ',
+        '          .     u         ',
+        '          .     .         ',
+        '          .......         ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+      ],
+    ],
+    guards:[
+      { route:[[8, 9], [18, 9]], style:'dog' },
+      { route:[[11, 3], [15, 3], [15, 7], [11, 7]] },
+      { route:[[17, 13], [24, 13]] },
+      { route:[[17, 17], [22, 17]] },
+      { at:[3, 18], face:'n', sleep:true, style:'dog' },
+      { route:[[1, 1], [8, 1]], style:'dog' },
+    ],
+    cams:[] },
   // ---------- Whiskerton: the town that joins every heist together ----------
   { world:-1, hub:true, name:'Whiskerton',
     map:[
@@ -490,7 +553,7 @@ const LEVELS = [
       { name:'Callie\'s cottage', rect:[2, 13, 6, 17], h:3.2, style:'cottage', door:['e', 15], home:true },
       { name:'Barkington Manor', rect:[32, 14, 36, 18], h:5.6, style:'manor', door:['w', 16], gate:[29, 16], world:1, needs:0 },
       { name:'Night Aquarium', rect:[2, 25, 10, 28], h:5, style:'aquarium', door:['n', 6], world:2, needs:3 },
-      { name:'Sweet Paws Bakery', rect:[14, 25, 19, 28], h:3.4, style:'bakery', door:['n', 16.5], soon:true },
+      { name:'Boing Boing Play Place', rect:[14, 25, 19, 28], h:4.2, style:'play', door:['n', 16.5], world:3, needs:3 },
       { name:'Whiskerton Station', rect:[25, 25, 36, 28], h:4.5, style:'station', door:['n', 30.5], soon:true },
     ],
     roofFish:[[15, 26], [18, 27]] },
@@ -650,6 +713,12 @@ FLOOR_TEX.aquarium = (c, r, s) => {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = ['#17405a', '#1a4a66', '#143a52'][Math.floor(r() * 3)]; c.fillRect(i * q + 2, j * q + 2, q - 4, q - 4); }
   c.fillStyle = 'rgba(120,220,255,.12)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(r() * s, r() * s, 18 + r() * 20, 6, r() * 3, 0, 7); c.fill(); }
 };
+FLOOR_TEX.play = (c, r, s) => {   // squishy rubber play-mat tiles
+  const q = s / 2, cols = ['#e8508a', '#3aa8e8', '#f2b62b', '#58c86a'];
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { c.fillStyle = cols[(i + j * 2 + Math.floor(r() * 4)) % 4]; c.fillRect(i * q, j * q, q, q);
+    c.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 0; k < 5; k++) { c.fillRect(i * q + k * q / 5 + 4, j * q + 2, 3, 6); c.fillRect(i * q + k * q / 5 + 4, j * q + q - 8, 3, 6); } }
+  c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 3; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke();
+};
 FLOOR_TEX.grass = (c, r, s) => {
   c.fillStyle = '#356a34'; c.fillRect(0, 0, s, s);
   for (let i = 0; i < 700; i++) { c.fillStyle = ['#2e5e2e', '#3f7a3c', '#33683a', '#4a8a44'][Math.floor(r() * 4)]; c.globalAlpha = .7; c.fillRect(r() * s, r() * s, 2, 4 + r() * 6); }
@@ -683,6 +752,7 @@ const brickTex = paintTex('brick', 256, 256, (c, r, w, h) => {
 });
 const plasterTex = paintTex('plaster', 128, 128, (c, r, w, h) => { c.fillStyle = '#f0c8c0'; c.fillRect(0, 0, w, h); for (let i = 0; i < 200; i++) { c.fillStyle = r() < .5 ? '#e8bcb4' : '#f6d4cc'; c.fillRect(r() * w, r() * h, 3, 3); } });
 const tealTex = paintTex('tealtile', 128, 128, (c, r, w, h) => { c.fillStyle = '#1f5a6a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = ['#2f8a9a', '#3a9aaa', '#2a7a8a'][Math.floor(r() * 3)]; c.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); } });
+const stripeTex = paintTex('stripes', 128, 128, (c, r, w, h) => { ['#e8508a', '#ffe27a', '#3aa8e8', '#ffe27a'].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * w / 4, 0, w / 4, h); }); });
 const cobbleTex = paintTex('cobble', 256, 256, (c, r, w, h) => {
   c.fillStyle = '#2a2a30'; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) { c.fillStyle = ['#5a5a64', '#4e4e58', '#64646e', '#55555f'][Math.floor(r() * 4)]; c.beginPath(); c.ellipse(k * 32 + 16 + (i % 2) * 8 - 4, i * 32 + 16, 13, 12, 0, 0, 7); c.fill(); }
@@ -719,6 +789,11 @@ const ART = {
     (c, w, h) => { c.fillStyle = '#123a5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#c46ad8'; c.beginPath(); c.arc(w * .5, h * .4, 18, Math.PI, 0); c.fill(); c.strokeStyle = '#e8a8f0'; c.lineWidth = 3; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(w * .5 + i * 7, h * .4); c.quadraticCurveTo(w * .5 + i * 9 + 6, h * .6, w * .5 + i * 7, h * .85); c.stroke(); } },
     (c, w, h) => { c.fillStyle = '#1a5a7a'; c.fillRect(0, 0, w, h); c.fillStyle = '#4a5a6a'; c.beginPath(); c.ellipse(w * .5, h * .55, 36, 14, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * .5, h * .42); c.lineTo(w * .58, h * .2); c.lineTo(w * .64, h * .45); c.fill(); c.beginPath(); c.moveTo(w * .84, h * .55); c.lineTo(w * .98, h * .35); c.lineTo(w * .98, h * .75); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(w * .26, h * .52, 2.5, 0, 7); c.fill(); },
     (c, w, h) => { c.fillStyle = '#e8d8b0'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9892f'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 9 : 24; c.lineTo(w * .5 + Math.cos(a) * rr, h * .52 + Math.sin(a) * rr); } c.fill(); },
+  ],
+  play: [
+    (c, w, h) => { c.fillStyle = '#ffe27a'; c.fillRect(0, 0, w, h); ['#e8508a', '#3aa8e8', '#58c86a'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.ellipse(w * (.3 + i * .2), h * (.4 + (i % 2) * .1), 11, 14, 0, 0, 7); c.fill(); c.strokeStyle = '#555'; c.lineWidth = 1; c.beginPath(); c.moveTo(w * (.3 + i * .2), h * (.55 + (i % 2) * .1)); c.lineTo(w * .5, h); c.stroke(); }); },
+    (c, w, h) => { c.fillStyle = '#3aa8e8'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('BOING!', w / 2, h * .62); },
+    (c, w, h) => { c.fillStyle = '#58c86a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffe27a'; c.beginPath(); c.moveTo(w * .2, h * .2); c.quadraticCurveTo(w * .9, h * .2, w * .5, h * .55); c.quadraticCurveTo(w * .1, h * .9, w * .85, h * .85); c.lineWidth = 9; c.strokeStyle = '#ffe27a'; c.stroke(); },
   ],
   toys: [
     (c, w, h) => { c.fillStyle = '#2b2a52'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9e9f2'; c.beginPath(); c.ellipse(w * .5, h * .45, 10, 24, 0, 0, 7); c.fill(); c.fillStyle = '#d7263d'; c.beginPath(); c.moveTo(w * .5, h * .1); c.lineTo(w * .43, h * .28); c.lineTo(w * .57, h * .28); c.fill(); c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(w * .45, h * .7); c.lineTo(w * .5, h * .95); c.lineTo(w * .55, h * .7); c.fill(); },
@@ -815,7 +890,7 @@ function makeCallie() {
   const TAIL_COLS = [CM.white, CM.white, CM.orange, CM.orange, CM.orange, CM.black, CM.black, CM.orange, CM.orange, CM.black, CM.black, CM.black];
   const tail = TAIL_COLS.map((m, i) => sph(tailRoot, .16 - i * .005, m, 0, 0, 0, 1, 1, 1, 10));
   root.getChildMeshes().forEach(m => { shadows.addShadowCaster(m); glow.addExcludedMesh(m); });
-  return { root, body, head, legs, tail, tailRoot, phase:0, squash:0, poof:0, sneakK:0, swipe:0 };
+  return { root, body, head, legs, tail, tailRoot, phase:0, squash:0, poof:0, sneakK:0, swipe:0, flip:0 };
 }
 const callie = makeCallie();
 function poseCallie(dt, t, spd, air, vy, sneak) {
@@ -1040,6 +1115,10 @@ Object.assign(LM, { hedge:mat('#2a5e30'), hedgeLt:mat('#3a7a3e'), water:mat('#2f
   stonePath:mat('#8a857c'), ivy:mat('#3a8a3a'), ivy2:mat('#4c9c40'), bark:mat('#5a3a22'), kennel:mat('#c8483a'), roof:mat('#4a2e22'), blanket:mat('#5a3a8a'), pillow:mat('#f0ecf6'),
   cloth:mat('#e8e0d0'), koi:mat('#e8402a', { emit:'#5a1008', spec:.6 }), bone:mat('#f2c440', { emit:'#6a4a08', spec:.7 }), carpet:mat('#8a2232'), shard:mat('#e9892f'), flapM:mat('#2a2024') });
 const TOY_COLS = [LM.toyRed, LM.toyBlue, LM.toyYel, LM.toyGrn, LM.toyPur];
+// play place
+Object.assign(LM, { tramp:mat('#1a1a28', { spec:.2 }), trampPad:mat('#3aa8e8'), trampPad2:mat('#e8508a'), rope:mat('#f2b62b'), net:mat('#e8508a'), slide:mat('#ffd24a', { spec:.5 }), slideRail:mat('#e8508a', { spec:.4 }),
+  tube:mat('#58c86a', { alpha:.8, spec:.5 }), deck:mat('#ff9a3c', { alpha:.82, spec:.3 }), pitWall:mat('#3aa8e8'), cup:mat('#ff7aa8', { spec:.4 }), trophy:mat('#f2c440', { emit:'#6a4a08', spec:.9 }),
+  balls:[mat('#e8403a', { spec:.6 }), mat('#3aa8e8', { spec:.6 }), mat('#ffd24a', { spec:.6 }), mat('#58c86a', { spec:.6 })] });
 // aquarium
 Object.assign(LM, { tankWater:mat('#1a6a9a', { alpha:.3, emit:'#042a40', spec:.9 }), tankFrame:mat('#1c2a36', { spec:.4 }), sand:mat('#d8c48a'), weed:mat('#2f9a5a', { emit:'#0a3a1a' }), weed2:mat('#5ac86a', { emit:'#14501e' }),
   coral:mat('#ff7a8a', { emit:'#5a1a24' }), coral2:mat('#ffa24a', { emit:'#5a2a08' }), coral3:mat('#b07ae8', { emit:'#3a1a5a' }), rockBlue:mat('#4a6678'), grating:mat('#6a8494', { alpha:.55, spec:.4 }),
@@ -1141,6 +1220,7 @@ const PROPS = {
     b:(n) => { box(n, 1.6, .47, .6, LM.steel, 0, .235, 0); const s = box(n, 1.2, .5, .06, mat('#0e2440', { emit:'#1a4a7a' }), 0, .7, -.18); s.rotation.x = -.25; },
   },
 };
+PROPS.play = PROPS.toys;
 function buildPrize(item, type) {
   if (type === 'keycard' || type === 'frostcard') { box(item, .62, .4, .05, type === 'keycard' ? LM.card : LM.frostcard, 0, 0, 0); box(item, .62, .08, .06, CM.whisker, 0, .1, 0); box(item, .14, .11, .07, GM.gold, -.17, -.06, 0); }
   else if (type === 'key') { tor(item, { diameter:.3, thickness:.07 }, GM.gold, 0, .2, 0).rotation.x = Math.PI / 2; cyl(item, { diameter:.07, height:.5 }, GM.gold, 0, -.12, 0); box(item, .14, .06, .05, GM.gold, .07, -.3, 0); box(item, .1, .06, .05, GM.gold, .05, -.18, 0); }
@@ -1163,6 +1243,8 @@ function buildPrize(item, type) {
   else if (type === 'pearl') { const lo = sph(item, .7, LM.clam, 0, -.12, 0, 1, .3, .9); const hi = sph(item, .7, LM.clam, 0, .05, -.18, 1, .3, .9); hi.rotation.x = -.8; sph(item, .34, LM.pearl, 0, 0, .05, 1, 1, 1, 16); }
   else if (type === 'starfish') { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, arm = cyl(item, { diameterTop:.04, diameterBottom:.2, height:.4, tessellation:8 }, LM.bone, Math.sin(a) * .2, Math.cos(a) * .2, 0); arm.rotation.z = -a; } sph(item, .26, LM.bone, 0, 0, 0, 1, 1, .5); }
   else if (type === 'conch') { for (let i = 0; i < 5; i++) sph(item, .5 - i * .08, LM.conch, -.2 + i * .1, i * .05, 0, 1, .8, .8, 12); cyl(item, { diameterTop:0, diameterBottom:.24, height:.34, tessellation:10 }, LM.conch, .36, .2, 0).rotation.z = -.8; sph(item, .2, mat('#ff8a9a', { emit:'#7a2a3a' }), -.36, -.04, .08, 1, 1, .5); }
+  else if (type === 'trophy') { cyl(item, { diameterTop:.6, diameterBottom:.22, height:.5, tessellation:20 }, LM.trophy, 0, .2, 0); for (const sx of [-1, 1]) { const h = tor(item, { diameter:.26, thickness:.05 }, LM.trophy, sx * .34, .25, 0); h.rotation.x = Math.PI / 2; h.rotation.y = Math.PI / 2; }
+    cyl(item, { diameter:.1, height:.25 }, LM.trophy, 0, -.15, 0); box(item, .4, .14, .4, LM.woodDk, 0, -.32, 0); sph(item, .14, LM.trophy, 0, .58, 0, 1, 1, 1, 10); }
   else if (type === 'crystal') {
     const g = part(MB.CreateIcoSphere('cr', { radius:.3, subdivisions:1, flat:true }, scene), item, LM.gem, 0, 0, 0); g.scaling.set(1, 1.4, 1);
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, s = cyl(item, { diameterTop:0, diameterBottom:.14, height:.4, tessellation:6 }, LM.gem, Math.sin(a) * .32, Math.cos(a) * .32, 0); s.rotation.z = -a; }
@@ -1432,7 +1514,7 @@ function buildOpen(idx) {
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
   const src = (name, h, m) => { const b = MB.CreateBox(name, { width:TS, height:h, depth:TS }, scene); b.material = m; b.receiveShadows = true; b.isPickable = false; b.parent = root; b.position.y = -50; return b; };
   const plankM = mat('#ffffff', { tex:floorTex.planks });
-  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, def.catwalks ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
+  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'play' ? LM.deck : def.catwalks ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
   const inst = (s, parent, x, y, z) => { const i = s.createInstance('i'); i.parent = parent; i.position.set(x, y, z); i.isPickable = false; return i; };
 
   // walls (and hedges): merge runs of the same tile into long boxes
@@ -1675,7 +1757,14 @@ function buildOpen(idx) {
     if (ch === ' ' || ch === 'Y') continue;
     // floors
     if (s === 0 && indoor(c, r) && !WALLY.includes(ch) && !def.indoor) inst(S_FLOOR, root, x, .02, z);
-    if (s === 1 && !WALLY.includes(ch)) { inst(S_SLAB, up, x, STOREY - .1, z); addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:STOREY, bottom:STOREY - .2 }); }
+    if (s === 1 && !WALLY.includes(ch)) {
+      inst(S_SLAB, up, x, STOREY - .1, z); addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:STOREY, bottom:STOREY - .2 });
+      if (W.id === 'play') for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {   // posts holding up the climbing frame
+        const k = `${Math.round(x + px * .95)},${Math.round(z + pz * .95)}`; L.posts = L.posts || new Set(); if (L.posts.has(k)) continue; L.posts.add(k);
+        cyl(root, { diameter:.16, height:STOREY - .2, tessellation:8 }, LM.slideRail, x + px * .95, (STOREY - .2) / 2, z + pz * .95);
+      }
+      if (W.id === 'play') for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (at(1, c + dc, r + dr) === ' ' && !(def.slide && at(1, c + dc, r + dr) === 'v')) box(up, dr ? TS : .08, .5, dc ? TS : .08, LM.rope, x + dc * .96, STOREY + .25, z - dr * .96);   // low safety rails
+    }
     if (ch === '=') inst(S_PATH, root, x, .015, z);
     if (ch === 'w' || ch === 'l') inst(S_WATER, root, x, .025, z);
     const propNode = () => node(parent, x, y0, z);
@@ -1688,6 +1777,26 @@ function buildOpen(idx) {
       L.exit = { n, ring, beam, x, z };
     }
     else if (ch === 'P') addLoot(s, x, z);
+    else if (ch === 'u' && s === 1) {   // a crawl tube: sneak through it to hide
+      const n = node(up, x, STOREY, z), along = at(1, c - 1, r) !== ' ' || at(1, c + 1, r) !== ' ';
+      const t = cyl(n, { diameter:1.5, height:TS, tessellation:18 }, LM.tube, 0, .72, 0); t.rotation[along ? 'z' : 'x'] = Math.PI / 2;
+      for (const e of [-1, 1]) { const rg = tor(n, { diameter:1.5, thickness:.12, tessellation:18 }, LM.slideRail, along ? e * TS / 2 : 0, .72, along ? 0 : e * TS / 2); rg.rotation[along ? 'z' : 'x'] = Math.PI / 2; }
+      addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:STOREY + 1.5, bottom:STOREY + .55, under:true });
+    }
+    else if (ch === 'v' && s === 1 && def.slide) {   // the top of the slide
+      const [tx, tz] = Wt(...def.slide.to), p0 = new V3(x, STOREY, z), p2 = new V3(tx, .35, tz), p1 = new V3((x + tx) / 2 + 1.5, STOREY * .9, (z + tz) / 2 + 3);
+      const curve = k => { const a = (1 - k) * (1 - k), b = 2 * (1 - k) * k, cc = k * k; return new V3(a * p0.x + b * p1.x + cc * p2.x, a * p0.y + b * p1.y + cc * p2.y, a * p0.z + b * p1.z + cc * p2.z); };
+      L.slide = { curve, x, z };
+      const n = node(root), N = 16;
+      for (let k = 0; k < N; k++) {
+        const a = curve(k / N), b = curve((k + 1) / N), d = b.subtract(a), len = d.length(), hz = Math.hypot(d.x, d.z);
+        const seg = node(n, (a.x + b.x) / 2, (a.y + b.y) / 2 - .05, (a.z + b.z) / 2); seg.rotation.set(Math.atan2(-d.y, hz), Math.atan2(d.x, d.z), 0);
+        box(seg, 1.1, .08, len + .06, LM.slide, 0, 0, 0); for (const sx of [-.58, .58]) box(seg, .08, .35, len + .06, LM.slideRail, sx, .15, 0);
+        if (k % 5 === 2) cyl(n, { diameter:.12, height:a.y }, LM.slideRail, a.x, a.y / 2, a.z);
+      }
+      box(up, TS - .1, .1, TS - .1, LM.slide, x, STOREY + .02, z);
+      caster(n);
+    }
     else if ('cpTob'.includes(ch)) {
       const n = propNode();
       const PR_ = PROPS[W.id] || PROPS.mansion;
@@ -1720,7 +1829,8 @@ function buildOpen(idx) {
       const n = propNode();
       box(n, 1.2, .1, 1.2, LM.woodDk, 0, .95, 0); box(n, 1.0, .55, 1.0, LM.woodDk, 0, .45, 0);
       const item = node(n, 0, 1.0, 0);
-      if (W.id === 'aquarium') { cyl(item, { diameter:.36, height:.12 }, LM.woodDk, 0, .06, 0); sph(item, .5, LM.globe, 0, .36, 0, 1, 1, 1, 16); sph(item, .16, LM.fishCols[0], 0, .32, 0, 1.4, .8, .6, 8); }
+      if (W.id === 'play') { cyl(item, { diameterTop:.34, diameterBottom:.24, height:.46, tessellation:14 }, LM.cup, 0, .23, 0); const st = cyl(item, { diameter:.04, height:.5, tessellation:6 }, LM.stripe, .06, .5, 0); st.rotation.z = -.3; }
+      else if (W.id === 'aquarium') { cyl(item, { diameter:.36, height:.12 }, LM.woodDk, 0, .06, 0); sph(item, .5, LM.globe, 0, .36, 0, 1, 1, 1, 16); sph(item, .16, LM.fishCols[0], 0, .32, 0, 1.4, .8, .6, 8); }
       else { cyl(item, { diameterTop:.26, diameterBottom:.22, height:.42 }, LM.vase2, 0, .3, 0); sph(item, .4, LM.vase2, 0, .22, 0, 1, .9, 1);
       cyl(item, { diameter:.2, height:.1 }, LM.vase2, 0, .52, 0); }
       caster(n);
@@ -1746,13 +1856,35 @@ function buildOpen(idx) {
       }
       addCol({ type:'cyl', x, z, r:.85, top:2.6, bottom:0, noLos:true, water:true });
     }
-    else if (ch === 'R') {   // a steel ladder up to the catwalks
+    else if (ch === 'R' || ch === 'N') {   // a steel ladder, or a rope net, up to the catwalks
       const n = node(root, x, 0, z);
-      for (const sx of [-.35, .35]) box(n, .1, STOREY, .1, LM.ladder, sx, STOREY / 2, 0);
-      for (let k = 0; k < 7; k++) box(n, .7, .06, .08, LM.ladder, 0, .3 + k * .42, 0);
-      box(n, .9, .06, .9, LM.ladder, 0, STOREY - .03, 0);
+      if (ch === 'N') {
+        for (const sx of [-.85, .85]) cyl(n, { diameter:.16, height:STOREY + .3 }, LM.slideRail, sx, (STOREY + .3) / 2, 0);
+        for (let k = 0; k < 8; k++) box(n, 1.7, .05, .05, LM.rope, 0, .2 + k * .38, 0);
+        for (let k = 0; k < 6; k++) box(n, .05, STOREY, .05, LM.rope, -.75 + k * .3, STOREY / 2, 0);
+        box(n, 1.8, .1, .9, LM.net, 0, STOREY - .05, 0);
+      } else {
+        for (const sx of [-.35, .35]) box(n, .1, STOREY, .1, LM.ladder, sx, STOREY / 2, 0);
+        for (let k = 0; k < 7; k++) box(n, .7, .06, .08, LM.ladder, 0, .3 + k * .42, 0);
+        box(n, .9, .06, .9, LM.ladder, 0, STOREY - .03, 0);
+      }
       caster(n);
       addCol({ type:'box', x, z, hw:.45, hd:.45, top:STOREY, bottom:0, climb:true, noLos:true });
+    }
+    else if (ch === 'm') {   // the ball pit: wade in slowly, duck down to hide
+      if (!L.ballSrc) L.ballSrc = LM.balls.map((m, i) => { const b = MB.CreateSphere('ball' + i, { diameter:.36, segments:6 }, scene); b.material = m; b.parent = root; b.position.y = -50; b.isPickable = false; return b; });
+      box(root, TS, .04, TS, LM.pitWall, x, .02, z);
+      for (let k = 0; k < 20; k++) inst(L.ballSrc[k % 4], root, x + (R() - .5) * 1.8, .15 + R() * .35, z + (R() - .5) * 1.8);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = at(0, c + dx, r - dz); if (nb !== 'm' && nb !== 'P') box(root, dz ? TS : .25, .6, dx ? TS : .25, LM.pitWall, x + dx * (TS / 2 - .12), .3, z + dz * (TS / 2 - .12)); }
+    }
+    else if (ch === 'B' || ch === 'V') {   // a trampoline (V flings Callie into the ball pit)
+      const n = node(root, x, 0, z);
+      cyl(n, { diameter:1.9, height:.42, tessellation:24 }, LM.tramp, 0, .21, 0); tor(n, { diameter:1.9, thickness:.16, tessellation:24 }, ch === 'V' ? LM.trampPad2 : LM.trampPad, 0, .44, 0);
+      const top = cyl(n, { diameter:1.6, height:.04, tessellation:24 }, ch === 'V' ? LM.trampPad2 : LM.tramp, 0, .44, 0);
+      if (ch === 'V') { for (let k = 0; k < 3; k++) { const ar = cyl(n, { diameterTop:0, diameterBottom:.4, height:.4, tessellation:3 }, LM.stripe, -.35 + k * .3 - .3, .48, 0); ar.rotation.z = Math.PI / 2; ar.scaling.z = .3; } }
+      caster(n);
+      const pad = { top, sq:0 }; L.pads.push(pad);
+      addCol({ type:'cyl', x, z, r:.9, top:.46, bottom:0, bouncy:true, pad, fling:ch === 'V' ? [-1, 0] : null });
     }
     else if (ch === 'Z') {   // the sea lion's rock (the sea lion herself is added with the guards)
       const n = node(root, x, 0, z);
@@ -1788,7 +1920,7 @@ function buildOpen(idx) {
     L.casters.push(...g.casters);
     const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
     const face0 = sleeper ? Math.atan2(...DIRS[gd.face || 's']) : 0;
-    L.guards.push({ m:g, wp, cone, robot:false, sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
+    L.guards.push({ m:g, wp, cone, robot:style === 'robot', sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
   }
   for (const sd of def.seals || []) {
     const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), m = makeSeal(root);
@@ -1817,6 +1949,7 @@ const TOWN_STYLES = {
   manor:{ tex:() => facadeTex, roof:'pitch', roofTex:() => roofTex, win:'rect' },
   aquarium:{ tex:() => tealTex, roof:'flat', win:'round' },
   bakery:{ tex:() => brickTex, roof:'flat', win:'rect' },
+  play:{ tex:() => stripeTex, roof:'flat', win:'round' },
   station:{ tex:() => brickTex, roof:'flat', win:'tall' },
 };
 function pitchedRoof(parent, cx, cz, len, dep, baseY, rh, roofM, wallTex, rotate) {
@@ -1979,6 +2112,12 @@ function buildTown(idx) {
     } else if (b.style === 'aquarium') {
       sph(n, 6, mat('#9fe8ff', { alpha:.45, spec:1, emit:'#1a5a7a' }), cx, h, cz, 1, .7, 1, 24);
       const fish = sph(n, 1.4, LM.fish, cx + 3, h + 2.4, cz, 1.4, .7, .4); fish.rotation.y = .3;
+    } else if (b.style === 'play') {
+      // a twisty tube slide down the side, and a bunch of balloons on the roof
+      for (let k = 0; k < 12; k++) { const a = k * .55, sx = X1 + 1.1 + Math.cos(a) * .9, sz = cz + Math.sin(a) * .9; const t = cyl(n, { diameter:1.0, height:.7, tessellation:12 }, k % 2 ? LM.slide : LM.slideRail, sx, h + .2 - k * (h / 12), sz); t.rotation.x = .5; t.rotation.y = a; }
+      cyl(n, { diameter:.2, height:h + .6 }, LM.slideRail, X1 + 1.1, (h + .6) / 2, cz);
+      const BAL = [LM.balls[0], LM.balls[1], LM.balls[2], LM.balls[3], LM.trampPad2];
+      for (let k = 0; k < 7; k++) { const bx = cx - 2.5 + k * .8, by = h + 2.2 + Math.sin(k * 1.7) * .5, bz = cz + Math.cos(k * 2.3) * .6; sph(n, .7, BAL[k % 5], bx, by, bz, 1, 1.2, 1, 12); cyl(n, { diameter:.02, height:by - h, tessellation:4 }, CM.whisker, bx, h + (by - h) / 2, bz); }
     } else if (b.style === 'bakery') {
       for (let k = 0; k < 6; k++) { const aw = box(n, .6, .08, 1.4, k % 2 ? LM.marble : LM.toyRed, doorAlong - 1.5 + k * .6, 2.75, ZN + .7); aw.rotation.x = .45; }
     } else if (b.style === 'station') {
@@ -2317,16 +2456,25 @@ function step(dt, gp) {
   }
   if (state !== 'play') return;
   gameT += dt;
+  if (P.slideT != null) {
+    P.slideT += dt / 1.3; const k = Math.min(1, P.slideT), e = k * k * (3 - 2 * k), a = L.slide.curve(e), b = L.slide.curve(Math.min(1, e + .02));
+    P.x = a.x; P.y = a.y; P.z = a.z; P.face = Math.atan2(b.x - a.x, b.z - a.z); P.vx = P.vz = P.vy = 0;
+    if (k >= 1) { P.slideT = null; P.grounded = false; P.vy = -1; P.vx = (b.x - a.x) * 40; P.vz = (b.z - a.z) * 40; sfx.boing(); hint('slide', 'Wheee! Into the ball pit!'); }
+    for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
+    return;
+  }
+  if (L.slide && P.grounded && P.y > 2.4 && tileAtY(P.x, P.z, P.y) === 'v' && Math.hypot(P.x - L.slide.x, P.z - L.slide.z) < .7) { P.slideT = 0; sfx.jump(); }
   if (P.grounded && P.onC && P.onC.mover) { P.x += P.onC.mover.dx; P.z += P.onC.mover.dz; }
   P.sneak = sneaking(gp);
   P.h = P.sneak ? .55 : .9;
   const tile = tileAtY(P.x, P.z, P.y), onIce = tile === 'i' && P.grounded && P.y < .1;
   const m = moveInput(gp);
-  const maxv = (P.sneak ? SNEAK_V : RUN_V) * (onIce ? 1.2 : 1), acc = onIce ? 5 : P.grounded ? 50 : 24;
+  P.inPit = tile === 'm' && P.y < .3;
+  const maxv = (P.sneak ? SNEAK_V : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = onIce ? 5 : P.grounded ? 50 : 24;
   let dvx = m.x * maxv - P.vx, dvz = m.z * maxv - P.vz; const dl = Math.hypot(dvx, dvz), mx = acc * dt;
   if (dl > mx) { dvx *= mx / dl; dvz *= mx / dl; }
-  P.vx += dvx; P.vz += dvz;
-  if (m.mag > .1) P.face = Math.atan2(m.x, m.z);
+  if (P.flingT > 0) P.flingT -= dt; else { P.vx += dvx; P.vz += dvz; }
+  if (m.mag > .1 && !(P.flingT > 0)) P.face = Math.atan2(m.x, m.z);
   P.speed = Math.hypot(P.vx, P.vz);
   if (onIce && P.speed > 2) hint('ice', 'Wheee! Ice is slippery.');
 
@@ -2357,15 +2505,16 @@ function step(dt, gp) {
     else { P.y = s.top; P.onC = s; }
   } else if (s && P.vy <= 0 && P.y <= s.top) {
     P.y = s.top;
-    if (s.bouncy) { P.vy = BOUNCE_V; P.bouncing = true; s.pad.sq = 1; sfx.boing(); callie.squash = .6; hint('pad', 'Boing! Steer to land on a shelf.'); }
+    if (s.bouncy) { P.vy = BOUNCE_V; P.bouncing = true; s.pad.sq = 1; sfx.boing(); callie.squash = .6; bounced(s); hint('pad', L.def.boingNoise ? 'Boing! Steer to land on a ledge. Careful, bouncing is noisy!' : 'Boing! Steer to land on a shelf.'); }
     else { if (P.vy < -6) { callie.squash = 1; sfx.land(); } P.vy = 0; P.grounded = true; P.onC = s; }
   }
   // walking onto a spring pad bounces you too
-  if (P.grounded && P.onC && P.onC.bouncy) { P.vy = BOUNCE_V; P.grounded = false; P.bouncing = true; P.onC.pad.sq = 1; sfx.boing(); }
+  if (P.grounded && P.onC && P.onC.bouncy) { P.vy = BOUNCE_V; P.grounded = false; P.bouncing = true; P.onC.pad.sq = 1; sfx.boing(); bounced(P.onC); }
   // tucked under a bed or a tablecloth?
   const wasHidden = P.hidden;
-  P.hidden = P.sneak && P.grounded && COL.some(c => c.under && inside(c, P.x, P.z, -.15) && P.y + P.h <= c.bottom + .02 && P.y > c.bottom - 1);
-  if (P.hidden && !wasHidden) hint('hide', 'Hidden! Nobody can see you under here.');
+  P.hidden = P.sneak && P.grounded && P.inPit || P.sneak && P.grounded && COL.some(c => c.under && inside(c, P.x, P.z, -.15) && P.y + P.h <= c.bottom + .02 && P.y > c.bottom - 1);
+  if (P.hidden && !wasHidden) hint('hide', P.inPit ? 'Hidden in the balls!' : 'Hidden! Nobody can see you under here.');
+  if (P.inPit && !P.hidden) hint('pit', isTouch ? 'Tap Sneak to duck down in the balls and hide.' : 'Hold Shift to duck down in the balls and hide.');
   if (L.floors && P.y < .12 && tileAt(P.x, P.z) === 'w') return splash();
   if (P.grounded && P.onC && P.onC.water) return splash();
   // paw things off tables
@@ -2405,7 +2554,7 @@ function step(dt, gp) {
     hasPrize = ready;
     if (first) { L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; $('hudPrize').classList.remove('dim'); $('hudPrize').classList.add('got'); }
     if (L.loot.length > 1) {
-      $('hudPrizeTxt').textContent = `Treasures ${lootGot}/${L.loot.length}`;
+      $('hudPrizeTxt').textContent = `${L.def.prizeName || 'Treasures'} ${lootGot}/${L.loot.length}`;
       toast(`${pz.name}! (${lootGot} of ${L.loot.length})` + (first ? ' You can escape now, or keep looting!' : lootGot === L.loot.length ? ' That\'s all of them!' : ''), 3.2);
     } else if (L.def.alarm) {
       alarm = true; sfx.alarm(); toast('The alarm! Everyone\'s awake and hurrying. Get to the vent!', 3.5);
@@ -2422,6 +2571,10 @@ function step(dt, gp) {
   for (const c of L.cams) if (stepCam(c, dt)) return getCaught(c);
   for (const sl of L.seals || []) stepSeal(sl, dt);
   for (const l of L.lasers) if (hitLaser(l)) { sfx.zap(); return getCaught(l); }
+}
+function bounced(pad) {
+  if (L.def.boingNoise) { callie.flip = 1; makeNoise(7.5); }
+  if (pad.fling) { P.vx = pad.fling[0] * 7.5; P.vz = pad.fling[1] * 7.5; P.flingT = 1; P.face = Math.atan2(pad.fling[0], pad.fling[1]); hint('fling', 'Cannonball!'); }
 }
 function getCaught(who) {
   state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
@@ -2446,7 +2599,7 @@ function splash() {
   placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
 }
 function placeCat(x, z, y = 0) {
-  Object.assign(P, { x, y, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0, bouncing:false, hidden:false, climbing:false });
+  Object.assign(P, { x, y, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0, bouncing:false, hidden:false, climbing:false, slideT:null, inPit:false });
   { const s = support(x, z, y + .6); if (s) { P.y = s.top; P.onC = s; } }
   callie.root.position.set(P.x, P.y, P.z);
 }
@@ -2521,7 +2674,7 @@ function useEntrance(e) {
 }
 /* ---------------- town map: drawn straight from the town data, so new places appear by themselves ---------------- */
 const MAP_TILE = { ',':'#2f5a32', '=':'#4a4a55', '-':'#8f8a80', 's':'#cfc7b4', 'l':'#8f8a80', 'b':'#8f8a80', 'O':'#8f8a80', 'Y':'#1a4220', 'A':'#2f5a32', '|':'#2f5a32', 'G':'#2f5a32', 'c':'#2f5a32', 'd':'#2f5a32', 'f':'#2f5a32', '#':'#2f5a32' };
-const MAP_STYLE = { museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
+const MAP_STYLE = { play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
 const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
 let mapHits = [];
 function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (b.needs != null && !((save.stars[b.needs] || 0) > 0)) ? 'locked' : 'open'; }
@@ -2686,9 +2839,14 @@ engine.runRenderLoop(() => {
     callie.root.scaling.setAll(Math.max(.01, 1 - k * .9)); callie.root.rotation.y += dt * 8;
     if (doneT > 1.2 && !$('done').classList.contains('on') && !$('final').classList.contains('on')) showDone();
   } else if (live) {
-    callie.root.position.set(P.x, P.y + (state === 'caught' ? Math.max(0, Math.sin((1.5 - caughtT) * 6)) * .35 : 0), P.z);
+    callie.root.position.set(P.x, P.y + (state === 'caught' ? Math.max(0, Math.sin((1.5 - caughtT) * 6)) * .35 : 0) - (P.inPit && P.grounded ? (P.sneak ? .42 : .22) : 0), P.z);
     callie.root.rotation.y += angDiff(callie.root.rotation.y, P.face) * Math.min(1, dt * 14);
     poseCallie(dt, t, state === 'play' ? Math.min(1, Math.hypot(P.vx, P.vz) / RUN_V) : 0, !P.grounded && !P.climbing, P.vy, P.sneak);
+    if (callie.flip > 0) {   // a front flip off the trampoline
+      callie.flip = Math.max(0, callie.flip - dt * 1.9); const a = (1 - callie.flip) * Math.PI * 2;
+      callie.body.rotation.x = a; callie.body.position.y += .45 * (1 - Math.cos(a)); callie.body.position.z = -.45 * Math.sin(a);
+    } else callie.body.position.z = 0;
+    if (P.slideT != null) callie.body.rotation.x = .35;
     if (P.climbing) { callie.body.rotation.x = -1.0; callie.legs.forEach((l, i) => l.rotation.x = -1.2 + Math.sin(t * 14 + i * 1.6) * .5); }
   }
   // upstairs is cut away while Callie is downstairs
@@ -2839,7 +2997,7 @@ function resetRunState() {
   P.face = Math.atan2(cx - P.x, cz - P.z); callie.root.rotation.y = P.face;
   yaw = P.face + Math.PI; pitch = .8; camDist = camDistWant; camTgt.set(P.x, .8, P.z);
   resetWatchers();
-  $('hudName').textContent = L.def.name; $('hudPrizeTxt').textContent = L.loot.length > 1 ? `Treasures 0/${L.loot.length}` : L.def.prizeName;
+  $('hudName').textContent = L.def.name; $('hudPrizeTxt').textContent = L.loot.length > 1 ? `${L.def.prizeName || 'Treasures'} 0/${L.loot.length}` : L.def.prizeName;
   $('hudFishChip').style.display = L.treats.length ? '' : 'none';
   $('hudPrize').classList.add('dim'); $('hudPrize').classList.remove('got');
   lastHud = ''; $('flash').classList.remove('on');

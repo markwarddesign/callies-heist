@@ -1,14 +1,18 @@
 # Callie's Heist
 
-A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the Grand Whisker Museum at night to snatch the Moonstone, then roams free around Barkington Manor, a whole house and garden full of treasures.
+A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the Grand Whisker Museum at night to snatch the Moonstone, then roams free around Barkington Manor, the Night Aquarium and the Boing Boing Play Place.
 
 **Play:** https://markwarddesign.github.io/callies-heist/ · part of the [Game Clubhouse](https://markwarddesign.github.io/)
 
 ## The game
 
-- **Whiskerton**, the town that joins it all: Callie starts at her cottage and walks the streets, alleys and rooftops. Walk into a glowing door to start that place's heists; finish one and you come back out on the street. Barkington Manor's gate opens after your first museum heist. The Night Aquarium, the bakery and the station are coming soon. There are 14 fish treats hidden around town, two of them up on the bakery roof.
+- **Whiskerton**, the town that joins it all: Callie starts at her cottage and walks the streets, alleys and rooftops. Walk into a glowing door to start that place's heists; finish one and you come back out on the street. Barkington Manor's gate opens after your first museum heist. The Night Aquarium and the play place open after the manor, and the station is coming soon. There are 14 fish treats hidden around town, two of them up on the play place roof.
 - **Grand Whisker Museum**, 3 heists: **The Lobby** (keycard), **Hall of Statues** (vault key), **The Moonstone Vault** (the Moonstone).
 - **Barkington Manor**, one open level: two storeys and a walled garden. Steal at least 3 of 5 treasures in any order. Cat tricks: jump through open windows, sneak through cat flaps, climb the ivy, hide under beds and tablecloths, and paw vases off tables so guards go to investigate. Creaky boards wake sleepy butlers, and the pond sends Callie back (cats hate water).
+
+- **Night Aquarium**, one indoor level: glass tanks full of fish, glowing jellyfish columns and a touch pool. Climb ladders to the catwalks and walk the tops of the walls, since the otter keepers never look up. Guards see straight through the glass, a sea lion barks for the keepers if she spots Callie, and falling into a tank sends her back.
+
+- **Boing Boing Play Place**, one indoor level: trampolines that fling Callie up to high ledges (with a flip, and a loud BOING the night guard hears), a launcher trampoline into the ball pit, a climbing frame with rope nets and crawl tubes to hide in, a slide down into the balls, party tables to hide under and wind-up toy robots on patrol. Duck down in the ball pit to hide.
 - Guards and cameras see in yellow cones. Stand in one and their meter fills (**?**); fill it and you're caught (**!**) and sent back to the last checkpoint.
 - Hide behind pedestals, plants and statues. Sneaking makes Callie lower, quieter and slower to spot. Running near a guard makes noise.
 - Lasers: jump over low beams, sneak under high beams, wait out blinking beams.
