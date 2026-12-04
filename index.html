@@ -31,6 +31,7 @@
   #fade { position:fixed; inset:0; background:#05060f; opacity:0; pointer-events:none; transition:opacity .35s; z-index:5; }
   #fade.on { opacity:1; }
   body.town #hudPrize, body.town #hudTime, body.town #restartBtn, body.town #pauseTown { display:none; }
+  body.home #hudPrize, body.home #hudTime, body.home #restartBtn, body.home #pauseLevels, body.home #hudFishChip { display:none; }
   #mapBtn { display:none; align-items:center; justify-content:center; }
   body.town #mapBtn { display:flex; }
   .card.mapCard { max-width:1040px; padding:18px 20px; }
@@ -44,6 +45,12 @@
   .mapLegend { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; font-size:13px; color:#6e6385; margin-top:10px; }
   .mapLegend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; background:var(--c); border:1.5px solid #2b2340; }
   @media (max-width:760px) { .mapWrap { flex-direction:column; } #mapPlaces { flex:none; width:100%; } }
+  .card.miniCard { max-width:720px; padding:16px 20px; }
+  .card.miniCard h1 { font-size:32px; } .card.miniCard h2 { font-size:16px; margin-bottom:6px; }
+  .miniBar { display:flex; justify-content:space-between; font-weight:700; font-size:19px; margin:2px 6px 6px; }
+  #miniCanvas { width:100%; height:auto; aspect-ratio:16 / 10; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); touch-action:none; cursor:pointer; display:block; outline:none; }
+  .btns.row { flex-direction:row; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .btns.row .big { min-width:190px; }
   .overlay { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(12,14,34,.5); padding:16px; overflow:auto; }
   .overlay.on { display:flex; }
   .card { background:#fff8ec; color:#2b2340; border-radius:28px; padding:24px 28px; max-width:580px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.45); margin:auto; }
@@ -186,6 +193,16 @@
   <div class="mapLegend"><span style="--c:#58e070">Open</span><span style="--c:#ff9ec8">Home</span><span style="--c:#ff5a4a">Locked</span><span style="--c:#e9b23b">Coming soon</span><span style="--c:#ff9a3c">Fish treat</span><span style="--c:#fbf6ee">Callie</span></div>
   <p class="keys" id="mapKeys">Click a place to travel to its door · Tab or Esc to close</p>
   <div class="btns"><button class="big" id="mapClose">Back to Callie</button></div>
+</div></div>
+
+<!-- cottage mini games -->
+<div class="overlay" id="mini"><div class="card miniCard">
+  <h1 id="miniTitle"></h1>
+  <h2 id="miniSub"></h2>
+  <div class="miniBar"><span id="miniScore">Score 0</span><span id="miniTime">⏱ 30</span><span id="miniBest">Best 0</span></div>
+  <canvas id="miniCanvas" width="640" height="400" tabindex="0"></canvas>
+  <p class="keys" id="miniKeys"></p>
+  <div class="btns row"><button class="big" id="miniGo">Play!</button><button class="big soft" id="miniBack">Back to the cottage</button></div>
 </div></div>
 
 <!-- pause -->
@@ -514,6 +531,26 @@ const LEVELS = [
       { route:[[1, 1], [8, 1]], style:'dog' },
     ],
     cams:[] },
+  // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
+  { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
+    floors:[[
+        'YYYYYYYYYYYY',
+        'Y.........oY',
+        'Yb......t..Y',
+        'Y..........Y',
+        'Y..........Y',
+        'Y..........Y',
+        'Y..k.......Y',
+        'YXS........Y',
+        'YYYYYYYYYYYY',
+    ]],
+    spots:[
+      { at:[5, 4], game:'laser', prop:'rug' },
+      { at:[1, 4], game:'shelf', prop:'shelf' },
+      { at:[9, 5], game:'fish', prop:'bowl' },
+      { at:[6, 7], game:'mice', prop:'holes' },
+    ],
+    guards:[], cams:[] },
   // ---------- Whiskerton: the town that joins every heist together ----------
   { world:-1, hub:true, name:'Whiskerton',
     map:[
@@ -558,7 +595,9 @@ const LEVELS = [
     ],
     roofFish:[[15, 26], [18, 27]] },
 ];
-const TOWN_IDX = LEVELS.length - 1;
+const TOWN_IDX = LEVELS.length - 1, HOME_IDX = LEVELS.findIndex(l => l.home);
+{ const hd = LEVELS[HOME_IDX]; hd.floors.push(hd.floors[0].map(r => ' '.repeat(r.length))); }
+const HOME_WORLD = { id:'home', name:'Callie\'s cottage', clear:'#1a1020', hemi:'#ffe6c8', ground:'#4a3028', hemiI:.9, wall:'#d88a7a', dado:'#7a4a3a', trim:'#f2c440', frame:'#c99a2e', music:{ shift:0, tempo:.24 }, guard:'dog' };
 const TOWN_WORLD = { id:'town', name:'Whiskerton', clear:'#0b1022', hemi:'#c8d4ff', ground:'#2a3040', hemiI:.72, music:{ shift:-5, tempo:.26 }, frame:'#c99a2e', trim:'#c99a34', wall:'#2f5a4a', dado:'#4a2c1c', guard:'dog' };
 const worldLevels = w => LEVELS.map((l, i) => i).filter(i => LEVELS[i].world === w);
 
@@ -719,6 +758,7 @@ FLOOR_TEX.play = (c, r, s) => {   // squishy rubber play-mat tiles
     c.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 0; k < 5; k++) { c.fillRect(i * q + k * q / 5 + 4, j * q + 2, 3, 6); c.fillRect(i * q + k * q / 5 + 4, j * q + q - 8, 3, 6); } }
   c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 3; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke();
 };
+FLOOR_TEX.home = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
 FLOOR_TEX.grass = (c, r, s) => {
   c.fillStyle = '#356a34'; c.fillRect(0, 0, s, s);
   for (let i = 0; i < 700; i++) { c.fillStyle = ['#2e5e2e', '#3f7a3c', '#33683a', '#4a8a44'][Math.floor(r() * 4)]; c.globalAlpha = .7; c.fillRect(r() * s, r() * s, 2, 4 + r() * 6); }
@@ -807,6 +847,7 @@ const ART = {
     (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.fillStyle = '#58e070'; for (let i = 0; i < 6; i++) c.fillRect(8 + i * 14, h - 10 - (i * 37 % 40) - 10, 9, (i * 37 % 40) + 10); },
   ],
 };
+ART.home = ART.mansion;
 const artMats = {};
 function artFor(world) {
   if (artMats[world.id]) return artMats[world.id];
@@ -1220,7 +1261,7 @@ const PROPS = {
     b:(n) => { box(n, 1.6, .47, .6, LM.steel, 0, .235, 0); const s = box(n, 1.2, .5, .06, mat('#0e2440', { emit:'#1a4a7a' }), 0, .7, -.18); s.rotation.x = -.25; },
   },
 };
-PROPS.play = PROPS.toys;
+PROPS.play = PROPS.toys; PROPS.home = PROPS.mansion;
 function buildPrize(item, type) {
   if (type === 'keycard' || type === 'frostcard') { box(item, .62, .4, .05, type === 'keycard' ? LM.card : LM.frostcard, 0, 0, 0); box(item, .62, .08, .06, CM.whisker, 0, .1, 0); box(item, .14, .11, .07, GM.gold, -.17, -.06, 0); }
   else if (type === 'key') { tor(item, { diameter:.3, thickness:.07 }, GM.gold, 0, .2, 0).rotation.x = Math.PI / 2; cyl(item, { diameter:.07, height:.5 }, GM.gold, 0, -.12, 0); box(item, .14, .06, .05, GM.gold, .07, -.3, 0); box(item, .1, .06, .05, GM.gold, .05, -.18, 0); }
@@ -1488,7 +1529,7 @@ function buildLevel(idx) {
 const STOREY = 3;
 function buildOpen(idx) {
   const def = LEVELS[idx], floors = def.floors, rows = floors[0].length, cols = floors[0][0].length;
-  W = WORLDS[def.world];
+  W = def.home ? HOME_WORLD : WORLDS[def.world];
   scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
   hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
   const root = new BABYLON.TransformNode('level', scene), up = node(root);
@@ -1940,7 +1981,58 @@ function buildOpen(idx) {
     const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
     L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
+  if (def.home) buildHome(def, root, Wt);
   return L;
+}
+// ---------- the cottage: a cabinet of stolen treasures, and a glowing spot for each mini game ----------
+function buildHome(def, root, Wt) {
+  L.spots = []; L.spin = [];
+  const wood = LM.woodDk, glass = mat('#e8f8ff', { alpha:.3, spec:1 }), caster = n => n.getChildMeshes().forEach(k => { shadows.addShadowCaster(k); L.casters.push(k); });
+  // treasure cabinet along the north wall
+  const cab = node(root, 11, 0, -1.55), cw = 15;
+  box(cab, cw, 1.1, .9, wood, 0, .55, 0); box(cab, cw + .2, .1, 1.0, LM.wood, 0, 1.12, 0);
+  box(cab, cw, .08, .6, LM.wood, 0, 2.2, -.15); box(cab, cw, .08, .6, LM.wood, 0, 3.2, -.15);
+  for (const sx of [-cw / 2, cw / 2]) box(cab, .12, 3.3, .7, wood, sx, 1.65, -.1);
+  addCol({ type:'box', x:11, z:-1.55, hw:cw / 2, hd:.45, top:1.15, bottom:0 });
+  const got = [];
+  LEVELS.forEach((lv, i) => { if (lv.world >= 0 && (save.stars[i] || 0) > 0) (lv.loot && lv.loot.length ? lv.loot.map(l => l.type) : [lv.prize]).forEach(t => got.push(t)); });
+  const SLOTS = []; for (const [y, z] of [[1.2, 0], [2.28, -.15], [3.28, -.15]]) for (let k = 0; k < 11; k++) SLOTS.push([-cw / 2 + .7 + k * (cw - 1.4) / 10, y, z]);
+  got.slice(0, SLOTS.length).forEach((t, k) => {
+    const [x, y, z] = SLOTS[k], it = node(cab, x, y + .38, z); it.scaling.setAll(.55); buildPrize(it, t); L.spin.push(it);
+    cyl(cab, { diameter:.5, height:.06 }, LM.velvet, x, y + .03, z);
+  });
+  const sign = MB.CreatePlane('csign', { width:5, height:.7 }, scene); sign.parent = cab; sign.position.set(0, .6, -.47);
+  sign.material = signMat(got.length ? `Callie's treasures: ${got.length}` : 'Treasures you steal go here!', '#5a2f1e', '#ffe27a');
+  // the game spots
+  const NAMES = { laser:'Laser Pounce', shelf:'Knock It Off!', fish:'Fish Bowl Dip', mice:'Mouse Holes' };
+  for (const sp of def.spots) {
+    const [x, z] = Wt(...sp.at), n = node(root, x, 0, z);
+    if (sp.prop === 'rug') {
+      cyl(n, { diameter:3.4, height:.03, tessellation:32 }, mat('#c8483a'), 0, .015, 0); cyl(n, { diameter:2.6, height:.035, tessellation:32 }, mat('#f2c440'), 0, .02, 0); cyl(n, { diameter:1.8, height:.04, tessellation:32 }, mat('#3a7ab8'), 0, .025, 0);
+      const lp = node(n, 1.2, .08, .9); cyl(lp, { diameter:.12, height:.5 }, mat('#2a2a30'), 0, 0, 0).rotation.z = Math.PI / 2; sph(lp, .1, LM.laser, .27, 0, 0);
+    } else if (sp.prop === 'shelf') {
+      const sh = node(n, -.85, 0, 0);
+      for (const y of [1.3, 2.1]) { box(sh, .5, .08, 1.9, LM.wood, 0, y, 0); for (let k = 0; k < 3; k++) { const m = [LM.vase, LM.vase2, LM.cup][k]; cyl(sh, { diameterTop:.26, diameterBottom:.2, height:.32, tessellation:10 }, m, 0, y + .2, -.6 + k * .6); } }
+    } else if (sp.prop === 'bowl') {
+      const tb = node(n, 2, 0, 0); cyl(tb, { diameter:1.2, height:.08 }, LM.wood, 0, .9, 0); cyl(tb, { diameter:.16, height:.9 }, wood, 0, .45, 0); cyl(tb, { diameter:.7, height:.06 }, wood, 0, .03, 0);
+      sph(tb, 1.0, mat('#9fe0ff', { alpha:.42, spec:1, emit:'#1a5a7a' }), 0, 1.38, 0, 1, .9, 1, 20);
+      const f = node(tb, 0, 1.36, 0); sph(f, .2, LM.goldfish, 0, 0, 0, 1.5, .8, .5, 10); L.spin.push(f);
+      addCol({ type:'cyl', x:x + 2, z, r:.6, top:1.85, bottom:0 });
+    } else if (sp.prop === 'holes') {
+      for (const hx of [-1.6, 0, 1.6]) { const h = cyl(n, { diameter:.6, height:.06, tessellation:16, arc:.5 }, mat('#1a1014'), hx, .02, -.92); h.rotation.x = -Math.PI / 2; h.rotation.y = Math.PI; }
+      const ms = node(n, .8, 0, -.4); sph(ms, .3, mat('#9a9aa8'), 0, .12, 0, 1.4, .8, 1, 10); sph(ms, .1, LM.velvet, -.2, .24, .1, 1, 1, .4, 8); sph(ms, .1, LM.velvet, -.2, .24, -.1, 1, 1, .4, 8);
+    }
+    const ring = tor(root, { diameter:1.7, thickness:.12, tessellation:32 }, mat('#ffe27a', { emit:'#c09020' }), x, .08, z);
+    const lab = MB.CreatePlane('slab', { width:2.6, height:.6 }, scene); lab.parent = root; lab.position.set(x, 2.5, z); lab.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y;
+    lab.material = signMat(NAMES[sp.game], '#2b2340', '#ffe27a', 512, 118);
+    caster(n);
+    L.spots.push({ ...sp, name:NAMES[sp.game], x, z, ring, lab });
+  }
+  // a fireplace on the east wall, for cosiness
+  const fp = node(root, 21.4, 0, -6.6);
+  box(fp, .6, 2.2, 2.6, mat('#8a4a3a'), 0, 1.1, 0); box(fp, .62, .5, 1.4, mat('#1a1014'), -.02, .55, 0); box(fp, .8, .14, 3.0, LM.wood, -.1, 2.25, 0);
+  for (const k of [-.3, 0, .3]) sph(fp, .32, mat('#ff9a3c', { emit:'#ff7a1a' }), -.2, .35 + Math.abs(k) * -.3 + .1, k, .8, 1.4, .8, 8);
+  caster(fp);
 }
 /* ---------------- Whiskerton: the town map ---------------- */
 const TOWN_STYLES = {
@@ -2149,6 +2241,7 @@ const input = { jumpHeld:false, jumpPressed:false, stick:null, camDX:0, camDY:0,
 const KEY_MOVE = { KeyW:'f', ArrowUp:'f', KeyS:'b', ArrowDown:'b', KeyA:'l', ArrowLeft:'l', KeyD:'r', ArrowRight:'r' };
 addEventListener('keydown', e => {
   initAudio();
+  if (state === 'mini') { miniKey(e, true); return; }
   if (KEY_MOVE[e.code]) { keys[KEY_MOVE[e.code]] = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'KeyJ') { if (!input.jumpHeld) input.jumpPressed = true; input.jumpHeld = true; e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') keys.sneak = true;
@@ -2159,13 +2252,14 @@ addEventListener('keydown', e => {
   if (e.code === 'Tab') { e.preventDefault(); if (state === 'map') closeMap(); else openMap(); return; }
   if (state === 'map' && e.code === 'Escape') { closeMap(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-  if (e.code === 'KeyR' && (state === 'play' || state === 'paused') && !L.def.hub) restartLevel();
+  if (e.code === 'KeyR' && (state === 'play' || state === 'paused') && !L.def.hub && !L.def.home) restartLevel();
   if (e.code === 'Enter' || e.code === 'Space') {
     if (state === 'title' && $('title').classList.contains('on')) goTown();
     else if (state === 'brief') beginPlay();
   }
 });
 addEventListener('keyup', e => {
+  if (state === 'mini') miniKey(e, false);
   if (KEY_MOVE[e.code]) keys[KEY_MOVE[e.code]] = false;
   if (e.code === 'Space' || e.code === 'KeyJ') input.jumpHeld = false;
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') keys.sneak = false;
@@ -2542,6 +2636,7 @@ function step(dt, gp) {
   for (const d of L.doors) d.col.top = doorT > 0 ? 0 : WALL_H;
 
   if (L.def.hub) return stepTown();
+  if (L.def.home) return stepHome();
   // treats + prize + exit
   for (const t of L.treats) if (!t.got && Math.hypot(t.x - P.x, t.z - P.z) < .95 && Math.abs(P.y - (t.y - .7)) < 1.0) {
     t.got = true; t.t = 0; fishGot++; sfx.fish();
@@ -2643,7 +2738,7 @@ function setupTown(spot) {
   $('hudName').textContent = 'Whiskerton'; $('hudFishChip').style.display = ''; lastHud = ''; $('flash').classList.remove('on');
 }
 function enterTown(spot) {
-  townSpot = spot; save.spot = spot; persist();
+  townSpot = spot; save.spot = spot; persist(); document.body.classList.remove('home');
   if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX);
   setupTown(spot);
   document.body.classList.add('town');
@@ -2662,9 +2757,25 @@ function stepTown() {
   if (e && e !== lastEnt) { lastEnt = e; useEntrance(e); }
   else if (!e) lastEnt = null;
 }
+function stepHome() {
+  const sp = L.spots.find(sp => Math.hypot(sp.x - P.x, sp.z - P.z) < 1.0 && P.y < .6);
+  if (sp && sp !== lastSpot) { lastSpot = sp; openMini(sp.game); return; }
+  if (!sp) lastSpot = null;
+  if (Math.hypot(L.exit.x - P.x, L.exit.z - P.z) < 1.0 && P.y < .5) goTown(homeBi());
+}
+let lastSpot = null;
+const homeBi = () => LEVELS[TOWN_IDX].buildings.findIndex(b => b.home);
+function startHome() {
+  levelIdx = HOME_IDX; document.body.classList.remove('town'); document.body.classList.add('home');
+  buildLevel(HOME_IDX); resetRunState(); hasPrize = true;
+  L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn;
+  lastSpot = null; state = 'play'; setPlaying(true); show(null); canvas.focus();
+  $('hudName').textContent = 'Callie\'s cottage';
+  toast('Home sweet home! Walk onto a glowing spot to play.', 3);
+}
 function useEntrance(e) {
   const b = e.b;
-  if (e.status === 'home') { const tot = save.stars.reduce((a, s) => a + (s || 0), 0); toast(`Home sweet home! Callie has earned ${tot} ★ so far.`, 3); return; }
+  if (e.status === 'home') { townSpot = e.bi; save.spot = e.bi; persist(); P.vx = P.vz = 0; sfx.vent(); fade(startHome); return; }
   if (e.status === 'soon') { sfx.locked(); toast(`${b.name}: coming soon!`, 2.5); return; }
   if (e.status === 'locked') { sfx.locked(); toast(`Locked! Pull off ${LEVELS[b.needs].name} first.`, 3); return; }
   townSpot = e.bi; save.spot = e.bi; persist();
@@ -2777,6 +2888,250 @@ $('mapClose').onclick = closeMap;
 addEventListener('resize', () => { if (state === 'map') drawMap(); });
 /* ---------------- toast ---------------- */
 let toastTimer = 0;
+/* ---------------- the cottage mini games: little 2D games on a canvas ---------------- */
+save.mini = save.mini || {};
+const MG = { cv:$('miniCanvas'), id:null, g:null };
+MG.c = MG.cv.getContext('2d');
+const MW = 640, MH = 400, MINI_T = 30;
+const rr = (a, b) => a + Math.random() * (b - a);
+function pawAt(c, x, y, s, col = '#fbf6ee', toe = '#f4a3b4') {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = col; c.strokeStyle = 'rgba(43,35,64,.55)'; c.lineWidth = 3;
+  c.beginPath(); c.ellipse(0, 10, 26, 22, 0, 0, 7); c.fill(); c.stroke();
+  for (const [tx, ty] of [[-22, -16], [-8, -26], [8, -26], [22, -16]]) { c.beginPath(); c.ellipse(tx, ty, 9, 11, 0, 0, 7); c.fill(); c.stroke(); }
+  c.fillStyle = toe; c.beginPath(); c.ellipse(0, 12, 12, 9, 0, 0, 7); c.fill();
+  for (const [tx, ty] of [[-22, -16], [-8, -26], [8, -26], [22, -16]]) { c.beginPath(); c.ellipse(tx, ty, 4.5, 5.5, 0, 0, 7); c.fill(); }
+  c.restore();
+}
+function popText(g, x, y, txt, col = '#ffe27a') { g.pops.push({ x, y, txt, col, t:0 }); }
+function drawPops(c, g, dt) {
+  c.textAlign = 'center'; c.font = '700 30px Fredoka, sans-serif';
+  g.pops = g.pops.filter(p => (p.t += dt) < .9);
+  for (const p of g.pops) { c.globalAlpha = 1 - p.t / .9; c.fillStyle = p.col; c.strokeStyle = '#2b2340'; c.lineWidth = 5; c.strokeText(p.txt, p.x, p.y - p.t * 50); c.fillText(p.txt, p.x, p.y - p.t * 50); }
+  c.globalAlpha = 1;
+}
+const MINI = {
+  laser:{
+    name:'Laser Pounce', sub:'The red dot is back! Pounce on it before it zips away. It gets faster every time.',
+    keys:() => isTouch ? 'Tap the dot to pounce' : 'Click the dot, or move your paw with the arrow keys and press Space to pounce',
+    init(g) { g.dot = { x:320, y:210, tx:320, ty:210, sp:190 }; g.re = 0; g.pounce = 0; },
+    tick(g, dt) {
+      const d = g.dot; g.re -= dt;
+      if (g.re <= 0 || Math.hypot(d.tx - d.x, d.ty - d.y) < 10) { const a = rr(0, 7), q = Math.sqrt(Math.random()); d.tx = 320 + Math.cos(a) * 270 * q; d.ty = 210 + Math.sin(a) * 150 * q; g.re = rr(.4, 1.1); }
+      const dx = d.tx - d.x, dy = d.ty - d.y, L0 = Math.hypot(dx, dy) || 1, st = Math.min(L0, d.sp * dt);
+      d.x += dx / L0 * st + rr(-1, 1) * 2; d.y += dy / L0 * st + rr(-1, 1) * 2;
+      g.pounce = Math.max(0, g.pounce - dt * 4);
+    },
+    act(g) {
+      g.pounce = 1; const d = g.dot;
+      if (Math.hypot(d.x - g.px, d.y - g.py) < 44) {
+        g.score++; popText(g, d.x, d.y - 20, '+1'); sfx.fish(); d.sp *= 1.07;
+        const a = rr(0, 7); d.x = 320 + Math.cos(a) * 250; d.y = 210 + Math.sin(a) * 140; d.tx = d.x; d.ty = d.y; g.re = 0;
+      } else sfx.paw();
+    },
+    draw(c, g) {
+      c.fillStyle = '#9a6638'; c.fillRect(0, 0, MW, MH);
+      c.strokeStyle = '#7a4d2b'; c.lineWidth = 2; for (let y = 0; y < MH; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(MW, y); c.stroke(); }
+      for (const [r, col] of [[300, '#c8483a'], [250, '#f2c440'], [190, '#3a7ab8'], [120, '#f2c440']]) { c.fillStyle = col; c.beginPath(); c.ellipse(320, 210, r, r * .58, 0, 0, 7); c.fill(); }
+      const d = g.dot, gr = c.createRadialGradient(d.x, d.y, 0, d.x, d.y, 26);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(.25, '#ff2a3a'); gr.addColorStop(1, 'rgba(255,40,60,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(d.x, d.y, 26, 0, 7); c.fill();
+      c.globalAlpha = .85; pawAt(c, g.px, g.py, .9 + g.pounce * .35); c.globalAlpha = 1;
+    },
+  },
+  shelf:{
+    name:'Knock It Off!', sub:'Swipe things off the shelf as they slide past your paw. But NOT Grandma\'s blue teapot!',
+    keys:() => isTouch ? 'Tap to swipe when a thing is over your paw' : 'Press Space (or click) to swipe when a thing is over your paw',
+    init(g) { g.items = []; g.spawn = .3; g.speed = 150; g.swipe = 0; g.shake = 0; },
+    tick(g, dt) {
+      g.spawn -= dt; g.speed += dt * 4; g.swipe = Math.max(0, g.swipe - dt * 5); g.shake = Math.max(0, g.shake - dt);
+      if (g.spawn <= 0) { g.spawn = Math.max(.5, 1.0 - (MINI_T - g.t) * .015) * rr(.8, 1.3); const r = Math.random(); g.items.push({ x:700, y:0, type:r < .22 ? 'teapot' : r < .45 ? 'mug' : r < .65 ? 'plant' : r < .85 ? 'vase' : 'book', fall:null, rot:0 }); }
+      for (const it of g.items) {
+        if (!it.fall) it.x -= g.speed * dt;
+        else { it.fall.vy += 1100 * dt; it.x += it.fall.vx * dt; it.y += it.fall.vy * dt; it.rot += it.fall.vr * dt; }
+      }
+      g.items = g.items.filter(it => it.x > -80 && it.y < 300);
+    },
+    act(g) {
+      g.swipe = 1;
+      const it = g.items.filter(i => !i.fall && Math.abs(i.x - 320) < 55).sort((a, b) => Math.abs(a.x - 320) - Math.abs(b.x - 320))[0];
+      if (!it) { sfx.paw(); return; }
+      it.fall = { vy:-260, vx:rr(-140, 140), vr:rr(-8, 8) };
+      if (it.type === 'teapot') { g.score = Math.max(0, g.score - 3); g.shake = .4; popText(g, it.x, 150, 'Oops! -3', '#ff7a7a'); sfx.crash(); }
+      else { const pts = it.type === 'vase' ? 2 : 1; g.score += pts; popText(g, it.x, 150, '+' + pts); sfx.paw(); setTimeout(sfx.crash, 250); }
+    },
+    draw(c, g) {
+      c.save(); if (g.shake) c.translate(rr(-6, 6), rr(-4, 4));
+      for (let x = 0; x < MW + 40; x += 40) { c.fillStyle = (x / 40) % 2 ? '#f0c8c0' : '#e8b4aa'; c.fillRect(x, 0, 40, MH); }
+      c.fillStyle = '#7a4a3a'; c.fillRect(0, 330, MW, 70);
+      c.fillStyle = '#ffe27a'; c.globalAlpha = .35; c.fillRect(265, 120, 110, 120); c.globalAlpha = 1;
+      c.fillStyle = '#6e4526'; c.fillRect(0, 240, MW, 18); c.fillStyle = '#9a6638'; c.fillRect(0, 236, MW, 8);
+      for (const it of g.items) { c.save(); c.translate(it.x, 236 + it.y); c.rotate(it.rot); MINI.shelf.thing(c, it.type); c.restore(); }
+      pawAt(c, 320 - g.swipe * 40, 300 - Math.sin(g.swipe * Math.PI) * 50, 1.1);
+      c.restore();
+    },
+    thing(c, t) {
+      c.lineWidth = 3; c.strokeStyle = 'rgba(43,35,64,.6)';
+      const blob = (col, f) => { c.fillStyle = col; c.beginPath(); f(); c.fill(); c.stroke(); };
+      if (t === 'mug') { blob('#e8508a', () => c.rect(-22, -50, 44, 50)); c.beginPath(); c.arc(26, -26, 12, -1.4, 1.4); c.stroke(); }
+      else if (t === 'plant') { blob('#c8643a', () => { c.moveTo(-22, -40); c.lineTo(22, -40); c.lineTo(16, 0); c.lineTo(-16, 0); c.closePath(); }); for (const a of [-.6, 0, .6]) blob('#3f9a4a', () => c.ellipse(Math.sin(a) * 18, -62, 10, 24, a, 0, 7)); }
+      else if (t === 'vase') { blob('#7a4fc4', () => { c.moveTo(-12, -78); c.quadraticCurveTo(-40, -30, -18, 0); c.lineTo(18, 0); c.quadraticCurveTo(40, -30, 12, -78); c.closePath(); }); c.fillStyle = '#ffe27a'; c.font = '700 14px Fredoka'; c.textAlign = 'center'; c.fillText('★2', 0, -30); }
+      else if (t === 'book') { blob('#3aa8e8', () => c.rect(-30, -22, 60, 22)); blob('#f2b62b', () => c.rect(-26, -40, 52, 18)); }
+      else { blob('#cfe6ff', () => c.ellipse(0, -30, 30, 28, 0, 0, 7)); blob('#cfe6ff', () => { c.moveTo(26, -34); c.lineTo(46, -52); c.lineTo(30, -22); c.closePath(); });
+        c.beginPath(); c.arc(-30, -30, 12, 1.6, 4.7); c.stroke(); blob('#3b82c4', () => c.ellipse(0, -60, 12, 5, 0, 0, 7));
+        c.fillStyle = '#3b82c4'; for (const [x, y] of [[-12, -34], [8, -24], [10, -40]]) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
+        c.fillStyle = '#ff5a5a'; c.font = '700 13px Fredoka'; c.textAlign = 'center'; c.fillText('NO!', 0, -78); }
+    },
+  },
+  fish:{
+    name:'Fish Bowl Dip', sub:'Line your paw up over a fish and dip! Big fish are worth 2, the shiny gold one is worth 5.',
+    keys:() => isTouch ? 'Tap where you want to dip your paw' : 'Move with the mouse or arrow keys, then click or press Space to dip',
+    init(g) { g.fish = []; for (let k = 0; k < 5; k++) g.fish.push(MINI.fish.mk(k === 4)); g.dip = null; },
+    mk(gold) { const big = !gold && Math.random() < .35; return { x:rr(180, 460), y:rr(205, 330), vx:(Math.random() < .5 ? -1 : 1) * (gold ? rr(200, 260) : rr(70, 160)), big, gold, gone:0 }; },
+    tick(g, dt) {
+      for (const f of g.fish) {
+        if (f.gone > 0) { f.gone -= dt; if (f.gone <= 0) Object.assign(f, MINI.fish.mk(f.gold)); continue; }
+        f.x += f.vx * dt; const half = Math.sqrt(Math.max(0, 175 * 175 - (f.y - 255) ** 2)) - 40;
+        if (f.x < 320 - half) { f.x = 320 - half; f.vx = Math.abs(f.vx); } if (f.x > 320 + half) { f.x = 320 + half; f.vx = -Math.abs(f.vx); }
+      }
+      if (g.dip != null) {
+        const was = g.dip; g.dip += dt / .55;
+        if (was < .5 && g.dip >= .5) {
+          const hit = g.fish.find(f => f.gone <= 0 && Math.abs(f.x - g.px) < (f.big ? 46 : 36));
+          if (hit) { const pts = hit.gold ? 5 : hit.big ? 2 : 1; g.score += pts; popText(g, hit.x, hit.y - 30, '+' + pts); hit.gone = 1.2; sfx.fish(); if (hit.gold) sfx.prize(); }
+          else sfx.splash();
+        }
+        if (g.dip >= 1) g.dip = null;
+      }
+    },
+    act(g) { if (g.dip == null) g.dip = 0; },
+    draw(c, g) {
+      c.fillStyle = '#e8d2b0'; c.fillRect(0, 0, MW, MH); c.fillStyle = '#9a6638'; c.fillRect(0, 360, MW, 40);
+      const gr = c.createLinearGradient(0, 120, 0, 420); gr.addColorStop(0, '#bfeeff'); gr.addColorStop(1, '#3a8ac0');
+      c.save(); c.beginPath(); c.arc(320, 255, 175, 0, 7); c.clip();
+      c.fillStyle = '#e8f8ff'; c.fillRect(0, 0, MW, MH); c.fillStyle = gr; c.fillRect(0, 160, MW, MH);
+      c.fillStyle = '#d8c48a'; c.fillRect(0, 395, MW, 40); for (let k = 0; k < 16; k++) { c.fillStyle = ['#e8403a', '#ffd24a', '#58c86a', '#fff'][k % 4]; c.beginPath(); c.arc(170 + k * 20, 400 + (k % 3) * 4, 8, 0, 7); c.fill(); }
+      for (const f of g.fish) if (f.gone <= 0) {
+        const s = f.big ? 1.5 : 1, col = f.gold ? '#ffd24a' : f.big ? '#ff7a3a' : '#ff9a3c';
+        c.save(); c.translate(f.x, f.y); c.scale(f.vx < 0 ? s : -s, s);
+        c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, 22, 13, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(18, 0); c.lineTo(34, -12); c.lineTo(34, 12); c.fill();
+        c.fillStyle = '#2b2340'; c.beginPath(); c.arc(-11, -3, 3, 0, 7); c.fill();
+        if (f.gold) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(-4, -8); c.lineTo(2, 6); c.stroke(); }
+        c.restore();
+      }
+      c.restore();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 5; c.beginPath(); c.arc(320, 255, 175, 0, 7); c.stroke();
+      c.fillStyle = '#bfeeff'; c.fillRect(230, 76, 180, 10);
+      const depth = g.dip == null ? 0 : Math.sin(Math.min(1, g.dip) * Math.PI);
+      c.fillStyle = '#fbf6ee'; c.strokeStyle = 'rgba(43,35,64,.55)'; c.lineWidth = 3; c.fillRect(g.px - 16, -10, 32, 40 + depth * 300); c.strokeRect(g.px - 16, -10, 32, 40 + depth * 300);
+      pawAt(c, g.px, 50 + depth * 300, .8);
+      c.globalAlpha = .3; c.fillStyle = '#ffe27a'; c.fillRect(g.px - 20, 90, 40, 330); c.globalAlpha = 1;
+    },
+  },
+  mice:{
+    name:'Mouse Holes', sub:'Toy mice keep popping out of the holes. Bop them! Gold mice are worth 3. Leave Grandma\'s knitting alone.',
+    keys:() => isTouch ? 'Tap a mouse to bop it' : 'Click a mouse, or pick a hole with the arrow keys (or 1 to 6) and press Space',
+    HOLES:[[160, 190], [320, 190], [480, 190], [160, 330], [320, 330], [480, 330]],
+    init(g) { g.holes = MINI.mice.HOLES.map(([x, y]) => ({ x, y, t:0, life:0, kind:null, bop:0 })); g.spawn = .4; g.sel = 1; },
+    tick(g, dt) {
+      g.spawn -= dt;
+      if (g.spawn <= 0) {
+        g.spawn = Math.max(.32, .8 - (MINI_T - g.t) * .014);
+        const free = g.holes.filter(h => !h.kind); if (free.length) { const h = free[Math.floor(Math.random() * free.length)], r = Math.random();
+          h.kind = r < .12 ? 'gold' : r < .24 ? 'yarn' : 'mouse'; h.t = 0; h.life = Math.max(.6, 1.25 - (MINI_T - g.t) * .015); h.bop = 0; }
+      }
+      for (const h of g.holes) { if (!h.kind) continue; h.t += dt; if (h.bop > 0) { h.bop -= dt; if (h.bop <= 0) h.kind = null; } else if (h.t > h.life) h.kind = null; }
+    },
+    hit(g, h) {
+      if (!h.kind || h.bop > 0) { sfx.paw(); return; }
+      h.bop = .35;
+      if (h.kind === 'yarn') { g.score = Math.max(0, g.score - 1); popText(g, h.x, h.y - 70, 'Grandma! -1', '#ff7a7a'); sfx.locked(); }
+      else { const pts = h.kind === 'gold' ? 3 : 1; g.score += pts; popText(g, h.x, h.y - 70, '+' + pts); sfx.fish(); }
+    },
+    act(g) { if (g.tap) { const h = g.holes.reduce((a, b) => Math.hypot(b.x - g.px, b.y - 30 - g.py) < Math.hypot(a.x - g.px, a.y - 30 - g.py) ? b : a); if (Math.hypot(h.x - g.px, h.y - 30 - g.py) < 85) MINI.mice.hit(g, h); else sfx.paw(); } else MINI.mice.hit(g, g.holes[g.sel]); },
+    key(g, code) {
+      const col = g.sel % 3, row = Math.floor(g.sel / 3);
+      if (code === 'ArrowLeft' || code === 'KeyA') g.sel = row * 3 + Math.max(0, col - 1);
+      if (code === 'ArrowRight' || code === 'KeyD') g.sel = row * 3 + Math.min(2, col + 1);
+      if (code === 'ArrowUp' || code === 'KeyW') g.sel = col;
+      if (code === 'ArrowDown' || code === 'KeyS') g.sel = 3 + col;
+      const n = +code.replace('Digit', ''); if (code.startsWith('Digit') && n >= 1 && n <= 6) { g.sel = n - 1; g.tap = false; MINI.mice.hit(g, g.holes[g.sel]); }
+    },
+    draw(c, g) {
+      c.fillStyle = '#f0c8c0'; c.fillRect(0, 0, MW, MH);
+      for (const y of [190, 330]) { c.fillStyle = '#7a4a3a'; c.fillRect(0, y, MW, 22); c.fillStyle = '#9a6638'; c.fillRect(0, y + 22, MW, 48); }
+      for (const [i, h] of g.holes.entries()) {
+        c.fillStyle = '#1a1014'; c.beginPath(); c.ellipse(h.x, h.y, 46, 52, 0, Math.PI, 0); c.fill();
+        if (h.kind) {
+          const up = Math.min(1, h.t / .15) * (h.bop > 0 ? h.bop / .35 : 1), y = h.y + 10 - up * 46;
+          c.save(); c.beginPath(); c.rect(h.x - 60, h.y - 120, 120, 120); c.clip(); c.translate(h.x, y);
+          if (h.kind === 'yarn') { c.fillStyle = '#d7263d'; c.beginPath(); c.arc(0, 0, 28, 0, 7); c.fill(); c.strokeStyle = '#8a1220'; c.lineWidth = 3; for (let k = -2; k <= 2; k++) { c.beginPath(); c.arc(0, 0, 28, k * .5, k * .5 + 2); c.stroke(); } c.strokeStyle = '#c99a34'; c.lineWidth = 4; c.beginPath(); c.moveTo(-30, -30); c.lineTo(10, 10); c.moveTo(30, -30); c.lineTo(-10, 10); c.stroke(); }
+          else { const col = h.kind === 'gold' ? '#ffd24a' : '#a8a8b8';
+            c.fillStyle = col; c.beginPath(); c.ellipse(0, 4, 30, 26, 0, 0, 7); c.fill(); for (const sx of [-1, 1]) { c.beginPath(); c.arc(sx * 22, -18, 13, 0, 7); c.fill(); c.fillStyle = '#f4a3b4'; c.beginPath(); c.arc(sx * 22, -18, 7, 0, 7); c.fill(); c.fillStyle = col; }
+            c.fillStyle = '#2b2340'; for (const sx of [-1, 1]) { c.beginPath(); c.arc(sx * 10, -2, h.bop > 0 ? 2 : 4, 0, 7); c.fill(); }
+            c.fillStyle = '#ff7aa8'; c.beginPath(); c.arc(0, 8, 5, 0, 7); c.fill(); }
+          c.restore();
+          if (h.bop > 0) pawAt(c, h.x, h.y - 50, 1);
+        }
+        if (!isTouch && i === g.sel) { c.strokeStyle = '#7a4fc4'; c.lineWidth = 5; c.beginPath(); c.ellipse(h.x, h.y - 20, 60, 50, 0, 0, 7); c.stroke(); c.fillStyle = '#7a4fc4'; c.font = '700 18px Fredoka'; c.textAlign = 'center'; c.fillText(i + 1, h.x, h.y + 48); }
+      }
+    },
+  },
+};
+function newMini(id) { const g = { phase:'ready', score:0, t:MINI_T, px:320, py:230, pops:[], keys:{} }; MINI[id].init(g); return g; }
+function openMini(id) {
+  sfx.click(); state = 'mini'; setPlaying(false); P.vx = P.vz = 0;
+  for (const k in keys) keys[k] = false;
+  MG.id = id; MG.g = newMini(id);
+  const m = MINI[id]; $('miniTitle').textContent = m.name; $('miniSub').textContent = m.sub; $('miniKeys').textContent = m.keys();
+  $('miniGo').textContent = 'Play!'; miniHud(); show('mini');
+}
+function startMini() { initAudio(); sfx.click(); MG.g = newMini(MG.id); MG.g.phase = 'play'; $('miniGo').textContent = 'Restart'; MG.cv.focus && MG.cv.focus(); }
+function closeMini() { if (state !== 'mini') return; sfx.click(); show(null); state = 'play'; setPlaying(true); canvas.focus(); }
+function miniHud() {
+  const g = MG.g, best = save.mini[MG.id] || 0;
+  $('miniScore').textContent = `Score ${g.score}`; $('miniTime').textContent = `⏱ ${Math.ceil(g.t)}`; $('miniBest').textContent = `Best ${Math.max(best, g.phase === 'over' ? g.score : 0)}`;
+}
+function miniTick(dt) {
+  const g = MG.g, m = MINI[MG.id], c = MG.c;
+  if (g.phase === 'play') {
+    if (g.keys.l) g.px -= 420 * dt; if (g.keys.r) g.px += 420 * dt; if (g.keys.f) g.py -= 420 * dt; if (g.keys.b) g.py += 420 * dt;
+    g.px = clamp(g.px, 20, MW - 20); g.py = clamp(g.py, 20, MH - 20);
+    g.t -= dt; m.tick(g, dt);
+    if (g.t <= 0) {
+      g.t = 0; g.phase = 'over'; const best = save.mini[MG.id] || 0; g.newBest = g.score > best;
+      if (g.newBest) { save.mini[MG.id] = g.score; persist(); sfx.win(); } else sfx.vent();
+      $('miniGo').textContent = 'Play again';
+    }
+  }
+  m.draw(c, g); drawPops(c, g, dt);
+  if (g.phase !== 'play') {
+    c.fillStyle = 'rgba(20,16,40,.55)'; c.fillRect(0, 0, MW, MH); c.textAlign = 'center'; c.fillStyle = '#fff8ec';
+    c.font = '700 44px Fredoka, sans-serif';
+    if (g.phase === 'ready') { c.fillText('Ready?', 320, 190); c.font = '600 22px Fredoka, sans-serif'; c.fillText(isTouch ? 'Tap Play! to start' : 'Press Space or click Play! to start', 320, 232); }
+    else { c.fillText(`Score: ${g.score}`, 320, 180); c.font = '600 24px Fredoka, sans-serif'; c.fillStyle = g.newBest ? '#ffe27a' : '#fff8ec'; c.fillText(g.newBest ? '★ New best score! ★' : `Best: ${save.mini[MG.id] || 0}`, 320, 222); }
+  }
+  miniHud();
+}
+function miniPoint(e) { const r = MG.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * MW, (e.clientY - r.top) / r.height * MH]; }
+MG.cv.addEventListener('pointerdown', e => {
+  initAudio(); if (e.pointerType === 'touch') enableTouch(); e.preventDefault();
+  const g = MG.g; if (!g) return;
+  if (g.phase !== 'play') { startMini(); return; }
+  [g.px, g.py] = miniPoint(e); g.tap = true; MINI[MG.id].act(g); g.tap = false;
+});
+MG.cv.addEventListener('pointermove', e => { const g = MG.g; if (g && g.phase === 'play' && e.pointerType !== 'touch') [g.px, g.py] = miniPoint(e); });
+function miniKey(e, down) {
+  const g = MG.g; if (!g) return;
+  const mv = KEY_MOVE[e.code]; if (mv) { g.keys[mv] = down; e.preventDefault(); }
+  if (!down) return;
+  if (e.code === 'Escape') { closeMini(); return; }
+  if (e.code === 'KeyM') toggleMute();
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (e.repeat) return; if (g.phase !== 'play') startMini(); else { g.tap = false; MINI[MG.id].act(g); } return; }
+  if (g.phase === 'play' && MINI[MG.id].key) MINI[MG.id].key(g, e.code);
+}
+$('miniGo').onclick = startMini;
+$('miniBack').onclick = closeMini;
 function toast(msg, secs = 2.2) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); toastTimer = secs; }
 
 /* ---------------- camera ---------------- */
@@ -2828,6 +3183,7 @@ engine.runRenderLoop(() => {
   input.gpStart = gp && gp.start;
   { const sel = !!(gp && gp.select); if (sel && !input.gpSelect) { if (state === 'map') closeMap(); else openMap(); } input.gpSelect = sel; }
   if (state !== 'paused') { acc += dt; while (acc >= STEP) { step(STEP, gp); acc -= STEP; } }
+  if (state === 'mini') miniTick(dt);
   const t = worldT;
   musicTick(state === 'play' || state === 'caught', alarm, W.music);
   // Callie
@@ -2881,6 +3237,8 @@ engine.runRenderLoop(() => {
     g.cone.m.setEnabled(!blind && vis);
     if (!blind && vis) updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, g.robot ? 9 : G_RANGE, caughtMe ? 1 : g.alert, g.y || 0);
   }
+  for (const it of L.spin || []) it.rotation.y = t * 1.2;
+  for (const sp of L.spots || []) sp.ring.rotation.y = t;
   for (const f of L.swim || []) {
     if (f.jelly) { f.n.position.y = f.y + Math.sin(t * 1.3 + f.ph) * .18; f.n.scaling.y = 1 + Math.sin(t * 3 + f.ph) * .12; continue; }
     const a = t * f.sp + f.ph;
@@ -2942,7 +3300,7 @@ engine.runRenderLoop(() => {
 });
 
 /* ---------------- menus + flow ---------------- */
-const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView'];
+const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
@@ -3062,7 +3420,7 @@ $('pauseLevels').onclick = () => showLevels(worldIdx);
 $('nextBtn').onclick = () => startLevel(levelIdx + 1);
 $('replayBtn').onclick = () => startLevel(levelIdx);
 $('doneTown').onclick = () => goTown(spotForWorld(worldIdx));
-$('pauseTown').onclick = () => goTown(spotForWorld(worldIdx));
+$('pauseTown').onclick = () => goTown(L && L.def.home ? homeBi() : spotForWorld(worldIdx));
 $('finalNext').onclick = () => goTown(spotForWorld(worldIdx));
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 

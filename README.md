@@ -7,6 +7,8 @@ A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the 
 ## The game
 
 - **Whiskerton**, the town that joins it all: Callie starts at her cottage and walks the streets, alleys and rooftops. Walk into a glowing door to start that place's heists; finish one and you come back out on the street. Barkington Manor's gate opens after your first museum heist. The Night Aquarium and the play place open after the manor, and the station is coming soon. There are 14 fish treats hidden around town, two of them up on the play place roof.
+
+- **Callie's cottage**, home: a cosy room with a cabinet that shows off every treasure from the places Callie has robbed, and four glowing spots that open 2D mini games (30 seconds each, best scores saved): **Laser Pounce** (catch the red dot), **Knock It Off!** (swipe things off the shelf, but not Grandma's teapot), **Fish Bowl Dip** (time your paw over the fish) and **Mouse Holes** (bop the toy mice, leave the knitting alone).
 - **Grand Whisker Museum**, 3 heists: **The Lobby** (keycard), **Hall of Statues** (vault key), **The Moonstone Vault** (the Moonstone).
 - **Barkington Manor**, one open level: two storeys and a walled garden. Steal at least 3 of 5 treasures in any order. Cat tricks: jump through open windows, sneak through cat flaps, climb the ivy, hide under beds and tablecloths, and paw vases off tables so guards go to investigate. Creaky boards wake sleepy butlers, and the pond sends Callie back (cats hate water).
 
