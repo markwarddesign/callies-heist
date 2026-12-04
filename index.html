@@ -247,6 +247,9 @@ const WORLDS = [
   { id:'mansion', name:'Barkington Manor', color:'#3f8a5a', guard:'butler', blurb:'A whole house and garden. Go anywhere!',
     clear:'#0e1426', hemi:'#dfe6ff', ground:'#2a3a30', hemiI:.8, wall:'#2f5a4a', dado:'#4a2c1c', trim:'#c99a34', frame:'#b8862a', music:{ shift:-2, tempo:.22 },
     ending:['Callie lined up her loot on the windowsill at home and admired it all night long.', 'In the morning Sir Barkington found a muddy paw print on his pillow and a thank-you note. He laughed so hard his slippers fell off.'] },
+  { id:'aquarium', name:'Night Aquarium', color:'#2a8a9a', guard:'keeper', blurb:'Glass tanks, catwalks and a nosy sea lion',
+    clear:'#04101c', hemi:'#a8dcff', ground:'#0a2638', hemiI:.66, wall:'#1d4656', dado:'#10303e', trim:'#5fc8d8', frame:'#3a8a9a', music:{ shift:3, tempo:.21 },
+    ending:['Callie spread her sea treasures out on the rug and batted the golden goldfish around until sunrise.', 'The next day the aquarium put up a new sign: <i>Please do not feed the cat.</i> Nobody knows who wrote it.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -386,6 +389,68 @@ const LEVELS = [
       { at:[25, 10], face:'w', sleep:true, style:'dog' },
     ],
     cams:[ { at:[12, 8], dir:'w', sweep:.6, speed:.45 } ] },
+  // ---------- the Night Aquarium: one open level, tanks below and catwalks above ----------
+  { world:2, name:'Night Aquarium', open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 26, 18], prizeName:'Treasures',
+    brief:'The Night Aquarium is full of sea treasures. Steal <b>at least 3 of the 5</b>, then slip out through the drain in the jellyfish room.<br><b>Cat tricks:</b> climb the ladders to the catwalks and walk along the tops of the walls. The otter keepers <b>never look up!</b> But glass tanks don\'t hide you, and if the <b>sea lion</b> spots you she barks for the keepers. Don\'t fall in the water!',
+    climbHint:'Up the ladder!',
+    loot:[ { type:'goldfish', name:'Golden goldfish' }, { type:'gem', name:'Mermaid\'s tear' }, { type:'pearl', name:'Giant pearl' }, { type:'starfish', name:'Golden starfish' }, { type:'conch', name:'Singing conch' } ],
+    floors:[
+      [ // ground floor
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y................R#.......XY',
+        'Y..GGG..GGG..GGG..#........Y',
+        'Y..GGG..GGG..GGG..#.J..J...Y',
+        'Yc................#......J.Y',
+        'Y................o#........Y',
+        'Y..GGGGGGPGGGGGG..#.J..J...Y',
+        'Y..GGGGGG.GGGGGG..#........Y',
+        'Y.....................P..b.Y',
+        'YR....b.....b.....#........Y',
+        'Y###.########..#######.####Y',
+        'Y........#........#T.T.T.T.Y',
+        'Y.wlwwww.#....k...#........Y',
+        'Y.wwlwwl.#.c....c.#.......pY',
+        'Y.Zww.Pw.#...........t..t..Y',
+        'Y.wlw..w.#...b....#........Y',
+        'Y.wwwlww..........#....p..kY',
+        'Y.wwwwww.#.o.S..o.#k.t.....Y',
+        'Y.......c#........#......P.Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // catwalks (spaces are open air)
+        '                            ',
+        ' P...............           ',
+        '  .        .                ',
+        '  .        .                ',
+        '  ...............           ',
+        '    .         .             ',
+        '              .             ',
+        '    .                       ',
+        ' ................           ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+        '                            ',
+      ],
+    ],
+    guards:[
+      { route:[[2, 5], [16, 5], [16, 8], [2, 8]] },
+      { route:[[2, 4, 1], [16, 4, 1]] },
+      { route:[[19, 5], [26, 5]] },
+      { route:[[10, 14], [17, 14]] },
+      { at:[1, 11], face:'e', sleep:true },
+      { route:[[19, 15], [25, 15], [25, 12], [19, 12]] },
+      { at:[22, 18], face:'n', sleep:true },
+    ],
+    seals:[ { at:[2, 14], face:'e', sweep:.9 } ],
+    cams:[ { at:[18, 3], dir:'e', sweep:.7, speed:.4 } ] },
   // ---------- Whiskerton: the town that joins every heist together ----------
   { world:-1, hub:true, name:'Whiskerton',
     map:[
@@ -424,7 +489,7 @@ const LEVELS = [
       { name:'Grand Whisker Museum', rect:[13, 1, 26, 6], h:7, style:'museum', door:['s', 19.5], world:0 },
       { name:'Callie\'s cottage', rect:[2, 13, 6, 17], h:3.2, style:'cottage', door:['e', 15], home:true },
       { name:'Barkington Manor', rect:[32, 14, 36, 18], h:5.6, style:'manor', door:['w', 16], gate:[29, 16], world:1, needs:0 },
-      { name:'Night Aquarium', rect:[2, 25, 10, 28], h:5, style:'aquarium', door:['n', 6], soon:true },
+      { name:'Night Aquarium', rect:[2, 25, 10, 28], h:5, style:'aquarium', door:['n', 6], world:2, needs:3 },
       { name:'Sweet Paws Bakery', rect:[14, 25, 19, 28], h:3.4, style:'bakery', door:['n', 16.5], soon:true },
       { name:'Whiskerton Station', rect:[25, 25, 36, 28], h:4.5, style:'station', door:['n', 30.5], soon:true },
     ],
@@ -484,6 +549,7 @@ const sfx = {
   paw: () => tone(700, .06, 'triangle', .04, 500),
   splash: () => { noise(.5, .18); tone(300, .3, 'sine', .06, 120); },
   climb: () => tone(500 + Math.random() * 200, .04, 'triangle', .025),
+  bark: () => { for (let i = 0; i < 3; i++) { tone(330, .12, 'sawtooth', .06, 210, i * .2); noise(.08, .05, i * .2); } },
   wake: () => { tone(300, .1, 'sine', .07, 520); tone(520, .14, 'sine', .07, 760, .1); },
 };
 // sneaky walking-bass loop, only while you play
@@ -578,6 +644,12 @@ const FLOOR_TEX = {
     c.fillStyle = '#9aa6b6'; for (const [x, y] of [[12, 12], [s - 12, 12], [12, s - 12], [s - 12, s - 12]]) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
   },
 };
+FLOOR_TEX.aquarium = (c, r, s) => {
+  c.fillStyle = '#0e2a3a'; c.fillRect(0, 0, s, s);
+  const q = s / 4;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = ['#17405a', '#1a4a66', '#143a52'][Math.floor(r() * 3)]; c.fillRect(i * q + 2, j * q + 2, q - 4, q - 4); }
+  c.fillStyle = 'rgba(120,220,255,.12)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(r() * s, r() * s, 18 + r() * 20, 6, r() * 3, 0, 7); c.fill(); }
+};
 FLOOR_TEX.grass = (c, r, s) => {
   c.fillStyle = '#356a34'; c.fillRect(0, 0, s, s);
   for (let i = 0; i < 700; i++) { c.fillStyle = ['#2e5e2e', '#3f7a3c', '#33683a', '#4a8a44'][Math.floor(r() * 4)]; c.globalAlpha = .7; c.fillRect(r() * s, r() * s, 2, 4 + r() * 6); }
@@ -641,6 +713,12 @@ const ART = {
     (c, w, h) => { c.fillStyle = '#5a2a2a'; c.fillRect(0, 0, w, h); c.fillStyle = '#f3ead8'; c.fillRect(w * .3, h * .45, w * .4, 8); for (const x of [.3, .7]) for (const y of [-6, 14]) { c.beginPath(); c.arc(w * x, h * .45 + y, 7, 0, 7); c.fill(); } },
     (c, w, h) => { c.fillStyle = '#8fc3e8'; c.fillRect(0, 0, w, h); c.fillStyle = '#5aa845'; c.beginPath(); c.moveTo(0, h); c.quadraticCurveTo(w * .3, h * .3, w * .6, h * .7); c.quadraticCurveTo(w * .8, h * .4, w, h * .6); c.lineTo(w, h); c.fill(); c.fillStyle = '#fff6c0'; c.beginPath(); c.arc(w * .8, h * .25, 9, 0, 7); c.fill(); },
     (c, w, h) => { c.fillStyle = '#2a3a5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9955a'; c.beginPath(); c.arc(w * .5, h * .5, 22, 0, 7); c.fill(); c.fillStyle = '#7a4a28'; c.beginPath(); c.ellipse(w * .3, h * .55, 7, 16, 0, 0, 7); c.ellipse(w * .7, h * .55, 7, 16, 0, 0, 7); c.fill(); c.fillStyle = '#26262e'; c.fillRect(w * .36, h * .12, w * .28, 14); c.fillRect(w * .3, h * .24, w * .4, 4); },
+  ],
+  aquarium: [
+    (c, w, h) => { c.fillStyle = '#0f3e66'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff8a2a'; c.beginPath(); c.ellipse(w * .45, h * .5, 26, 15, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * .62, h * .5); c.lineTo(w * .78, h * .3); c.lineTo(w * .78, h * .7); c.fill(); c.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w * (.2 + i * .05), h * (.3 - i * .06), 3, 0, 7); c.fill(); } },
+    (c, w, h) => { c.fillStyle = '#123a5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#c46ad8'; c.beginPath(); c.arc(w * .5, h * .4, 18, Math.PI, 0); c.fill(); c.strokeStyle = '#e8a8f0'; c.lineWidth = 3; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(w * .5 + i * 7, h * .4); c.quadraticCurveTo(w * .5 + i * 9 + 6, h * .6, w * .5 + i * 7, h * .85); c.stroke(); } },
+    (c, w, h) => { c.fillStyle = '#1a5a7a'; c.fillRect(0, 0, w, h); c.fillStyle = '#4a5a6a'; c.beginPath(); c.ellipse(w * .5, h * .55, 36, 14, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * .5, h * .42); c.lineTo(w * .58, h * .2); c.lineTo(w * .64, h * .45); c.fill(); c.beginPath(); c.moveTo(w * .84, h * .55); c.lineTo(w * .98, h * .35); c.lineTo(w * .98, h * .75); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(w * .26, h * .52, 2.5, 0, 7); c.fill(); },
+    (c, w, h) => { c.fillStyle = '#e8d8b0'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9892f'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 9 : 24; c.lineTo(w * .5 + Math.cos(a) * rr, h * .52 + Math.sin(a) * rr); } c.fill(); },
   ],
   toys: [
     (c, w, h) => { c.fillStyle = '#2b2a52'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9e9f2'; c.beginPath(); c.ellipse(w * .5, h * .45, 10, 24, 0, 0, 7); c.fill(); c.fillStyle = '#d7263d'; c.beginPath(); c.moveTo(w * .5, h * .1); c.lineTo(w * .43, h * .28); c.lineTo(w * .57, h * .28); c.fill(); c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(w * .45, h * .7); c.lineTo(w * .5, h * .95); c.lineTo(w * .55, h * .7); c.fill(); },
@@ -778,6 +856,7 @@ const GSTYLE = {
   dog:{ suit:'#2d4a8a', dk:'#22386a', fur:'#c9955a', muz:'#ecd2a6', ear:'#7a4a28' },
   butler:{ suit:'#26262e', dk:'#1a1a20', fur:'#b4b4c2', muz:'#ececf2', ear:'#6a6a7c' },
   parka:{ suit:'#e9892f', dk:'#3a4250', fur:'#d8dce6', muz:'#ffffff', ear:'#5a6070' },
+  keeper:{ suit:'#1f7a8a', dk:'#174c58', fur:'#8a5a3a', muz:'#e0c09a', ear:'#5a3a22' },   // night keepers are otters
 };
 function addBubbles(root, y) {
   const mk = (m, s) => { const p = part(MB.CreatePlane('bub', { size:s }, scene), root, m, 0, y, 0); p.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; p.setEnabled(false); glow.addExcludedMesh(p); return p; };
@@ -791,7 +870,7 @@ function makeGuard(parent, style) {
   const legs = [-1, 1].map(sx => { const hip = node(body, sx * .17, .72, 0); cyl(hip, { diameter:.27, height:.66 }, dk, 0, -.33, 0); box(hip, .26, .14, .4, GM.shoe, 0, -.68, .06); return hip; });
   sph(body, 1, suit, 0, 1.15, 0, .92, 1.0, .78);
   cyl(body, { diameter:.88, height:.12 }, style === 'parka' ? dk : GM.belt, 0, .86, 0).scaling.z = .82;
-  if (style === 'dog') {
+  if (style === 'dog' || style === 'keeper') {
     box(body, .14, .1, .05, GM.gold, 0, .86, .36);
     const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
   } else if (style === 'butler') {
@@ -813,9 +892,10 @@ function makeGuard(parent, style) {
   for (const sx of [-1, 1]) {
     sph(head, .1, GM.eye, sx * .14, .08, .29, 1, 1.15, .6);
     sph(head, .035, CM.shine, sx * .14 + .02, .11, .325, 1, 1, .5, 8);
-    if (style !== 'parka') { const e = sph(head, .5, earM, sx * .36, -.05, -.02, .36, .9, .22); e.rotation.z = sx * .25; }
+    if (style === 'keeper') { sph(head, .22, earM, sx * .3, .2, -.05, 1, 1, .6); for (const k of [-1, 1]) cyl(head, { diameter:.012, height:.4, tessellation:4 }, CM.whisker, sx * .3, -.1 + k * .04, .4).rotation.z = Math.PI / 2 + sx * k * .15; }
+    else if (style !== 'parka') { const e = sph(head, .5, earM, sx * .36, -.05, -.02, .36, .9, .22); e.rotation.z = sx * .25; }
   }
-  if (style === 'dog') {
+  if (style === 'dog' || style === 'keeper') {
     cyl(head, { diameter:.66, height:.2 }, suit, 0, .3, -.02);
     const brim = cyl(head, { diameter:.5, height:.04 }, dk, 0, .22, .22); brim.scaling.z = .7;
     const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
@@ -855,6 +935,24 @@ function makeRobot(parent) {
   return { root, body, legs, arms, head, key, ...b, casters, phase:Math.random() * 6 };
 }
 
+// the sea lion: she can't catch Callie, but she barks for the keepers
+function makeSeal(parent) {
+  const root = node(parent), body = node(root);
+  sph(body, 1, LM.seal, 0, .45, -.2, .8, .7, 1.4); sph(body, .5, LM.seal, 0, 1.0, .25, 1, 1.3, 1);
+  const head = node(body, 0, 1.45, .35);
+  sph(head, .62, LM.seal, 0, 0, 0, 1, .9, 1.05); sph(head, .34, LM.sealDk, 0, -.08, .3, 1, .75, 1); sph(head, .1, GM.nose, 0, -.02, .46, 1.2, .8, .8);
+  for (const sx of [-1, 1]) {
+    sph(head, .12, GM.eye, sx * .17, .1, .25, 1, 1.1, .6); sph(head, .04, CM.shine, sx * .17 + .02, .13, .29, 1, 1, .5, 6);
+    for (const k of [-1, 1]) cyl(head, { diameter:.012, height:.36, tessellation:4 }, CM.whisker, sx * .2, -.08 + k * .04, .4).rotation.z = Math.PI / 2 + sx * k * .15;
+    const fl = sph(body, .5, LM.sealDk, sx * .42, .25, .35, .35, .15, 1); fl.rotation.y = sx * .5;
+  }
+  const tail = sph(body, .6, LM.sealDk, 0, .12, -1.0, 1.2, .2, .6);
+  const ball = node(head, 0, .5, .15);
+  for (let k = 0; k < 4; k++) { const sl = sph(ball, .36, [LM.buoyR, LM.toyYel, LM.toyBlue, LM.buoyW][k], 0, 0, 0, 1, 1, 1, 12); sl.scaling.set(1 - k * .001, 1, 1); sl.rotation.y = k * Math.PI / 4; if (k) sl.scaling.x = .25; }
+  const b = addBubbles(root, 2.6);
+  body.getChildMeshes().forEach(m => shadows.addShadowCaster(m));
+  return { root, body, head, ball, ...b, casters:body.getChildMeshes() };
+}
 /* ---------------- vision cones (fans clipped by walls) ---------------- */
 const CONE_N = 22;
 function makeCone(parent, low) {
@@ -942,6 +1040,13 @@ Object.assign(LM, { hedge:mat('#2a5e30'), hedgeLt:mat('#3a7a3e'), water:mat('#2f
   stonePath:mat('#8a857c'), ivy:mat('#3a8a3a'), ivy2:mat('#4c9c40'), bark:mat('#5a3a22'), kennel:mat('#c8483a'), roof:mat('#4a2e22'), blanket:mat('#5a3a8a'), pillow:mat('#f0ecf6'),
   cloth:mat('#e8e0d0'), koi:mat('#e8402a', { emit:'#5a1008', spec:.6 }), bone:mat('#f2c440', { emit:'#6a4a08', spec:.7 }), carpet:mat('#8a2232'), shard:mat('#e9892f'), flapM:mat('#2a2024') });
 const TOY_COLS = [LM.toyRed, LM.toyBlue, LM.toyYel, LM.toyGrn, LM.toyPur];
+// aquarium
+Object.assign(LM, { tankWater:mat('#1a6a9a', { alpha:.3, emit:'#042a40', spec:.9 }), tankFrame:mat('#1c2a36', { spec:.4 }), sand:mat('#d8c48a'), weed:mat('#2f9a5a', { emit:'#0a3a1a' }), weed2:mat('#5ac86a', { emit:'#14501e' }),
+  coral:mat('#ff7a8a', { emit:'#5a1a24' }), coral2:mat('#ffa24a', { emit:'#5a2a08' }), coral3:mat('#b07ae8', { emit:'#3a1a5a' }), rockBlue:mat('#4a6678'), grating:mat('#6a8494', { alpha:.55, spec:.4 }),
+  ladder:mat('#c8d2da', { spec:.6 }), buoyR:mat('#e8403a'), buoyW:mat('#f4f0e8'), seal:mat('#6a5a52', { spec:.5 }), sealDk:mat('#4a3e38', { spec:.4 }),
+  jelly:[mat('#ff9ad8', { emit:'#c04a9a', alpha:.8 }), mat('#9ad8ff', { emit:'#3a8ac0', alpha:.8 }), mat('#d8a8ff', { emit:'#7a4ac0', alpha:.8 })],
+  fishCols:[mat('#ff8a2a', { emit:'#5a2a00' }), mat('#ffd24a', { emit:'#5a4a00' }), mat('#4ab0f0', { emit:'#0a3a5a' }), mat('#ff5a8a', { emit:'#5a0a2a' }), mat('#f4f0e8', { emit:'#3a3a3a' })],
+  shark:mat('#7a8a9a', { spec:.4 }), goldfish:mat('#ffc83a', { emit:'#8a5a00', spec:.9 }), clam:mat('#c8a8d8', { spec:.5 }), conch:mat('#ffc8a8', { emit:'#5a3020', spec:.6 }), globe:mat('#e8f8ff', { alpha:.45, spec:1, emit:'#3a5a7a' }) });
 
 function buildExhibit(parent, r) {
   const k = Math.floor(r() * 4);
@@ -994,6 +1099,23 @@ const PROPS = {
     },
     b:(n) => { box(n, 1.75, .3, .66, LM.velvet, 0, .3, 0); box(n, 1.75, .55, .18, LM.velvet, 0, .6, -.26); for (const sx of [-.84, .84]) box(n, .16, .5, .66, LM.velvet, sx, .45, 0); for (const sx of [-.75, .75]) box(n, .1, .15, .5, LM.brass, sx, .07, 0); },
   },
+  aquarium:{
+    c:(n, r) => {   // a coral rock: hide behind it, or hop on top
+      box(n, 1.2, .96, 1.2, LM.rockBlue, 0, .48, 0).receiveShadows = true; sph(n, .9, LM.rockBlue, 0, .9, 0, 1.3, .3, 1.3);
+      for (let k = 0; k < 4; k++) { const a = k * 1.57 + r(); sph(n, .34 + r() * .2, [LM.coral, LM.coral2, LM.coral3][k % 3], Math.sin(a) * .62, .3 + r() * .5, Math.cos(a) * .62, 1, 1.3, 1, 8); }
+    },
+    p:(n) => { for (let k = 0; k < 4; k++) cyl(n, { diameter:1.0 - Math.abs(k - 1.5) * .12, height:.2 }, k % 2 ? LM.buoyW : LM.buoyR, 0, .1 + k * .2, 0); },   // a buoy to sit on
+    T:(n, r) => {   // a tall gift-shop shelf of fish plushies
+      box(n, 1.44, 2.9, 1.0, LM.woodDk, 0, 1.45, 0); box(n, 1.54, .12, 1.1, LM.wood, 0, 2.94, 0);
+      for (let row = 0; row < 4; row++) { box(n, 1.36, .05, 1.06, LM.wood, 0, .33 + row * .68, 0);
+        for (let k = 0; k < 3; k++) for (const side of [-1, 1]) sph(n, .34, LM.fishCols[Math.floor(r() * 5)], -.42 + k * .42, .52 + row * .68, side * .32, 1.3, .9, .8, 8); }
+    },
+    o:(n) => {   // an old brass diving helmet on a stand
+      cyl(n, { diameter:.5, height:.8 }, LM.woodDk, 0, .4, 0); sph(n, .78, LM.brass, 0, 1.18, 0, 1, .95, 1);
+      cyl(n, { diameter:.36, height:.06 }, LM.globe, 0, 1.2, .37).rotation.x = Math.PI / 2; tor(n, { diameter:.38, thickness:.06 }, LM.brass, 0, 1.2, .39).rotation.x = Math.PI / 2;
+    },
+    b:(n) => { box(n, 1.7, .14, .62, LM.rockBlue, 0, .4, 0); for (const sx of [-.7, .7]) box(n, .14, .4, .5, LM.tankFrame, sx, .2, 0); },
+  },
   toys:{
     c:(n, r) => { const b = box(n, 1.2, 1.0, 1.2, LETTERS[Math.floor(r() * 3)], 0, .5, 0); b.rotation.y = (r() - .5) * .3; },
     p:(n) => { cyl(n, { diameter:1.1, height:.8 }, LM.toyRed, 0, .4, 0); for (const y of [.06, .8]) tor(n, { diameter:1.12, thickness:.08 }, LM.marble, 0, y, 0); cyl(n, { diameter:1.06, height:.02 }, LM.bearLt, 0, .82, 0); },
@@ -1037,6 +1159,10 @@ function buildPrize(item, type) {
   else if (type === 'globe') { cyl(item, { diameterTop:.42, diameterBottom:.5, height:.2 }, LM.woodDk, 0, -.3, 0); sph(item, .6, mat('#e8f8ff', { alpha:.4, spec:1, emit:'#3a5a7a' }), 0, .06, 0, 1, 1, 1, 24); cyl(item, { diameterTop:0, diameterBottom:.24, height:.32, tessellation:10 }, LM.leaf, 0, .02, 0); for (let i = 0; i < 6; i++) sph(item, .04, CM.shine, Math.sin(i * 2.1) * .15, .2 - i * .03, Math.cos(i * 2.1) * .12, 1, 1, 1, 6); }
   else if (type === 'koi') { const b = sph(item, .5, LM.koi, 0, 0, 0, 1.2, .62, .42); const tl = cyl(item, { diameterTop:0, diameterBottom:.34, height:.26, tessellation:3 }, LM.koi, .38, 0, 0); tl.rotation.z = Math.PI / 2; tl.scaling.z = .35; sph(item, .16, LM.pearl, -.05, .1, .1, 1.4, .8, .6); sph(item, .07, GM.eye, -.2, .04, .09, 1, 1, .6, 8); }
   else if (type === 'bone') { const c = cyl(item, { diameter:.14, height:.6 }, LM.bone, 0, 0, 0); c.rotation.z = Math.PI / 2; for (const x of [-.32, .32]) for (const y of [-.07, .07]) sph(item, .17, LM.bone, x, y, 0, 1, 1, 1, 10); }
+  else if (type === 'goldfish') { sph(item, .5, LM.goldfish, 0, 0, 0, 1.15, .75, .45); const tl = cyl(item, { diameterTop:0, diameterBottom:.46, height:.3, tessellation:3 }, LM.goldfish, .4, 0, 0); tl.rotation.z = Math.PI / 2; tl.scaling.z = .3; for (const sz of [-1, 1]) { sph(item, .1, GM.eye, -.27, .07, sz * .17, 1, 1, .5, 8); } sph(item, .16, LM.goldfish, -.02, .26, 0, 1.4, .8, .3); }
+  else if (type === 'pearl') { const lo = sph(item, .7, LM.clam, 0, -.12, 0, 1, .3, .9); const hi = sph(item, .7, LM.clam, 0, .05, -.18, 1, .3, .9); hi.rotation.x = -.8; sph(item, .34, LM.pearl, 0, 0, .05, 1, 1, 1, 16); }
+  else if (type === 'starfish') { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, arm = cyl(item, { diameterTop:.04, diameterBottom:.2, height:.4, tessellation:8 }, LM.bone, Math.sin(a) * .2, Math.cos(a) * .2, 0); arm.rotation.z = -a; } sph(item, .26, LM.bone, 0, 0, 0, 1, 1, .5); }
+  else if (type === 'conch') { for (let i = 0; i < 5; i++) sph(item, .5 - i * .08, LM.conch, -.2 + i * .1, i * .05, 0, 1, .8, .8, 12); cyl(item, { diameterTop:0, diameterBottom:.24, height:.34, tessellation:10 }, LM.conch, .36, .2, 0).rotation.z = -.8; sph(item, .2, mat('#ff8a9a', { emit:'#7a2a3a' }), -.36, -.04, .08, 1, 1, .5); }
   else if (type === 'crystal') {
     const g = part(MB.CreateIcoSphere('cr', { radius:.3, subdivisions:1, flat:true }, scene), item, LM.gem, 0, 0, 0); g.scaling.set(1, 1.4, 1);
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, s = cyl(item, { diameterTop:0, diameterBottom:.14, height:.4, tessellation:6 }, LM.gem, Math.sin(a) * .32, Math.cos(a) * .32, 0); s.rotation.z = -a; }
@@ -1285,7 +1411,7 @@ function buildOpen(idx) {
   hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
   const root = new BABYLON.TransformNode('level', scene), up = node(root);
   L = { idx, def, map:floors[0], floors, rows, cols, root, up, tileBoxes:Array.from({ length:rows * cols }, () => []), faders:[], casters:[], treats:[], guards:[], cams:[], lasers:[], cones:[],
-        pads:[], doors:[], buttons:[], trains:[], loot:[], need:def.need, knocks:[], walk:[], start:null, exit:null };
+        pads:[], doors:[], buttons:[], trains:[], loot:[], need:def.need, knocks:[], walk:[], start:null, exit:null, swim:[], seals:[] };
   COL = [];
   const R = rng(idx * 1013 + 7);
   const at = (s, c, r) => (r >= 0 && r < rows && c >= 0 && c < cols) ? floors[s][r][c] : (s ? ' ' : 'Y');
@@ -1300,19 +1426,20 @@ function buildOpen(idx) {
   const fw = cols * TS, fh = rows * TS;
   const floor = MB.CreateGround('floor', { width:fw, height:fh }, scene);
   floor.parent = root; floor.position.set((cols - 1) * TS / 2, 0, -(rows - 1) * TS / 2);
-  const gt = floorTex.grass; gt.uScale = cols; gt.vScale = rows;
+  const gt = def.indoor ? floorTex[W.id] : floorTex.grass; gt.uScale = cols; gt.vScale = rows;
   floor.material = new BABYLON.StandardMaterial('floorm', scene); floor.material.diffuseTexture = gt; floor.material.specularColor = new C3(.05, .05, .05);
   floor.receiveShadows = true; floor.isPickable = false; L.floorMat = floor.material;
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
   const src = (name, h, m) => { const b = MB.CreateBox(name, { width:TS, height:h, depth:TS }, scene); b.material = m; b.receiveShadows = true; b.isPickable = false; b.parent = root; b.position.y = -50; return b; };
   const plankM = mat('#ffffff', { tex:floorTex.planks });
-  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
+  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, def.catwalks ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
   const inst = (s, parent, x, y, z) => { const i = s.createInstance('i'); i.parent = parent; i.position.set(x, y, z); i.isPickable = false; return i; };
 
   // walls (and hedges): merge runs of the same tile into long boxes
   const runOf = [{}, {}];
   const addRun = (s, c0, r0, c1, r1, hedge) => {
-    const y0 = s * STOREY, hgt = hedge ? 2.2 : s ? 2.6 : STOREY, parent = s ? up : root;
+    if (hedge && def.indoor) hedge = false;
+    const y0 = s * STOREY, hgt = def.indoor && at(s, c0, r0) === 'Y' ? STOREY + 2.6 : hedge ? 2.2 : s ? 2.6 : STOREY, parent = s ? up : root;
     const [x0, z0] = Wt(c0, r0), [x1, z1] = Wt(c1, r1);
     const w = (c1 - c0 + 1) * TS, d = (r1 - r0 + 1) * TS, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
     const n = node(parent, x, y0, z), meshes = [];
@@ -1379,7 +1506,7 @@ function buildOpen(idx) {
     }
   }
   // ---------- the outside of the house: stone walls, real windows, a front porch and a roof ----------
-  {
+  if (!def.indoor) {
     const facadeM = mat('#ffffff', { tex:facadeTex }), plinthM = mat('#6e665a'), corniceM = mat('#efe6d2', { spec:.1 }), frameM = mat('#f4efe4'),
           shutterM = mat('#2f5f8a'), doorM = mat('#5a2f1e', { spec:.2 }), brickM = mat('#8a4a3a'), lampM = mat('#ffe2a0', { emit:'#e0a040' });
     const roofM = mat('#ffffff', { tex:roofTex });
@@ -1502,6 +1629,39 @@ function buildOpen(idx) {
     caster(n);
     for (let k = 0; k < 3; k++) stairTiles.add((st.at[1] - dz * k) * cols + st.at[0] + dx * k);
   }
+  // glass tanks: each block of G tiles becomes one tank full of fish. Guards can see straight through the glass.
+  {
+    const done = new Set(), TH = 2.3;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (at(0, c, r) !== 'G' || done.has(r * cols + c)) continue;
+      let c1 = c; while (at(0, c1 + 1, r) === 'G' && !done.has(r * cols + c1 + 1)) c1++;
+      let r1 = r; while ([...Array(c1 - c + 1).keys()].every(k => at(0, c + k, r1 + 1) === 'G')) r1++;
+      for (let rr = r; rr <= r1; rr++) for (let cc = c; cc <= c1; cc++) done.add(rr * cols + cc);
+      const [x0, z0] = Wt(c, r), [x1, z1] = Wt(c1, r1), w = (c1 - c + 1) * TS - .1, d = (r1 - r + 1) * TS - .1, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+      const n = node(root, x, 0, z);
+      box(n, w, .3, d, LM.tankFrame, 0, .15, 0); box(n, w - .2, .12, d - .2, LM.sand, 0, .36, 0);
+      box(n, w - .06, TH - .3, d - .06, LM.tankWater, 0, .3 + (TH - .3) / 2, 0);
+      for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(n, .1, TH, .1, LM.tankFrame, px * w / 2, TH / 2, pz * d / 2);
+      for (const sd of [-1, 1]) { box(n, w + .1, .1, .1, LM.tankFrame, 0, TH, sd * d / 2); box(n, .1, .1, d + .1, LM.tankFrame, sd * w / 2, TH, 0); }
+      const area = (c1 - c + 1) * (r1 - r + 1);
+      for (let k = 0; k < area; k++) {   // seaweed and coral on the sand
+        const wx = (R() - .5) * (w - .6), wz = (R() - .5) * (d - .6);
+        if (R() < .6) cyl(n, { diameterTop:.04, diameterBottom:.14, height:.8 + R() * .8, tessellation:5 }, R() < .5 ? LM.weed : LM.weed2, wx, .8, wz);
+        else sph(n, .3 + R() * .3, [LM.coral, LM.coral2, LM.coral3][Math.floor(R() * 3)], wx, .5, wz, 1, 1.2, 1, 8);
+      }
+      const fishN = Math.min(9, area + 2);
+      for (let k = 0; k < fishN; k++) {
+        const big = k === 0 && area >= 10, f = node(n), fm = big ? LM.shark : LM.fishCols[Math.floor(R() * 5)], sc = big ? 3.2 : .7 + R() * .4;
+        sph(f, .3 * sc, fm, 0, 0, 0, 1.6, .7, .5, 10);
+        const tl = cyl(f, { diameterTop:0, diameterBottom:.26 * sc, height:.2 * sc, tessellation:3 }, fm, 0, 0, -.3 * sc); tl.rotation.x = -Math.PI / 2; tl.scaling.x = .3;
+        if (big) { const fin = cyl(f, { diameterTop:0, diameterBottom:.4, height:.4, tessellation:3 }, fm, 0, .3, 0); fin.scaling.z = .3; }
+        sph(f, .05 * sc, GM.eye, .07 * sc, .05 * sc, .3 * sc, 1, 1, 1, 6); sph(f, .05 * sc, GM.eye, -.07 * sc, .05 * sc, .3 * sc, 1, 1, 1, 6);
+        f.rotation.y = 0;
+        L.swim.push({ n:f, rx:Math.max(.3, w / 2 - .5 - (big ? .6 : 0)), rz:Math.max(.3, d / 2 - .5 - (big ? .4 : 0)), y:big ? 1.3 : .7 + R() * 1.2, sp:(big ? .25 : .4 + R() * .5) * (R() < .5 ? -1 : 1), ph:R() * 6 });
+      }
+      addCol({ type:'box', x, z, hw:w / 2 + .05, hd:d / 2 + .05, top:TH, bottom:0, noLos:true, water:true });
+    }
+  }
   const addLoot = (s, x, z) => {
     const y0 = s * STOREY, parent = s ? up : root, n = node(parent, x, y0, z), info = def.loot[L.loot.length];
     cyl(n, { diameter:.9, height:.42 }, LM.velvet, 0, .21, 0); cyl(n, { diameter:1.0, height:.06 }, mat(W.trim), 0, .44, 0);
@@ -1514,7 +1674,7 @@ function buildOpen(idx) {
     const ch = at(s, c, r), [x, z] = Wt(c, r), y0 = s * STOREY, parent = s ? up : root;
     if (ch === ' ' || ch === 'Y') continue;
     // floors
-    if (s === 0 && indoor(c, r) && !WALLY.includes(ch)) inst(S_FLOOR, root, x, .02, z);
+    if (s === 0 && indoor(c, r) && !WALLY.includes(ch) && !def.indoor) inst(S_FLOOR, root, x, .02, z);
     if (s === 1 && !WALLY.includes(ch)) { inst(S_SLAB, up, x, STOREY - .1, z); addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:STOREY, bottom:STOREY - .2 }); }
     if (ch === '=') inst(S_PATH, root, x, .015, z);
     if (ch === 'w' || ch === 'l') inst(S_WATER, root, x, .025, z);
@@ -1530,8 +1690,9 @@ function buildOpen(idx) {
     else if (ch === 'P') addLoot(s, x, z);
     else if ('cpTob'.includes(ch)) {
       const n = propNode();
-      if (ch === 'b') { const horiz = !(WALLY.includes(at(s, c, r - 1)) || WALLY.includes(at(s, c, r + 1))); PROPS.mansion.b(n, R); n.rotation.y = horiz ? 0 : Math.PI / 2; caster(n); addCol({ type:'box', x, z, hw:horiz ? .85 : .33, hd:horiz ? .33 : .85, top:y0 + .47, bottom:y0 }); continue; }
-      PROPS.mansion[ch](n, R); caster(n);
+      const PR_ = PROPS[W.id] || PROPS.mansion;
+      if (ch === 'b') { const horiz = !(WALLY.includes(at(s, c, r - 1)) || WALLY.includes(at(s, c, r + 1))); PR_.b(n, R); n.rotation.y = horiz ? 0 : Math.PI / 2; caster(n); addCol({ type:'box', x, z, hw:horiz ? .85 : .33, hd:horiz ? .33 : .85, top:y0 + .47, bottom:y0 }); continue; }
+      PR_[ch](n, R); caster(n);
       if (ch === 'c') addCol({ type:'box', x, z, hw:.62, hd:.62, top:y0 + 1.0, bottom:y0 });
       else if (ch === 'p') addCol({ type:'cyl', x, z, r:.6, top:y0 + .86, bottom:y0 });
       else if (ch === 'o') addCol({ type:'cyl', x, z, r:.45, top:y0 + 1.55, bottom:y0 });
@@ -1559,19 +1720,44 @@ function buildOpen(idx) {
       const n = propNode();
       box(n, 1.2, .1, 1.2, LM.woodDk, 0, .95, 0); box(n, 1.0, .55, 1.0, LM.woodDk, 0, .45, 0);
       const item = node(n, 0, 1.0, 0);
-      const v = cyl(item, { diameterTop:.26, diameterBottom:.22, height:.42 }, LM.vase2, 0, .3, 0); sph(item, .4, LM.vase2, 0, .22, 0, 1, .9, 1);
-      cyl(item, { diameter:.2, height:.1 }, LM.vase2, 0, .52, 0);
+      if (W.id === 'aquarium') { cyl(item, { diameter:.36, height:.12 }, LM.woodDk, 0, .06, 0); sph(item, .5, LM.globe, 0, .36, 0, 1, 1, 1, 16); sph(item, .16, LM.fishCols[0], 0, .32, 0, 1.4, .8, .6, 8); }
+      else { cyl(item, { diameterTop:.26, diameterBottom:.22, height:.42 }, LM.vase2, 0, .3, 0); sph(item, .4, LM.vase2, 0, .22, 0, 1, .9, 1);
+      cyl(item, { diameter:.2, height:.1 }, LM.vase2, 0, .52, 0); }
       caster(n);
       addCol({ type:'box', x, z, hw:.6, hd:.6, top:y0 + 1.0, bottom:y0 });
       L.knocks.push({ x, z, y0, item, done:false, t:0 });
     }
     else if (ch === 'q') { box(parent, TS - .06, .02, TS - .06, LM.squeak, x, y0 + .05, z); for (const k of [-.5, 0, .5]) box(parent, TS - .1, .025, .04, LM.woodDk, x, y0 + .055, z + k); }
+    else if (ch === 'l' && def.indoor) { const n = node(root, x, 0, z); sph(n, 1.4, LM.rockBlue, 0, .05, 0, 1, .3, 1, 10); sph(n, .3, LM.coral2, .3, .2, .2, 1, .5, 1, 6); caster(n); addCol({ type:'cyl', x, z, r:.65, top:.25, bottom:0 }); }
     else if (ch === 'l') { const n = node(root, x, 0, z); cyl(n, { diameter:1.3, height:.06 }, LM.lily, 0, .1, 0); sph(n, .22, LM.lilyFlower, .25, .18, .15, 1, .6, 1, 8); addCol({ type:'cyl', x, z, r:.65, top:.15, bottom:0 }); }
     else if (ch === 'O') {
       const n = node(root, x, 0, z);
       cyl(n, { diameter:1.9, height:.6 }, LM.stone, 0, .3, 0); cyl(n, { diameter:1.6, height:.04 }, LM.water, 0, .58, 0);
       cyl(n, { diameter:.4, height:1.4 }, LM.stone, 0, .9, 0); cyl(n, { diameterTop:.9, diameterBottom:.3, height:.3 }, LM.stone, 0, 1.6, 0); caster(n);
       addCol({ type:'cyl', x, z, r:.95, top:.62, bottom:0 }); addCol({ type:'cyl', x, z, r:.25, top:1.75, bottom:0 });
+    }
+    else if (ch === 'J') {   // a tall round tank of glowing jellyfish
+      const n = node(root, x, 0, z);
+      cyl(n, { diameter:1.8, height:.3 }, LM.tankFrame, 0, .15, 0); cyl(n, { diameter:1.6, height:2.3, tessellation:24 }, LM.tankWater, 0, 1.45, 0); tor(n, { diameter:1.65, thickness:.1, tessellation:24 }, LM.tankFrame, 0, 2.6, 0);
+      for (let k = 0; k < 3; k++) {
+        const j = node(n, (R() - .5) * .6, .9 + k * .55, (R() - .5) * .6), jm = LM.jelly[(c + k) % 3];
+        sph(j, .42, jm, 0, 0, 0, 1, .6, 1, 12); for (let t = 0; t < 4; t++) cyl(j, { diameter:.03, height:.45, tessellation:4 }, jm, Math.sin(t * 1.6) * .12, -.25, Math.cos(t * 1.6) * .12);
+        L.swim.push({ n:j, jelly:true, y:j.position.y, ph:R() * 6 });
+      }
+      addCol({ type:'cyl', x, z, r:.85, top:2.6, bottom:0, noLos:true, water:true });
+    }
+    else if (ch === 'R') {   // a steel ladder up to the catwalks
+      const n = node(root, x, 0, z);
+      for (const sx of [-.35, .35]) box(n, .1, STOREY, .1, LM.ladder, sx, STOREY / 2, 0);
+      for (let k = 0; k < 7; k++) box(n, .7, .06, .08, LM.ladder, 0, .3 + k * .42, 0);
+      box(n, .9, .06, .9, LM.ladder, 0, STOREY - .03, 0);
+      caster(n);
+      addCol({ type:'box', x, z, hw:.45, hd:.45, top:STOREY, bottom:0, climb:true, noLos:true });
+    }
+    else if (ch === 'Z') {   // the sea lion's rock (the sea lion herself is added with the guards)
+      const n = node(root, x, 0, z);
+      sph(n, 1.9, LM.rockBlue, 0, .15, 0, 1, .35, 1, 12); caster(n);
+      addCol({ type:'cyl', x, z, r:.9, top:.5, bottom:0 });
     }
     else if (ch === 'K') {
       const n = node(root, x, 0, z);
@@ -1603,6 +1789,12 @@ function buildOpen(idx) {
     const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
     const face0 = sleeper ? Math.atan2(...DIRS[gd.face || 's']) : 0;
     L.guards.push({ m:g, wp, cone, robot:false, sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
+  }
+  for (const sd of def.seals || []) {
+    const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), m = makeSeal(root);
+    m.root.position.set(x, .5, z);
+    const cone = makeCone(root, '#9ad8ff'); L.cones.push(cone);
+    L.seals.push({ m, cone, x, z, base, face:base, sweep:sd.sweep || .8, alert:0, cool:0, wasSus:false });
   }
   for (const cd of def.cams) {
     const [c, r] = cd.at, [x, z] = Wt(c, r), [dx, dz] = DIRS[cd.dir];
@@ -2051,7 +2243,7 @@ function stepGuard(g, dt) {
   }
   // follow the floor, up and down the stairs
   { const f = support(g.x, g.z, g.y + .6); if (f) g.y = f.top; }
-  const s = catSeenBy(g.x, g.y + G_EYE, g.z, g.face, G_FOV, g.robot ? 9 : G_RANGE);
+  const s = Math.abs(P.y - g.y) < 2 ? catSeenBy(g.x, g.y + G_EYE, g.z, g.face, G_FOV, g.robot ? 9 : G_RANGE) : 0;
   if (s > 0) {
     g.alert += dt * 1.55 * s * (P.sneak ? .45 : 1) * (alarm ? 1.3 : 1);
     g.look = { x:P.x, z:P.z }; g.seen = true;
@@ -2066,6 +2258,22 @@ function stepGuard(g, dt) {
     if (g.awakeT <= 0 && Math.hypot(g.x - g.wp[0][0], g.z - g.wp[0][1]) < .3) { g.asleep = true; g.face = g.base = g.face0; g.alert = 0; }
   }
   return g.alert >= 1 || touch;
+}
+function stepSeal(sl, dt) {
+  if (sl.cool > 0) { sl.cool -= dt; sl.alert = Math.max(0, sl.alert - dt); sl.face += angDiff(sl.face, sl.base) * Math.min(1, dt * 2); return; }
+  const s = P.y < 2 ? catSeenBy(sl.x, 1.4, sl.z, sl.face, .95, 7.5) : 0;
+  if (s > 0) {
+    sl.alert += dt * 1.3 * s * (P.sneak ? .5 : 1);
+    sl.face += clamp(angDiff(sl.face, Math.atan2(P.x - sl.x, P.z - sl.z)), -2.5 * dt, 2.5 * dt);
+  } else { sl.alert = Math.max(0, sl.alert - dt * .4); sl.face = sl.base + Math.sin(worldT * .55) * sl.sweep; }
+  if (sl.alert > .22 && !sl.wasSus) sfx.huh();
+  sl.wasSus = sl.alert > .22;
+  if (sl.alert >= 1) {   // ARF! the keepers come running to where Callie is
+    sl.alert = 0; sl.cool = 4; sl.barkT = 1.2; sfx.bark();
+    toast('Arf! Arf! The sea lion is calling the keepers!', 2.5);
+    noiseAt(P.x, P.z, P.y, 22, true);
+    for (const g of L.guards) if (g.inv) g.alert = Math.max(g.alert, .3);
+  }
 }
 function stepCam(cm, dt) {
   cm.t += dt;
@@ -2131,7 +2339,7 @@ function step(dt, gp) {
     const cx = clamp(P.x, c.x - c.hw, c.x + c.hw), cz = clamp(P.z, c.z - c.hd, c.z + c.hd), dx = cx - P.x, dz = cz - P.z, d = Math.hypot(dx, dz) || 1;
     if ((m.x * dx + m.z * dz) / d > .4) { P.climbing = true; break; }
   }
-  if (P.climbing) { P.vy = 3.6; P.grounded = false; P.onC = null; P.bouncing = false; P.vx *= .5; P.vz *= .5; hint('climb', 'Climbing the ivy!'); if (Math.random() < dt * 8) sfx.climb(); }
+  if (P.climbing) { P.vy = 3.6; P.grounded = false; P.onC = null; P.bouncing = false; P.vx *= .5; P.vz *= .5; hint('climb', L.def.climbHint || 'Climbing the ivy!'); if (Math.random() < dt * 8) sfx.climb(); }
   else if (!P.grounded) {
     P.vy = Math.max(P.vy - ((P.bouncing || (P.vy > 0 && (input.jumpHeld || input.gpJump))) ? 24 : 40) * dt, -30);
     if (P.vy <= 0) P.bouncing = false;
@@ -2159,6 +2367,7 @@ function step(dt, gp) {
   P.hidden = P.sneak && P.grounded && COL.some(c => c.under && inside(c, P.x, P.z, -.15) && P.y + P.h <= c.bottom + .02 && P.y > c.bottom - 1);
   if (P.hidden && !wasHidden) hint('hide', 'Hidden! Nobody can see you under here.');
   if (L.floors && P.y < .12 && tileAt(P.x, P.z) === 'w') return splash();
+  if (P.grounded && P.onC && P.onC.water) return splash();
   // paw things off tables
   if (L.knocks.length) {
     const nk = L.knocks.find(k => !k.done && Math.hypot(k.x - P.x, k.z - P.z) < 2.3 && Math.abs(P.y - k.y0) < 1.5);
@@ -2211,6 +2420,7 @@ function step(dt, gp) {
 
   for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
   for (const c of L.cams) if (stepCam(c, dt)) return getCaught(c);
+  for (const sl of L.seals || []) stepSeal(sl, dt);
   for (const l of L.lasers) if (hitLaser(l)) { sfx.zap(); return getCaught(l); }
 }
 function getCaught(who) {
@@ -2249,6 +2459,7 @@ function resetWatchers() {
     { const f = support(g.x, g.z, (g.s0 || 0) * STOREY + .6); g.y = f ? f.top : 0; }
   }
   for (const c of L.cams) { c.alert = 0; c.face = c.base; c.t = 0; c.look = null; c.wasSus = false; }
+  for (const sl of L.seals || []) { sl.alert = 0; sl.cool = 0; sl.face = sl.base; sl.wasSus = false; sl.barkT = 0; }
   doorT = 0; lastSqueak = -1;
   caughtBy = null;
 }
@@ -2302,7 +2513,7 @@ function useEntrance(e) {
   const b = e.b;
   if (e.status === 'home') { const tot = save.stars.reduce((a, s) => a + (s || 0), 0); toast(`Home sweet home! Callie has earned ${tot} ★ so far.`, 3); return; }
   if (e.status === 'soon') { sfx.locked(); toast(`${b.name}: coming soon!`, 2.5); return; }
-  if (e.status === 'locked') { sfx.locked(); toast('The gate is locked. Pull off a museum heist first!', 3); return; }
+  if (e.status === 'locked') { sfx.locked(); toast(`Locked! Pull off ${LEVELS[b.needs].name} first.`, 3); return; }
   townSpot = e.bi; save.spot = e.bi; persist();
   P.vx = P.vz = 0; sfx.vent();
   const wl = worldLevels(b.world);
@@ -2384,7 +2595,7 @@ function listPlaces() {
   const def = LEVELS[TOWN_IDX], box = $('mapPlaces'); box.innerHTML = '';
   def.buildings.forEach((b, bi) => {
     const st = placeStatus(b), btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '');
-    let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? 'Locked: do a museum heist first' : '';
+    let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? `Locked: finish ${LEVELS[b.needs].name} first` : '';
     if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0); sub = `${wl.length} heist${wl.length > 1 ? 's' : ''} · ★ ${stars}/${wl.length * 3}`; }
     btn.innerHTML = `<span class="dot" style="background:${STATUS_COL[st]}"></span><span><b>${b.name}</b><small>${sub}</small></span>`;
     btn.onclick = () => travelTo(bi);
@@ -2481,7 +2692,8 @@ engine.runRenderLoop(() => {
     if (P.climbing) { callie.body.rotation.x = -1.0; callie.legs.forEach((l, i) => l.rotation.x = -1.2 + Math.sin(t * 14 + i * 1.6) * .5); }
   }
   // upstairs is cut away while Callie is downstairs
-  if (L.up) {
+  if (L.up && L.def.catwalks) L.up.setEnabled(true);
+  else if (L.up) {
     const [hc0, hr0, hc1, hr1] = L.def.house, pc = Math.round(P.x / TS), pr = Math.round(-P.z / TS);
     const overview = state === 'title' || state === 'menu', inHouse = pc >= hc0 && pc <= hc1 && pr >= hr0 && pr <= hr1;
     L.up.setEnabled(overview || !inHouse || P.y > 2.4);
@@ -2510,6 +2722,21 @@ engine.runRenderLoop(() => {
     r.root.setEnabled(vis);
     g.cone.m.setEnabled(!blind && vis);
     if (!blind && vis) updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, g.robot ? 9 : G_RANGE, caughtMe ? 1 : g.alert, g.y || 0);
+  }
+  for (const f of L.swim || []) {
+    if (f.jelly) { f.n.position.y = f.y + Math.sin(t * 1.3 + f.ph) * .18; f.n.scaling.y = 1 + Math.sin(t * 3 + f.ph) * .12; continue; }
+    const a = t * f.sp + f.ph;
+    f.n.position.set(Math.cos(a) * f.rx, f.y + Math.sin(t * 1.7 + f.ph) * .12, Math.sin(a) * f.rz);
+    f.n.rotation.y = Math.atan2(-Math.sin(a) * f.rx * f.sp, Math.cos(a) * f.rz * f.sp);
+  }
+  for (const sl of L.seals || []) {
+    const r = sl.m; r.root.rotation.y = sl.face;
+    sl.barkT = Math.max(0, (sl.barkT || 0) - dt);
+    r.head.rotation.x = sl.barkT > 0 ? -.4 + Math.sin(t * 30) * .2 : Math.sin(t * 1.2) * .06;
+    r.ball.rotation.y = t * 2; r.ball.position.x = Math.sin(t * 1.5) * .05;
+    r.bq.setEnabled(sl.alert > .12 && sl.barkT <= 0); r.bx.setEnabled(sl.barkT > 0);
+    if (r.bq.isEnabled()) r.bq.scaling.setAll(.7 + sl.alert * .5);
+    updateCone(sl.cone, sl.x + Math.sin(sl.face) * .6, sl.z + Math.cos(sl.face) * .6, sl.face, .95, 7.5, sl.alert, 0);
   }
   for (const c of L.cams) {
     c.head.rotation.y = c.face;
