@@ -273,6 +273,10 @@ const WORLDS = [
   { id:'station', name:'Whiskerton Station', color:'#9a4a38', guard:'dog', blurb:'Trains to ride, tracks to cross, a signal box to climb',
     clear:'#0c1020', hemi:'#d8dcff', ground:'#3a3040', hemiI:.78, wall:'#8a4a3a', dado:'#4a2a24', trim:'#c99a34', frame:'#c99a2e', music:{ shift:-3, tempo:.19 },
     ending:['Callie rode the night train all the way home, curled up on the roof of the last carriage with the golden pocket watch ticking under her chin.', 'At breakfast the station master found a tiny paw print on the timetable. Every train ran exactly on time that day.'] },
+  { id:'lighthouse', name:'Old Gull Lighthouse', color:'#3a6a8a', guard:'ghost', blurb:'A foggy island, a sweeping beam and friendly-ish ghosts',
+    clear:'#08101c', hemi:'#b8c8e8', ground:'#1a2430', hemiI:.62, wall:'#e8e0d0', dado:'#5a4a3a', trim:'#c8403a', frame:'#8a6a3a', music:{ shift:-7, tempo:.24 },
+    fog:{ color:'#0e1828', density:.022 },
+    ending:['Callie rowed the little boat home through the fog, with the golden lamp lens glowing in her lap like a tiny moon.', 'The ghosts of Old Gull Lighthouse still tell the story of the cat who was sneakier than they were. They are quite proud of her.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -593,6 +597,46 @@ const LEVELS = [
       { route:[[2, 12], [28, 12], [28, 18], [14, 18], [14, 12]] },
     ],
     cams:[ { at:[21, 5], dir:'s', sweep:.8, speed:.4 } ] },
+  // ---------- Old Gull Lighthouse: a foggy island, a sweeping lamp beam, ghosts and a spiral stair ----------
+  { world:5, name:'Old Gull Lighthouse', open:true, noHouse:true, catwalks:true, need:3, house:[4, 11, 11, 16], prizeName:'Treasures',
+    brief:'Old Gull Lighthouse stands on a foggy island. Steal <b>at least 3 of the 5</b> treasures, then row away in the little boat at the end of the jetty.<br><b>Watch out:</b> the <b>lamp beam</b> sweeps round the island. If it catches you out in the open, you\'re spotted, so duck behind rocks and crates, or hide under an upturned boat. <b>Ghosts</b> drift right through walls (but they still can\'t see through them). Climb the <b>spiral stairs</b> round the tower for the top treasure, and don\'t fall in the sea!',
+    loot:[ { type:'bottle', name:'Ship in a bottle' }, { type:'coin', name:'Pirate coin' }, { type:'compass', name:'Captain\'s compass' }, { type:'bell', name:'Golden bell' }, { type:'lens', name:'Golden lamp lens' } ],
+    tower:{ at:[19.5, 5.5] },
+    floors:[
+      [
+        'wwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+        'wwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+        'wwwwwwwwwww,,,,,,,,wwwwwwwwwww',
+        'wwwwwwwww,,,,,,,,,,,,,,wwwwwww',
+        'wwwwwwwwlww,,,,,,,LLLL,wwwwwww',
+        'wwwwwwwlPww,,,,,,,LLLL,,wwwwww',
+        'wwwww,wwwlw,c,,,,,LLLL,,,wwwww',
+        'wwww,,wwwww,,,,,,,LLLL,,,cwwww',
+        'wwwp,,,,,,,,,,,,,,,,,,,,,,,www',
+        'www,,c,,,,,,,,,,,,,,,,,,,,,www',
+        'www,,,,,,,,,,c,,,,,,,,,,,,,cww',
+        'www,###W####,,,,,,,,,n,,,,,www',
+        'www,#U...t.#,,,,,p,,,,,,,,,www',
+        'www,#...o..W,,,,,,,,,,,TT,,www',
+        'www,W......#,,n,,,,,,,,.PT,www',
+        'wwww#.P...k#,,,,c,,,,,,c.Twwww',
+        'wwww###.####,,,,,,,,,,,TTwwwww',
+        'wwwwww,,,,,,,,,,,,,,,,,,wwwwww',
+        'wwwwwww,,,p,,S,,,,,c,,,wwwwwww',
+        'wwwwwwwww,,,,,==,,,,,wwwwwwwww',
+        'wwwwwwwwwww,,,==,,,wwwwwwwwwww',
+        'wwwwwwwwwwwwwwP=wwwwwwwwwwwwww',
+        'wwwwwwwwwwwwww=Xwwwwwwwwwwwwww',
+        'wwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+      ],
+    ],
+    guards:[
+      { route:[[3, 9], [13, 9], [8, 14], [13, 18], [3, 18]], style:'ghost' },
+      { route:[[15, 3], [24, 3], [24, 9], [15, 9]], style:'ghost' },
+      { route:[[17, 19], [26, 12], [17, 10]], style:'ghost' },
+      { at:[6, 13], face:'s', sleep:true, style:'dog' },
+    ],
+    cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -661,7 +705,7 @@ const LEVELS = [
     roofFish:[[15, 26], [18, 27]] },
 ];
 const TOWN_IDX = LEVELS.length - 1, HOME_IDX = LEVELS.findIndex(l => l.home);
-{ const hd = LEVELS[HOME_IDX]; hd.floors.push(hd.floors[0].map(r => ' '.repeat(r.length))); }
+for (const lv of LEVELS) if (lv.floors && lv.floors.length === 1) lv.floors.push(lv.floors[0].map(r => ' '.repeat(r.length)));
 const HOME_WORLD = { id:'home', name:'Callie\'s cottage', clear:'#1a1020', hemi:'#ffe6c8', ground:'#4a3028', hemiI:.9, wall:'#d88a7a', dado:'#7a4a3a', trim:'#f2c440', frame:'#c99a2e', music:{ shift:0, tempo:.24 }, guard:'dog' };
 const TOWN_WORLD = { id:'town', name:'Whiskerton', clear:'#0b1022', hemi:'#c8d4ff', ground:'#2a3040', hemiI:.72, music:{ shift:-5, tempo:.26 }, frame:'#c99a2e', trim:'#c99a34', wall:'#2f5a4a', dado:'#4a2c1c', guard:'dog' };
 const worldLevels = w => LEVELS.map((l, i) => i).filter(i => LEVELS[i].world === w);
@@ -1044,8 +1088,24 @@ function addBubbles(root, y) {
   const mk = (m, s) => { const p = part(MB.CreatePlane('bub', { size:s }, scene), root, m, 0, y, 0); p.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; p.setEnabled(false); glow.addExcludedMesh(p); return p; };
   return { bq:mk(BUB_Q, .8), bx:mk(BUB_X, .9), bz:mk(BUB_Z, .75), bw:mk(BUB_W, .75) };
 }
+function makeGhost(parent) {
+  const root = node(parent), body = node(root), gm = mat('#e8f0ff', { emit:'#6a7a9a', alpha:.72 });
+  sph(body, 1.3, gm, 0, 1.6, 0, 1, 1.05, 1, 16);
+  cyl(body, { diameterTop:1.3, diameterBottom:1.7, height:1.3, tessellation:16 }, gm, 0, .9, 0);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; sph(body, .42, gm, Math.sin(a) * .7, .28, Math.cos(a) * .7, 1, 1.3, 1, 8); }
+  const head = node(body, 0, 1.7, .5);
+  for (const sx of [-1, 1]) sph(head, .2, GM.eye, sx * .2, .05, 0, .8, 1.3, .5, 10);
+  sph(head, .22, GM.eye, 0, -.3, 0, 1.2, .8, .5, 10);
+  const legs = [node(body), node(body)], arms = [node(body, -.6, 1.4, 0), node(body, .6, 1.4, 0)];
+  sph(arms[0], .3, gm, 0, -.3, 0, 1, 1.4, 1, 8); sph(arms[1], .3, gm, 0, -.3, 0, 1, 1.4, 1, 8);
+  arms[1].rotation.x = -1.25;
+  cyl(arms[1], { diameter:.3, height:.4 }, mat('#3a3a40'), 0, -.7, 0); sph(arms[1], .26, mat('#9fe8ff', { emit:'#5ac8e8' }), 0, -.95, 0);
+  const b = addBubbles(root, 3.2);
+  return { root, body, legs, arms, head, ...b, casters:[], phase:Math.random() * 6, ghost:true };
+}
 function makeGuard(parent, style) {
   if (style === 'robot') return makeRobot(parent);
+  if (style === 'ghost') return makeGhost(parent);
   const S = GSTYLE[style], suit = mat(S.suit), dk = mat(S.dk), fur = mat(S.fur), muz = mat(S.muz), earM = mat(S.ear);
   const root = node(parent);
   const body = node(root);
@@ -1329,6 +1389,13 @@ const PROPS = {
 };
 PROPS.play = PROPS.toys; PROPS.home = PROPS.mansion;
 Object.assign(LM, { platform:mat('#8a8796'), ballast:mat('#4a4450'), rail:mat('#2a2a34', { spec:.6 }), container:[mat('#c8483a', { spec:.3 }), mat('#3a7ab8', { spec:.3 }), mat('#e9a23b', { spec:.3 })], brassP:mat('#e8c060', { emit:'#6a4a10', spec:.9 }) });
+Object.assign(LM, { wetRock:mat('#5a6270', { spec:.4 }), crateW:mat('#8a6a42'), bottleG:mat('#b8f0d8', { alpha:.45, spec:1, emit:'#2a5a4a' }) });
+PROPS.lighthouse = { c:(n, r) => { if (r() < .5) { box(n, 1.2, 1.0, 1.2, LM.crateW, 0, .5, 0); for (const y of [.15, .85]) box(n, 1.24, .1, 1.24, LM.woodDk, 0, y, 0); } else { sph(n, 1.6, LM.wetRock, 0, .45, 0, 1, .7, 1, 10); sph(n, .9, LM.wetRock, .3, .9, .2, 1, .8, 1, 8); } },
+  p:(n) => { cyl(n, { diameter:1.0, height:.8, tessellation:12 }, LM.crateW, 0, .4, 0); for (const y of [.15, .65]) tor(n, { diameter:1.02, thickness:.05 }, LM.rail, 0, y, 0); },
+  o:(n) => { cyl(n, { diameter:.16, height:1.4 }, LM.rail, 0, .7, 0); tor(n, { diameter:1.0, thickness:.12 }, LM.rail, 0, .3, 0).rotation.x = Math.PI / 2; box(n, .9, .12, .12, LM.rail, 0, 1.3, 0); },
+  T:(n, r) => { box(n, 1.5, 2.6 + r() * .4, 1.5, mat('#5a3a22'), 0, 1.4, 0); for (let k = 0; k < 4; k++) box(n, 1.56, .1, 1.56, LM.woodDk, 0, .4 + k * .7, 0); },
+  b:PROPS.museum.b };
+ART.lighthouse = ART.aquarium;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -1355,6 +1422,10 @@ function buildPrize(item, type) {
   else if (type === 'conch') { for (let i = 0; i < 5; i++) sph(item, .5 - i * .08, LM.conch, -.2 + i * .1, i * .05, 0, 1, .8, .8, 12); cyl(item, { diameterTop:0, diameterBottom:.24, height:.34, tessellation:10 }, LM.conch, .36, .2, 0).rotation.z = -.8; sph(item, .2, mat('#ff8a9a', { emit:'#7a2a3a' }), -.36, -.04, .08, 1, 1, .5); }
   else if (type === 'trophy') { cyl(item, { diameterTop:.6, diameterBottom:.22, height:.5, tessellation:20 }, LM.trophy, 0, .2, 0); for (const sx of [-1, 1]) { const h = tor(item, { diameter:.26, thickness:.05 }, LM.trophy, sx * .34, .25, 0); h.rotation.x = Math.PI / 2; h.rotation.y = Math.PI / 2; }
     cyl(item, { diameter:.1, height:.25 }, LM.trophy, 0, -.15, 0); box(item, .4, .14, .4, LM.woodDk, 0, -.32, 0); sph(item, .14, LM.trophy, 0, .58, 0, 1, 1, 1, 10); }
+  else if (type === 'bottle') { const b = cyl(item, { diameter:.4, height:.75, tessellation:16 }, LM.bottleG, 0, 0, 0); b.rotation.z = Math.PI / 2; cyl(item, { diameter:.16, height:.2 }, LM.bottleG, .45, 0, 0).rotation.z = Math.PI / 2; box(item, .4, .08, .12, LM.woodDk, 0, -.08, 0); box(item, .03, .24, .2, LM.pearl, 0, .07, 0); }
+  else if (type === 'coin') { const c = cyl(item, { diameter:.62, height:.08, tessellation:24 }, LM.brassP, 0, 0, 0); c.rotation.x = Math.PI / 2; sph(item, .18, GM.eye, 0, .04, .05, 1, 1, .2, 10); for (const sx of [-1, 1]) box(item, .28, .05, .05, GM.eye, 0, -.12, .05).rotation.z = sx * .6; }
+  else if (type === 'compass') { const c = cyl(item, { diameter:.6, height:.14, tessellation:24 }, LM.brassP, 0, 0, 0); c.rotation.x = Math.PI / 2; const f = cyl(item, { diameter:.5, height:.15, tessellation:24 }, LM.pearl, 0, 0, .01); f.rotation.x = Math.PI / 2; const nd = box(item, .06, .38, .02, LM.velvet, 0, 0, .09); nd.rotation.z = .5; }
+  else if (type === 'lens') { const l = cyl(item, { diameter:.7, height:.22, tessellation:24 }, mat('#fff2b0', { emit:'#ffc84a', spec:1, alpha:.9 }), 0, 0, 0); l.rotation.x = Math.PI / 2; for (let k = 1; k <= 3; k++) { const r = tor(item, { diameter:.7 * k / 3.3, thickness:.03, tessellation:24 }, LM.brassP, 0, 0, .12); r.rotation.x = Math.PI / 2; } tor(item, { diameter:.74, thickness:.06, tessellation:24 }, LM.brassP, 0, 0, 0).rotation.x = Math.PI / 2; }
   else if (type === 'watch') { const f = cyl(item, { diameter:.6, height:.12, tessellation:24 }, LM.brassP, 0, 0, 0); f.rotation.x = Math.PI / 2; const fc = cyl(item, { diameter:.5, height:.13, tessellation:24 }, LM.pearl, 0, 0, .01); fc.rotation.x = Math.PI / 2; box(item, .03, .18, .14, GM.eye, 0, .06, .08); box(item, .12, .03, .14, GM.eye, .05, 0, .08); tor(item, { diameter:.16, thickness:.04 }, LM.brassP, 0, .38, 0); }
   else if (type === 'whistle') { cyl(item, { diameter:.22, height:.6, tessellation:16 }, LM.silver, 0, 0, 0).rotation.z = Math.PI / 2; sph(item, .3, LM.silver, .3, 0, 0); tor(item, { diameter:.14, thickness:.03 }, LM.silver, -.36, .08, 0); }
   else if (type === 'ticket') { box(item, .7, .4, .04, mat('#e8403a', { emit:'#6a1010', spec:.6 }), 0, 0, 0); box(item, .5, .05, .05, LM.brassP, 0, .08, 0); box(item, .3, .05, .05, LM.brassP, -.1, -.06, 0); const g = part(MB.CreateIcoSphere('rb', { radius:.12, subdivisions:1, flat:true }, scene), item, mat('#ff2a4a', { emit:'#8a0a1a', spec:1 }), .22, -.06, .05); }
@@ -1368,6 +1439,7 @@ function buildPrize(item, type) {
 
 function buildLevel(idx) {
   if (L) disposeLevel();
+  scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
   if (LEVELS[idx].hub) return buildTown(idx);
   if (LEVELS[idx].open) return buildOpen(idx);
   const def = LEVELS[idx], map = def.map, rows = map.length, cols = map[0].length;
@@ -1604,6 +1676,7 @@ const STOREY = 3;
 function buildOpen(idx) {
   const def = LEVELS[idx], floors = def.floors, rows = floors[0].length, cols = floors[0][0].length;
   W = def.home ? HOME_WORLD : WORLDS[def.world];
+  if (W.fog) { scene.fogMode = BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity = W.fog.density; scene.fogColor = hex(W.fog.color); }
   scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
   hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
   const root = new BABYLON.TransformNode('level', scene), up = node(root);
@@ -1859,8 +1932,8 @@ function buildOpen(idx) {
       addCol({ type:'box', x, z, hw:w / 2 + .05, hd:d / 2 + .05, top:TH, bottom:0, noLos:true, water:true });
     }
   }
-  const addLoot = (s, x, z) => {
-    const y0 = s * STOREY, parent = s ? up : root, n = node(parent, x, y0, z), info = def.loot[L.loot.length];
+  const addLoot = (s, x, z, yy) => {
+    const y0 = yy ?? s * STOREY, parent = s ? up : root, n = node(parent, x, y0, z), info = def.loot[L.loot.length];
     cyl(n, { diameter:.9, height:.42 }, LM.velvet, 0, .21, 0); cyl(n, { diameter:1.0, height:.06 }, mat(W.trim), 0, .44, 0);
     addCol({ type:'cyl', x, z, r:.45, top:y0 + .45, bottom:y0 });
     const item = node(n, 0, 1.25, 0); buildPrize(item, info.type);
@@ -1953,7 +2026,7 @@ function buildOpen(idx) {
       L.knocks.push({ x, z, y0, item, done:false, t:0 });
     }
     else if (ch === 'q') { box(parent, TS - .06, .02, TS - .06, LM.squeak, x, y0 + .05, z); for (const k of [-.5, 0, .5]) box(parent, TS - .1, .025, .04, LM.woodDk, x, y0 + .055, z + k); }
-    else if (ch === 'l' && def.indoor) { const n = node(root, x, 0, z); sph(n, 1.4, LM.rockBlue, 0, .05, 0, 1, .3, 1, 10); sph(n, .3, LM.coral2, .3, .2, .2, 1, .5, 1, 6); caster(n); addCol({ type:'cyl', x, z, r:.65, top:.25, bottom:0 }); }
+    else if (ch === 'l' && (def.indoor || W.id === 'lighthouse')) { const n = node(root, x, 0, z); sph(n, 1.4, LM.rockBlue, 0, .05, 0, 1, .3, 1, 10); sph(n, .3, LM.coral2, .3, .2, .2, 1, .5, 1, 6); caster(n); addCol({ type:'cyl', x, z, r:.65, top:.25, bottom:0 }); }
     else if (ch === 'l') { const n = node(root, x, 0, z); cyl(n, { diameter:1.3, height:.06 }, LM.lily, 0, .1, 0); sph(n, .22, LM.lilyFlower, .25, .18, .15, 1, .6, 1, 8); addCol({ type:'cyl', x, z, r:.65, top:.15, bottom:0 }); }
     else if (ch === 'O') {
       const n = node(root, x, 0, z);
@@ -2001,6 +2074,14 @@ function buildOpen(idx) {
       const pad = { top, sq:0 }; L.pads.push(pad);
       addCol({ type:'cyl', x, z, r:.9, top:.46, bottom:0, bouncy:true, pad, fling:ch === 'V' ? [-1, 0] : null });
     }
+    else if (ch === 'n') {   // an upturned rowing boat: sneak underneath to hide
+      const n = node(root, x, 0, z);
+      const hull = sph(n, 2.2, mat('#7a4a2a', { spec:.2 }), 0, .55, 0, .6, .45, 1); 
+      box(n, 1.25, .08, 2.1, LM.woodDk, 0, .52, 0);
+      for (const sz of [-.7, .7]) box(n, 1.2, .5, .12, LM.woodDk, 0, .25, sz * 1.0);
+      caster(n);
+      addCol({ type:'box', x, z, hw:.65, hd:1.0, top:1.0, bottom:.58, under:true });
+    }
     else if (ch === '_') {   // a raised station platform with a yellow safety line
       box(root, TS, .6, TS, LM.platform, x, .3, z).receiveShadows = true;
       for (const [dr, dz] of [[-1, 1], [1, -1]]) if (at(0, c, r + dr) === '~') box(root, TS, .02, .14, LM.stripe, x, .61, z + dz * .75);
@@ -2045,7 +2126,7 @@ function buildOpen(idx) {
     L.casters.push(...g.casters);
     const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
     const face0 = sleeper ? Math.atan2(...DIRS[gd.face || 's']) : 0;
-    L.guards.push({ m:g, wp, cone, robot:style === 'robot', sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
+    L.guards.push({ m:g, wp, cone, robot:style === 'robot', ghost:style === 'ghost', sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
   }
   for (const sd of def.seals || []) {
     const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), m = makeSeal(root);
@@ -2066,6 +2147,32 @@ function buildOpen(idx) {
     L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
   if (def.home) buildHome(def, root, Wt);
+  if (def.tower) {
+    const [tc, tr] = def.tower.at, tx = tc * TS, tz = -tr * TS, TR = 3.4, GY = 9, n = node(root, tx, 0, tz);
+    for (let k = 0; k < 6; k++) cyl(n, { diameterTop:TR * 2 - (k + 1) * .1, diameterBottom:TR * 2 - k * .1, height:2.1, tessellation:28 }, k % 2 ? mat('#c8403a') : mat('#f4efe4'), 0, 1.05 + k * 2.1, 0);
+    cyl(n, { diameter:TR * 2 + 1.8, height:.25, tessellation:36 }, mat('#2a2a30'), 0, GY - .12, 0);
+    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; cyl(n, { diameter:.08, height:.9 }, mat('#2a2a30'), Math.sin(a) * (TR + .85), GY + .45, Math.cos(a) * (TR + .85)); }
+    tor(n, { diameter:(TR + .85) * 2, thickness:.08, tessellation:36 }, mat('#2a2a30'), 0, GY + .9, 0);
+    cyl(n, { diameter:3.2, height:2.4, tessellation:16 }, mat('#ffe9a0', { emit:'#ffc84a', alpha:.8 }), 0, GY + 1.3, 0);
+    cyl(n, { diameterTop:0, diameterBottom:4, height:1.6, tessellation:16 }, mat('#c8403a'), 0, GY + 3.3, 0);
+    addCol({ type:'cyl', x:tx, z:tz, r:TR, top:GY + 2.6, bottom:0 });
+    addLoot(0, tx, tz + TR + .5, GY);   // the golden lamp lens, on the gallery
+    // gallery: a ring of floor round the lamp room
+    for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; addCol({ type:'cyl', x:tx + Math.sin(a) * (TR + .45), z:tz + Math.cos(a) * (TR + .45), r:.62, top:GY, bottom:GY - .3 }); }
+    // spiral stair round the outside, from the south side up to the gallery
+    const steps = Math.ceil(GY / .34), a0 = Math.PI * .1;
+    for (let k = 0; k < steps; k++) {
+      const a = a0 + k * .25, top = Math.min(GY - .05, (k + 1) * .34), sx = tx + Math.sin(a) * (TR + .75), sz = tz + Math.cos(a) * (TR + .75);
+      const st = box(root, 1.6, .2, 1.1, mat('#8a857c'), sx, top - .1, sz); st.rotation.y = a + Math.PI / 2; st.receiveShadows = true;
+      cyl(root, { diameter:.12, height:top }, mat('#2a2a30'), sx + Math.sin(a) * .62, top / 2, sz + Math.cos(a) * .62);
+      addCol({ type:'cyl', x:sx, z:sz, r:.78, top, bottom:top - .3 });
+    }
+    caster(n);
+    // the sweeping lamp beam: a long glowing cone, and a patch of light on the ground that spots Callie
+    const bm = node(root, tx, GY + 1.3, tz), beam = cyl(bm, { diameterTop:9, diameterBottom:1.2, height:30, tessellation:14 }, mat('#fff2b0', { unlit:true, alpha:.1 }), 0, -3, 15); beam.rotation.x = Math.PI / 2 - .2; glow.addExcludedMesh(beam);
+    const cone = makeCone(root, '#fff2b0'); L.cones.push(cone);
+    L.lamp = { bm, cone, x:tx, z:tz, r:TR + .2, face:0, speed:.5, alert:0, fov:.42, range:19 };
+  }
   for (const td of def.trains || []) {   // full-size trains that shuttle up and down a track
     const [ax, az] = Wt(...td.from), [bx, bz] = Wt(...td.to), len = Math.hypot(bx - ax, bz - az), along = Math.atan2(bx - ax, bz - az);
     const n = node(root, ax, 0, az), body = mat(['#2f5a8a', '#8a2f3a', '#2f7a4a'][L.trains.length % 3], { spec:.4 });
@@ -2497,7 +2604,7 @@ function catSeenBy(ex, ey, ez, face, fov, range) {
   return 1 - d / range * .55;
 }
 const G_FOV = .95, G_RANGE = 8.5, G_EYE = 1.95;
-function guardSpeed(g) { return (g.robot ? 2.6 : 2.3) * (alarm ? 1.38 : 1); }
+function guardSpeed(g) { return (g.robot ? 2.6 : g.ghost ? 1.7 : 2.3) * (alarm ? 1.38 : 1); }
 function wake(g) { if (g.asleep) { g.asleep = false; sfx.wake(); } g.awakeT = 6; }
 function noiseAt(x, z, y, radius, investigate) {
   for (const g of L.guards) {
@@ -2784,6 +2891,14 @@ function step(dt, gp) {
   for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
   for (const c of L.cams) if (stepCam(c, dt)) return getCaught(c);
   for (const sl of L.seals || []) stepSeal(sl, dt);
+  if (L.lamp) {   // the lighthouse beam sweeps round; out in the open on the ground, it spots Callie
+    const lp = L.lamp; lp.face += lp.speed * dt;
+    const ox = lp.x + Math.sin(lp.face) * lp.r, oz = lp.z + Math.cos(lp.face) * lp.r;
+    const sn = P.y < 4 ? catSeenBy(ox, 2.2, oz, lp.face, lp.fov, lp.range) : 0;
+    lp.alert = sn > 0 ? lp.alert + dt * 3.2 : Math.max(0, lp.alert - dt * 1.5);
+    if (sn > 0) hint('lamp', 'The beam! Get behind something, quick!');
+    if (lp.alert >= 1) { lp.alert = 0; return getCaught(lp); }
+  }
   for (const l of L.lasers) if (hitLaser(l)) { sfx.zap(); return getCaught(l); }
 }
 function bounced(pad) {
@@ -2794,7 +2909,7 @@ function getCaught(who) {
   state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
   P.vx = P.vz = 0; callie.poof = 1; callie.squash = 1;
   sfx.caught(); $('flash').classList.add('on');
-  toast(who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
+  toast(who === L.lamp ? 'The lighthouse beam spotted you!' : who.ghost ? 'Boo! A ghost caught Callie!' : who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
 }
 function respawn() {
   $('flash').classList.remove('on');
@@ -2826,6 +2941,7 @@ function resetWatchers() {
     { const f = support(g.x, g.z, (g.s0 || 0) * STOREY + .6); g.y = f ? f.top : 0; }
   }
   for (const c of L.cams) { c.alert = 0; c.face = c.base; c.t = 0; c.look = null; c.wasSus = false; }
+  if (L.lamp) { L.lamp.alert = 0; L.lamp.face = Math.atan2(P.x - L.lamp.x, P.z - L.lamp.z) + Math.PI; }
   for (const sl of L.seals || []) { sl.alert = 0; sl.cool = 0; sl.face = sl.base; sl.wasSus = false; sl.barkT = 0; }
   doorT = 0; lastSqueak = -1;
   caughtBy = null;
@@ -3342,6 +3458,7 @@ engine.runRenderLoop(() => {
     r.legs[0].rotation.x = Math.sin(r.phase) * .5 * walk; r.legs[1].rotation.x = -Math.sin(r.phase) * .5 * walk;
     r.arms[0].rotation.x = -Math.sin(r.phase) * .4 * walk;
     const winding = g.robot && g.wind > 0;
+    if (g.ghost) { r.body.position.y = .35 + Math.sin(t * 2 + g.x) * .15; r.root.rotation.z = Math.sin(t * 1.3 + g.z) * .06; } else
     r.body.position.y = g.asleep ? -.06 : Math.abs(Math.sin(r.phase)) * .05 * walk + (winding ? Math.abs(Math.sin(t * 12)) * .04 : 0);
     r.head.rotation.x = g.asleep ? .45 + Math.sin(t * 1.6) * .05 : winding ? .25 : 0;
     r.head.rotation.y = g.asleep || g.alert > .22 ? 0 : Math.sin(t * .9 + g.x) * .15;
@@ -3364,6 +3481,7 @@ engine.runRenderLoop(() => {
     f.n.position.set(Math.cos(a) * f.rx, f.y + Math.sin(t * 1.7 + f.ph) * .12, Math.sin(a) * f.rz);
     f.n.rotation.y = Math.atan2(-Math.sin(a) * f.rx * f.sp, Math.cos(a) * f.rz * f.sp);
   }
+  if (L.lamp) { const lp = L.lamp; lp.bm.rotation.y = lp.face; updateCone(lp.cone, lp.x + Math.sin(lp.face) * lp.r, lp.z + Math.cos(lp.face) * lp.r, lp.face, lp.fov, lp.range, state === 'caught' && caughtBy === lp ? 1 : lp.alert); }
   for (const sl of L.seals || []) {
     const r = sl.m; r.root.rotation.y = sl.face;
     sl.barkT = Math.max(0, (sl.barkT || 0) - dt);
