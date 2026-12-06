@@ -277,6 +277,9 @@ const WORLDS = [
     clear:'#08101c', hemi:'#b8c8e8', ground:'#1a2430', hemiI:.62, wall:'#e8e0d0', dado:'#5a4a3a', trim:'#c8403a', frame:'#8a6a3a', music:{ shift:-7, tempo:.24 },
     fog:{ color:'#0e1828', density:.022 },
     ending:['Callie rowed the little boat home through the fog, with the golden lamp lens glowing in her lap like a tiny moon.', 'The ghosts of Old Gull Lighthouse still tell the story of the cat who was sneakier than they were. They are quite proud of her.'] },
+  { id:'petshop', name:'Pawsome Pets', color:'#e8508a', guard:'dog', blurb:'Squawking parrots, yippy puppies and shelves to climb',
+    clear:'#160c1e', hemi:'#fff0e0', ground:'#3a2a30', hemiI:.85, wall:'#7ac8c0', dado:'#e8508a', trim:'#ffe27a', frame:'#e8508a', music:{ shift:2, tempo:.2 },
+    ending:['Callie carried the royal catnip mouse home and had the happiest, rolliest, purriest night of her whole life.', 'Next morning the pet shop owner found every hamster asleep in a pile, every parrot whistling and a tiny thank-you note on the till.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -637,6 +640,42 @@ const LEVELS = [
       { at:[6, 13], face:'s', sleep:true, style:'dog' },
     ],
     cams:[] },
+  // ---------- Pawsome Pets: parrots that squawk, puppies that yip, shelves to climb ----------
+  { world:6, name:'Pawsome Pets', open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 22, 16], prizeName:'Treasures',
+    brief:'Pawsome Pets is closed for the night, and it has the best cat treasures in town. Steal <b>at least 3 of the 5</b>, then slip out through the delivery hatch in the back room.<br><b>Cat tricks:</b> climb the <b>cat tree</b> and run along the tops of the shelves (jump from shelf to shelf), hop over the <b>puppy pen</b> fences, and <b>paw</b> hamster balls off tables so the keepers go and look. If a <b>parrot</b> or a <b>puppy</b> spots you, they make a racket and the keepers come running.',
+    climbHint:'Up the cat tree!',
+    loot:[ { type:'catnip', name:'Royal catnip' }, { type:'collar', name:'Diamond collar' }, { type:'mousetoy', name:'Golden toy mouse' }, { type:'bowl', name:'Golden food bowl' }, { type:'feather', name:'Peacock feather wand' } ],
+    extraLoot:[ { at:[9, 9], y:3 } ],
+    floors:[
+      [
+        'YYYYYYYYYYYYYYYYYYYYYYYY',
+        'Yo..P...........#T.....Y',
+        'Y...............#.....PY',
+        'Y....................c.Y',
+        'Y..k............#......Y',
+        'Y............k..#.p...XY',
+        'Y...............#######Y',
+        'YGG..T.T.T.T...........Y',
+        'YGG..T.T.T.T...:::::::.Y',
+        'YGG..T.T.T.T...:.p..p:.Y',
+        'YGG..T.T.T.T...:.....:.Y',
+        'YGG..T.T.T.T...:..P..:.Y',
+        'Y....R.........:.....:.Y',
+        'Y..............:::::::.Y',
+        'Y..cccccc..............Y',
+        'Y....P.................Y',
+        'Y........b..S......k..oY',
+        'YYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+    ],
+    guards:[
+      { route:[[4, 6], [13, 6], [13, 13], [4, 13]] },
+      { route:[[13, 7], [22, 7], [22, 14]] },
+      { at:[19, 3], face:'w', sleep:true, style:'butler' },
+    ],
+    seals:[ { at:[2, 2], face:'e', sweep:.8, kind:'parrot' }, { at:[8, 3], face:'s', sweep:.9, kind:'parrot' }, { at:[14, 12], face:'w', sweep:.7, kind:'parrot' },
+            { at:[17, 10], face:'s', sweep:1.1, kind:'puppy' }, { at:[20, 12], face:'w', sweep:1.1, kind:'puppy' } ],
+    cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -761,6 +800,8 @@ const sfx = {
   splash: () => { noise(.5, .18); tone(300, .3, 'sine', .06, 120); },
   climb: () => tone(500 + Math.random() * 200, .04, 'triangle', .025),
   toot: () => { tone(440, .35, 'square', .05, 430); tone(554, .35, 'square', .04, 540); noise(.2, .05); },
+  squawk: () => { for (let i = 0; i < 2; i++) tone(1300, .14, 'sawtooth', .05, 700, i * .18); },
+  yip: () => { for (let i = 0; i < 3; i++) tone(900, .07, 'square', .05, 1300, i * .12); },
   bark: () => { for (let i = 0; i < 3; i++) { tone(330, .12, 'sawtooth', .06, 210, i * .2); noise(.08, .05, i * .2); } },
   wake: () => { tone(300, .1, 'sine', .07, 520); tone(520, .14, 'sine', .07, 760, .1); },
 };
@@ -869,6 +910,7 @@ FLOOR_TEX.play = (c, r, s) => {   // squishy rubber play-mat tiles
   c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 3; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke();
 };
 FLOOR_TEX.home = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
+FLOOR_TEX.petshop = (c, r, s) => { const q = s / 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#f4efe4' : '#7ac8c0'; c.fillRect(i * q, j * q, q, q); } };
 FLOOR_TEX.grass = (c, r, s) => {
   c.fillStyle = '#356a34'; c.fillRect(0, 0, s, s);
   for (let i = 0; i < 700; i++) { c.fillStyle = ['#2e5e2e', '#3f7a3c', '#33683a', '#4a8a44'][Math.floor(r() * 4)]; c.globalAlpha = .7; c.fillRect(r() * s, r() * s, 2, 4 + r() * 6); }
@@ -1177,6 +1219,28 @@ function makeRobot(parent) {
   return { root, body, legs, arms, head, key, ...b, casters, phase:Math.random() * 6 };
 }
 
+// a parrot on a perch, and a puppy: like the sea lion, they can't catch Callie but they raise the alarm
+function makeParrot(parent) {
+  const root = node(parent), stand = node(root);
+  cyl(stand, { diameter:.1, height:1.6 }, LM.rail, 0, .8, 0); cyl(stand, { diameter:.6, height:.06 }, LM.rail, 0, .03, 0); cyl(stand, { diameter:.08, height:.9 }, LM.woodDk, 0, 1.6, 0).rotation.z = Math.PI / 2;
+  const body = node(root, 0, 1.6, 0), green = mat('#3ac85a', { spec:.4 }), red = mat('#e8403a', { spec:.4 });
+  sph(body, .5, green, 0, .3, 0, .9, 1.2, .9, 12); const tail = cyl(body, { diameterTop:.04, diameterBottom:.2, height:.6, tessellation:6 }, mat('#3a7ab8'), 0, .05, -.25); tail.rotation.x = -.6;
+  const head = node(body, 0, .66, .06); sph(head, .38, red, 0, 0, 0, 1, 1, 1, 12); const bk = cyl(head, { diameterTop:0, diameterBottom:.16, height:.2, tessellation:8 }, mat('#f2c440'), 0, -.04, .22); bk.rotation.x = Math.PI / 2 + .4;
+  for (const sx of [-1, 1]) { sph(head, .1, CM.white, sx * .12, .05, .12, 1, 1, .6, 8); sph(head, .05, GM.eye, sx * .13, .05, .16, 1, 1, .6, 6); }
+  const wings = [-1, 1].map(sx => { const w = node(body, sx * .22, .45, 0); sph(w, .42, green, sx * .05, -.15, 0, .3, 1, .8, 8); return w; });
+  const b = addBubbles(root, 2.6);
+  return { root, body, head, wings, ...b };
+}
+function makePuppy(parent) {
+  const root = node(parent), body = node(root), fur = mat('#e8c49a'), dk = mat('#8a5a3a');
+  sph(body, .7, fur, 0, .35, -.05, 1, .8, 1.3, 12); for (const [lx, lz] of [[-.18, .22], [.18, .22], [-.18, -.3], [.18, -.3]]) cyl(body, { diameter:.12, height:.25 }, fur, lx, .12, lz);
+  const head = node(body, 0, .62, .32); sph(head, .5, fur, 0, 0, 0, 1, .95, 1, 12); sph(head, .24, mat('#fff0e0'), 0, -.08, .2, 1.2, .8, 1, 10); sph(head, .08, GM.nose, 0, -.02, .32, 1.2, .9, 1, 8);
+  for (const sx of [-1, 1]) { sph(head, .07, GM.eye, sx * .12, .08, .2, 1, 1.1, .6, 8); const e = sph(head, .28, dk, sx * .24, .02, -.02, .35, 1, .5, 8); e.rotation.z = sx * .3; }
+  cyl(body, { diameter:.06, height:.3 }, fur, 0, .5, -.48).rotation.x = -.7;
+  const b = addBubbles(root, 1.5);
+  body.getChildMeshes().forEach(m => shadows.addShadowCaster(m));
+  return { root, body, head, ...b };
+}
 // the sea lion: she can't catch Callie, but she barks for the keepers
 function makeSeal(parent) {
   const root = node(parent), body = node(root);
@@ -1390,6 +1454,15 @@ const PROPS = {
 PROPS.play = PROPS.toys; PROPS.home = PROPS.mansion;
 Object.assign(LM, { platform:mat('#8a8796'), ballast:mat('#4a4450'), rail:mat('#2a2a34', { spec:.6 }), container:[mat('#c8483a', { spec:.3 }), mat('#3a7ab8', { spec:.3 }), mat('#e9a23b', { spec:.3 })], brassP:mat('#e8c060', { emit:'#6a4a10', spec:.9 }) });
 Object.assign(LM, { wetRock:mat('#5a6270', { spec:.4 }), crateW:mat('#8a6a42'), bottleG:mat('#b8f0d8', { alpha:.45, spec:1, emit:'#2a5a4a' }) });
+Object.assign(LM, { fencePen:mat('#f4efe4'), sisal:mat('#c8a878'), carpetC:mat('#9a6ab8'), sack:mat('#c8a86a'), petBox:[mat('#e8508a'), mat('#3aa8e8'), mat('#f2b62b'), mat('#58c86a')] });
+PROPS.petshop = {
+  c:(n, r) => { box(n, 1.2, .96, 1.0, LM.sack, 0, .48, 0); sph(n, 1.1, LM.sack, 0, .96, 0, 1.1, .3, .9, 10); const lbl = box(n, .6, .4, .02, LM.petBox[Math.floor(r() * 4)], 0, .5, .51); },
+  p:(n) => { tor(n, { diameter:1.1, thickness:.35, tessellation:20 }, LM.carpetC, 0, .2, 0); cyl(n, { diameter:1.0, height:.12 }, mat('#f4efe4'), 0, .1, 0); },
+  T:(n, r) => { box(n, 1.96, 2.9, 1.96, LM.woodDk, 0, 1.45, 0); box(n, 2.0, .1, 2.0, LM.wood, 0, 2.95, 0);
+    for (let row = 0; row < 4; row++) for (const side of [-1, 1]) for (let k = 0; k < 3; k++) box(n, .5, .45, .08, LM.petBox[Math.floor(r() * 4)], -.62 + k * .62, .45 + row * .65, side * .99); },
+  o:(n, r) => plant(n, r),
+  b:PROPS.museum.b };
+ART.petshop = ART.toys;
 PROPS.lighthouse = { c:(n, r) => { if (r() < .5) { box(n, 1.2, 1.0, 1.2, LM.crateW, 0, .5, 0); for (const y of [.15, .85]) box(n, 1.24, .1, 1.24, LM.woodDk, 0, y, 0); } else { sph(n, 1.6, LM.wetRock, 0, .45, 0, 1, .7, 1, 10); sph(n, .9, LM.wetRock, .3, .9, .2, 1, .8, 1, 8); } },
   p:(n) => { cyl(n, { diameter:1.0, height:.8, tessellation:12 }, LM.crateW, 0, .4, 0); for (const y of [.15, .65]) tor(n, { diameter:1.02, thickness:.05 }, LM.rail, 0, y, 0); },
   o:(n) => { cyl(n, { diameter:.16, height:1.4 }, LM.rail, 0, .7, 0); tor(n, { diameter:1.0, thickness:.12 }, LM.rail, 0, .3, 0).rotation.x = Math.PI / 2; box(n, .9, .12, .12, LM.rail, 0, 1.3, 0); },
@@ -1422,6 +1495,10 @@ function buildPrize(item, type) {
   else if (type === 'conch') { for (let i = 0; i < 5; i++) sph(item, .5 - i * .08, LM.conch, -.2 + i * .1, i * .05, 0, 1, .8, .8, 12); cyl(item, { diameterTop:0, diameterBottom:.24, height:.34, tessellation:10 }, LM.conch, .36, .2, 0).rotation.z = -.8; sph(item, .2, mat('#ff8a9a', { emit:'#7a2a3a' }), -.36, -.04, .08, 1, 1, .5); }
   else if (type === 'trophy') { cyl(item, { diameterTop:.6, diameterBottom:.22, height:.5, tessellation:20 }, LM.trophy, 0, .2, 0); for (const sx of [-1, 1]) { const h = tor(item, { diameter:.26, thickness:.05 }, LM.trophy, sx * .34, .25, 0); h.rotation.x = Math.PI / 2; h.rotation.y = Math.PI / 2; }
     cyl(item, { diameter:.1, height:.25 }, LM.trophy, 0, -.15, 0); box(item, .4, .14, .4, LM.woodDk, 0, -.32, 0); sph(item, .14, LM.trophy, 0, .58, 0, 1, 1, 1, 10); }
+  else if (type === 'catnip') { cyl(item, { diameter:.46, height:.6, tessellation:16 }, LM.bottleG, 0, 0, 0); cyl(item, { diameter:.5, height:.1 }, LM.brassP, 0, .34, 0); for (let k = 0; k < 6; k++) sph(item, .14, LM.leaf2, Math.sin(k) * .1, -.18 + k * .07, Math.cos(k * 2) * .1, 1, .5, 1, 6); }
+  else if (type === 'mousetoy') { sph(item, .5, LM.brassP, 0, 0, 0, 1.3, .8, .9, 12); for (const sx of [-1, 1]) sph(item, .18, LM.brassP, -.2, .18, sx * .14, 1, 1, .4, 8); sph(item, .06, GM.eye, -.32, .06, 0, 1, 1, 1, 6); const tl = cyl(item, { diameter:.04, height:.5 }, LM.velvet, .45, 0, 0); tl.rotation.z = Math.PI / 2 + .4; }
+  else if (type === 'bowl') { cyl(item, { diameterTop:.8, diameterBottom:.5, height:.3, tessellation:24 }, LM.brassP, 0, 0, 0); cyl(item, { diameter:.66, height:.04, tessellation:24 }, LM.fish, 0, .14, 0); }
+  else if (type === 'feather') { cyl(item, { diameter:.05, height:.8 }, LM.brassP, 0, -.1, 0); sph(item, .36, mat('#2aa8a0', { emit:'#0a4a48', spec:.6 }), 0, .4, 0, .6, 1.3, .2, 10); sph(item, .16, mat('#3a7ab8', { emit:'#0a2a5a' }), 0, .42, .02, 1, 1.2, .3, 8); sph(item, .07, LM.brassP, 0, .42, .04, 1, 1, .4, 6); }
   else if (type === 'bottle') { const b = cyl(item, { diameter:.4, height:.75, tessellation:16 }, LM.bottleG, 0, 0, 0); b.rotation.z = Math.PI / 2; cyl(item, { diameter:.16, height:.2 }, LM.bottleG, .45, 0, 0).rotation.z = Math.PI / 2; box(item, .4, .08, .12, LM.woodDk, 0, -.08, 0); box(item, .03, .24, .2, LM.pearl, 0, .07, 0); }
   else if (type === 'coin') { const c = cyl(item, { diameter:.62, height:.08, tessellation:24 }, LM.brassP, 0, 0, 0); c.rotation.x = Math.PI / 2; sph(item, .18, GM.eye, 0, .04, .05, 1, 1, .2, 10); for (const sx of [-1, 1]) box(item, .28, .05, .05, GM.eye, 0, -.12, .05).rotation.z = sx * .6; }
   else if (type === 'compass') { const c = cyl(item, { diameter:.6, height:.14, tessellation:24 }, LM.brassP, 0, 0, 0); c.rotation.x = Math.PI / 2; const f = cyl(item, { diameter:.5, height:.15, tessellation:24 }, LM.pearl, 0, 0, .01); f.rotation.x = Math.PI / 2; const nd = box(item, .06, .38, .02, LM.velvet, 0, 0, .09); nd.rotation.z = .5; }
@@ -1993,7 +2070,7 @@ function buildOpen(idx) {
       if (ch === 'c') addCol({ type:'box', x, z, hw:.62, hd:.62, top:y0 + 1.0, bottom:y0 });
       else if (ch === 'p') addCol({ type:'cyl', x, z, r:.6, top:y0 + .86, bottom:y0 });
       else if (ch === 'o') addCol({ type:'cyl', x, z, r:.45, top:y0 + 1.55, bottom:y0 });
-      else { addCol({ type:'box', x, z, hw:.72, hd:.72, top:y0 + 3.0, bottom:y0 }); const ms = n.getChildMeshes(); L.faders.push({ main:ms[0], meshes:ms, vis:1 }); }
+      else { const fw = W.id === 'petshop' ? .99 : .72; addCol({ type:'box', x, z, hw:fw, hd:fw, top:y0 + 3.0, bottom:y0 }); const ms = n.getChildMeshes(); L.faders.push({ main:ms[0], meshes:ms, vis:1 }); }
     }
     else if (ch === 't') {   // table with a long cloth: sneak underneath to hide
       const n = propNode();
@@ -2017,7 +2094,8 @@ function buildOpen(idx) {
       const n = propNode();
       box(n, 1.2, .1, 1.2, LM.woodDk, 0, .95, 0); box(n, 1.0, .55, 1.0, LM.woodDk, 0, .45, 0);
       const item = node(n, 0, 1.0, 0);
-      if (W.id === 'play') { cyl(item, { diameterTop:.34, diameterBottom:.24, height:.46, tessellation:14 }, LM.cup, 0, .23, 0); const st = cyl(item, { diameter:.04, height:.5, tessellation:6 }, LM.stripe, .06, .5, 0); st.rotation.z = -.3; }
+      if (W.id === 'petshop') { sph(item, .55, LM.globe, 0, .28, 0, 1, 1, 1, 16); sph(item, .26, mat('#e8b070'), 0, .2, 0, 1.2, .9, 1, 10); sph(item, .07, GM.eye, .1, .26, .2, 1, 1, 1, 6); }
+      else if (W.id === 'play') { cyl(item, { diameterTop:.34, diameterBottom:.24, height:.46, tessellation:14 }, LM.cup, 0, .23, 0); const st = cyl(item, { diameter:.04, height:.5, tessellation:6 }, LM.stripe, .06, .5, 0); st.rotation.z = -.3; }
       else if (W.id === 'aquarium') { cyl(item, { diameter:.36, height:.12 }, LM.woodDk, 0, .06, 0); sph(item, .5, LM.globe, 0, .36, 0, 1, 1, 1, 16); sph(item, .16, LM.fishCols[0], 0, .32, 0, 1.4, .8, .6, 8); }
       else { cyl(item, { diameterTop:.26, diameterBottom:.22, height:.42 }, LM.vase2, 0, .3, 0); sph(item, .4, LM.vase2, 0, .22, 0, 1, .9, 1);
       cyl(item, { diameter:.2, height:.1 }, LM.vase2, 0, .52, 0); }
@@ -2046,7 +2124,11 @@ function buildOpen(idx) {
     }
     else if (ch === 'R' || ch === 'N') {   // a steel ladder, or a rope net, up to the catwalks
       const n = node(root, x, 0, z);
-      if (ch === 'N') {
+      if (W.id === 'petshop') {   // a cat tree: sisal posts and carpeted platforms
+        cyl(n, { diameter:.4, height:STOREY }, LM.sisal, 0, STOREY / 2, 0); cyl(n, { diameter:.3, height:1.6 }, LM.sisal, .45, .8, .3);
+        for (const [y, dx] of [[.9, .3], [1.9, -.3], [STOREY - .06, 0]]) box(n, 1.1, .12, 1.1, LM.carpetC, dx, y, 0);
+        sph(n, .5, LM.carpetC, -.2, 2.3, 0, 1.2, .8, 1.2, 10); const toy = sph(n, .16, LM.toyRed, .5, 1.4, .5, 1, 1, 1, 8);
+      } else if (ch === 'N') {
         for (const sx of [-.85, .85]) cyl(n, { diameter:.16, height:STOREY + .3 }, LM.slideRail, sx, (STOREY + .3) / 2, 0);
         for (let k = 0; k < 8; k++) box(n, 1.7, .05, .05, LM.rope, 0, .2 + k * .38, 0);
         for (let k = 0; k < 6; k++) box(n, .05, STOREY, .05, LM.rope, -.75 + k * .3, STOREY / 2, 0);
@@ -2073,6 +2155,15 @@ function buildOpen(idx) {
       caster(n);
       const pad = { top, sq:0 }; L.pads.push(pad);
       addCol({ type:'cyl', x, z, r:.9, top:.46, bottom:0, bouncy:true, pad, fling:ch === 'V' ? [-1, 0] : null });
+    }
+    else if (ch === ':') {   // a low pen fence: hop over it
+      const n = node(root, x, 0, z), ew = at(0, c - 1, r) === ':' || at(0, c + 1, r) === ':', ns = at(0, c, r - 1) === ':' || at(0, c, r + 1) === ':';
+      for (const ax of ew && ns ? ['x', 'z'] : ns ? ['z'] : ['x']) {
+        box(n, ax === 'x' ? TS : .1, .1, ax === 'x' ? .1 : TS, LM.fencePen, 0, .8, 0);
+        for (let k = 0; k < 4; k++) { const o = -TS / 2 + .25 + k * .5; box(n, ax === 'x' ? .14 : .1, .85, ax === 'x' ? .1 : .14, LM.fencePen, ax === 'x' ? o : 0, .42, ax === 'x' ? 0 : o); }
+        addCol({ type:'box', x, z, hw:ax === 'x' ? TS / 2 : .1, hd:ax === 'x' ? .1 : TS / 2, top:.9, bottom:0, noLos:true });
+      }
+      caster(n);
     }
     else if (ch === 'n') {   // an upturned rowing boat: sneak underneath to hide
       const n = node(root, x, 0, z);
@@ -2112,6 +2203,7 @@ function buildOpen(idx) {
       addCol({ type:'cyl', x, z, r:.3, top:3.2, bottom:0 });
     }
   }
+  for (const e of def.extraLoot || []) { const [ex, ez] = Wt(...e.at); addLoot(0, ex, ez, e.y); }
   // where guards can walk when they go to check out a noise (not through furniture, water or stairs)
   for (const s of [0, 1]) {
     const w = new Uint8Array(rows * cols);
@@ -2129,10 +2221,11 @@ function buildOpen(idx) {
     L.guards.push({ m:g, wp, cone, robot:style === 'robot', ghost:style === 'ghost', sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
   }
   for (const sd of def.seals || []) {
-    const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), m = makeSeal(root);
-    m.root.position.set(x, .5, z);
-    const cone = makeCone(root, '#9ad8ff'); L.cones.push(cone);
-    L.seals.push({ m, cone, x, z, base, face:base, sweep:sd.sweep || .8, alert:0, cool:0, wasSus:false });
+    const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), kind = sd.kind || 'seal', m = kind === 'parrot' ? makeParrot(root) : kind === 'puppy' ? makePuppy(root) : makeSeal(root);
+    m.root.position.set(x, kind === 'seal' ? .5 : 0, z);
+    if (kind === 'parrot') addCol({ type:'cyl', x, z, r:.3, top:1.9, bottom:0, noLos:true });
+    const cone = makeCone(root, kind === 'seal' ? '#9ad8ff' : '#ffb0e0'); L.cones.push(cone);
+    L.seals.push({ m, cone, x, z, base, face:base, sweep:sd.sweep || .8, alert:0, cool:0, wasSus:false, kind, eye:kind === 'parrot' ? 2.1 : kind === 'puppy' ? .7 : 1.4, range:kind === 'puppy' ? 5.5 : kind === 'parrot' ? 7 : 7.5 });
   }
   for (const cd of def.cams) {
     const [c, r] = cd.at, [x, z] = Wt(c, r), [dx, dz] = DIRS[cd.dir];
@@ -2719,7 +2812,7 @@ function stepGuard(g, dt) {
 }
 function stepSeal(sl, dt) {
   if (sl.cool > 0) { sl.cool -= dt; sl.alert = Math.max(0, sl.alert - dt); sl.face += angDiff(sl.face, sl.base) * Math.min(1, dt * 2); return; }
-  const s = P.y < 2 ? catSeenBy(sl.x, 1.4, sl.z, sl.face, .95, 7.5) : 0;
+  const s = P.y < 2 ? catSeenBy(sl.x, sl.eye, sl.z, sl.face, .95, sl.range) : 0;
   if (s > 0) {
     sl.alert += dt * 1.3 * s * (P.sneak ? .5 : 1);
     sl.face += clamp(angDiff(sl.face, Math.atan2(P.x - sl.x, P.z - sl.z)), -2.5 * dt, 2.5 * dt);
@@ -2727,8 +2820,10 @@ function stepSeal(sl, dt) {
   if (sl.alert > .22 && !sl.wasSus) sfx.huh();
   sl.wasSus = sl.alert > .22;
   if (sl.alert >= 1) {   // ARF! the keepers come running to where Callie is
-    sl.alert = 0; sl.cool = 4; sl.barkT = 1.2; sfx.bark();
-    toast('Arf! Arf! The sea lion is calling the keepers!', 2.5);
+    sl.alert = 0; sl.cool = 4; sl.barkT = 1.2;
+    if (sl.kind === 'parrot') { sfx.squawk(); toast('SQUAWK! The parrot is calling the keepers!', 2.5); }
+    else if (sl.kind === 'puppy') { sfx.yip(); toast('Yip yip yip! The puppy woke everyone up!', 2.5); }
+    else { sfx.bark(); toast('Arf! Arf! The sea lion is calling the keepers!', 2.5); }
     noiseAt(P.x, P.z, P.y, 22, true);
     for (const g of L.guards) if (g.inv) g.alert = Math.max(g.alert, .3);
   }
@@ -3486,10 +3581,11 @@ engine.runRenderLoop(() => {
     const r = sl.m; r.root.rotation.y = sl.face;
     sl.barkT = Math.max(0, (sl.barkT || 0) - dt);
     r.head.rotation.x = sl.barkT > 0 ? -.4 + Math.sin(t * 30) * .2 : Math.sin(t * 1.2) * .06;
-    r.ball.rotation.y = t * 2; r.ball.position.x = Math.sin(t * 1.5) * .05;
+    if (r.ball) { r.ball.rotation.y = t * 2; r.ball.position.x = Math.sin(t * 1.5) * .05; }
+    if (r.wings) r.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * (sl.barkT > 0 ? .6 + Math.sin(t * 40) * .5 : .1));
     r.bq.setEnabled(sl.alert > .12 && sl.barkT <= 0); r.bx.setEnabled(sl.barkT > 0);
     if (r.bq.isEnabled()) r.bq.scaling.setAll(.7 + sl.alert * .5);
-    updateCone(sl.cone, sl.x + Math.sin(sl.face) * .6, sl.z + Math.cos(sl.face) * .6, sl.face, .95, 7.5, sl.alert, 0);
+    updateCone(sl.cone, sl.x + Math.sin(sl.face) * .6, sl.z + Math.cos(sl.face) * .6, sl.face, .95, sl.range, sl.alert, 0);
   }
   for (const c of L.cams) {
     c.head.rotation.y = c.face;
