@@ -37,6 +37,7 @@ A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the 
 | Sneak | hold Shift (or C) | Sneak button (toggle) |
 | Look around | drag the mouse, Q / E, scroll to zoom | drag on the right side |
 | Paw (knock things off tables) | F | Paw button |
+| Camera: Free, Follow (right behind Callie), Cat's eye (first person) | V | Camera button (top right), gamepad Y |
 | Town map (click a place to travel there) | Tab | Map button |
 | Pause / restart / mute | P or Esc / R / M | II button |
 

@@ -33,6 +33,8 @@
   body.town #hudPrize, body.town #hudTime, body.town #restartBtn, body.town #pauseTown { display:none; }
   body.home #hudPrize, body.home #hudTime, body.home #restartBtn, body.home #pauseLevels, body.home #hudFishChip { display:none; }
   #mapBtn { display:none; align-items:center; justify-content:center; }
+  #camBtn { display:none; align-items:center; justify-content:center; }
+  body.playing #camBtn { display:flex; }
   body.town #mapBtn { display:flex; }
   .card.mapCard { max-width:1040px; padding:18px 20px; }
   .mapWrap { display:flex; gap:16px; align-items:flex-start; margin-top:8px; }
@@ -111,7 +113,7 @@
   <div class="chip time door" id="hudDoor">Doors open: 8</div>
   <div class="chip time door" id="hudHide" style="background:#d9ccff">Hidden</div>
 </div>
-<div class="hud" id="hudR"><button class="round" id="mapBtn" aria-label="Map" title="Map (Tab)"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6 L9 3 L15 6 L21 3 V18 L15 21 L9 18 L3 21Z" fill="none" stroke="#2b2340" stroke-width="2" stroke-linejoin="round"/><path d="M9 3 V18 M15 6 V21" stroke="#2b2340" stroke-width="2"/></svg></button><button class="round" id="pauseBtn" aria-label="Pause">II</button></div>
+<div class="hud" id="hudR"><button class="round" id="mapBtn" aria-label="Map" title="Map (Tab)"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6 L9 3 L15 6 L21 3 V18 L15 21 L9 18 L3 21Z" fill="none" stroke="#2b2340" stroke-width="2" stroke-linejoin="round"/><path d="M9 3 V18 M15 6 V21" stroke="#2b2340" stroke-width="2"/></svg></button><button class="round" id="camBtn" aria-label="Camera" title="Camera (V)"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="7" width="13" height="10" rx="2" fill="none" stroke="#2b2340" stroke-width="2"/><path d="M16 10 L21 7 V17 L16 14Z" fill="none" stroke="#2b2340" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="round" id="pauseBtn" aria-label="Pause">II</button></div>
 <div id="toast"></div>
 
 <div id="stickHint">move</div>
@@ -212,6 +214,7 @@
   <div class="btns">
     <button class="big" id="resumeBtn">Resume</button>
     <button class="big alt" id="restartBtn">Restart level</button>
+    <button class="big soft" id="camPause">Camera: Free</button>
     <button class="big soft" id="muteBtn">Sound: on</button>
     <button class="big soft" id="pauseTown">Back to town</button>
     <button class="big soft" id="pauseLevels">Pick a heist</button>
@@ -2359,6 +2362,8 @@ function buildOpen(idx) {
     cyl(n, { diameterTop:0, diameterBottom:4, height:1.6, tessellation:16 }, mat('#c8403a'), 0, GY + 3.3, 0);
     addCol({ type:'cyl', x:tx, z:tz, r:TR, top:GY + 2.6, bottom:0 });
     addLoot(0, tx, tz + TR + .5, GY);   // the golden lamp lens, on the gallery
+    { const hit = cyl(root, { diameter:TR * 2, height:GY + 3, tessellation:16 }, mat('#ffffff'), tx, (GY + 3) / 2, tz); hit.isVisible = false;   // lets the tower fade when it's in the way
+      L.faders.push({ main:hit, meshes:n.getChildMeshes(), vis:1 }); }
     // gallery: a ring of floor round the lamp room
     for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; addCol({ type:'cyl', x:tx + Math.sin(a) * (TR + .45), z:tz + Math.cos(a) * (TR + .45), r:.62, top:GY, bottom:GY - .3 }); }
     // spiral stair round the outside, from the south side up to the gallery
@@ -2692,6 +2697,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') keys.cl = true;
   if (e.code === 'KeyE') keys.cr = true;
   if (e.code === 'KeyM') toggleMute();
+  if (e.code === 'KeyV' && !e.repeat && state !== 'title') cycleCam();
   if (e.code === 'KeyF') input.paw = true;
   if (e.code === 'Tab') { e.preventDefault(); if (state === 'map') closeMap(); else openMap(); return; }
   if (state === 'map' && e.code === 'Escape') { closeMap(); return; }
@@ -2759,6 +2765,7 @@ function readGamepad() {
   if (j && !input.gpJump) input.jumpPressed = true;
   input.gpJump = j;
   const pw = gp.buttons[2] && gp.buttons[2].pressed; if (pw && !input.gpPaw) input.paw = true; input.gpPaw = pw;
+  const cb = gp.buttons[3] && gp.buttons[3].pressed; if (cb && !input.gpCam && (state === 'play' || state === 'paused')) cycleCam(); input.gpCam = cb;
   const sn = (gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[6] && gp.buttons[6].value > .4);
   return { mx:dz(gp.axes[0]), my:-dz(gp.axes[1]), cx:dz(gp.axes[2] || 0), cy:dz(gp.axes[3] || 0), sneak:sn, start:gp.buttons[9] && gp.buttons[9].pressed, select:gp.buttons[8] && gp.buttons[8].pressed };
 }
@@ -2768,6 +2775,10 @@ const sneaking = gp => !!(keys.sneak || input.sneakToggle || (gp && gp.sneak));
 const PR = .36, STEP_UP = .5, RUN_V = 6.2, SNEAK_V = 2.9, JUMP_V = 9.6, BOUNCE_V = 12.5;
 const P = { x:0, y:0, z:0, vx:0, vy:0, vz:0, face:0, grounded:true, coyote:0, jumpBuf:0, onC:null, sneak:false, h:.9, speed:0, bouncing:false, hidden:false, climbing:false };
 let yaw = 0, pitch = .78, camDistWant = 9, camDist = 9;
+// camera modes: free (orbit, the original), follow (low and right behind Callie), pov (through Callie's eyes)
+const CAM_MODES = ['free', 'follow', 'pov'], CAM_NAMES = { free:'Free', follow:'Follow', pov:'Cat\'s eye' };
+let camMode = CAM_MODES.includes(localStorage.getItem('ch_cam')) ? localStorage.getItem('ch_cam') : 'free', followPitch = .3, povPitch = -.08;
+const turnStyle = () => camMode !== 'free';
 const camTgt = new V3(0, 1, 0);
 
 function inside(c, x, z, pad) {
@@ -2800,6 +2811,10 @@ function moveInput(gp) {
   if (input.stick) { mx += input.stick.x; my += input.stick.y; }
   if (gp) { mx += gp.mx; my += gp.my; }
   const Lh = Math.hypot(mx, my); if (Lh > 1) { mx /= Lh; my /= Lh; }
+  if (turnStyle()) {   // left/right turn Callie, up/down walk forwards and backwards
+    const f = my < 0 ? my * .6 : my;
+    return { x:Math.sin(P.face) * f, z:Math.cos(P.face) * f, mag:Math.min(1, Math.abs(f)), turn:mx, keepFace:true };
+  }
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   return { x:fx * my + fz * mx, z:fz * my - fx * mx, mag:Math.min(1, Lh) };
 }
@@ -3017,7 +3032,8 @@ function step(dt, gp) {
   let dvx = m.x * maxv - P.vx, dvz = m.z * maxv - P.vz; const dl = Math.hypot(dvx, dvz), mx = acc * dt;
   if (dl > mx) { dvx *= mx / dl; dvz *= mx / dl; }
   if (P.flingT > 0) P.flingT -= dt; else { P.vx += dvx; P.vz += dvz; }
-  if (m.mag > .1 && !(P.flingT > 0)) P.face = Math.atan2(m.x, m.z);
+  if (m.turn) P.face += m.turn * 2.8 * dt;
+  if (m.mag > .1 && !m.keepFace && !(P.flingT > 0)) P.face = Math.atan2(m.x, m.z);
   P.speed = Math.hypot(P.vx, P.vz);
   if (onIce && P.speed > 2) hint('ice', 'Wheee! Ice is slippery.');
 
@@ -3602,6 +3618,8 @@ function updateCamera(dt, gp) {
     L.faders.forEach(f => { if (f.vis !== 1) { f.vis = 1; f.meshes.forEach(m => m.visibility = 1); } });
     return;
   }
+  const mode = state === 'done' ? 'free' : camMode;
+  if (mode !== 'free') return updateCloseCam(dt, gp, mode);
   let manual = false;
   if (input.camDX || input.camDY) { yaw += input.camDX * .006; pitch += input.camDY * .004; input.camDX = input.camDY = 0; manual = true; }
   const kr = (keys.cr ? 1 : 0) - (keys.cl ? 1 : 0); if (kr) { yaw += kr * 2.2 * dt; manual = true; }
@@ -3629,6 +3647,51 @@ function updateCamera(dt, gp) {
   }
 }
 
+// Follow and Cat's eye: dragging (or Q/E, or the right stick) turns Callie herself; up and down tilt the view
+function updateCloseCam(dt, gp, mode) {
+  let turn = input.camDX * .006, tilt = -input.camDY * .004; input.camDX = input.camDY = 0;
+  const kr = (keys.cr ? 1 : 0) - (keys.cl ? 1 : 0); if (kr) turn += kr * 2.2 * dt;
+  if (gp) { turn += (gp.cx || 0) * 2.6 * dt; tilt -= (gp.cy || 0) * 1.6 * dt; }
+  if (state === 'play' && turn) P.face += turn;
+  camTgt.x = lerp(camTgt.x, P.x, Math.min(1, dt * 14)); camTgt.z = lerp(camTgt.z, P.z, Math.min(1, dt * 14));
+  camTgt.y = lerp(camTgt.y, P.y + .8, Math.min(1, dt * (P.grounded ? 8 : 4)));
+  if (mode === 'pov') {
+    povPitch = clamp(povPitch + tilt, -.75, .65);
+    const fx = Math.sin(P.face), fz = Math.cos(P.face), hy = P.y + (P.sneak ? .48 : .8) - (P.inPit && P.grounded ? .3 : 0), cp = Math.cos(povPitch);
+    camera.position.set(P.x + fx * .45, hy, P.z + fz * .45);
+    camera.setTarget(new V3(camera.position.x + fx * cp, hy + Math.sin(povPitch), camera.position.z + fz * cp));
+    callie.root.setEnabled(false);
+    yaw = P.face + Math.PI; camDist = 3;
+    L.faders.forEach(f => { if (f.vis !== 1) { f.vis = 1; f.meshes.forEach(m => m.visibility = 1); } });
+    return;
+  }
+  followPitch = clamp(followPitch - tilt, .05, 1.0);
+  yaw += angDiff(yaw, P.face + Math.PI) * Math.min(1, dt * 7);
+  const want = clamp(camDistWant * .7, 4, 8.5), dir = new V3(Math.sin(yaw) * Math.cos(followPitch), Math.sin(followPitch), Math.cos(yaw) * Math.cos(followPitch));
+  // pull the camera in front of anything solid between it and Callie, so buildings never hide her
+  let d = want;
+  for (let sd = .7; sd < want; sd += .25) {
+    const x = camTgt.x + dir.x * sd, y = camTgt.y + dir.y * sd, z = camTgt.z + dir.z * sd;
+    if (boxesAt(x, z).some(b => b !== WALLBOX && y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z))) { d = Math.max(1.3, sd - .35); break; }
+  }
+  camDist = lerp(camDist, d, Math.min(1, dt * (d < camDist ? 22 : 4)));
+  camera.position.copyFrom(camTgt.add(dir.scale(camDist)));
+  camera.setTarget(camTgt);
+  camRay.origin.copyFrom(camTgt); camRay.direction.copyFrom(dir); camRay.length = camDist;
+  for (const f of L.faders) {
+    f.main.isPickable = true; const h = camRay.intersectsMesh(f.main, false); f.main.isPickable = false;
+    const w = h.hit ? .12 : 1;
+    if (Math.abs(f.vis - w) > .01) { f.vis = lerp(f.vis, w, Math.min(1, dt * 9)); f.meshes.forEach(m => m.visibility = f.vis); }
+  }
+}
+function setCamMode(m, quiet) {
+  camMode = m; localStorage.setItem('ch_cam', m);
+  if (m === 'follow') { camDist = 3; yaw = P.face + Math.PI; }
+  if (m === 'free') { pitch = .7; camDist = camDistWant; }
+  $('camPause').textContent = 'Camera: ' + CAM_NAMES[m];
+  if (!quiet) toast(m === 'free' ? 'Camera: Free (drag to look around)' : m === 'follow' ? 'Camera: Follow (stays right behind Callie)' : 'Camera: Cat\'s eye (see what Callie sees)', 2.2);
+}
+const cycleCam = () => { sfx.click(); setCamMode(CAM_MODES[(CAM_MODES.indexOf(camMode) + 1) % 3]); };
 /* ---------------- frame ---------------- */
 const STEP = 1 / 120;
 let acc = 0, lastHud = '';
@@ -3767,7 +3830,7 @@ function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
   const k = isTouch
     ? 'Drag on the left to move · <b>Jump</b> and <b>Sneak</b> buttons on the right<br>Drag on the right side to look around'
-    : '<b>WASD</b> / <b>arrows</b> move · <b>Space</b> jump · hold <b>Shift</b> to sneak<br>Drag the mouse or <b>Q</b>/<b>E</b> to look · <b>P</b> pause · <b>R</b> restart · <b>M</b> mute';
+    : '<b>WASD</b> / <b>arrows</b> move · <b>Space</b> jump · hold <b>Shift</b> to sneak<br>Drag the mouse or <b>Q</b>/<b>E</b> to look · <b>V</b> camera · <b>P</b> pause · <b>R</b> restart · <b>M</b> mute';
   $('howKeys').innerHTML = k; $('briefKeys').innerHTML = k;
   $('titleKeys').innerHTML = isTouch ? '' : 'Press <b>Enter</b> to play · <b>M</b> mutes sound';
 }
@@ -3882,6 +3945,8 @@ $('pauseBtn').onclick = () => { initAudio(); togglePause(); };
 $('resumeBtn').onclick = togglePause;
 $('restartBtn').onclick = restartLevel;
 $('muteBtn').onclick = toggleMute;
+$('camPause').onclick = cycleCam; $('camBtn').onclick = e => { e.stopPropagation(); initAudio(); cycleCam(); };
+setCamMode(camMode, true);
 $('pauseLevels').onclick = () => showLevels(worldIdx);
 $('nextBtn').onclick = () => startLevel(levelIdx + 1);
 $('replayBtn').onclick = () => startLevel(levelIdx);
