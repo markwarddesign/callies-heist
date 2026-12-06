@@ -142,6 +142,7 @@
   <p>Callie the calico has her eye on the shiniest things in town. Roam the night-time town of <b>Whiskerton</b>, slip into the <b>Grand Whisker Museum</b> and <b>Barkington Manor</b>, and see what else opens up.</p>
   <div class="btns">
     <button class="big" id="playBtn">Play</button>
+    <button class="big alt" id="testBtn" style="display:none">Test: pick any level</button>
     <button class="big soft" id="howBtn">? How to Play</button>
     <button class="big home" id="clubBtn">‹ Game Clubhouse</button>
   </div>
@@ -2809,7 +2810,9 @@ let checkpoint = { x:0, z:0 }, caughtT = 0, doneT = 0, caughtBy = null, doorT = 
 const save = (() => { try { return JSON.parse(localStorage.getItem('ch_save')) || {}; } catch (e) { return {}; } })();
 save.stars = save.stars || []; save.best = save.best || [];
 const persist = () => localStorage.setItem('ch_save', JSON.stringify(save));
-const unlocked = i => { const w = worldLevels(LEVELS[i].world); return w[0] === i || (save.stars[i - 1] || 0) > 0; };
+// test mode (add ?test to the address): every place and every heist is open
+const TEST_MODE = new URLSearchParams(location.search).has('test');
+const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE || w[0] === i || (save.stars[i - 1] || 0) > 0; };
 const worldStars = w => worldLevels(w).reduce((a, i) => a + (save.stars[i] || 0), 0);
 
 function catSeenBy(ex, ey, ez, face, fov, range) {
@@ -3175,7 +3178,7 @@ function fade(fn) { const f = $('fade'); f.classList.add('on'); setTimeout(() =>
 function refreshEntrances() {
   for (const e of L.entrances) {
     const b = e.b;
-    e.status = b.home ? 'home' : b.soon ? 'soon' : (b.needs != null && !((save.stars[b.needs] || 0) > 0)) ? 'locked' : 'open';
+    e.status = placeStatus(b);
     e.ring.material = e.status === 'open' ? LM.ventOn : e.status === 'home' ? mat('#ff9ec8', { emit:'#7a2a4a' }) : e.status === 'soon' ? mat('#e9b23b', { emit:'#6a4a08' }) : LM.ventOff;
     e.beam.setEnabled(e.status === 'open');
   }
@@ -3243,7 +3246,7 @@ const MAP_TILE = { 'w':'#2f6a9a', ',':'#2f5a32', '=':'#4a4a55', '-':'#8f8a80', '
 const MAP_STYLE = { petshop:'#f0a8c8', market:'#c8783a', lighthouse:'#e8e0d0', play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
 const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
 let mapHits = [];
-function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (b.needs != null && !((save.stars[b.needs] || 0) > 0)) ? 'locked' : 'open'; }
+function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (!TEST_MODE && b.needs != null && !((save.stars[b.needs] || 0) > 0)) ? 'locked' : 'open'; }
 function drawMap() {
   const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
   const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3863,6 +3866,11 @@ function showDone() {
 const goClub = () => { location.href = CLUBHOUSE_URL; };
 $('playBtn').onclick = () => { initAudio(); sfx.click(); goTown(); };
 $('howBtn').onclick = () => { sfx.click(); show('howto'); };
+if (TEST_MODE) {
+  $('testBtn').style.display = ''; $('testBtn').onclick = () => { initAudio(); showWorlds(); };
+  const tb = document.createElement('div'); tb.textContent = 'TEST MODE'; tb.style.cssText = 'position:fixed;right:10px;bottom:10px;background:#e9b23b;color:#2b2340;font:700 13px Fredoka,sans-serif;padding:4px 12px;border-radius:12px;z-index:20;pointer-events:none;opacity:.85';
+  document.body.appendChild(tb);
+}
 $('howBack').onclick = () => { sfx.click(); show('title'); };
 $('clubBtn').onclick = goClub; $('pauseClub').onclick = goClub; $('finalClub').onclick = goClub;
 const backToTownPlay = () => { sfx.click(); document.body.classList.add('town'); show(null); state = 'play'; setPlaying(true); };
