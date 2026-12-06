@@ -1,12 +1,12 @@
 # Callie's Heist
 
-A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the Grand Whisker Museum at night to snatch the Moonstone, then roams free around Barkington Manor, the Night Aquarium and the Boing Boing Play Place.
+A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the Grand Whisker Museum at night to snatch the Moonstone, then roams free around the rest of Whiskerton: Barkington Manor, the Night Aquarium, the Boing Boing Play Place, Whiskerton Station, Old Gull Lighthouse, Pawsome Pets and the Night Market.
 
 **Play:** https://markwarddesign.github.io/callies-heist/ · part of the [Game Clubhouse](https://markwarddesign.github.io/)
 
 ## The game
 
-- **Whiskerton**, the town that joins it all: Callie starts at her cottage and walks the streets, alleys and rooftops. Walk into a glowing door to start that place's heists; finish one and you come back out on the street. Barkington Manor's gate opens after your first museum heist. The Night Aquarium and the play place open after the manor, and the station is coming soon. There are 14 fish treats hidden around town, two of them up on the play place roof.
+- **Whiskerton**, the town that joins it all: Callie starts at her cottage and walks the streets, alleys and rooftops. Walk into a glowing door to start that place's heists; finish one and you come back out on the street. Barkington Manor's gate opens after your first museum heist. Every other place opens once you've escaped Barkington Manor. There are 14 fish treats hidden around town, two of them up on the play place roof.
 
 - **Callie's cottage**, home: a cosy room with a cabinet that shows off every treasure from the places Callie has robbed, and four glowing spots that open 2D mini games (30 seconds each, best scores saved): **Laser Pounce** (catch the red dot), **Knock It Off!** (swipe things off the shelf, but not Grandma's teapot), **Fish Bowl Dip** (time your paw over the fish) and **Mouse Holes** (bop the toy mice, leave the knitting alone).
 - **Grand Whisker Museum**, 3 heists: **The Lobby** (keycard), **Hall of Statues** (vault key), **The Moonstone Vault** (the Moonstone).
@@ -15,6 +15,14 @@ A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the 
 - **Night Aquarium**, one indoor level: glass tanks full of fish, glowing jellyfish columns and a touch pool. Climb ladders to the catwalks and walk the tops of the walls, since the otter keepers never look up. Guards see straight through the glass, a sea lion barks for the keepers if she spots Callie, and falling into a tank sends her back.
 
 - **Boing Boing Play Place**, one indoor level: trampolines that fling Callie up to high ledges (with a flip, and a loud BOING the night guard hears), a launcher trampoline into the ball pit, a climbing frame with rope nets and crawl tubes to hide in, a slide down into the balls, party tables to hide under and wind-up toy robots on patrol. Duck down in the ball pit to hide.
+
+- **Whiskerton Station**, one outdoor level: two tracks with trains shuttling up and down. Hop onto a train roof and ride it, but don't be on the tracks when one comes. A footbridge crosses over, and ivy climbs into the signal box.
+
+- **Old Gull Lighthouse**, a foggy island: the lamp beam sweeps round and spots Callie out in the open, so duck behind rocks and crates or hide under an upturned boat. Ghosts drift through walls, a spiral stair winds up the tower to the top treasure, and the getaway is a rowing boat at the end of the jetty.
+
+- **Pawsome Pets**, one indoor level: parrots squawk and puppies yip for the keepers if they spot Callie. Climb the cat tree and run along the tops of the shelves, hop the puppy pen fences, and paw hamster balls off tables as a distraction.
+
+- **Night Market**, one outdoor level: stalls and lantern-carrying guards on the streets, rooftops above. Climb the ivy or the stall awnings, cross washing lines from roof to roof, and hide behind chimneys when the clock tower's searchlight sweeps the rooftops.
 - Guards and cameras see in yellow cones. Stand in one and their meter fills (**?**); fill it and you're caught (**!**) and sent back to the last checkpoint.
 - Hide behind pedestals, plants and statues. Sneaking makes Callie lower, quieter and slower to spot. Running near a guard makes noise.
 - Lasers: jump over low beams, sneak under high beams, wait out blinking beams.
