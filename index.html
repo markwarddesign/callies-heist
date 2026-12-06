@@ -2353,26 +2353,36 @@ function buildOpen(idx) {
     const [tc, tr] = def.tower.at, tx = tc * TS, tz = -tr * TS, TR = 2.8, GY = 12, n = node(root, tx, 0, tz);
     for (let k = 0; k < 6; k++) cyl(n, { diameterTop:TR * 2 - (k + 1) * .1, diameterBottom:TR * 2 - k * .1, height:GY / 6, tessellation:28 }, k % 2 ? mat('#c8403a') : mat('#f4efe4'), 0, GY / 12 + k * GY / 6, 0);
     cyl(n, { diameter:TR * 2 + .6, height:.6, tessellation:28 }, mat('#8a857c'), 0, .3, 0);
-    const dr = node(n, 0, 0, -TR + .02); box(dr, 1.3, 2.3, .12, mat('#5a2f1e'), 0, 1.15, 0); box(dr, 1.5, .14, .2, mat('#2a2a30'), 0, 2.35, 0);
+    const dr = node(n, 0, 0, TR - .02); dr.rotation.y = Math.PI; box(dr, 1.3, 2.3, .12, mat('#5a2f1e'), 0, 1.15, 0); box(dr, 1.5, .14, .2, mat('#2a2a30'), 0, 2.35, 0);
     for (let k = 0; k < 3; k++) { const a = 2.2 + k * 1.6, wy = 3 + k * 3; const wd = cyl(n, { diameter:.6, height:.08, tessellation:12 }, mat('#ffd98a', { emit:'#a07830' }), Math.sin(a) * (TR - .05 - wy * .008), wy, Math.cos(a) * (TR - .05 - wy * .008)); wd.rotation.x = Math.PI / 2; wd.rotation.y = a; }
-    cyl(n, { diameter:TR * 2 + 1.8, height:.25, tessellation:36 }, mat('#2a2a30'), 0, GY - .12, 0);
-    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; cyl(n, { diameter:.08, height:.9 }, mat('#2a2a30'), Math.sin(a) * (TR + .85), GY + .45, Math.cos(a) * (TR + .85)); }
-    tor(n, { diameter:(TR + .85) * 2, thickness:.08, tessellation:36 }, mat('#2a2a30'), 0, GY + .9, 0);
+    const RAIL = TR + 1.95;
+    cyl(n, { diameter:RAIL * 2 + .3, height:.25, tessellation:40 }, mat('#2a2a30'), 0, GY - .12, 0);
+    for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2; cyl(n, { diameter:.08, height:1.0 }, mat('#2a2a30'), Math.sin(a) * RAIL, GY + .5, Math.cos(a) * RAIL); }
+    tor(n, { diameter:RAIL * 2, thickness:.09, tessellation:40 }, mat('#2a2a30'), 0, GY + 1.0, 0);
     cyl(n, { diameter:3.2, height:2.4, tessellation:16 }, mat('#ffe9a0', { emit:'#ffc84a', alpha:.8 }), 0, GY + 1.3, 0);
     cyl(n, { diameterTop:0, diameterBottom:4, height:1.6, tessellation:16 }, mat('#c8403a'), 0, GY + 3.3, 0);
     addCol({ type:'cyl', x:tx, z:tz, r:TR, top:GY + 2.6, bottom:0 });
-    addLoot(0, tx, tz + TR + .5, GY);   // the golden lamp lens, on the gallery
+    addLoot(0, tx, tz + TR + .9, GY);   // the golden lamp lens, on the gallery (north side, opposite the top of the stair)
     { const hit = cyl(root, { diameter:TR * 2, height:GY + 3, tessellation:16 }, mat('#ffffff'), tx, (GY + 3) / 2, tz); hit.isVisible = false;   // lets the tower fade when it's in the way
       L.faders.push({ main:hit, meshes:n.getChildMeshes(), vis:1 }); }
     // gallery: a ring of floor round the lamp room
-    for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; addCol({ type:'cyl', x:tx + Math.sin(a) * (TR + .45), z:tz + Math.cos(a) * (TR + .45), r:.62, top:GY, bottom:GY - .3 }); }
+    const stairEnd = Math.PI * .85 + (Math.ceil(GY / .34) - 1) * .24;   // leave a gap in the gallery floor where the stair comes up
+    for (let k = 0; k < 26; k++) { const a = k / 26 * Math.PI * 2, gap = ((stairEnd - a) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); if (gap > .15 && gap < 1.5) continue; addCol({ type:'cyl', x:tx + Math.sin(a) * (TR + 1.0), z:tz + Math.cos(a) * (TR + 1.0), r:1.0, top:GY, bottom:GY - .3 }); }
+    for (let k = 0; k < 60; k++) { const a = k / 60 * Math.PI * 2; addCol({ type:'cyl', x:tx + Math.sin(a) * RAIL, z:tz + Math.cos(a) * RAIL, r:.16, top:GY + 1.1, bottom:GY - .4, noLos:true }); }
     // spiral stair round the outside, from the south side up to the gallery
-    const steps = Math.ceil(GY / .34), a0 = Math.PI * .1;
+    const steps = Math.ceil(GY / .34), a0 = Math.PI * .85, stepM = mat('#8a857c'), railM = mat('#2a2a30');
+    let prevRail = null;
     for (let k = 0; k < steps; k++) {
-      const a = a0 + k * .25, top = Math.min(GY - .05, (k + 1) * .34), sx = tx + Math.sin(a) * (TR + .75), sz = tz + Math.cos(a) * (TR + .75);
-      const st = box(root, 1.6, .2, 1.1, mat('#8a857c'), sx, top - .1, sz); st.rotation.y = a + Math.PI / 2; st.receiveShadows = true;
-      cyl(root, { diameter:.12, height:top }, mat('#2a2a30'), sx + Math.sin(a) * .62, top / 2, sz + Math.cos(a) * .62);
-      addCol({ type:'cyl', x:sx, z:sz, r:.78, top, bottom:top - .3 });
+      const a = a0 + k * .24, top = Math.min(GY - .05, (k + 1) * .34), sx = tx + Math.sin(a) * (TR + 1.0), sz = tz + Math.cos(a) * (TR + 1.0);
+      const st = box(root, 2.1, .2, 1.2, stepM, sx, top - .1, sz); st.rotation.y = a + Math.PI / 2; st.receiveShadows = true;
+      cyl(root, { diameter:.14, height:top }, railM, tx + Math.sin(a) * (TR + 1.7), top / 2, tz + Math.cos(a) * (TR + 1.7));
+      addCol({ type:'cyl', x:sx, z:sz, r:1.0, top, bottom:top - .3 });
+      // handrail: posts you can't slip between, and a rail along the top
+      if (k >= 1) for (const da of [0, .12]) addCol({ type:'cyl', x:tx + Math.sin(a + da) * RAIL, z:tz + Math.cos(a + da) * RAIL, r:.18, top:top + 1.1, bottom:top - .5, noLos:true });
+      const rp = new V3(tx + Math.sin(a) * RAIL, top + 1.0, tz + Math.cos(a) * RAIL);
+      cyl(root, { diameter:.08, height:1.0 }, railM, rp.x, top + .5, rp.z);
+      if (prevRail) { const dd = rp.subtract(prevRail), mid = prevRail.add(dd.scale(.5)), rl = box(root, .07, .07, dd.length() + .05, railM, mid.x, mid.y, mid.z); rl.rotation.set(Math.atan2(-dd.y, Math.hypot(dd.x, dd.z)), Math.atan2(dd.x, dd.z), 0); }
+      prevRail = rp;
     }
     caster(n);
     // the sweeping lamp beam: a long glowing cone, and a patch of light on the ground that spots Callie
