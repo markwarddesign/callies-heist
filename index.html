@@ -270,6 +270,9 @@ const WORLDS = [
   { id:'play', name:'Boing Boing Play Place', color:'#e8508a', guard:'robot', blurb:'Trampolines, a ball pit, a slide and toy robots',
     clear:'#140c26', hemi:'#ffe0f4', ground:'#2a1a40', hemiI:.8, wall:'#3a5ab8', dado:'#f2b62b', trim:'#ff7aa8', frame:'#ff7aa8', music:{ shift:5, tempo:.18 },
     ending:['Callie bounced all the way home with her pockets full of prizes. Well, she doesn\'t have pockets, so she carried them one at a time.', 'In the morning the toy robots were found stacked in the ball pit, wound up and giggling. Nobody could explain it.'] },
+  { id:'station', name:'Whiskerton Station', color:'#9a4a38', guard:'dog', blurb:'Trains to ride, tracks to cross, a signal box to climb',
+    clear:'#0c1020', hemi:'#d8dcff', ground:'#3a3040', hemiI:.78, wall:'#8a4a3a', dado:'#4a2a24', trim:'#c99a34', frame:'#c99a2e', music:{ shift:-3, tempo:.19 },
+    ending:['Callie rode the night train all the way home, curled up on the roof of the last carriage with the golden pocket watch ticking under her chin.', 'At breakfast the station master found a tiny paw print on the timetable. Every train ran exactly on time that day.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -531,6 +534,65 @@ const LEVELS = [
       { route:[[1, 1], [8, 1]], style:'dog' },
     ],
     cams:[] },
+  // ---------- Whiskerton Station: platforms, two busy tracks, a footbridge and a signal box ----------
+  { world:4, name:'Whiskerton Station', open:true, noHouse:true, floorTile:'cobble', need:3, house:[19, 1, 25, 5], prizeName:'Treasures',
+    brief:'The night trains never stop at Whiskerton Station. Steal <b>at least 3 of the 5</b> treasures, then squeeze out under the freight yard fence.<br><b>Cat tricks:</b> hop up onto a train roof and ride it, cross the tracks by the <b>footbridge</b>, and climb the ivy into the <b>signal box</b>. Stay off the tracks when a train is coming!',
+    loot:[ { type:'ticket', name:'Ruby ticket' }, { type:'watch', name:'Golden pocket watch' }, { type:'lantern', name:'Silver lantern' }, { type:'train', name:'Model train' }, { type:'whistle', name:'Conductor\'s whistle' } ],
+    stairs:[ { at:[15, 4], dir:'s' }, { at:[15, 14], dir:'n' } ],
+    trains:[ { from:[4, 8], to:[25, 8], speed:4.2 }, { from:[25, 10], to:[4, 10], speed:3.4 } ],
+    floors:[
+      [ // ground: the station hall, the signal box, platforms, tracks and the freight yard
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y............#,,,,,#######,,,Y',
+        'Y..ccP...b.b.#,,,,,#.....#,,,Y',
+        'Y.S...........,,,,,#.....I,,,Y',
+        'Y.......o....#,,,,,#c...T#,,,Y',
+        'Y.k........P.#,,,,,###.###,,,Y',
+        'Y###.####.###,,,,,,,,,,,,,,,,Y',
+        'Y____________________________Y',
+        'Y~~~~~~~~~~~~~~~~~~~~~~~~~~~~Y',
+        'Y_____b_______P_______b______Y',
+        'Y~~~~~~~~~~~~~~~~~~~~~~~~~~~~Y',
+        'Y____________________________Y',
+        'Y............................Y',
+        'Y........c..o.......cc.T.....Y',
+        'Y..cc....c...................Y',
+        'Y..c.............TT..........Y',
+        'Y.....TT.....k...........cc..Y',
+        'Y...........c..............P.Y',
+        'YX...........................Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the footbridge and the top of the signal box
+        '                              ',
+        '                   ###W###    ',
+        '                   #....P#    ',
+        '                   W......    ',
+        '                   #.....#    ',
+        '                   ###W###    ',
+        '                              ',
+        '               .              ',
+        '               .              ',
+        '               .              ',
+        '               .              ',
+        '               .              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    guards:[
+      { route:[[2, 7], [27, 7]] },
+      { route:[[27, 11], [2, 11]] },
+      { at:[6, 4], face:'s', sleep:true },
+      { route:[[2, 12], [28, 12], [28, 18], [14, 18], [14, 12]] },
+    ],
+    cams:[ { at:[21, 5], dir:'s', sweep:.8, speed:.4 } ] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -554,36 +616,36 @@ const LEVELS = [
   // ---------- Whiskerton: the town that joins every heist together ----------
   { world:-1, hub:true, name:'Whiskerton',
     map:[
-      'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
-      'Y,,,,,,,,,,,,##############,,,,,,,,,,,,Y',
-      'Y,,,,,,A,,,,,##############,,,A,,,,,,,,Y',
-      'Y,,A,,,,,,,f,##############,,,,,,,,,,A,Y',
-      'Y,,,,,,,,,,,,##############,,,,,,,,,,,,Y',
-      'Y,,,,,,,,,A,,##############,,,,,,,A,,,,Y',
-      'Y,,,,A,,,,,,,##############,,A,,,,,,,,,Y',
-      'Y,,,,,,,,,,,,,,ssssssssss,,,,,,,,,,,,,,Y',
-      'Y---l------l------l------l------l------Y',
-      'Y======================================Y',
-      'Y==================================f===Y',
-      'Y-l--------l--------l--------l---------Y',
-      'Y,,,,,,,,,,,,,l---------l,==,||||||||||Y',
-      'Y,#####,,,,,,,--b-----b--,==,|,A,,,,,A|Y',
-      'Y,#####,,,,,,,-----------,=f,|,,#####,|Y',
-      'Y,#####,,f,,,,-------f---,==,|,,#####,|Y',
-      'Y,#####,,,,A,,-----O-----,==,G,,#####,|Y',
-      'Y,#####,,,,,,,---f-------,==,|,f#####,|Y',
-      'Y,,,,,,,,,b,A,-----------,==,|,,#####,|Y',
-      'Y,A,,,,,A,,,f,--b-----b--,==,|,A,,,,,A|Y',
-      'Y,,,b,,,,,,,,,l---------l,==,||||||||||Y',
-      'Y-l--------l--------l--------l---------Y',
-      'Y=f====================================Y',
-      'Y====================================f=Y',
-      'Y---l------l------l------l------l------Y',
-      'Y,#########,,,######,,,,,############,,Y',
-      'Y,#########,A,######dc,,,############,,Y',
-      'Y,#########,f,######,c,A,############,AY',
-      'Y,#########,,,######,,f,,############,,Y',
-      'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      'Y,,,,,,,,,,,,##############,,,,,,,,,,,,,A,,########,,,,Y',
+      'Y,,,,,,A,,,,,##############,,,A,,,,,,,,,,,,########,f,,Y',
+      'Y,,A,,,,,,,f,##############,,,,,,,,,,A,,,,,########,,A,Y',
+      'Y,,,,,,,,,,,,##############,,,,,,,,,,,,,,,,########,,,,Y',
+      'Y,,,,,,,,,A,,##############,,,,,,,A,,,,,,A,########,,,,Y',
+      'Y,,,,A,,,,,,,##############,,A,,,,,,,,,,,,,########,,,,Y',
+      'Y,,,,,,,,,,,,,,ssssssssss,,,,,,,,,,,,,,,,,,,,ssss,,,,,,Y',
+      'Y---l------l------l------l------l---------l------l----lY',
+      'Y======================================================Y',
+      'Y==================================f===============f===Y',
+      'Y-l--------l--------l--------l----------l--------l----lY',
+      'Y,,,,,,,,,,,,,l---------l,==,||||||||||,,,,,,----,,,,,,Y',
+      'Y,#####,,,,,,,--b-----b--,==,|,A,,,,,A|,,,,########,b,,Y',
+      'Y,#####,,,,,,,-----------,=f,|,,#####,|,A,,########,,,,Y',
+      'Y,#####,,f,,,,-------f---,==,|,,#####,|,,,,########,,A,Y',
+      'Y,#####,,,,A,,-----O-----,==,G,,#####,|,,,,########,,,,Y',
+      'Y,#####,,,,,,,---f-------,==,|,f#####,|,,,,########,,,,Y',
+      'Y,,,,,,,,,b,A,-----------,==,|,,#####,|,,,,########,,,,Y',
+      'Y,A,,,,,A,,,f,--b-----b--,==,|,A,,,,,A|,,A,,,,,,,,,,f,,Y',
+      'Y,,,b,,,,,,,,,l---------l,==,||||||||||,,,,,,,,,,,,,,,,Y',
+      'Y-l--------l--------l--------l----------l--------l----lY',
+      'Y=f========================================f===========Y',
+      'Y====================================f=================Y',
+      'Y---l------l------l------l------l----------------------Y',
+      'Y,#########,,,######,,,,,############,,,,,,,,,,,,####,,Y',
+      'Y,#########,A,######dc,,,############,,,,,A,,,,,,####,,Y',
+      'Y,#########,f,######,c,A,############,A,,,,,,,,,,####,AY',
+      'Y,#########,,,######,,f,,############,,,,,,,,f,,,####,,Y',
+      'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
     ],
     buildings:[
       { name:'Grand Whisker Museum', rect:[13, 1, 26, 6], h:7, style:'museum', door:['s', 19.5], world:0 },
@@ -591,7 +653,10 @@ const LEVELS = [
       { name:'Barkington Manor', rect:[32, 14, 36, 18], h:5.6, style:'manor', door:['w', 16], gate:[29, 16], world:1, needs:0 },
       { name:'Night Aquarium', rect:[2, 25, 10, 28], h:5, style:'aquarium', door:['n', 6], world:2, needs:3 },
       { name:'Boing Boing Play Place', rect:[14, 25, 19, 28], h:4.2, style:'play', door:['n', 16.5], world:3, needs:3 },
-      { name:'Whiskerton Station', rect:[25, 25, 36, 28], h:4.5, style:'station', door:['n', 30.5], soon:true },
+      { name:'Whiskerton Station', rect:[25, 25, 36, 28], h:4.5, style:'station', door:['n', 30.5], world:4, needs:3 },
+      { name:'Pawsome Pets', rect:[43, 1, 50, 6], h:4, style:'petshop', door:['s', 46.5], world:6, needs:3 },
+      { name:'Night Market', rect:[43, 13, 50, 18], h:3.6, style:'market', door:['n', 46.5], world:7, needs:3 },
+      { name:'Old Gull Lighthouse', rect:[49, 25, 52, 28], h:3.6, style:'lighthouse', door:['n', 50.5], world:5, needs:3 },
     ],
     roofFish:[[15, 26], [18, 27]] },
 ];
@@ -651,6 +716,7 @@ const sfx = {
   paw: () => tone(700, .06, 'triangle', .04, 500),
   splash: () => { noise(.5, .18); tone(300, .3, 'sine', .06, 120); },
   climb: () => tone(500 + Math.random() * 200, .04, 'triangle', .025),
+  toot: () => { tone(440, .35, 'square', .05, 430); tone(554, .35, 'square', .04, 540); noise(.2, .05); },
   bark: () => { for (let i = 0; i < 3; i++) { tone(330, .12, 'sawtooth', .06, 210, i * .2); noise(.08, .05, i * .2); } },
   wake: () => { tone(300, .1, 'sine', .07, 520); tone(520, .14, 'sine', .07, 760, .1); },
 };
@@ -847,7 +913,7 @@ const ART = {
     (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.fillStyle = '#58e070'; for (let i = 0; i < 6; i++) c.fillRect(8 + i * 14, h - 10 - (i * 37 % 40) - 10, 9, (i * 37 % 40) + 10); },
   ],
 };
-ART.home = ART.mansion;
+ART.home = ART.mansion; ART.station = ART.museum;
 const artMats = {};
 function artFor(world) {
   if (artMats[world.id]) return artMats[world.id];
@@ -1262,6 +1328,9 @@ const PROPS = {
   },
 };
 PROPS.play = PROPS.toys; PROPS.home = PROPS.mansion;
+Object.assign(LM, { platform:mat('#8a8796'), ballast:mat('#4a4450'), rail:mat('#2a2a34', { spec:.6 }), container:[mat('#c8483a', { spec:.3 }), mat('#3a7ab8', { spec:.3 }), mat('#e9a23b', { spec:.3 })], brassP:mat('#e8c060', { emit:'#6a4a10', spec:.9 }) });
+PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
+  T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
   if (type === 'keycard' || type === 'frostcard') { box(item, .62, .4, .05, type === 'keycard' ? LM.card : LM.frostcard, 0, 0, 0); box(item, .62, .08, .06, CM.whisker, 0, .1, 0); box(item, .14, .11, .07, GM.gold, -.17, -.06, 0); }
   else if (type === 'key') { tor(item, { diameter:.3, thickness:.07 }, GM.gold, 0, .2, 0).rotation.x = Math.PI / 2; cyl(item, { diameter:.07, height:.5 }, GM.gold, 0, -.12, 0); box(item, .14, .06, .05, GM.gold, .07, -.3, 0); box(item, .1, .06, .05, GM.gold, .05, -.18, 0); }
@@ -1286,6 +1355,11 @@ function buildPrize(item, type) {
   else if (type === 'conch') { for (let i = 0; i < 5; i++) sph(item, .5 - i * .08, LM.conch, -.2 + i * .1, i * .05, 0, 1, .8, .8, 12); cyl(item, { diameterTop:0, diameterBottom:.24, height:.34, tessellation:10 }, LM.conch, .36, .2, 0).rotation.z = -.8; sph(item, .2, mat('#ff8a9a', { emit:'#7a2a3a' }), -.36, -.04, .08, 1, 1, .5); }
   else if (type === 'trophy') { cyl(item, { diameterTop:.6, diameterBottom:.22, height:.5, tessellation:20 }, LM.trophy, 0, .2, 0); for (const sx of [-1, 1]) { const h = tor(item, { diameter:.26, thickness:.05 }, LM.trophy, sx * .34, .25, 0); h.rotation.x = Math.PI / 2; h.rotation.y = Math.PI / 2; }
     cyl(item, { diameter:.1, height:.25 }, LM.trophy, 0, -.15, 0); box(item, .4, .14, .4, LM.woodDk, 0, -.32, 0); sph(item, .14, LM.trophy, 0, .58, 0, 1, 1, 1, 10); }
+  else if (type === 'watch') { const f = cyl(item, { diameter:.6, height:.12, tessellation:24 }, LM.brassP, 0, 0, 0); f.rotation.x = Math.PI / 2; const fc = cyl(item, { diameter:.5, height:.13, tessellation:24 }, LM.pearl, 0, 0, .01); fc.rotation.x = Math.PI / 2; box(item, .03, .18, .14, GM.eye, 0, .06, .08); box(item, .12, .03, .14, GM.eye, .05, 0, .08); tor(item, { diameter:.16, thickness:.04 }, LM.brassP, 0, .38, 0); }
+  else if (type === 'whistle') { cyl(item, { diameter:.22, height:.6, tessellation:16 }, LM.silver, 0, 0, 0).rotation.z = Math.PI / 2; sph(item, .3, LM.silver, .3, 0, 0); tor(item, { diameter:.14, thickness:.03 }, LM.silver, -.36, .08, 0); }
+  else if (type === 'ticket') { box(item, .7, .4, .04, mat('#e8403a', { emit:'#6a1010', spec:.6 }), 0, 0, 0); box(item, .5, .05, .05, LM.brassP, 0, .08, 0); box(item, .3, .05, .05, LM.brassP, -.1, -.06, 0); const g = part(MB.CreateIcoSphere('rb', { radius:.12, subdivisions:1, flat:true }, scene), item, mat('#ff2a4a', { emit:'#8a0a1a', spec:1 }), .22, -.06, .05); }
+  else if (type === 'lantern') { box(item, .36, .5, .36, mat('#fff2b0', { emit:'#e0b040', alpha:.85 }), 0, 0, 0); for (const y of [-.28, .28]) box(item, .44, .06, .44, LM.silver, 0, y, 0); cyl(item, { diameterTop:0, diameterBottom:.44, height:.2, tessellation:4 }, LM.silver, 0, .4, 0); tor(item, { diameter:.2, thickness:.04 }, LM.silver, 0, .56, 0); }
+  else if (type === 'train') { box(item, .36, .3, .9, mat('#2f5a8a', { spec:.5 }), 0, 0, 0); cyl(item, { diameter:.26, height:.3 }, LM.brassP, 0, .1, .48).rotation.x = Math.PI / 2; box(item, .38, .3, .3, mat('#2f5a8a'), 0, .25, -.3); cyl(item, { diameter:.1, height:.2 }, GM.eye, 0, .25, .5); for (const z of [-.3, 0, .3]) for (const sx of [-.2, .2]) { const w = cyl(item, { diameter:.18, height:.05 }, LM.velvet, sx, -.16, z); w.rotation.z = Math.PI / 2; } }
   else if (type === 'crystal') {
     const g = part(MB.CreateIcoSphere('cr', { radius:.3, subdivisions:1, flat:true }, scene), item, LM.gem, 0, 0, 0); g.scaling.set(1, 1.4, 1);
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, s = cyl(item, { diameterTop:0, diameterBottom:.14, height:.4, tessellation:6 }, LM.gem, Math.sin(a) * .32, Math.cos(a) * .32, 0); s.rotation.z = -a; }
@@ -1549,7 +1623,7 @@ function buildOpen(idx) {
   const fw = cols * TS, fh = rows * TS;
   const floor = MB.CreateGround('floor', { width:fw, height:fh }, scene);
   floor.parent = root; floor.position.set((cols - 1) * TS / 2, 0, -(rows - 1) * TS / 2);
-  const gt = def.indoor ? floorTex[W.id] : floorTex.grass; gt.uScale = cols; gt.vScale = rows;
+  const gt = def.floorTile === 'cobble' ? cobbleTex : def.indoor ? floorTex[W.id] : floorTex.grass; gt.uScale = cols; gt.vScale = rows; gt.wrapU = gt.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
   floor.material = new BABYLON.StandardMaterial('floorm', scene); floor.material.diffuseTexture = gt; floor.material.specularColor = new C3(.05, .05, .05);
   floor.receiveShadows = true; floor.isPickable = false; L.floorMat = floor.material;
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
@@ -1629,7 +1703,7 @@ function buildOpen(idx) {
     }
   }
   // ---------- the outside of the house: stone walls, real windows, a front porch and a roof ----------
-  if (!def.indoor) {
+  if (!def.indoor && !def.noHouse) {
     const facadeM = mat('#ffffff', { tex:facadeTex }), plinthM = mat('#6e665a'), corniceM = mat('#efe6d2', { spec:.1 }), frameM = mat('#f4efe4'),
           shutterM = mat('#2f5f8a'), doorM = mat('#5a2f1e', { spec:.2 }), brickM = mat('#8a4a3a'), lampM = mat('#ffe2a0', { emit:'#e0a040' });
     const roofM = mat('#ffffff', { tex:roofTex });
@@ -1927,6 +2001,16 @@ function buildOpen(idx) {
       const pad = { top, sq:0 }; L.pads.push(pad);
       addCol({ type:'cyl', x, z, r:.9, top:.46, bottom:0, bouncy:true, pad, fling:ch === 'V' ? [-1, 0] : null });
     }
+    else if (ch === '_') {   // a raised station platform with a yellow safety line
+      box(root, TS, .6, TS, LM.platform, x, .3, z).receiveShadows = true;
+      for (const [dr, dz] of [[-1, 1], [1, -1]]) if (at(0, c, r + dr) === '~') box(root, TS, .02, .14, LM.stripe, x, .61, z + dz * .75);
+      addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:.6, bottom:0 });
+    }
+    else if (ch === '~') {   // railway track
+      box(root, TS, .04, 1.6, LM.ballast, x, .02, z);
+      for (const sz of [-.42, .42]) box(root, TS, .1, .08, LM.rail, x, .09, z + sz);
+      for (const sx of [-.5, .5]) box(root, .22, .06, 1.4, LM.woodDk, x + sx, .05, z);
+    }
     else if (ch === 'Z') {   // the sea lion's rock (the sea lion herself is added with the guards)
       const n = node(root, x, 0, z);
       sph(n, 1.9, LM.rockBlue, 0, .15, 0, 1, .35, 1, 12); caster(n);
@@ -1950,7 +2034,7 @@ function buildOpen(idx) {
   // where guards can walk when they go to check out a noise (not through furniture, water or stairs)
   for (const s of [0, 1]) {
     const w = new Uint8Array(rows * cols);
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) w[r * cols + c] = '.,=qSX'.includes(at(s, c, r)) && !(s === 0 && stairTiles.has(r * cols + c)) ? 1 : 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) w[r * cols + c] = '.,=qSX_'.includes(at(s, c, r)) && !(s === 0 && stairTiles.has(r * cols + c)) ? 1 : 0;
     L.walk[s] = w;
   }
   // guards
@@ -1982,6 +2066,19 @@ function buildOpen(idx) {
     L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
   if (def.home) buildHome(def, root, Wt);
+  for (const td of def.trains || []) {   // full-size trains that shuttle up and down a track
+    const [ax, az] = Wt(...td.from), [bx, bz] = Wt(...td.to), len = Math.hypot(bx - ax, bz - az), along = Math.atan2(bx - ax, bz - az);
+    const n = node(root, ax, 0, az), body = mat(['#2f5a8a', '#8a2f3a', '#2f7a4a'][L.trains.length % 3], { spec:.4 });
+    box(n, 1.6, 1.25, 5.6, body, 0, 1.1, 0); box(n, 1.7, .1, 5.7, LM.rail, 0, 1.76, 0);
+    cyl(n, { diameter:.34, height:.3 }, LM.rail, 0, 1.95, 1.8);
+    for (let k = -2; k <= 1; k++) for (const sx of [-.81, .81]) { const wdw = box(n, .04, .45, .8, mat('#ffe9a0', { emit:'#c09040' }), sx, 1.4, k * 1.25 + .4); }
+    const lamp = cyl(n, { diameter:.5, height:.1 }, mat('#fff6c8', { emit:'#ffe27a' }), 0, 1.2, 2.82); lamp.rotation.x = Math.PI / 2;
+    for (const z of [-2.2, -1, 1, 2.2]) for (const sx of [-.75, .75]) { const wh = cyl(n, { diameter:.6, height:.12 }, LM.velvet, sx, .32, z); wh.rotation.z = Math.PI / 2; }
+    caster(n);
+    const alongX = Math.abs(bx - ax) > Math.abs(bz - az);
+    const cl = addCol({ type:'box', x:ax, z:az, hw:alongX ? 2.8 : .85, hd:alongX ? .85 : 2.8, top:1.8, bottom:.3, noLos:true, mover:{ dx:0, dz:0 }, train:true });
+    L.trains.push({ n, c:cl, ax, az, bx, bz, len, along, speed:td.speed || 3.5, s:0, dir:1, wait:0, big:true });
+  }
   return L;
 }
 // ---------- the cottage: a cabinet of stolen treasures, and a glowing spot for each mini game ----------
@@ -2042,6 +2139,9 @@ const TOWN_STYLES = {
   aquarium:{ tex:() => tealTex, roof:'flat', win:'round' },
   bakery:{ tex:() => brickTex, roof:'flat', win:'rect' },
   play:{ tex:() => stripeTex, roof:'flat', win:'round' },
+  petshop:{ tex:() => plasterTex, roof:'pitch', roofTex:() => redRoofTex, win:'rect' },
+  market:{ tex:() => brickTex, roof:'flat', win:'rect' },
+  lighthouse:{ tex:() => plasterTex, roof:'pitch', roofTex:() => roofTex, win:'round' },
   station:{ tex:() => brickTex, roof:'flat', win:'tall' },
 };
 function pitchedRoof(parent, cx, cz, len, dep, baseY, rh, roofM, wallTex, rotate) {
@@ -2204,6 +2304,24 @@ function buildTown(idx) {
     } else if (b.style === 'aquarium') {
       sph(n, 6, mat('#9fe8ff', { alpha:.45, spec:1, emit:'#1a5a7a' }), cx, h, cz, 1, .7, 1, 24);
       const fish = sph(n, 1.4, LM.fish, cx + 3, h + 2.4, cz, 1.4, .7, .4); fish.rotation.y = .3;
+    } else if (b.style === 'lighthouse') {
+      // a tall striped tower with a glowing lamp and a beam that sweeps round
+      const tx = cx, tz = cz + d * .1, TH = 11;
+      for (let k = 0; k < 6; k++) cyl(n, { diameterTop:2.6 - (k + 1) * .14, diameterBottom:2.6 - k * .14, height:TH / 6, tessellation:20 }, k % 2 ? mat('#c8403a') : mat('#f4efe4'), tx, TH / 12 + k * TH / 6, tz);
+      cyl(n, { diameter:2.4, height:.2 }, mat('#2a2a30'), tx, TH + .1, tz); cyl(n, { diameter:1.5, height:1.3, tessellation:12 }, mat('#ffe9a0', { emit:'#ffc84a', alpha:.85 }), tx, TH + .85, tz);
+      cyl(n, { diameterTop:0, diameterBottom:1.9, height:.8, tessellation:12 }, mat('#c8403a'), tx, TH + 1.9, tz);
+      const bm = node(n, tx, TH + .85, tz), beam = cyl(bm, { diameterTop:4, diameterBottom:.6, height:22, tessellation:12 }, mat('#fff2b0', { unlit:true, alpha:.12 }), 0, 0, 11); beam.rotation.x = Math.PI / 2; glow.addExcludedMesh(beam);
+      (L.spin = L.spin || []).push(bm);
+      addCol({ type:'cyl', x:tx, z:tz, r:1.3, top:TH + 2.3, bottom:0 });
+    } else if (b.style === 'market') {
+      // a striped awning, strings of lanterns and a pile of crates
+      for (let k = 0; k < 8; k++) { const aw = box(n, w / 8, .08, 1.6, k % 2 ? mat('#ffe27a') : mat('#c8403a'), X0 + w / 16 + k * w / 8, h - .4, ZN + .8); aw.rotation.x = -.35; }
+      for (let k = 0; k < 9; k++) sph(n, .34, mat(['#ff9a3c', '#ff5a8a', '#ffe27a'][k % 3], { emit:['#c05a10', '#a02a50', '#b09020'][k % 3] }), X0 + .5 + k * (w - 1) / 8, h + .9 - Math.sin(k / 8 * Math.PI) * .6, ZN + .3, 1, 1.2, 1, 10);
+      const sign2 = MB.CreatePlane('mk', { width:5, height:1.2 }, scene); sign2.parent = n; sign2.position.set(cx, h + 1.2, ZN + .05); sign2.rotation.y = Math.PI; sign2.material = signMat('NIGHT MARKET', '#c8403a', '#ffe27a');
+    } else if (b.style === 'petshop') {
+      // a big paw-print sign on the roof
+      const ps = node(n, cx, h + 2.6, ZS - .2); const disc = cyl(ps, { diameter:2.4, height:.15, tessellation:24 }, mat('#fff8ec'), 0, 0, 0); disc.rotation.x = Math.PI / 2;
+      for (const [px, py, r0] of [[0, -.25, .8], [-.6, .45, .34], [-.2, .7, .34], [.2, .7, .34], [.6, .45, .34]]) { const t = cyl(ps, { diameter:r0, height:.18, tessellation:16 }, mat('#e8508a'), px, py, -.05); t.rotation.x = Math.PI / 2; }
     } else if (b.style === 'play') {
       // a twisty tube slide down the side, and a bunch of balloons on the roof
       for (let k = 0; k < 12; k++) { const a = k * .55, sx = X1 + 1.1 + Math.cos(a) * .9, sz = cz + Math.sin(a) * .9; const t = cyl(n, { diameter:1.0, height:.7, tessellation:12 }, k % 2 ? LM.slide : LM.slideRail, sx, h + .2 - k * (h / 12), sz); t.rotation.x = .5; t.rotation.y = a; }
@@ -2559,6 +2677,7 @@ function step(dt, gp) {
   }
   if (L.slide && P.grounded && P.y > 2.4 && tileAtY(P.x, P.z, P.y) === 'v' && Math.hypot(P.x - L.slide.x, P.z - L.slide.z) < .7) { P.slideT = 0; sfx.jump(); }
   if (P.grounded && P.onC && P.onC.mover) { P.x += P.onC.mover.dx; P.z += P.onC.mover.dz; }
+  for (const t of L.trains) if (t.big && t.wait <= 0 && P.y < t.c.top - .5 && Math.abs(P.x - t.c.x) < t.c.hw + (t.c.hw > 1 ? PR + .08 : .1) && Math.abs(P.z - t.c.z) < t.c.hd + (t.c.hd > 1 ? PR + .08 : .1)) { sfx.toot(); toast('Toot toot! Callie got bumped off the tracks.', 2.5); placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0); return; }
   P.sneak = sneaking(gp);
   P.h = P.sneak ? .55 : .9;
   const tile = tileAtY(P.x, P.z, P.y), onIce = tile === 'i' && P.grounded && P.y < .1;
@@ -2785,7 +2904,7 @@ function useEntrance(e) {
 }
 /* ---------------- town map: drawn straight from the town data, so new places appear by themselves ---------------- */
 const MAP_TILE = { ',':'#2f5a32', '=':'#4a4a55', '-':'#8f8a80', 's':'#cfc7b4', 'l':'#8f8a80', 'b':'#8f8a80', 'O':'#8f8a80', 'Y':'#1a4220', 'A':'#2f5a32', '|':'#2f5a32', 'G':'#2f5a32', 'c':'#2f5a32', 'd':'#2f5a32', 'f':'#2f5a32', '#':'#2f5a32' };
-const MAP_STYLE = { play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
+const MAP_STYLE = { petshop:'#f0a8c8', market:'#c8783a', lighthouse:'#e8e0d0', play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
 const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
 let mapHits = [];
 function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (b.needs != null && !((save.stars[b.needs] || 0) > 0)) ? 'locked' : 'open'; }
@@ -3211,7 +3330,7 @@ engine.runRenderLoop(() => {
     const [hc0, hr0, hc1, hr1] = L.def.house, pc = Math.round(P.x / TS), pr = Math.round(-P.z / TS);
     const overview = state === 'title' || state === 'menu', inHouse = pc >= hc0 && pc <= hc1 && pr >= hr0 && pr <= hr1;
     L.up.setEnabled(overview || !inHouse || P.y > 2.4);
-    L.roof.setEnabled(overview || !inHouse);
+    if (L.roof) L.roof.setEnabled(overview || !inHouse);
   }
   // guards
   for (const g of L.guards) {
@@ -3261,7 +3380,7 @@ engine.runRenderLoop(() => {
   }
   for (const l of L.lasers) { const on = laserOn(l); if (on !== l.on) { l.on = on; l.beam.setEnabled(on); } if (on) l.beam.scaling.x = l.beam.scaling.z = 1 + Math.sin(t * 30 + l.ph) * .25; }
   for (const p of L.pads) { p.sq = Math.max(0, p.sq - dt * 3); p.top.scaling.y = 1 - Math.sin(p.sq * Math.PI) * .5; }
-  for (const tr of L.trains) { tr.n.position.set(tr.c.x, Math.abs(Math.sin(t * 9)) * .02, tr.c.z); tr.n.rotation.y = tr.along + (tr.dir < 0 ? Math.PI : 0); }
+  for (const tr of L.trains) { tr.n.position.set(tr.c.x, tr.big ? 0 : Math.abs(Math.sin(t * 9)) * .02, tr.c.z); tr.n.rotation.y = tr.along + (tr.dir < 0 ? Math.PI : 0); }
   for (const d of L.doors) {
     d.open = lerp(d.open, doorT > 0 ? 1 : 0, Math.min(1, dt * 6));
     if (d.alongZ) d.panel.position.z = d.open * TS * .95; else d.panel.position.x = d.open * TS * .95;
