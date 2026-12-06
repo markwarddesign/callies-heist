@@ -280,6 +280,9 @@ const WORLDS = [
   { id:'petshop', name:'Pawsome Pets', color:'#e8508a', guard:'dog', blurb:'Squawking parrots, yippy puppies and shelves to climb',
     clear:'#160c1e', hemi:'#fff0e0', ground:'#3a2a30', hemiI:.85, wall:'#7ac8c0', dado:'#e8508a', trim:'#ffe27a', frame:'#e8508a', music:{ shift:2, tempo:.2 },
     ending:['Callie carried the royal catnip mouse home and had the happiest, rolliest, purriest night of her whole life.', 'Next morning the pet shop owner found every hamster asleep in a pile, every parrot whistling and a tiny thank-you note on the till.'] },
+  { id:'market', name:'Night Market', color:'#c8783a', guard:'dog', blurb:'Rooftops, washing lines and a searchlight tower',
+    clear:'#0c0a1e', hemi:'#ffd8b0', ground:'#2a2030', hemiI:.74, wall:'#a8583a', wallTex:() => brickTex, dado:'#5a2a1a', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:4, tempo:.2 },
+    ending:['Callie sat on the highest chimney in Whiskerton with the lucky golden cat beside her, waving one paw at the moon.', 'In the morning the market sold out of fish in ten minutes flat. Everyone said the lucky cat must have come home.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -675,6 +678,69 @@ const LEVELS = [
     ],
     seals:[ { at:[2, 2], face:'e', sweep:.8, kind:'parrot' }, { at:[8, 3], face:'s', sweep:.9, kind:'parrot' }, { at:[14, 12], face:'w', sweep:.7, kind:'parrot' },
             { at:[17, 10], face:'s', sweep:1.1, kind:'puppy' }, { at:[20, 12], face:'w', sweep:1.1, kind:'puppy' } ],
+    cams:[] },
+  // ---------- the Night Market: stalls below, rooftops and washing lines above, and a searchlight tower ----------
+  { world:7, name:'Night Market', open:true, noHouse:true, catwalks:true, floorTile:'cobble', need:3, house:[0, 0, -1, -1], prizeName:'Treasures',
+    brief:'The Night Market is packed with treasures, and the night watch walks the streets with lanterns. Steal <b>at least 3 of the 5</b>, then slip down the storm drain in the far corner.<br><b>Cat tricks:</b> climb the ivy or hop up the stall awnings onto the <b>rooftops</b>, and tiptoe across the <b>washing lines</b> from roof to roof. The watch never looks up, but the <b>searchlight</b> on the clock tower sweeps the rooftops, so hide behind a chimney when it comes round. Hide under stall counters on the street.',
+    loot:[ { type:'fan', name:'Silk fan' }, { type:'ring', name:'Ruby ring' }, { type:'luckycat', name:'Lucky golden cat' }, { type:'lantern', name:'Golden lantern' }, { type:'dragon', name:'Jade dragon' } ],
+    searchlight:{ at:[16, 11], h:7 },
+    floors:[
+      [ // streets, stalls and buildings
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y............................Y',
+        'Y.#####.M.#####.M.#####..###.Y',
+        'Y.#####.P.####I...#####..###.Y',
+        'Y.####I...#####...#####..###.Y',
+        'Y.#####...#####...#####..###.Y',
+        'Y.#####.M.......M.#####..I##.Y',
+        'Y........c......c......c.###.Y',
+        'Yc.......................###.Y',
+        'Y........####.M....#####.....Y',
+        'Y.####...####......####I.....Y',
+        'Y.####...####......#####....cY',
+        'Y.####.M.###I......#####.....Y',
+        'Y.###I.c.####....M......P....Y',
+        'Y.####........M...c.........cY',
+        'Y.####..c............#######.Y',
+        'Y..........#######...#######.Y',
+        'Y........M.#######.M.#######.Y',
+        'Y.######...######I...#######.Y',
+        'Y.######...#######...#######.Y',
+        'YS######....................XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // washing lines, chimneys and rooftop treasures
+        '                              ',
+        '                              ',
+        '                              ',
+        '       ---  o                 ',
+        '    o          ---  o     P   ',
+        '                       --     ',
+        '            -                 ',
+        '   -        -       -     o   ',
+        '   -        -       -         ',
+        '   -                          ',
+        '                     P        ',
+        '      --- o          o        ',
+        '   o                          ',
+        '                      -       ',
+        '           -          -       ',
+        '           -                  ',
+        '    -                         ',
+        '    -         o   ---   Po    ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    guards:[
+      { route:[[1, 1], [28, 1]] },
+      { route:[[13, 7], [13, 15], [20, 15]] },
+      { route:[[10, 20], [27, 20]] },
+      { route:[[25, 9], [25, 14]] },
+      { at:[9, 3], face:'w', sleep:true },
+    ],
     cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
@@ -1455,6 +1521,10 @@ PROPS.play = PROPS.toys; PROPS.home = PROPS.mansion;
 Object.assign(LM, { platform:mat('#8a8796'), ballast:mat('#4a4450'), rail:mat('#2a2a34', { spec:.6 }), container:[mat('#c8483a', { spec:.3 }), mat('#3a7ab8', { spec:.3 }), mat('#e9a23b', { spec:.3 })], brassP:mat('#e8c060', { emit:'#6a4a10', spec:.9 }) });
 Object.assign(LM, { wetRock:mat('#5a6270', { spec:.4 }), crateW:mat('#8a6a42'), bottleG:mat('#b8f0d8', { alpha:.45, spec:1, emit:'#2a5a4a' }) });
 Object.assign(LM, { fencePen:mat('#f4efe4'), sisal:mat('#c8a878'), carpetC:mat('#9a6ab8'), sack:mat('#c8a86a'), petBox:[mat('#e8508a'), mat('#3aa8e8'), mat('#f2b62b'), mat('#58c86a')] });
+Object.assign(LM, { ropeW:mat('#e8e0d0'), laundry:[mat('#e8508a'), mat('#3aa8e8'), mat('#f2c440'), mat('#f4efe4')], jade:mat('#4ac88a', { emit:'#0a4a2a', spec:.8 }) });
+PROPS.market = { c:PROPS.lab.c, p:PROPS.lab.p, b:PROPS.museum.b, T:PROPS.mansion.T,
+  o:(n) => { box(n, .9, 1.5, .9, mat('#8a4a3a'), 0, .75, 0); box(n, 1.05, .14, 1.05, mat('#5a2a1a'), 0, 1.52, 0); sph(n, .35, mat('#6a6a70', { alpha:.5 }), .1, 1.9, 0, 1, .6, 1, 8); } };
+ART.market = ART.mansion;
 PROPS.petshop = {
   c:(n, r) => { box(n, 1.2, .96, 1.0, LM.sack, 0, .48, 0); sph(n, 1.1, LM.sack, 0, .96, 0, 1.1, .3, .9, 10); const lbl = box(n, .6, .4, .02, LM.petBox[Math.floor(r() * 4)], 0, .5, .51); },
   p:(n) => { tor(n, { diameter:1.1, thickness:.35, tessellation:20 }, LM.carpetC, 0, .2, 0); cyl(n, { diameter:1.0, height:.12 }, mat('#f4efe4'), 0, .1, 0); },
@@ -1495,6 +1565,10 @@ function buildPrize(item, type) {
   else if (type === 'conch') { for (let i = 0; i < 5; i++) sph(item, .5 - i * .08, LM.conch, -.2 + i * .1, i * .05, 0, 1, .8, .8, 12); cyl(item, { diameterTop:0, diameterBottom:.24, height:.34, tessellation:10 }, LM.conch, .36, .2, 0).rotation.z = -.8; sph(item, .2, mat('#ff8a9a', { emit:'#7a2a3a' }), -.36, -.04, .08, 1, 1, .5); }
   else if (type === 'trophy') { cyl(item, { diameterTop:.6, diameterBottom:.22, height:.5, tessellation:20 }, LM.trophy, 0, .2, 0); for (const sx of [-1, 1]) { const h = tor(item, { diameter:.26, thickness:.05 }, LM.trophy, sx * .34, .25, 0); h.rotation.x = Math.PI / 2; h.rotation.y = Math.PI / 2; }
     cyl(item, { diameter:.1, height:.25 }, LM.trophy, 0, -.15, 0); box(item, .4, .14, .4, LM.woodDk, 0, -.32, 0); sph(item, .14, LM.trophy, 0, .58, 0, 1, 1, 1, 10); }
+  else if (type === 'fan') { for (let k = 0; k < 9; k++) { const a = -1.1 + k * .275, rib = box(item, .06, .62, .02, k % 2 ? mat('#e8508a', { emit:'#5a1a30' }) : mat('#ffe27a', { emit:'#5a4a10' }), Math.sin(a) * .3, Math.cos(a) * .3, 0); rib.rotation.z = -a; } sph(item, .08, LM.brassP, 0, 0, 0); }
+  else if (type === 'ring') { tor(item, { diameter:.5, thickness:.09, tessellation:24 }, LM.brassP, 0, 0, 0).rotation.x = Math.PI / 2; const g = part(MB.CreateIcoSphere('rr', { radius:.17, subdivisions:1, flat:true }, scene), item, mat('#ff2a4a', { emit:'#8a0a1a', spec:1 }), 0, .3, 0); }
+  else if (type === 'luckycat') { sph(item, .6, LM.brassP, 0, -.1, 0, 1, 1.05, .85, 12); sph(item, .46, LM.brassP, 0, .36, .02, 1, .95, .9, 12); for (const sx of [-1, 1]) cyl(item, { diameterTop:0, diameterBottom:.16, height:.18, tessellation:6 }, LM.brassP, sx * .14, .6, 0); const arm = sph(item, .2, LM.brassP, .27, .38, .14, .8, 1.5, .8, 8); sph(item, .12, LM.velvet, 0, .16, .25, 1.2, .6, .5, 8); for (const sx of [-1, 1]) box(item, .1, .02, .02, GM.eye, sx * .1, .4, .23); }
+  else if (type === 'dragon') { for (let k = 0; k < 6; k++) sph(item, .26 - k * .025, LM.jade, -.35 + k * .14, Math.sin(k * 1.3) * .14, 0, 1, 1, 1, 8); sph(item, .3, LM.jade, -.45, .12, 0, 1.2, .9, .9, 10); for (const sz of [-1, 1]) cyl(item, { diameterTop:0, diameterBottom:.08, height:.22, tessellation:5 }, LM.brassP, -.5, .3, sz * .08).rotation.z = .5; }
   else if (type === 'catnip') { cyl(item, { diameter:.46, height:.6, tessellation:16 }, LM.bottleG, 0, 0, 0); cyl(item, { diameter:.5, height:.1 }, LM.brassP, 0, .34, 0); for (let k = 0; k < 6; k++) sph(item, .14, LM.leaf2, Math.sin(k) * .1, -.18 + k * .07, Math.cos(k * 2) * .1, 1, .5, 1, 6); }
   else if (type === 'mousetoy') { sph(item, .5, LM.brassP, 0, 0, 0, 1.3, .8, .9, 12); for (const sx of [-1, 1]) sph(item, .18, LM.brassP, -.2, .18, sx * .14, 1, 1, .4, 8); sph(item, .06, GM.eye, -.32, .06, 0, 1, 1, 1, 6); const tl = cyl(item, { diameter:.04, height:.5 }, LM.velvet, .45, 0, 0); tl.rotation.z = Math.PI / 2 + .4; }
   else if (type === 'bowl') { cyl(item, { diameterTop:.8, diameterBottom:.5, height:.3, tessellation:24 }, LM.brassP, 0, 0, 0); cyl(item, { diameter:.66, height:.04, tessellation:24 }, LM.fish, 0, .14, 0); }
@@ -1767,7 +1841,7 @@ function buildOpen(idx) {
   const indoor = (c, r) => c >= hc0 && c <= hc1 && r >= hr0 && r <= hr1;
   const WALLY = '#WFI';
   const caster = n => n.getChildMeshes().forEach(k => { shadows.addShadowCaster(k); L.casters.push(k); });
-  const wallM = mat(W.wall), dadoM = mat(W.dado), trimM = mat(W.trim, { spec:.3 });
+  const wallM = W.wallTex ? mat('#ffffff', { tex:W.wallTex() }) : mat(W.wall), dadoM = mat(W.dado), trimM = mat(W.trim, { spec:.3 });
 
   // grass everywhere, then wooden floors, paths and water on top
   const fw = cols * TS, fh = rows * TS;
@@ -2022,7 +2096,14 @@ function buildOpen(idx) {
     if (ch === ' ' || ch === 'Y') continue;
     // floors
     if (s === 0 && indoor(c, r) && !WALLY.includes(ch) && !def.indoor) inst(S_FLOOR, root, x, .02, z);
-    if (s === 1 && !WALLY.includes(ch)) {
+    if (s === 1 && ch === '-') {   // a washing line: narrow, wobbly, with laundry hanging below
+      const ew = at(1, c - 1, r) === '-' || at(1, c + 1, r) === '-' || at(0, c - 1, r) === '#' || at(0, c + 1, r) === '#' || at(0, c - 1, r) === 'I' || at(0, c + 1, r) === 'I';
+      const n = node(up, x, STOREY, z); n.rotation.y = ew ? 0 : Math.PI / 2;
+      box(n, TS + .1, .06, .12, LM.ropeW, 0, -.03, 0);
+      for (let k = 0; k < 2; k++) { const cl = box(n, .55, .7, .03, LM.laundry[(c + r + k) % 4], -.45 + k * .9, -.42, 0); for (const px of [-.22, .22]) box(n, .05, .12, .06, LM.woodDk, -.45 + k * .9 + px, -.04, 0); }
+      addCol({ type:'box', x, z, hw:ew ? TS / 2 : .28, hd:ew ? .28 : TS / 2, top:STOREY, bottom:STOREY - .1 });
+    }
+    else if (s === 1 && !WALLY.includes(ch)) {
       inst(S_SLAB, up, x, STOREY - .1, z); addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:STOREY, bottom:STOREY - .2 });
       if (W.id === 'play') for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {   // posts holding up the climbing frame
         const k = `${Math.round(x + px * .95)},${Math.round(z + pz * .95)}`; L.posts = L.posts || new Set(); if (L.posts.has(k)) continue; L.posts.add(k);
@@ -2156,6 +2237,17 @@ function buildOpen(idx) {
       const pad = { top, sq:0 }; L.pads.push(pad);
       addCol({ type:'cyl', x, z, r:.9, top:.46, bottom:0, bouncy:true, pad, fling:ch === 'V' ? [-1, 0] : null });
     }
+    else if (ch === 'M') {   // a market stall: hide under the counter cloth, hop up on the awning
+      const n = node(root, x, 0, z), col = LM.laundry[(c * 3 + r) % 4];
+      box(n, 1.8, .08, 1.3, LM.woodDk, 0, .98, 0); box(n, 1.86, .5, 1.36, col, 0, .76, 0);
+      for (const [px, pz] of [[-.85, -.6], [.85, -.6], [-.85, .6], [.85, .6]]) cyl(n, { diameter:.08, height:2.3 }, LM.woodDk, px, 1.15, pz);
+      for (let k = 0; k < 6; k++) box(n, .34, .08, 1.6, k % 2 ? LM.fencePen : col, -.85 + k * .34, 2.3, 0);
+      for (let k = 0; k < 4; k++) sph(n, .22, k % 2 ? LM.fish : LM.toyYel, -.55 + k * .36, 1.12, 0, 1, .7, 1, 8);
+      sph(n, .26, mat('#ffe2a0', { emit:'#ff9a3c' }), .9, 2.0, .7, 1, 1.2, 1, 8);
+      caster(n);
+      addCol({ type:'box', x, z, hw:.92, hd:.68, top:1.0, bottom:.62, under:true });
+      addCol({ type:'box', x, z, hw:1.0, hd:.82, top:2.36, bottom:2.24 });
+    }
     else if (ch === ':') {   // a low pen fence: hop over it
       const n = node(root, x, 0, z), ew = at(0, c - 1, r) === ':' || at(0, c + 1, r) === ':', ns = at(0, c, r - 1) === ':' || at(0, c, r + 1) === ':';
       for (const ax of ew && ns ? ['x', 'z'] : ns ? ['z'] : ['x']) {
@@ -2240,6 +2332,18 @@ function buildOpen(idx) {
     L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
   if (def.home) buildHome(def, root, Wt);
+  if (def.searchlight) {   // a clock tower in the square with a searchlight that sweeps the rooftops
+    const [sc, sr] = def.searchlight.at, sx = sc * TS, sz = -sr * TS, SH = def.searchlight.h, n = node(root, sx, 0, sz);
+    box(n, 2.2, SH, 2.2, mat('#ffffff', { tex:facadeTex }), 0, SH / 2, 0); box(n, 2.6, .3, 2.6, mat('#efe6d2'), 0, SH, 0);
+    for (const [fx, fz, ry] of [[0, 1.11, Math.PI], [0, -1.11, 0], [1.11, 0, -Math.PI / 2], [-1.11, 0, Math.PI / 2]]) { const f = cyl(n, { diameter:1.5, height:.06, tessellation:24 }, mat('#f6eedc', { emit:'#5a5040' }), fx, SH - 1.4, fz); f.rotation.x = Math.PI / 2; f.rotation.y = ry; }
+    cyl(n, { diameterTop:0, diameterBottom:3.0, height:1.6, tessellation:4 }, mat('#3a3a48'), 0, SH + 1.0, 0).rotation.y = Math.PI / 4;
+    caster(n);
+    addCol({ type:'box', x:sx, z:sz, hw:1.1, hd:1.1, top:SH + .2, bottom:0 });
+    const bm = node(root, sx, SH - .2, sz), head = node(bm, 0, 0, 1.2); const lens = cyl(head, { diameter:.8, height:.4 }, mat('#fff6c8', { emit:'#ffe27a' }), 0, 0, 0); lens.rotation.x = Math.PI / 2;
+    const beam = cyl(bm, { diameterTop:7, diameterBottom:.8, height:24, tessellation:14 }, mat('#fff2b0', { unlit:true, alpha:.1 }), 0, -1.5, 12.5); beam.rotation.x = Math.PI / 2 - .17; glow.addExcludedMesh(beam);
+    const cone = makeCone(root, '#fff2b0'); L.cones.push(cone);
+    L.lamp = { bm, cone, x:sx, z:sz, r:1.3, face:0, speed:.42, alert:0, fov:.45, range:20, roofs:true, eye:SH - .3, fy:STOREY };
+  }
   if (def.tower) {
     const [tc, tr] = def.tower.at, tx = tc * TS, tz = -tr * TS, TR = 3.4, GY = 9, n = node(root, tx, 0, tz);
     for (let k = 0; k < 6; k++) cyl(n, { diameterTop:TR * 2 - (k + 1) * .1, diameterBottom:TR * 2 - k * .1, height:2.1, tessellation:28 }, k % 2 ? mat('#c8403a') : mat('#f4efe4'), 0, 1.05 + k * 2.1, 0);
@@ -2989,7 +3093,7 @@ function step(dt, gp) {
   if (L.lamp) {   // the lighthouse beam sweeps round; out in the open on the ground, it spots Callie
     const lp = L.lamp; lp.face += lp.speed * dt;
     const ox = lp.x + Math.sin(lp.face) * lp.r, oz = lp.z + Math.cos(lp.face) * lp.r;
-    const sn = P.y < 4 ? catSeenBy(ox, 2.2, oz, lp.face, lp.fov, lp.range) : 0;
+    const sn = (lp.roofs ? P.y > 2.4 : P.y < 4) ? catSeenBy(ox, lp.eye || 2.2, oz, lp.face, lp.fov, lp.range) : 0;
     lp.alert = sn > 0 ? lp.alert + dt * 3.2 : Math.max(0, lp.alert - dt * 1.5);
     if (sn > 0) hint('lamp', 'The beam! Get behind something, quick!');
     if (lp.alert >= 1) { lp.alert = 0; return getCaught(lp); }
@@ -3004,7 +3108,7 @@ function getCaught(who) {
   state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
   P.vx = P.vz = 0; callie.poof = 1; callie.squash = 1;
   sfx.caught(); $('flash').classList.add('on');
-  toast(who === L.lamp ? 'The lighthouse beam spotted you!' : who.ghost ? 'Boo! A ghost caught Callie!' : who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
+  toast(who === L.lamp ? (who.roofs ? 'The searchlight spotted you on the rooftops!' : 'The lighthouse beam spotted you!') : who.ghost ? 'Boo! A ghost caught Callie!' : who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
 }
 function respawn() {
   $('flash').classList.remove('on');
@@ -3576,7 +3680,7 @@ engine.runRenderLoop(() => {
     f.n.position.set(Math.cos(a) * f.rx, f.y + Math.sin(t * 1.7 + f.ph) * .12, Math.sin(a) * f.rz);
     f.n.rotation.y = Math.atan2(-Math.sin(a) * f.rx * f.sp, Math.cos(a) * f.rz * f.sp);
   }
-  if (L.lamp) { const lp = L.lamp; lp.bm.rotation.y = lp.face; updateCone(lp.cone, lp.x + Math.sin(lp.face) * lp.r, lp.z + Math.cos(lp.face) * lp.r, lp.face, lp.fov, lp.range, state === 'caught' && caughtBy === lp ? 1 : lp.alert); }
+  if (L.lamp) { const lp = L.lamp; lp.bm.rotation.y = lp.face; updateCone(lp.cone, lp.x + Math.sin(lp.face) * lp.r, lp.z + Math.cos(lp.face) * lp.r, lp.face, lp.fov, lp.range, state === 'caught' && caughtBy === lp ? 1 : lp.alert, lp.fy || 0); }
   for (const sl of L.seals || []) {
     const r = sl.m; r.root.rotation.y = sl.face;
     sl.barkT = Math.max(0, (sl.barkT || 0) - dt);
