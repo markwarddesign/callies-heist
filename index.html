@@ -909,9 +909,51 @@ const hemi = new BABYLON.HemisphericLight('hemi', new V3(0, 1, 0), scene);
 hemi.intensity = .78; hemi.diffuse = hex('#d6dcff'); hemi.groundColor = hex('#4a3a5a'); hemi.specular = C3.Black();
 const moon = new BABYLON.DirectionalLight('moon', new V3(-.35, -1, .45), scene);
 moon.position = new V3(30, 60, 30); moon.intensity = .55; moon.diffuse = hex('#fff0d8'); moon.specular = hex('#222222');
-const shadows = new BABYLON.ShadowGenerator(matchMedia('(pointer: coarse)').matches ? 1024 : 2048, moon);
-shadows.useBlurExponentialShadowMap = true; shadows.blurKernel = 10; shadows.depthScale = 60; shadows.setDarkness(.4);
-const glow = new BABYLON.GlowLayer('glow', scene, { mainTextureSamples:1, blurKernelSize:32 }); glow.intensity = .7;
+const LOW_END = matchMedia('(pointer: coarse)').matches;
+const shadows = new BABYLON.ShadowGenerator(LOW_END ? 1024 : 2048, moon);
+// shadows only cover the area round Callie, which keeps them crisp and cheap; the light follows her
+shadows.usePercentageCloserFiltering = true; shadows.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM; shadows.bias = .002; shadows.normalBias = .02; shadows.setDarkness(.35);
+moon.autoUpdateExtends = false; moon.shadowFrustumSize = 46; moon.shadowMinZ = 1; moon.shadowMaxZ = 140;
+const glow = new BABYLON.GlowLayer('glow', scene, { mainTextureSamples:1, mainTextureRatio:.5, blurKernelSize:LOW_END ? 16 : 24 }); glow.intensity = .75;
+// a gentle finishing pass: smoothing, a touch more contrast and a soft vignette
+const pipe = new BABYLON.DefaultRenderingPipeline('pipe', false, scene, [camera]);
+pipe.fxaaEnabled = true; pipe.samples = 1;
+pipe.imageProcessingEnabled = true; pipe.imageProcessing.contrast = 1.14; pipe.imageProcessing.exposure = 1.06;
+pipe.imageProcessing.vignetteEnabled = true; pipe.imageProcessing.vignetteWeight = 1.8; pipe.imageProcessing.vignetteStretch = .4; pipe.imageProcessing.vignetteColor = new BABYLON.Color4(.02, .02, .08, 0);
+// ---------- night sky: a gradient dome with stars, and a glowing moon ----------
+const skyTex = new BABYLON.DynamicTexture('skytex', { width:1024, height:512 }, scene, true);
+{ const c = skyTex.getContext(), g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#05071a'); g.addColorStop(.42, '#16204a'); g.addColorStop(.5, '#2e3a6e'); g.addColorStop(.56, '#151a38'); g.addColorStop(1, '#05060f');
+  c.fillStyle = g; c.fillRect(0, 0, 1024, 512); const R = rng(77);
+  for (let i = 0; i < 700; i++) { const y = R() * 230, b = R(); c.globalAlpha = .35 + b * .65; c.fillStyle = b > .92 ? '#ffe9c0' : '#ffffff'; c.fillRect(R() * 1024, y, b > .85 ? 2 : 1, b > .85 ? 2 : 1); }
+  c.globalAlpha = 1; skyTex.update(); }
+const sky = BABYLON.MeshBuilder.CreateSphere('sky', { diameter:520, segments:24, sideOrientation:BABYLON.Mesh.BACKSIDE }, scene);
+sky.infiniteDistance = true; sky.isPickable = false; sky.applyFog = false;
+const skyMat = new BABYLON.StandardMaterial('skym', scene); skyMat.disableLighting = true; skyMat.emissiveTexture = skyTex; skyMat.backFaceCulling = false; skyMat.fogEnabled = false; sky.material = skyMat;
+const moonDisc = BABYLON.MeshBuilder.CreatePlane('moonDisc', { size:26 }, scene); moonDisc.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; moonDisc.infiniteDistance = true; moonDisc.position.set(120, 150, 180); moonDisc.isPickable = false; moonDisc.applyFog = false;
+{ const mt = new BABYLON.DynamicTexture('moontex', { width:256, height:256 }, scene, true), c = mt.getContext(); const g = c.createRadialGradient(128, 128, 20, 128, 128, 128);
+  g.addColorStop(0, 'rgba(255,248,225,1)'); g.addColorStop(.32, 'rgba(255,244,210,1)'); g.addColorStop(.36, 'rgba(255,230,170,.35)'); g.addColorStop(1, 'rgba(255,220,160,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+  c.fillStyle = 'rgba(200,190,170,.35)'; for (const [x, y, r] of [[110, 110, 12], [150, 140, 9], [125, 155, 6]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } mt.hasAlpha = true; mt.update();
+  const mm = new BABYLON.StandardMaterial('moonm', scene); mm.disableLighting = true; mm.emissiveTexture = mt; mm.opacityTexture = mt; mm.fogEnabled = false; moonDisc.material = mm; }
+// ---------- particles: sparkles, splashes, puffs and drifting fireflies ----------
+const sparkTex = new BABYLON.DynamicTexture('spark', { width:64, height:64 }, scene, false);
+{ const c = sparkTex.getContext(), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); sparkTex.hasAlpha = true; sparkTex.update(); }
+function burst(x, y, z, col, n = 24, o = {}) {
+  const ps = new BABYLON.ParticleSystem('b', n, scene); ps.particleTexture = sparkTex; ps.emitter = new V3(x, y, z);
+  const c1 = BABYLON.Color4.FromHexString(col + 'ff'), c2 = BABYLON.Color4.FromHexString((o.col2 || col) + 'ff');
+  ps.color1 = c1; ps.color2 = c2; ps.colorDead = new BABYLON.Color4(c2.r, c2.g, c2.b, 0);
+  ps.minSize = o.min || .12; ps.maxSize = o.max || .3; ps.minLifeTime = .35; ps.maxLifeTime = o.life || .9;
+  ps.minEmitPower = o.pmin || 1.5; ps.maxEmitPower = o.pmax || 4; ps.gravity = new V3(0, o.grav ?? -6, 0);
+  const sp = o.spread || 1; ps.direction1 = new V3(-sp, o.up ?? 1.2, -sp); ps.direction2 = new V3(sp, (o.up ?? 1.2) + 1, sp);
+  ps.createSphereEmitter(o.rad || .2); ps.blendMode = o.blend ?? BABYLON.ParticleSystem.BLENDMODE_ADD;
+  ps.manualEmitCount = n; ps.targetStopDuration = .2; ps.disposeOnStop = true; ps.start();
+}
+const fireflies = new BABYLON.ParticleSystem('ff', LOW_END ? 30 : 70, scene);
+fireflies.particleTexture = sparkTex; fireflies.emitter = new V3(0, 1, 0); fireflies.minEmitBox = new V3(-16, 0, -16); fireflies.maxEmitBox = new V3(16, 4, 16);
+fireflies.minSize = .06; fireflies.maxSize = .16; fireflies.minLifeTime = 3; fireflies.maxLifeTime = 6; fireflies.emitRate = LOW_END ? 6 : 14;
+fireflies.minEmitPower = .05; fireflies.maxEmitPower = .25; fireflies.direction1 = new V3(-1, .2, -1); fireflies.direction2 = new V3(1, .6, 1); fireflies.gravity = V3.Zero();
+fireflies.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD; fireflies.start();
+function setAmbience(col) { const c = BABYLON.Color4.FromHexString(col + 'ff'); fireflies.color1 = c; fireflies.color2 = new BABYLON.Color4(c.r, c.g, c.b, .5); fireflies.colorDead = new BABYLON.Color4(c.r, c.g, c.b, 0); }
+setAmbience('#fff2a0');
 
 const MATS = {};
 function mat(col, o = {}) {
@@ -1412,7 +1454,13 @@ const LM = { marble:mat('#ebe4d6', { spec:.15 }), marbleDk:mat('#cfc5b2'), stone
              tank:mat('#3b82c4', { spec:.5 }), barrel:mat('#f2c440', { spec:.3 }), steel:mat('#9aa6b6', { spec:.5 }), doorM:mat('#8a96a8', { spec:.5 }), btnOff:mat('#d7263d', { emit:'#4a0a10' }), btnOn:mat('#58e070', { emit:'#2aa040' }),
              silver:mat('#d8dde6', { spec:.9, emit:'#3a3f4a' }), pearl:mat('#fffaf0', { spec:.9, emit:'#5a5650' }), searchLens:mat('#fff6c8', { emit:'#ffe27a' }) };
 LM.beamPrize = mat('#ffe27a', { unlit:true, alpha:.15 }); LM.beamExit = mat('#58e070', { unlit:true, alpha:.15 });
-Object.assign(LM, { hedge:mat('#2a5e30'), hedgeLt:mat('#3a7a3e'), water:mat('#2f5f9a', { alpha:.85, spec:.6 }), lily:mat('#4aa84c'), lilyFlower:mat('#ffb0d0'),
+const waterTex = paintTex('ripples', 256, 256, (c, r, w, h) => { c.fillStyle = '#2f5f9a'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(160,210,255,.35)'; c.lineWidth = 2;
+  for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h, rr = 8 + r() * 26; c.beginPath(); c.ellipse(x, y, rr, rr * .35, 0, .2, 2.9); c.stroke(); } });
+waterTex.wrapU = waterTex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+let oceanM = null;
+function oceanMat() { if (oceanM) return oceanM; const t = paintTex('oceanripples', 256, 256, (c, r, w, h) => { c.fillStyle = '#2a5690'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(160,210,255,.3)'; c.lineWidth = 2; for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h, rr = 8 + r() * 26; c.beginPath(); c.ellipse(x, y, rr, rr * .35, 0, .2, 2.9); c.stroke(); } });
+  t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; t.uScale = t.vScale = 140; oceanM = mat('#ffffff', { alpha:.95, spec:.6, tex:t }); oceanM.name = 'ocean'; return oceanM; }
+Object.assign(LM, { hedge:mat('#2a5e30'), hedgeLt:mat('#3a7a3e'), water:(() => { const m = mat('#ffffff', { alpha:.85, spec:.6, tex:waterTex }); return m; })(), lily:mat('#4aa84c'), lilyFlower:mat('#ffb0d0'),
   stonePath:mat('#8a857c'), ivy:mat('#3a8a3a'), ivy2:mat('#4c9c40'), bark:mat('#5a3a22'), kennel:mat('#c8483a'), roof:mat('#4a2e22'), blanket:mat('#5a3a8a'), pillow:mat('#f0ecf6'),
   cloth:mat('#e8e0d0'), koi:mat('#e8402a', { emit:'#5a1008', spec:.6 }), bone:mat('#f2c440', { emit:'#6a4a08', spec:.7 }), carpet:mat('#8a2232'), shard:mat('#e9892f'), flapM:mat('#2a2024') });
 const TOY_COLS = [LM.toyRed, LM.toyBlue, LM.toyYel, LM.toyGrn, LM.toyPur];
@@ -1595,8 +1643,24 @@ function buildPrize(item, type) {
 function buildLevel(idx) {
   if (L) disposeLevel();
   scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
-  if (LEVELS[idx].hub) return buildTown(idx);
-  if (LEVELS[idx].open) return buildOpen(idx);
+  if (LEVELS[idx].hub) buildTown(idx); else if (LEVELS[idx].open) buildOpen(idx); else buildGrid(idx);
+  afterBuild();
+  return L;
+}
+// once a level is built: freeze everything that never moves (a big saving on big levels), and note which meshes cast shadows
+function afterBuild() {
+  const dyn = new Set(), add = n => { if (n) dyn.add(n); };
+  L.guards.forEach(g => add(g.m.root)); L.cones.forEach(c => add(c.m)); L.loot.forEach(l => { add(l.item); add(l.beam); }); L.treats.forEach(t => add(t.n));
+  L.knocks.forEach(k => add(k.item)); L.trains.forEach(t => add(t.n)); (L.swim || []).forEach(f => add(f.n)); (L.spin || []).forEach(add); (L.seals || []).forEach(sl => add(sl.m.root));
+  if (L.lamp) add(L.lamp.bm); L.pads.forEach(pd => add(pd.top)); if (L.exit) { add(L.exit.ring); add(L.exit.beam); }
+  (L.entrances || []).forEach(e => { add(e.ring); add(e.beam); }); L.doors.forEach(d => add(d.panel)); L.buttons.forEach(b => add(b.btn)); L.cams.forEach(c => add(c.head)); L.lasers.forEach(l => add(l.beam));
+  (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
+  for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
+  L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
+  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
+}
+function buildGrid(idx) {
   const def = LEVELS[idx], map = def.map, rows = map.length, cols = map[0].length;
   W = WORLDS[def.world];
   scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
@@ -2336,7 +2400,7 @@ function buildOpen(idx) {
     L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
   if (def.home) buildHome(def, root, Wt);
-  if (def.ocean) { const sea = MB.CreateGround('ocean', { width:500, height:500 }, scene); sea.parent = root; sea.position.set(fw / 2, -.05, -fh / 2); sea.material = LM.water; sea.isPickable = false; }
+  if (def.ocean) { const sea = MB.CreateGround('ocean', { width:500, height:500 }, scene); sea.parent = root; sea.position.set(fw / 2, -.05, -fh / 2); sea.material = oceanMat(); sea.isPickable = false; }
   if (def.searchlight) {   // a clock tower in the square with a searchlight that sweeps the rooftops
     const [sc, sr] = def.searchlight.at, sx = sc * TS, sz = -sr * TS, SH = def.searchlight.h, n = node(root, sx, 0, sz);
     box(n, 2.2, SH, 2.2, mat('#ffffff', { tex:facadeTex }), 0, SH / 2, 0); box(n, 2.6, .3, 2.6, mat('#efe6d2'), 0, SH, 0);
@@ -2522,7 +2586,7 @@ function buildTown(idx) {
   const borderRuns = (cells) => { let st = null; cells.forEach(([c, r], i) => { const y = at(c, r) === 'Y'; if (y && st == null) st = i; if ((!y || i === cells.length - 1) && st != null) { const e = y ? i : i - 1; hedgeRun(...cells[st], ...cells[e]); st = null; } }); };
   borderRuns([...Array(cols).keys()].map(c => [c, 0])); borderRuns([...Array(cols).keys()].map(c => [c, rows - 1]));
   borderRuns([...Array(rows - 2).keys()].map(r => [0, r + 1])); borderRuns([...Array(rows - 2).keys()].map(r => [cols - 1, r + 1]));
-  { const sea = MB.CreateGround('ocean', { width:600, height:600 }, scene); sea.parent = root; sea.position.set(fw * .5 + 160, -.06, -fh * .5 - 160); sea.material = LM.water; sea.isPickable = false;
+  { const sea = MB.CreateGround('ocean', { width:600, height:600 }, scene); sea.parent = root; sea.position.set(fw * .5 + 160, -.06, -fh * .5 - 160); sea.material = oceanMat(); sea.isPickable = false;
     for (const [ox, oz, sc] of [[30, -14, 3], [52, -40, 2], [14, -46, 4], [70, -10, 2.5]]) { const rk = sph(root, sc, mat('#5a6270'), fw + ox, .2, -fh - oz + 30, 1.4, .5, 1, 8); } }
   const fenceM = mat('#1e2028', { spec:.4 }), lampM = mat('#ffe2a0', { emit:'#e0a040' }), stoneM = mat('#cfc7b4');
   const isFence = ch => ch === '|' || ch === 'G';
@@ -3075,7 +3139,7 @@ function step(dt, gp) {
   } else if (s && P.vy <= 0 && P.y <= s.top) {
     P.y = s.top;
     if (s.bouncy) { P.vy = BOUNCE_V; P.bouncing = true; s.pad.sq = 1; sfx.boing(); callie.squash = .6; bounced(s); hint('pad', L.def.boingNoise ? 'Boing! Steer to land on a ledge. Careful, bouncing is noisy!' : 'Boing! Steer to land on a shelf.'); }
-    else { if (P.vy < -6) { callie.squash = 1; sfx.land(); } P.vy = 0; P.grounded = true; P.onC = s; }
+    else { if (P.vy < -6) { callie.squash = 1; sfx.land(); if (P.vy < -9) burst(P.x, P.y + .05, P.z, '#d8d0c0', 12, { up:.15, grav:0, pmin:.8, pmax:1.8, life:.5, spread:1.4, min:.2, max:.42, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); } P.vy = 0; P.grounded = true; P.onC = s; }
   }
   // walking onto a spring pad bounces you too
   if (P.grounded && P.onC && P.onC.bouncy) { P.vy = BOUNCE_V; P.grounded = false; P.bouncing = true; P.onC.pad.sq = 1; sfx.boing(); bounced(P.onC); }
@@ -3114,11 +3178,12 @@ function step(dt, gp) {
   if (L.def.home) return stepHome();
   // treats + prize + exit
   for (const t of L.treats) if (!t.got && Math.hypot(t.x - P.x, t.z - P.z) < .95 && Math.abs(P.y - (t.y - .7)) < 1.0) {
-    t.got = true; t.t = 0; fishGot++; sfx.fish();
+    t.got = true; t.t = 0; fishGot++; sfx.fish(); burst(t.x, t.y, t.z, '#ff9a3c', 16, { col2:'#ffe27a' });
     if (fishGot === L.treats.length) toast('All the fish treats! ★');
   }
   for (const pz of L.loot) if (!pz.got && Math.hypot(pz.x - P.x, pz.z - P.z) < 1.05 && Math.abs(P.y - pz.top) < 1.3) {
     pz.got = true; pz.t = 0; lootGot++; sfx.prize(); checkpoint = { x:pz.x, z:pz.z, y:P.y };
+    burst(pz.x, pz.top + 1.1, pz.z, '#ffe27a', 46, { col2:'#ff9a3c', pmax:5.5, max:.38 });
     pz.beam.setEnabled(false);
     const ready = lootGot >= L.need, first = ready && !hasPrize;
     hasPrize = ready;
@@ -3157,6 +3222,7 @@ function bounced(pad) {
 function getCaught(who) {
   state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
   P.vx = P.vz = 0; callie.poof = 1; callie.squash = 1;
+  burst(P.x, P.y + .6, P.z, '#ffffff', 34, { grav:0, pmax:3.2, max:.42, col2:'#ffd0e0' });
   sfx.caught(); $('flash').classList.add('on');
   toast(who === L.lamp ? (who.roofs ? 'The searchlight spotted you on the rooftops!' : 'The lighthouse beam spotted you!') : who.ghost ? 'Boo! A ghost caught Callie!' : who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
 }
@@ -3173,7 +3239,7 @@ function tileAtY(x, z, y) {
   return L.floors[y > 2.4 ? 1 : 0][r][c];
 }
 function splash() {
-  sfx.splash(); toast('Splash! Callie hates baths.');
+  sfx.splash(); burst(P.x, P.y + .2, P.z, '#bfe8ff', 44, { col2:'#4a9ad8', up:3, grav:-16, pmin:2, pmax:6, max:.34 }); toast('Splash! Callie hates baths.');
   placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
 }
 function placeCat(x, z, y = 0) {
@@ -3817,7 +3883,7 @@ engine.runRenderLoop(() => {
   for (const k of L.knocks) if (k.done && !k.crashed) {
     k.t += dt; const f = Math.min(1, k.t / .45);
     k.item.position.set(k.dx * f * 1.1, 1.0 - f * f * .98, k.dz * f * 1.1); k.item.rotation.x = f * 1.7;
-    if (f >= 1) { k.crashed = true; sfx.crash(); k.item.scaling.set(1.5, .2, 1.5); noiseAt(k.x, k.z, k.y0, 11, true); hint('crash', 'Crash! Guards nearby will come to look.'); }
+    if (f >= 1) { k.crashed = true; sfx.crash(); burst(k.x + k.dx * 1.1, k.y0 + .2, k.z + k.dz * 1.1, '#ffe0b0', 20, { col2:'#e9892f', up:2, grav:-12 }); k.item.scaling.set(1.5, .2, 1.5); noiseAt(k.x, k.z, k.y0, 11, true); hint('crash', 'Crash! Guards nearby will come to look.'); }
   }
   if (L.exit) { L.exit.beam.scaling.x = L.exit.beam.scaling.z = 1 + Math.sin(t * 4) * .12; L.exit.ring.rotation.y = Math.PI / 4 + (hasPrize ? t * 1.5 : 0); }
   for (const e of L.entrances || []) e.ring.rotation.y = t * .8;
@@ -3830,8 +3896,28 @@ engine.runRenderLoop(() => {
     lastHud = hud; $('hudFish').textContent = `${fishGot} / ${L.treats.length}`; $('hudTime').textContent = fmt(gameT);
     $('hudDoor').classList.toggle('on', doorT > 0); $('hudDoor').textContent = `Doors open: ${Math.ceil(doorT)}`;
   }
+  frameFX(dt);
   scene.render();
 });
+let fxSlow = 0, fxFast = 0, hwScale = 1 / Math.min(window.devicePixelRatio || 1, 1.75);
+const HW_BASE = hwScale;
+function frameFX(dt) {
+  const fx = state === 'title' || state === 'menu' ? (L.cols - 1) * TS / 2 : camTgt.x, fz = state === 'title' || state === 'menu' ? -(L.rows - 1) * TS / 2 : camTgt.z;
+  moon.position.set(fx - moon.direction.x * 70, -moon.direction.y * 70, fz - moon.direction.z * 70);
+  moon.shadowFrustumSize = state === 'title' || state === 'menu' ? Math.max(L.cols, L.rows) * TS * 1.1 : 46;
+  if ((L.shadowT -= dt) <= 0 && L.shadowAll) {   // only things near Callie cast shadows
+    L.shadowT = .25; const R2 = state === 'title' || state === 'menu' ? 1e9 : 34 * 34, list = shadows.getShadowMap().renderList; list.length = 0;
+    for (const m of L.shadowAll) { if (m.isDisposed()) continue; const p = m.getAbsolutePosition(); if ((p.x - fx) ** 2 + (p.z - fz) ** 2 < R2) list.push(m); }
+    for (const m of callie.root.getChildMeshes()) list.push(m);
+  }
+  fireflies.emitter.set(fx, (state === 'title' || state === 'menu' ? 0 : camTgt.y - .5), fz);
+  waterTex.uOffset += dt * .03; waterTex.vOffset += dt * .017; if (oceanM) { oceanM.diffuseTexture.uOffset += dt * .02; oceanM.diffuseTexture.vOffset += dt * .011; }
+  // keep it smooth: drop the resolution a little when frames get slow, raise it back when there's room
+  const ms = engine.getDeltaTime();
+  if (ms > 26) { fxSlow += dt; fxFast = 0; } else if (ms < 15) { fxFast += dt; fxSlow = 0; } else { fxSlow = Math.max(0, fxSlow - dt); fxFast = 0; }
+  if (fxSlow > 2 && hwScale < HW_BASE * 2.2) { hwScale *= 1.2; engine.setHardwareScalingLevel(hwScale); fxSlow = 0; }
+  else if (fxFast > 6 && hwScale > HW_BASE * 1.01) { hwScale = Math.max(HW_BASE, hwScale / 1.2); engine.setHardwareScalingLevel(hwScale); fxFast = 0; }
+}
 
 /* ---------------- menus + flow ---------------- */
 const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini'];
