@@ -1,10 +1,14 @@
 # Callie's Heist
 
-A sneaky 3D cat caper for the browser. Callie the calico cat creeps through the Grand Whisker Museum at night to snatch the Moonstone, then roams free around the rest of Whiskerton: Barkington Manor, the Night Aquarium, the Boing Boing Play Place, Whiskerton Station, Old Gull Lighthouse, Pawsome Pets and the Night Market.
+A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calico cat creeps through the Grand Whisker Museum at night to snatch the Moonstone, then roams free around the rest of Whiskerton: Barkington Manor, the Night Aquarium, the Boing Boing Play Place, Whiskerton Station, Old Gull Lighthouse, Pawsome Pets and the Night Market.
 
 **Play:** https://markwarddesign.github.io/callies-heist/ · part of the [Game Clubhouse](https://markwarddesign.github.io/)
 
 ## The game
+
+**The story:** treasures are vanishing all over Whiskerton and the thief, the Shadow Paw, leaves calico fur behind, so everyone blames Callie. She sneaks into each place first to keep its treasures safe and find a clue. Along the way she recruits a crew: Pip the pigeon (lookout: shows every guard through walls, key 1), Nibbles the mouse inventor (a squeaky wind-up mouse decoy, key 2) and Hazel the lockpicking hamster (opens locked chests of golden fishbones). Five clues open the Clock Tower, the Shadow Paw's hideout, for the finale. The story plays out in illustrated scenes, Chief Barkley and the crew chat in town, and the town map has a case file.
+
+- **The Clock Tower**, the finale: spinning gears to ride, swinging pendulums, a lift up to a secret vault, clockwork guards and a final unmasking.
 
 - **Whiskerton**, the town that joins it all: Callie starts at her cottage and walks the streets, alleys and rooftops. Walk into a glowing door to start that place's heists; finish one and you come back out on the street. Barkington Manor's gate opens after your first museum heist. Every other place opens once you've escaped Barkington Manor. There are 14 fish treats hidden around town, two of them up on the play place roof.
 

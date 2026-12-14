@@ -53,6 +53,29 @@
   #miniCanvas { width:100%; height:auto; aspect-ratio:16 / 10; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); touch-action:none; cursor:pointer; display:block; outline:none; }
   .btns.row { flex-direction:row; flex-wrap:wrap; justify-content:center; margin-top:10px; }
   .btns.row .big { min-width:190px; }
+  #story { background:rgba(6,6,18,.82); }
+  .storyWrap { width:100%; max-width:900px; margin:auto; position:relative; }
+  #storyCanvas { width:100%; height:auto; aspect-ratio:900 / 420; border-radius:24px; display:block; box-shadow:0 10px 40px rgba(0,0,0,.5); cursor:pointer; }
+  .storyBox { position:relative; margin:-46px 18px 0; background:#fff8ec; color:#2b2340; border-radius:22px; padding:18px 22px 14px; box-shadow:0 8px 0 rgba(0,0,0,.25); min-height:120px; }
+  .storyBox .who { position:absolute; top:-16px; left:20px; background:#7a4fc4; color:#fff; font-weight:700; font-size:17px; padding:4px 14px; border-radius:14px; }
+  #storyText { font-size:21px; line-height:1.35; min-height:58px; }
+  .storyBox.narr #storyText { font-style:italic; text-align:center; color:#4a3f66; }
+  .storyBtns { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+  .storyBtns .big { min-width:120px; padding:8px 20px; font-size:18px; }
+  .chip.goal { display:none; background:#ffe9b0; max-width:46vw; font-size:14px; font-weight:600; white-space:normal; line-height:1.2; }
+  body.town #hudGoal { display:flex; }
+  #crewBar { position:fixed; left:calc(14px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top)); display:none; flex-direction:column; gap:8px; z-index:3; }
+  body.playing:not(.town):not(.home) #crewBar { display:flex; }
+  .crewBtn { position:relative; width:58px; height:58px; border-radius:50%; border:3px solid #fff8ec; padding:0; background:#2b2340; overflow:hidden; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.3); }
+  .crewBtn canvas { width:100%; height:100%; display:block; }
+  .crewBtn .k { position:absolute; right:-2px; bottom:-2px; background:#fff8ec; color:#2b2340; font:700 12px Fredoka, sans-serif; border-radius:10px; padding:1px 6px; }
+  .crewBtn .cd { position:absolute; left:0; right:0; bottom:0; background:rgba(10,10,30,.65); }
+  .crewBtn:not(.ready) canvas { filter:grayscale(.8); }
+  #caseFile { text-align:left; margin-top:12px; background:#f3ead9; border-radius:16px; padding:10px 16px; }
+  #caseFile h3 { margin:0 0 4px; font-size:18px; } #caseFile .goal { color:#7a4fc4; font-weight:600; margin:2px 0 6px; }
+  #caseFile ul { list-style:none; padding:0; margin:0 0 6px; display:grid; grid-template-columns:1fr 1fr; gap:3px 14px; font-size:14px; }
+  #caseFile li span, #caseFile p span { color:#9a90aa; } #caseFile p { margin:4px 0; font-size:14px; }
+  @media (max-width:760px) { #caseFile ul { grid-template-columns:1fr; } #storyText { font-size:18px; } }
   .overlay { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(12,14,34,.5); padding:16px; overflow:auto; }
   .overlay.on { display:flex; }
   .card { background:#fff8ec; color:#2b2340; border-radius:28px; padding:24px 28px; max-width:580px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.45); margin:auto; }
@@ -107,6 +130,7 @@
 
 <div class="hud" id="hudL">
   <div class="chip name" id="hudName">The Lobby</div>
+  <div class="chip goal" id="hudGoal"></div>
   <div class="chip" id="hudFishChip"><svg viewBox="0 0 32 32"><ellipse cx="14" cy="16" rx="10" ry="6.5" fill="#ff9a3c"/><path d="M23 16 L30 10 L30 22Z" fill="#ff9a3c"/><circle cx="9" cy="14.5" r="1.6" fill="#2b2340"/></svg><span id="hudFish">0 / 0</span></div>
   <div class="chip dim" id="hudPrize"><svg viewBox="0 0 32 32"><path d="M16 3 L27 13 L16 29 L5 13Z" fill="#9fd8ff" stroke="#3b6fae" stroke-width="2"/><path d="M5 13 H27 M16 3 L12 13 L16 29 L20 13Z" stroke="#3b6fae" stroke-width="1.5" fill="none"/></svg><span id="hudPrizeTxt">Keycard</span></div>
   <div class="chip time" id="hudTime">0:00</div>
@@ -140,8 +164,8 @@
     <path d="M8 74 L34 76 M8 84 L34 80 M112 74 L86 76 M112 84 L86 80" stroke="#c9bfb0" stroke-width="2" stroke-linecap="round"/>
   </svg>
   <h1>Callie's Heist</h1>
-  <h2>A sneaky 3D cat caper</h2>
-  <p>Callie the calico has her eye on the shiniest things in town. Roam the night-time town of <b>Whiskerton</b>, slip into the <b>Grand Whisker Museum</b> and <b>Barkington Manor</b>, and see what else opens up.</p>
+  <h2>Who is the Shadow Paw?</h2>
+  <p>Treasures are vanishing all over <b>Whiskerton</b>, and the thief leaves <b>calico fur</b> behind. Everyone blames Callie! Sneak in first, find the clues, gather a crew and <b>unmask the real thief</b>.</p>
   <div class="btns">
     <button class="big" id="playBtn">Play</button>
     <button class="big alt" id="testBtn" style="display:none">Test: pick any level</button>
@@ -154,13 +178,15 @@
 <!-- how to play -->
 <div class="overlay" id="howto"><div class="card how">
   <h1 style="text-align:center">How to Play</h1>
-  <div class="row"><div class="ic" style="background:#7a4fc4">★</div><div><b>Grab the loot, then escape.</b> Each level has one prize. Pick it up, then hop into the glowing green air vent.</div></div>
+  <div class="row"><div class="ic" style="background:#7a4fc4">★</div><div><b>Grab the loot, then escape.</b> Take the treasure (or enough of them) before the Shadow Paw does, then reach the glowing green exit.</div></div>
+  <div class="row"><div class="ic" style="background:#2aa8c8">🔍</div><div><b>Find the clue.</b> Every place hides one glowing clue. Find 5 and the Clock Tower opens for the big finale. Check your <b>case file</b> on the town map.</div></div>
+  <div class="row"><div class="ic" style="background:#8a6aa8">♥</div><div><b>Your crew.</b> <b>Pip</b> the pigeon (press <b>1</b>) shows every guard through walls. <b>Nibbles</b> the mouse (press <b>2</b>) sends a squeaky wind-up mouse that guards chase. <b>Hazel</b> the hamster opens locked chests full of golden fishbones.</div></div>
   <div class="row"><div class="ic" style="background:#e3b52c">◣</div><div><b>Stay out of the light.</b> Guards and cameras see in coloured cones. If Callie stands in one, a <b>?</b> appears and their meter fills. Hide behind furniture and statues to break their line of sight.</div></div>
   <div class="row"><div class="ic" style="background:#e24a3b">!</div><div><b>Spotted?</b> If the meter fills (or a guard bumps into you), Callie goes back to the last checkpoint. The level start is a checkpoint, and so is the prize once you have it.</div></div>
   <div class="row"><div class="ic" style="background:#5d4b8a">≈</div><div><b>Sneak.</b> Sneaking is slower, but Callie is lower, quieter and harder to spot. If you run near a guard, they'll hear you and turn around.</div></div>
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
   <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
-  <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat, and never get caught.</div></div>
+  <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
   <div class="btns"><button class="big" id="howBack">Got it!</button></div>
 </div></div>
@@ -193,6 +219,7 @@
   <h1>Whiskerton</h1>
   <h2 id="mapSub"></h2>
   <div class="mapWrap"><canvas id="mapCanvas"></canvas><div id="mapPlaces"></div></div>
+  <div id="caseFile"></div>
   <div class="mapLegend"><span style="--c:#58e070">Open</span><span style="--c:#ff9ec8">Home</span><span style="--c:#ff5a4a">Locked</span><span style="--c:#e9b23b">Coming soon</span><span style="--c:#ff9a3c">Fish treat</span><span style="--c:#fbf6ee">Callie</span></div>
   <p class="keys" id="mapKeys">Click a place to travel to its door · Tab or Esc to close</p>
   <div class="btns"><button class="big" id="mapClose">Back to Callie</button></div>
@@ -207,6 +234,14 @@
   <p class="keys" id="miniKeys"></p>
   <div class="btns row"><button class="big" id="miniGo">Play!</button><button class="big soft" id="miniBack">Back to the cottage</button></div>
 </div></div>
+
+<!-- story scenes -->
+<div class="overlay" id="story"><div class="storyWrap">
+  <canvas id="storyCanvas" width="900" height="420"></canvas>
+  <div class="storyBox" id="storyBox"><div class="who" id="storyWho"></div><div id="storyText"></div>
+    <div class="storyBtns"><button class="big soft" id="storySkip">Skip</button><button class="big" id="storyNext">Next ›</button></div></div>
+</div></div>
+<div id="crewBar"></div>
 
 <!-- pause -->
 <div class="overlay" id="pause"><div class="card">
@@ -287,6 +322,9 @@ const WORLDS = [
   { id:'market', name:'Night Market', color:'#c8783a', guard:'dog', blurb:'Rooftops, washing lines and a searchlight tower',
     clear:'#0c0a1e', hemi:'#ffd8b0', ground:'#2a2030', hemiI:.74, wall:'#a8583a', wallTex:() => brickTex, dado:'#5a2a1a', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:4, tempo:.2 },
     ending:['Callie sat on the highest chimney in Whiskerton with the lucky golden cat beside her, waving one paw at the moon.', 'In the morning the market sold out of fish in ten minutes flat. Everyone said the lucky cat must have come home.'] },
+  { id:'clock', name:'The Clock Tower', color:'#6a4a8a', guard:'robot', blurb:'The Shadow Paw\'s hideout: gears, pendulums and a secret vault',
+    clear:'#0c0814', hemi:'#e8d8ff', ground:'#2a1a30', hemiI:.78, wall:'#4a3a5a', dado:'#2a1a30', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:-4, tempo:.17 },
+    ending:['Callie slept for two whole days in a sunbeam, curled round the golden Moonstone (on loan from the museum, as a thank-you).', 'And every night after that, if you looked up at the rooftops of Whiskerton, you might just see a calico cat in a mask... keeping watch.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -341,7 +379,7 @@ const LEVELS = [
     ],
     guards:[ [[6,3],[14,3],[14,11],[6,11]], [[18,2],[18,6]] ],
     cams:[ { at:[10,0], dir:'s', sweep:.85, speed:.55 } ] },
-  { world:0, name:'The Moonstone Vault', prize:'gem', prizeName:'Moonstone', alarm:true,
+  { world:0, name:'The Moonstone Vault', clueAt:[19, 9],  prize:'gem', prizeName:'Moonstone', alarm:true,
     brief:'This is it: the <b>Moonstone</b>! It\'s locked in the vault behind a blinking laser. When Callie grabs it, the alarm rings and the guards hurry, so plan your escape.',
     map:[
       '######################',
@@ -363,7 +401,7 @@ const LEVELS = [
     cams:[ { at:[21,4], dir:'w', sweep:.75, speed:.5 }, { at:[0,8], dir:'e', sweep:.6, speed:.45 } ] },
 
   // ---------- Barkington Manor: one open level, house + garden, two storeys ----------
-  { world:1, name:'Barkington Manor', open:true, need:3, house:[6, 4, 24, 15],
+  { world:1, name:'Barkington Manor', clueAt:[10, 14, 1], chests:[[25, 17]],  open:true, need:3, house:[6, 4, 24, 15],
     brief:'Barkington Manor is a whole house and garden, and Callie can go anywhere. Steal <b>at least 3 of the 5 treasures</b> in any order, then slip out through the gap under the hedge.<br><b>Cat tricks:</b> jump in through open windows, sneak through cat flaps, climb the ivy to the upper floor, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables so the guards go and look. Cats hate water!',
     loot:[ { type:'necklace', name:'Pearl necklace' }, { type:'bell', name:'Silver bell' }, { type:'koi', name:'Ruby koi' }, { type:'bone', name:'Golden bone' }, { type:'collar', name:'Diamond collar' } ],
     stairs:[ { at:[16, 11], dir:'n' } ],
@@ -427,7 +465,7 @@ const LEVELS = [
     ],
     cams:[ { at:[12, 8], dir:'w', sweep:.6, speed:.45 } ] },
   // ---------- the Night Aquarium: one open level, tanks below and catwalks above ----------
-  { world:2, name:'Night Aquarium', open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 26, 18], prizeName:'Treasures',
+  { world:2, name:'Night Aquarium', clueAt:[9, 8, 1], chests:[[20, 18]],  open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 26, 18], prizeName:'Treasures',
     brief:'The Night Aquarium is full of sea treasures. Steal <b>at least 3 of the 5</b>, then slip out through the drain in the jellyfish room.<br><b>Cat tricks:</b> climb the ladders to the catwalks and walk along the tops of the walls. The otter keepers <b>never look up!</b> But glass tanks don\'t hide you, and if the <b>sea lion</b> spots you she barks for the keepers. Don\'t fall in the water!',
     climbHint:'Up the ladder!',
     loot:[ { type:'goldfish', name:'Golden goldfish' }, { type:'gem', name:'Mermaid\'s tear' }, { type:'pearl', name:'Giant pearl' }, { type:'starfish', name:'Golden starfish' }, { type:'conch', name:'Singing conch' } ],
@@ -489,7 +527,7 @@ const LEVELS = [
     seals:[ { at:[2, 14], face:'e', sweep:.9 } ],
     cams:[ { at:[18, 3], dir:'e', sweep:.7, speed:.4 } ] },
   // ---------- Boing Boing Play Place: trampolines, a ball pit, a slide and wind-up toy robots ----------
-  { world:3, name:'Boing Boing Play Place', open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 24, 18], prizeName:'Prizes', boingNoise:true,
+  { world:3, name:'Boing Boing Play Place', clueAt:[6, 6], chests:[[18, 13]],  open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 24, 18], prizeName:'Prizes', boingNoise:true,
     brief:'The play place is closed for the night, and the best prizes are up for grabs. Steal <b>at least 3 of the 5</b>, then sneak out through the ball return chute.<br><b>Cat tricks:</b> bounce on the <b>trampolines</b> to reach high ledges (and do flips!), climb the <b>rope nets</b> up the climbing frame, sneak through the <b>tubes</b>, ride the <b>slide</b>, and duck down in the <b>ball pit</b> to hide. Trampolines go BOING, so the night guard hears them. Toy robots stop to wind up.',
     climbHint:'Up the rope net!', slide:{ to:[6, 3] },
     loot:[ { type:'marble', name:'Giant marble' }, { type:'globe', name:'Snow globe' }, { type:'trophy', name:'Champion trophy' }, { type:'yoyo', name:'Golden yo-yo' }, { type:'crown', name:'Party crown' } ],
@@ -549,7 +587,7 @@ const LEVELS = [
     ],
     cams:[] },
   // ---------- Whiskerton Station: platforms, two busy tracks, a footbridge and a signal box ----------
-  { world:4, name:'Whiskerton Station', open:true, noHouse:true, floorTile:'cobble', need:3, house:[19, 1, 25, 5], prizeName:'Treasures',
+  { world:4, name:'Whiskerton Station', clueAt:[24, 13], chests:[[7, 1]],  open:true, noHouse:true, floorTile:'cobble', need:3, house:[19, 1, 25, 5], prizeName:'Treasures',
     brief:'The night trains never stop at Whiskerton Station. Steal <b>at least 3 of the 5</b> treasures, then squeeze out under the freight yard fence.<br><b>Cat tricks:</b> hop up onto a train roof and ride it, cross the tracks by the <b>footbridge</b>, and climb the ivy into the <b>signal box</b>. Stay off the tracks when a train is coming!',
     loot:[ { type:'ticket', name:'Ruby ticket' }, { type:'watch', name:'Golden pocket watch' }, { type:'lantern', name:'Silver lantern' }, { type:'train', name:'Model train' }, { type:'whistle', name:'Conductor\'s whistle' } ],
     stairs:[ { at:[15, 4], dir:'s' }, { at:[15, 14], dir:'n' } ],
@@ -608,7 +646,7 @@ const LEVELS = [
     ],
     cams:[ { at:[21, 5], dir:'s', sweep:.8, speed:.4 } ] },
   // ---------- Old Gull Lighthouse: a foggy island, a sweeping lamp beam, ghosts and a spiral stair ----------
-  { world:5, name:'Old Gull Lighthouse', open:true, noHouse:true, catwalks:true, need:3, house:[4, 11, 11, 16], prizeName:'Treasures',
+  { world:5, name:'Old Gull Lighthouse', clueAt:[22, 11], chests:[[26, 9]],  open:true, noHouse:true, catwalks:true, need:3, house:[4, 11, 11, 16], prizeName:'Treasures',
     brief:'Old Gull Lighthouse stands on a foggy island. Steal <b>at least 3 of the 5</b> treasures, then row away in the little boat at the end of the jetty.<br><b>Watch out:</b> the <b>lamp beam</b> sweeps round the island. If it catches you out in the open, you\'re spotted, so duck behind rocks and crates, or hide under an upturned boat. <b>Ghosts</b> drift right through walls (but they still can\'t see through them). Climb the <b>spiral stairs</b> round the tower for the top treasure, and don\'t fall in the sea!',
     loot:[ { type:'bottle', name:'Ship in a bottle' }, { type:'coin', name:'Pirate coin' }, { type:'compass', name:'Captain\'s compass' }, { type:'bell', name:'Golden bell' }, { type:'lens', name:'Golden lamp lens' } ],
     tower:{ at:[19.5, 5.5] }, ocean:true, lookAt:[19.5, 5.5], startPitch:.38,
@@ -648,7 +686,7 @@ const LEVELS = [
     ],
     cams:[] },
   // ---------- Pawsome Pets: parrots that squawk, puppies that yip, shelves to climb ----------
-  { world:6, name:'Pawsome Pets', open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 22, 16], prizeName:'Treasures',
+  { world:6, name:'Pawsome Pets', clueAt:[18, 2], chests:[[1, 16]],  open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 22, 16], prizeName:'Treasures',
     brief:'Pawsome Pets is closed for the night, and it has the best cat treasures in town. Steal <b>at least 3 of the 5</b>, then slip out through the delivery hatch in the back room.<br><b>Cat tricks:</b> climb the <b>cat tree</b> and run along the tops of the shelves (jump from shelf to shelf), hop over the <b>puppy pen</b> fences, and <b>paw</b> hamster balls off tables so the keepers go and look. If a <b>parrot</b> or a <b>puppy</b> spots you, they make a racket and the keepers come running.',
     climbHint:'Up the cat tree!',
     loot:[ { type:'catnip', name:'Royal catnip' }, { type:'collar', name:'Diamond collar' }, { type:'mousetoy', name:'Golden toy mouse' }, { type:'bowl', name:'Golden food bowl' }, { type:'feather', name:'Peacock feather wand' } ],
@@ -684,7 +722,7 @@ const LEVELS = [
             { at:[17, 10], face:'s', sweep:1.1, kind:'puppy' }, { at:[20, 12], face:'w', sweep:1.1, kind:'puppy' } ],
     cams:[] },
   // ---------- the Night Market: stalls below, rooftops and washing lines above, and a searchlight tower ----------
-  { world:7, name:'Night Market', open:true, noHouse:true, catwalks:true, floorTile:'cobble', need:3, house:[0, 0, -1, -1], prizeName:'Treasures',
+  { world:7, name:'Night Market', clueAt:[11, 4, 1], chests:[[27, 3, 1]],  open:true, noHouse:true, catwalks:true, floorTile:'cobble', need:3, house:[0, 0, -1, -1], prizeName:'Treasures',
     brief:'The Night Market is packed with treasures, and the night watch walks the streets with lanterns. Steal <b>at least 3 of the 5</b>, then slip down the storm drain in the far corner.<br><b>Cat tricks:</b> climb the ivy or hop up the stall awnings onto the <b>rooftops</b>, and tiptoe across the <b>washing lines</b> from roof to roof. The watch never looks up, but the <b>searchlight</b> on the clock tower sweeps the rooftops, so hide behind a chimney when it comes round. Hide under stall counters on the street.',
     loot:[ { type:'fan', name:'Silk fan' }, { type:'ring', name:'Ruby ring' }, { type:'luckycat', name:'Lucky golden cat' }, { type:'lantern', name:'Golden lantern' }, { type:'dragon', name:'Jade dragon' } ],
     searchlight:{ at:[16, 11], h:7 },
@@ -746,6 +784,63 @@ const LEVELS = [
       { at:[9, 3], face:'w', sleep:true },
     ],
     cams:[] },
+  // ---------- the Clock Tower: the Shadow Paw's hideout, with gears, pendulums, a lift and the secret vault ----------
+  { world:8, name:'The Clock Tower', open:true, indoor:true, need:3, house:[1, 1, 8, 5], prizeName:'Stolen treasures', pawOnLoot:3,
+    brief:'The Shadow Paw\'s hideout! Every stolen treasure in Whiskerton is hidden in this tower. Take back <b>at least 3 of the 5</b>, then escape down the coal chute in the corner.<br><b>Watch out:</b> ride the <b>spinning gears</b> up to the catwalks, time your run past the <b>swinging pendulums</b>, and take the <b>lift</b> up to the Duchess\'s secret vault. Clockwork guards stop to wind up.',
+    climbHint:'Up you go!',
+    loot:[ { type:'helmet', name:'Fire station\'s silver helmet' }, { type:'whisk', name:'Bakery\'s golden whisk' }, { type:'necklace', name:'Mayor\'s pearl necklace' }, { type:'book', name:'Library\'s oldest book' }, { type:'bell', name:'School bell' } ],
+    gears:[ { at:[11, 4], r:2.0, top:1.0, speed:.5 }, { at:[14.5, 4], r:2.0, top:1.9, speed:-.45, loot:true }, { at:[18, 4.2], r:1.9, top:2.6, speed:.55 } ],
+    lifts:[ { at:[3, 6], y0:0, y1:3, period:7 } ],
+    pendulums:[ { at:[10.5, 8.5], amp:.75, speed:1.25, len:5 }, { at:[16, 8.5], amp:.7, speed:1.6, len:5, ph:1.4 } ],
+    floors:[
+      [ // the gear hall, the pendulum corridor and the treasure hall
+        'YYYYYYYYYYYYYYYYYYYYYY',
+        'YTc...T.............XY',
+        'Y....................Y',
+        'YT...c...............Y',
+        'Y....................Y',
+        'Y....................Y',
+        'Y....................Y',
+        'Y##.##############.##Y',
+        'Y....................Y',
+        'Y....................Y',
+        'Y#########..#########Y',
+        'YT..................TY',
+        'Y..........k.....P...Y',
+        'Y....P..cc...........Y',
+        'Y.............c......Y',
+        'Y..c..............c..Y',
+        'YT...b.....S....b...TY',
+        'YYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the Duchess's secret vault and the catwalks
+        '                      ',
+        ' ...U...#............ ',
+        ' .P.................. ',
+        ' .....P.#             ',
+        ' .t.....#             ',
+        ' ##.#####             ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+        '                      ',
+      ],
+    ],
+    guards:[
+      { route:[[5, 6], [19, 6]] },
+      { route:[[2, 11], [19, 11]] },
+      { route:[[13, 15], [17, 15]] },
+      { at:[5, 2, 1], face:'s', sleep:true, style:'butler' },
+    ],
+    cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -782,10 +877,10 @@ const LEVELS = [
       'Y==================================f===============f===Y',
       'Y-l--------l--------l--------l----------l--------l----lY',
       'Y,,,,,,,,,,,,,l---------l,==,||||||||||,,,,,,----,,,,,,Y',
-      'Y,#####,,,,,,,--b-----b--,==,|,A,,,,,A|,,,,########,b,,Y',
-      'Y,#####,,,,,,,-----------,=f,|,,#####,|,A,,########,,,,Y',
-      'Y,#####,,f,,,,-------f---,==,|,,#####,|,,,,########,,A,Y',
-      'Y,#####,,,,A,,-----O-----,==,G,,#####,|,,,,########,,,,Y',
+      'Y,#####,,####,--b-----b--,==,|,A,,,,,A|,,,,########,b,,Y',
+      'Y,#####,,####,-----------,=f,|,,#####,|,A,,########,,,,Y',
+      'Y,#####,f####,-------f---,==,|,,#####,|,,,,########,,A,Y',
+      'Y,#####,,####,-----O-----,==,G,,#####,|,,,,########,,,,Y',
       'Y,#####,,,,,,,---f-------,==,|,f#####,|,,,,########,,,,Y',
       'Y,,,,,,,,,b,A,-----------,==,|,,#####,|,,,,########,,,,Y',
       'Y,A,,,,,A,,,f,--b-----b--,==,|,A,,,,,A|,,A,,,,,,,,,,f,,Y',
@@ -809,6 +904,7 @@ const LEVELS = [
       { name:'Whiskerton Station', rect:[25, 25, 36, 28], h:4.5, style:'station', door:['n', 30.5], world:4, needs:3 },
       { name:'Pawsome Pets', rect:[43, 1, 50, 6], h:4, style:'petshop', door:['s', 46.5], world:6, needs:3 },
       { name:'Night Market', rect:[43, 13, 50, 18], h:3.6, style:'market', door:['n', 46.5], world:7, needs:3 },
+      { name:'The Clock Tower', rect:[9, 13, 12, 16], h:15, style:'clock', door:['e', 14.5], world:8, needClues:5 },
       { name:'Old Gull Lighthouse', rect:[50, 25, 53, 28], h:15, style:'lighthouse', door:['w', 26.5], world:5, needs:3 },
     ],
     roofFish:[[15, 26], [18, 27]] },
@@ -872,6 +968,7 @@ const sfx = {
   toot: () => { tone(440, .35, 'square', .05, 430); tone(554, .35, 'square', .04, 540); noise(.2, .05); },
   squawk: () => { for (let i = 0; i < 2; i++) tone(1300, .14, 'sawtooth', .05, 700, i * .18); },
   yip: () => { for (let i = 0; i < 3; i++) tone(900, .07, 'square', .05, 1300, i * .12); },
+  bong: () => { tone(220, .6, 'sine', .09, 210); tone(440, .4, 'sine', .04, 430); },
   bark: () => { for (let i = 0; i < 3; i++) { tone(330, .12, 'sawtooth', .06, 210, i * .2); noise(.08, .05, i * .2); } },
   wake: () => { tone(300, .1, 'sine', .07, 520); tone(520, .14, 'sine', .07, 760, .1); },
 };
@@ -1023,6 +1120,7 @@ FLOOR_TEX.play = (c, r, s) => {   // squishy rubber play-mat tiles
 };
 FLOOR_TEX.home = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
 FLOOR_TEX.petshop = (c, r, s) => { const q = s / 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#f4efe4' : '#7ac8c0'; c.fillRect(i * q, j * q, q, q); } };
+FLOOR_TEX.clock = (c, r, s) => { c.fillStyle = '#3a2a3a'; c.fillRect(0, 0, s, s); c.strokeStyle = '#5a4a5a'; c.lineWidth = 4; c.strokeRect(4, 4, s - 8, s - 8); c.strokeStyle = 'rgba(201,154,52,.4)'; c.lineWidth = 3; c.beginPath(); c.arc(s / 2, s / 2, s * .32, 0, 7); c.stroke(); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.28; c.beginPath(); c.moveTo(s / 2 + Math.cos(a) * s * .26, s / 2 + Math.sin(a) * s * .26); c.lineTo(s / 2 + Math.cos(a) * s * .32, s / 2 + Math.sin(a) * s * .32); c.stroke(); } };
 FLOOR_TEX.grass = (c, r, s) => {
   c.fillStyle = '#356a34'; c.fillRect(0, 0, s, s);
   for (let i = 0; i < 700; i++) { c.fillStyle = ['#2e5e2e', '#3f7a3c', '#33683a', '#4a8a44'][Math.floor(r() * 4)]; c.globalAlpha = .7; c.fillRect(r() * s, r() * s, 2, 4 + r() * 6); }
@@ -1591,6 +1689,9 @@ PROPS.lighthouse = { c:(n, r) => { if (r() < .5) { box(n, 1.2, 1.0, 1.2, LM.crat
   T:(n, r) => { box(n, 1.5, 2.6 + r() * .4, 1.5, mat('#5a3a22'), 0, 1.4, 0); for (let k = 0; k < 4; k++) box(n, 1.56, .1, 1.56, LM.woodDk, 0, .4 + k * .7, 0); },
   b:PROPS.museum.b };
 ART.lighthouse = ART.aquarium;
+PROPS.clock = { c:PROPS.lab.c, b:PROPS.museum.b, o:PROPS.mansion.o, p:PROPS.mansion.p,
+  T:(n, r) => { box(n, 1.2, 2.9, .9, mat('#5a2f1e', { spec:.3 }), 0, 1.45, 0); box(n, 1.3, .15, 1.0, mat('#3a1a10'), 0, 2.95, 0); const f = cyl(n, { diameter:.8, height:.05, tessellation:20 }, mat('#f6eedc', { emit:'#3a3528' }), 0, 2.3, .46); f.rotation.x = Math.PI / 2; box(n, .5, 1.0, .04, mat('#c99a34', { emit:'#3a2a08' }), 0, 1.1, .46); } };
+ART.clock = ART.mansion; FLOOR_TEX.clock && 0;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -1617,6 +1718,9 @@ function buildPrize(item, type) {
   else if (type === 'conch') { for (let i = 0; i < 5; i++) sph(item, .5 - i * .08, LM.conch, -.2 + i * .1, i * .05, 0, 1, .8, .8, 12); cyl(item, { diameterTop:0, diameterBottom:.24, height:.34, tessellation:10 }, LM.conch, .36, .2, 0).rotation.z = -.8; sph(item, .2, mat('#ff8a9a', { emit:'#7a2a3a' }), -.36, -.04, .08, 1, 1, .5); }
   else if (type === 'trophy') { cyl(item, { diameterTop:.6, diameterBottom:.22, height:.5, tessellation:20 }, LM.trophy, 0, .2, 0); for (const sx of [-1, 1]) { const h = tor(item, { diameter:.26, thickness:.05 }, LM.trophy, sx * .34, .25, 0); h.rotation.x = Math.PI / 2; h.rotation.y = Math.PI / 2; }
     cyl(item, { diameter:.1, height:.25 }, LM.trophy, 0, -.15, 0); box(item, .4, .14, .4, LM.woodDk, 0, -.32, 0); sph(item, .14, LM.trophy, 0, .58, 0, 1, 1, 1, 10); }
+  else if (type === 'helmet') { sph(item, .7, LM.silver, 0, 0, 0, 1, .8, 1.1, 16); box(item, .8, .06, .9, LM.silver, 0, -.24, .12); box(item, .1, .32, .5, mat('#e8403a', { emit:'#5a1010' }), 0, .2, .06); }
+  else if (type === 'whisk') { cyl(item, { diameter:.12, height:.4 }, LM.brassP, 0, -.3, 0); for (let k = 0; k < 4; k++) { const w = tor(item, { diameter:.36, thickness:.03, tessellation:16 }, LM.brassP, 0, .1, 0); w.rotation.y = k * Math.PI / 4; w.scaling.y = 1.6; } }
+  else if (type === 'book') { box(item, .55, .7, .2, mat('#7a2a3a', { spec:.3 }), 0, 0, 0); box(item, .5, .64, .17, mat('#f6eedc'), .04, 0, 0); box(item, .1, .7, .22, LM.brassP, -.24, 0, 0); box(item, .2, .2, .02, LM.brassP, .05, .1, .11); }
   else if (type === 'fan') { for (let k = 0; k < 9; k++) { const a = -1.1 + k * .275, rib = box(item, .06, .62, .02, k % 2 ? mat('#e8508a', { emit:'#5a1a30' }) : mat('#ffe27a', { emit:'#5a4a10' }), Math.sin(a) * .3, Math.cos(a) * .3, 0); rib.rotation.z = -a; } sph(item, .08, LM.brassP, 0, 0, 0); }
   else if (type === 'ring') { tor(item, { diameter:.5, thickness:.09, tessellation:24 }, LM.brassP, 0, 0, 0).rotation.x = Math.PI / 2; const g = part(MB.CreateIcoSphere('rr', { radius:.17, subdivisions:1, flat:true }, scene), item, mat('#ff2a4a', { emit:'#8a0a1a', spec:1 }), 0, .3, 0); }
   else if (type === 'luckycat') { sph(item, .6, LM.brassP, 0, -.1, 0, 1, 1.05, .85, 12); sph(item, .46, LM.brassP, 0, .36, .02, 1, .95, .9, 12); for (const sx of [-1, 1]) cyl(item, { diameterTop:0, diameterBottom:.16, height:.18, tessellation:6 }, LM.brassP, sx * .14, .6, 0); const arm = sph(item, .2, LM.brassP, .27, .38, .14, .8, 1.5, .8, 8); sph(item, .12, LM.velvet, 0, .16, .25, 1.2, .6, .5, 8); for (const sx of [-1, 1]) box(item, .1, .02, .02, GM.eye, sx * .1, .4, .23); }
@@ -1644,6 +1748,7 @@ function buildLevel(idx) {
   if (L) disposeLevel();
   scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
   if (LEVELS[idx].hub) buildTown(idx); else if (LEVELS[idx].open) buildOpen(idx); else buildGrid(idx);
+  if (LEVELS[idx].hub) buildTownNpcs(); else if (!LEVELS[idx].home) buildStoryBits();
   afterBuild();
   return L;
 }
@@ -2401,6 +2506,33 @@ function buildOpen(idx) {
   }
   if (def.home) buildHome(def, root, Wt);
   if (def.ocean) { const sea = MB.CreateGround('ocean', { width:500, height:500 }, scene); sea.parent = root; sea.position.set(fw / 2, -.05, -fh / 2); sea.material = oceanMat(); sea.isPickable = false; }
+  L.gears = []; L.lifts = []; L.pends = [];
+  for (const gd of def.gears || []) {
+    const [gc, gr] = gd.at, gx = gc * TS, gz = -gr * TS, n = node(root, gx, 0, gz), brass = mat('#c99a34', { spec:.5 }), dark = mat('#6a5030', { spec:.3 });
+    cyl(n, { diameter:.5, height:gd.top }, dark, 0, gd.top / 2, 0);
+    const disc = node(n, 0, gd.top, 0); cyl(disc, { diameter:gd.r * 2, height:.26, tessellation:32 }, brass, 0, -.13, 0); cyl(disc, { diameter:gd.r * 1.2, height:.28, tessellation:24 }, dark, 0, -.12, 0);
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, t = box(disc, .4, .24, .36, brass, Math.sin(a) * (gd.r + .12), -.13, Math.cos(a) * (gd.r + .12)); t.rotation.y = a; }
+    for (let k = 0; k < 4; k++) { const sp = box(disc, gd.r * 1.8, .06, .2, dark, 0, .02, 0); sp.rotation.y = k * Math.PI / 4; }
+    n.getChildMeshes().forEach(m => { shadows.addShadowCaster(m); L.casters.push(m); });
+    const c = addCol({ type:'cyl', x:gx, z:gz, r:gd.r, top:gd.top, bottom:gd.top - .3, noLos:true });
+    c.spin = gd.speed; L.gears.push({ disc, c, speed:gd.speed }); (L.dynamic = L.dynamic || []).push(disc);
+    if (gd.loot) addLoot(0, gx, gz, gd.top);
+  }
+  for (const ld of def.lifts || []) {
+    const [lc, lr] = ld.at, lx = lc * TS, lz = -lr * TS, plat = node(root, lx, 0, lz), brass = mat('#c99a34', { spec:.5 });
+    box(plat, 1.9, .2, 1.9, mat('#5a4a5a', { spec:.3 }), 0, -.1, 0); for (const [px, pz] of [[-.9, -.9], [.9, -.9], [-.9, .9], [.9, .9]]) cyl(plat, { diameter:.1, height:1, tessellation:6 }, brass, px, .5, pz);
+    for (const [px, pz] of [[-1.05, -1.05], [1.05, -1.05], [-1.05, 1.05], [1.05, 1.05]]) cyl(root, { diameter:.12, height:ld.y1 + 1.2 }, brass, lx + px, (ld.y1 + 1.2) / 2, lz + pz);
+    const c = addCol({ type:'box', x:lx, z:lz, hw:.95, hd:.95, top:ld.y0 + .02, bottom:ld.y0 - .2, noLos:true });
+    L.lifts.push({ plat, c, y0:ld.y0, y1:ld.y1, period:ld.period, t:0 }); (L.dynamic = L.dynamic || []).push(plat);
+  }
+  for (const pd of def.pendulums || []) {
+    const [pc, pr] = pd.at, px = pc * TS, pz = -pr * TS, piv = node(root, px, pd.len + 1, pz), brass = mat('#c99a34', { spec:.6 });
+    cyl(piv, { diameter:.12, height:pd.len }, brass, 0, -pd.len / 2, 0); const bob = cyl(piv, { diameter:1.5, height:.3, tessellation:28 }, brass, 0, -pd.len, 0); bob.rotation.x = Math.PI / 2;
+    cyl(root, { diameter:.6, height:.3 }, mat('#3a2a3a'), px, pd.len + 1.1, pz);
+    piv.getChildMeshes().forEach(m => shadows.addShadowCaster(m));
+    const c = addCol({ type:'cyl', x:px, z:pz, r:.75, top:1.75, bottom:.25, noLos:true });
+    L.pends.push({ piv, c, px, pz, amp:pd.amp, speed:pd.speed, len:pd.len, ph:pd.ph || 0 }); (L.dynamic = L.dynamic || []).push(piv);
+  }
   if (def.searchlight) {   // a clock tower in the square with a searchlight that sweeps the rooftops
     const [sc, sr] = def.searchlight.at, sx = sc * TS, sz = -sr * TS, SH = def.searchlight.h, n = node(root, sx, 0, sz);
     box(n, 2.2, SH, 2.2, mat('#ffffff', { tex:facadeTex }), 0, SH / 2, 0); box(n, 2.6, .3, 2.6, mat('#efe6d2'), 0, SH, 0);
@@ -2452,7 +2584,7 @@ function buildOpen(idx) {
     // the sweeping lamp beam: a long glowing cone, and a patch of light on the ground that spots Callie
     const bm = node(root, tx, GY + 1.3, tz), beam = cyl(bm, { diameterTop:9, diameterBottom:1.2, height:30, tessellation:14 }, mat('#fff2b0', { unlit:true, alpha:.1 }), 0, -3, 15); beam.rotation.x = Math.PI / 2 - .2; glow.addExcludedMesh(beam);
     const cone = makeCone(root, '#fff2b0'); L.cones.push(cone);
-    L.lamp = { bm, cone, x:tx, z:tz, r:TR + .2, face:0, speed:.5, alert:0, fov:.42, range:19 };
+    L.lamp = { bm, cone, x:tx, z:tz, r:TR + 2.35, face:0, speed:.5, alert:0, fov:.42, range:19 };
   }
   for (const td of def.trains || []) {   // full-size trains that shuttle up and down a track
     const [ax, az] = Wt(...td.from), [bx, bz] = Wt(...td.to), len = Math.hypot(bx - ax, bz - az), along = Math.atan2(bx - ax, bz - az);
@@ -2530,6 +2662,7 @@ const TOWN_STYLES = {
   petshop:{ tex:() => plasterTex, roof:'pitch', roofTex:() => redRoofTex, win:'rect' },
   market:{ tex:() => brickTex, roof:'flat', win:'rect' },
   lighthouse:{ tex:() => plasterTex, roof:'none', round:true, win:'round' },
+  clock:{ tex:() => facadeTex, roof:'pitch', roofTex:() => roofTex, win:'tall' },
   station:{ tex:() => brickTex, roof:'flat', win:'tall' },
 };
 function pitchedRoof(parent, cx, cz, len, dep, baseY, rh, roofM, wallTex, rotate) {
@@ -2705,6 +2838,14 @@ function buildTown(idx) {
     } else if (b.style === 'aquarium') {
       sph(n, 6, mat('#9fe8ff', { alpha:.45, spec:1, emit:'#1a5a7a' }), cx, h, cz, 1, .7, 1, 24);
       const fish = sph(n, 1.4, LM.fish, cx + 3, h + 2.4, cz, 1.4, .7, .4); fish.rotation.y = .3;
+    } else if (b.style === 'clock') {
+      // a clock face on every side, near the top
+      for (const [fx, fz, ry] of [[cx, ZN + .2, Math.PI], [cx, ZS - .2, 0], [X0 - .2, cz, Math.PI / 2], [X1 + .2, cz, -Math.PI / 2]]) {
+        const f = node(n, fx, h - 2.2, fz); f.rotation.y = ry;
+        const face = cyl(f, { diameter:3.4, height:.1, tessellation:32 }, mat('#f6eedc', { emit:'#8a7a50' }), 0, 0, 0); face.rotation.x = Math.PI / 2;
+        const rim = tor(f, { diameter:3.5, thickness:.22, tessellation:32 }, mat('#c99a34', { spec:.5 }), 0, 0, -.05); rim.rotation.x = Math.PI / 2;
+        box(f, .14, 1.2, .06, GM.eye, 0, .5, -.08); const mh = box(f, .1, 1.5, .06, GM.eye, 0, .7, -.1); mh.rotation.z = -1.1; mh.position.set(.6, .3, -.1);
+      }
     } else if (b.style === 'lighthouse') {
       // red bands up the tower, a rocky base in the sea, a gallery, the lamp room and a beam that sweeps round
       const R0 = Math.min(w, d) / 2 - .1, R1 = Math.min(w, d) * .33, red = mat('#c8403a');
@@ -2765,6 +2906,9 @@ const KEY_MOVE = { KeyW:'f', ArrowUp:'f', KeyS:'b', ArrowDown:'b', KeyA:'l', Arr
 addEventListener('keydown', e => {
   initAudio();
   if (state === 'mini') { miniKey(e, true); return; }
+  if (state === 'story') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) nextLine(); } else if (e.code === 'Escape') { sfx.click(); endScene(); } return; }
+  if (e.code === 'Digit1') useCrew('pip');
+  if (e.code === 'Digit2') useCrew('nibbles');
   if (KEY_MOVE[e.code]) { keys[KEY_MOVE[e.code]] = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'KeyJ') { if (!input.jumpHeld) input.jumpPressed = true; input.jumpHeld = true; e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') keys.sneak = true;
@@ -3096,6 +3240,9 @@ function step(dt, gp) {
   }
   if (L.slide && P.grounded && P.y > 2.4 && tileAtY(P.x, P.z, P.y) === 'v' && Math.hypot(P.x - L.slide.x, P.z - L.slide.z) < .7) { P.slideT = 0; sfx.jump(); }
   if (P.grounded && P.onC && P.onC.mover) { P.x += P.onC.mover.dx; P.z += P.onC.mover.dz; }
+  if (L.gears) stepMachines(dt);
+  if (P.grounded && P.onC && P.onC.spin) { const c = P.onC, a = c.spin * dt, dx = P.x - c.x, dz = P.z - c.z, ca = Math.cos(a), sa = Math.sin(a); P.x = c.x + dx * ca + dz * sa; P.z = c.z - dx * sa + dz * ca; P.face += a; }
+  for (const pe of L.pends || []) if (Math.hypot(P.x - pe.c.x, P.z - pe.c.z) < .75 + PR && P.y + .5 > pe.c.bottom && P.y < pe.c.top) { sfx.bong(); burst(P.x, P.y + .6, P.z, '#ffe27a', 24, { grav:0 }); toast('BONG! The pendulum knocked Callie back.', 2.2); placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0); return; }
   for (const t of L.trains) if (t.big && t.wait <= 0 && P.y < t.c.top - .5 && Math.abs(P.x - t.c.x) < t.c.hw + (t.c.hw > 1 ? PR + .08 : .1) && Math.abs(P.z - t.c.z) < t.c.hd + (t.c.hd > 1 ? PR + .08 : .1)) { sfx.toot(); toast('Toot toot! Callie got bumped off the tracks.', 2.5); placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0); return; }
   P.sneak = sneaking(gp);
   P.h = P.sneak ? .55 : .9;
@@ -3175,6 +3322,7 @@ function step(dt, gp) {
   for (const d of L.doors) d.col.top = doorT > 0 ? 0 : WALL_H;
 
   if (L.def.hub) return stepTown();
+  stepStory(dt);
   if (L.def.home) return stepHome();
   // treats + prize + exit
   for (const t of L.treats) if (!t.got && Math.hypot(t.x - P.x, t.z - P.z) < .95 && Math.abs(P.y - (t.y - .7)) < 1.0) {
@@ -3184,6 +3332,7 @@ function step(dt, gp) {
   for (const pz of L.loot) if (!pz.got && Math.hypot(pz.x - P.x, pz.z - P.z) < 1.05 && Math.abs(P.y - pz.top) < 1.3) {
     pz.got = true; pz.t = 0; lootGot++; sfx.prize(); checkpoint = { x:pz.x, z:pz.z, y:P.y };
     burst(pz.x, pz.top + 1.1, pz.z, '#ffe27a', 46, { col2:'#ff9a3c', pmax:5.5, max:.38 });
+    if (L.def.pawOnLoot === lootGot) setTimeout(() => { if (L && state === 'play') shadowPawAppears(); }, 900);
     pz.beam.setEnabled(false);
     const ready = lootGot >= L.need, first = ready && !hasPrize;
     hasPrize = ready;
@@ -3218,6 +3367,12 @@ function step(dt, gp) {
 function bounced(pad) {
   if (L.def.boingNoise) { callie.flip = 1; makeNoise(7.5); }
   if (pad.fling) { P.vx = pad.fling[0] * 7.5; P.vz = pad.fling[1] * 7.5; P.flingT = 1; P.face = Math.atan2(pad.fling[0], pad.fling[1]); hint('fling', 'Cannonball!'); }
+}
+function stepMachines(dt) {
+  for (const gr of L.gears) gr.disc.rotation.y += gr.speed * dt;
+  for (const lf of L.lifts) { lf.t += dt; const k = .5 - .5 * Math.cos(Math.min(1, Math.max(0, (Math.sin(lf.t * Math.PI * 2 / lf.period) * 1.3 + 1) / 2)) * Math.PI), y = lf.y0 + (lf.y1 - lf.y0) * k;
+    lf.c.top = y + .02; lf.c.bottom = y - .2; lf.plat.position.y = y; if (P.onC === lf.c && P.grounded) P.y = lf.c.top; }
+  for (const pe of L.pends) { const th = Math.sin(worldT * pe.speed + pe.ph) * pe.amp; pe.piv.rotation.z = th; pe.c.x = pe.px - Math.sin(th) * pe.len; const by = pe.len + 1 - Math.cos(th) * pe.len; pe.c.top = by + .75; pe.c.bottom = by - .75; }
 }
 function getCaught(who) {
   state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
@@ -3293,10 +3448,13 @@ function enterTown(spot) {
   setupTown(spot);
   document.body.classList.add('town');
   show(null); state = 'play'; setPlaying(true); canvas.focus();
-  if (!save.seenTown) { save.seenTown = true; persist(); toast('Welcome to Whiskerton! Walk into a glowing door to start a heist.', 4); }
+  $('hudGoal').textContent = goalText();
+  if (story.pending.length) setTimeout(() => runPending(() => { refreshEntrances(); $('hudGoal').textContent = goalText(); show(null); state = 'play'; setPlaying(true); canvas.focus(); }), 450);
+  else if (!save.seenTown) { save.seenTown = true; persist(); toast('Welcome to Whiskerton! Walk into a glowing door to start a heist. Talk to Chief Barkley in the square.', 4); }
 }
 function goTown(spot = townSpot) { fade(() => enterTown(spot)); }
 function stepTown() {
+  stepNpcs();
   L.treats.forEach((t, i) => {
     if (t.got || Math.hypot(t.x - P.x, t.z - P.z) > .95 || Math.abs(P.y - (t.y - .7)) > 1) return;
     t.got = true; t.t = 0; fishGot++; sfx.fish();
@@ -3327,18 +3485,20 @@ function useEntrance(e) {
   const b = e.b;
   if (e.status === 'home') { townSpot = e.bi; save.spot = e.bi; persist(); P.vx = P.vz = 0; sfx.vent(); fade(startHome); return; }
   if (e.status === 'soon') { sfx.locked(); toast(`${b.name}: coming soon!`, 2.5); return; }
-  if (e.status === 'locked') { sfx.locked(); toast(`Locked! Pull off ${LEVELS[b.needs].name} first.`, 3); return; }
+  if (e.status === 'locked') { sfx.locked(); toast(b.needClues ? `The Clock Tower is sealed tight. Find ${b.needClues} clues first (you have ${clueCount()}).` : `Locked! Pull off ${LEVELS[b.needs].name} first.`, 3.2); return; }
   townSpot = e.bi; save.spot = e.bi; persist();
   P.vx = P.vz = 0; sfx.vent();
   const wl = worldLevels(b.world);
-  fade(() => { document.body.classList.remove('town'); if (wl.length === 1) startLevel(wl[0]); else showLevels(b.world); });
+  const go = () => fade(() => { document.body.classList.remove('town'); if (wl.length === 1) startLevel(wl[0]); else showLevels(b.world); });
+  const sid = 'enter_' + WORLDS[b.world].id;
+  if (SCENES[sid] && !story.seen[sid]) playScene(sid, go); else go();
 }
 /* ---------------- town map: drawn straight from the town data, so new places appear by themselves ---------------- */
 const MAP_TILE = { 'w':'#2f6a9a', ',':'#2f5a32', '=':'#4a4a55', '-':'#8f8a80', 's':'#cfc7b4', 'l':'#8f8a80', 'b':'#8f8a80', 'O':'#8f8a80', 'Y':'#1a4220', 'A':'#2f5a32', '|':'#2f5a32', 'G':'#2f5a32', 'c':'#2f5a32', 'd':'#2f5a32', 'f':'#2f5a32', '#':'#2f5a32' };
-const MAP_STYLE = { petshop:'#f0a8c8', market:'#c8783a', lighthouse:'#e8e0d0', play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
+const MAP_STYLE = { clock:'#8a6aa8', petshop:'#f0a8c8', market:'#c8783a', lighthouse:'#e8e0d0', play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
 const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
 let mapHits = [];
-function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (!TEST_MODE && b.needs != null && !((save.stars[b.needs] || 0) > 0)) ? 'locked' : 'open'; }
+function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (!TEST_MODE && ((b.needs != null && !((save.stars[b.needs] || 0) > 0)) || (b.needClues && clueCount() < b.needClues))) ? 'locked' : 'open'; }
 function drawMap() {
   const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
   const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3409,7 +3569,7 @@ function listPlaces() {
   const def = LEVELS[TOWN_IDX], box = $('mapPlaces'); box.innerHTML = '';
   def.buildings.forEach((b, bi) => {
     const st = placeStatus(b), btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '');
-    let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? `Locked: finish ${LEVELS[b.needs].name} first` : '';
+    let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? (b.needClues ? `Sealed: find ${b.needClues} clues (${clueCount()} so far)` : `Locked: finish ${LEVELS[b.needs].name} first`) : '';
     if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0); sub = `${wl.length} heist${wl.length > 1 ? 's' : ''} · ★ ${stars}/${wl.length * 3}`; }
     btn.innerHTML = `<span class="dot" style="background:${STATUS_COL[st]}"></span><span><b>${b.name}</b><small>${sub}</small></span>`;
     btn.onclick = () => travelTo(bi);
@@ -3417,6 +3577,7 @@ function listPlaces() {
   });
   const tot = save.stars.reduce((a, s) => a + (s || 0), 0);
   $('mapSub').textContent = `Fish treats ${fishGot}/${L.treats.length} · ★ ${tot} stars earned`;
+  $('caseFile').innerHTML = caseFileHtml();
 }
 function openMap() {
   if (state !== 'play' || !L || !L.def.hub) return;
@@ -3682,6 +3843,380 @@ function miniKey(e, down) {
 }
 $('miniGo').onclick = startMini;
 $('miniBack').onclick = closeMini;
+/* ================= the story: Callie is framed by the Shadow Paw, gathers a crew and clears her name ================= */
+save.story = save.story || {};
+const story = save.story;
+story.clues = story.clues || {}; story.crew = story.crew || []; story.seen = story.seen || {}; story.pending = story.pending || []; story.bones = story.bones || {};
+const hasCrew = id => story.crew.includes(id);
+const clueCount = () => Object.keys(story.clues).length;
+const CLUES_FOR_FINALE = 5;
+const CREW = {
+  pip:{ name:'Pip', who:'pigeon lookout', trick:'Lookout', key:'1', col:'#8a9ab8' },
+  nibbles:{ name:'Nibbles', who:'mouse inventor', trick:'Wind-up mouse', key:'2', col:'#a89888' },
+  hazel:{ name:'Hazel', who:'lockpicking hamster', trick:'Lockpick', col:'#e8a860' },
+};
+const CLUES = {
+  museum:{ name:'Dyed calico fur', text:'A tuft of calico fur... but it is DYED. Real calico fur is never this shiny!' },
+  mansion:{ name:'Velvet glove', text:'A purple velvet glove with tiny diamond buttons, snagged on Sir Barkington\'s bed.' },
+  aquarium:{ name:'Painted paw prints', text:'Wet paw prints by the tanks, with tiny claws painted PINK.' },
+  play:{ name:'Golden invitation', text:'"You are invited to the Midnight Gala at the Clock Tower. Velvet gloves only."' },
+  station:{ name:'Luggage tag', text:'Tied to a crate of stolen treasures: "Deliver to the Clock Tower, top floor. Handle with velvet gloves."' },
+  lighthouse:{ name:'Lighthouse logbook', text:'Last entry: "Strange boat at midnight. A white fluffy cat in a tiara, unloading crates."' },
+  petshop:{ name:'Costume receipt', text:'"One calico cat costume, extra fluffy. Paid for by: D.V."' },
+  market:{ name:'Dye seller\'s tip', text:'"A fancy white Persian bought every bottle of calico dye I had. She called herself the Duchess."' },
+};
+// a scene is a list of lines: [speaker, text, backdrop]; a line with need:'pip' only shows once Pip is in the crew
+const SCENES = {
+  intro:[
+    ['narrator', 'Whiskerton, midnight. For a whole week, treasures have been vanishing all over town.', 'town'],
+    ['chief', 'Another robbery! And look what the thief left behind... a tuft of CALICO fur!', 'town'],
+    ['chief', 'There is only one calico cat in Whiskerton. CALLIE!', 'town'],
+    ['callie', 'What?! It wasn\'t me! I was home all night, chasing my yarn ball!', 'town'],
+    ['paw', 'Heh heh heh... Nobody will ever suspect... the SHADOW PAW.', 'roof'],
+    ['callie', 'Somebody is framing me. Fine. If they want Whiskerton\'s treasures, I\'ll sneak in FIRST, keep them safe, and find clues.', 'town'],
+    ['callie', 'And I know where the Shadow Paw is going next: the Moonstone, in the Grand Whisker Museum. Let\'s go!', 'museum'],
+  ],
+  enter_museum:[
+    ['callie', 'The Moonstone is in the vault, three rooms deep. Keycard first, then the vault key, then the gem.', 'museum'],
+    ['callie', 'If I get there before the Shadow Paw, maybe I\'ll find a clue too.', 'museum'],
+  ],
+  pip:[
+    ['pip', 'Coo-COO! I saw the whole thing from the museum roof!', 'roof'],
+    ['pip', 'I\'m Pip. Nothing happens in this town without a pigeon seeing it. Want a lookout?', 'roof'],
+    ['callie', 'A lookout? YES please!', 'roof'],
+    ['narrator', 'Pip joined the crew! In a heist, press 1 (or tap Pip) and Pip shows you every guard, even through walls.', 'roof'],
+  ],
+  enter_mansion:[
+    ['callie', 'Sir Barkington\'s manor. The Shadow Paw was seen here last night.', 'mansion'],
+    ['pip', 'Coo! I saw a dark shape climbing the ivy to the bedrooms. Check upstairs!', 'mansion', 'pip'],
+  ],
+  nibbles:[
+    ['nibbles', 'Psst! Down here! In the wall!', 'mansion'],
+    ['nibbles', 'Name\'s Nibbles. Inventor. I\'ve lived in this manor for years, and I saw that sneaky Shadow Paw too.', 'mansion'],
+    ['nibbles', 'Take one of my wind-up mice. No guard can resist chasing a squeaky mouse!', 'mansion'],
+    ['narrator', 'Nibbles joined the crew! In a heist, press 2 (or tap Nibbles) to send a squeaky wind-up mouse. Guards chase the noise.', 'mansion'],
+  ],
+  enter_aquarium:[
+    ['callie', 'The Night Aquarium. Rumour says the Shadow Paw wants the giant pearl.', 'aquarium'],
+    ['nibbles', 'Careful of the sea lion. She barks at ANYTHING that moves.', 'aquarium', 'nibbles'],
+  ],
+  enter_play:[
+    ['callie', 'A play place? Why would the Shadow Paw come here?', 'play'],
+    ['pip', 'Coo! The prize counter has a golden trophy. And trampolines. Mostly the trampolines.', 'play', 'pip'],
+  ],
+  enter_station:[
+    ['callie', 'Whiskerton Station. Crates have been leaving here every night...', 'station'],
+    ['nibbles', 'Don\'t stand on the tracks! Ride ON the trains, not in front of them.', 'station', 'nibbles'],
+  ],
+  enter_lighthouse:[
+    ['callie', 'Old Gull Lighthouse. They say it\'s haunted.', 'lighthouse'],
+    ['pip', 'The ghosts are friendly-ish. The lamp beam is not. Hide when it sweeps round!', 'lighthouse', 'pip'],
+  ],
+  enter_petshop:[
+    ['callie', 'Pawsome Pets. Something squeaky is going on in here...', 'petshop'],
+    ['pip', 'Parrots! Ugh. They never stop talking. Don\'t let them see you.', 'petshop', 'pip'],
+  ],
+  hazel:[
+    ['hazel', 'Hey! YOU! Get me out of this cage!', 'petshop'],
+    ['callie', '...How did you even get in there?', 'petshop'],
+    ['hazel', 'The Shadow Paw locked me up for spotting her! I\'m Hazel, and I can pick ANY lock. Let me help you catch her!', 'petshop'],
+    ['narrator', 'Hazel joined the crew! Hazel opens locked treasure chests in every heist. Each one hides a golden fishbone.', 'petshop'],
+  ],
+  enter_market:[
+    ['callie', 'The Night Market. Somebody here sold the Shadow Paw something important.', 'market'],
+    ['pip', 'The rooftops are the quickest way round. Watch out for the searchlight!', 'market', 'pip'],
+  ],
+  unlock:[
+    ['callie', 'Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'clock'],
+    ['callie', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.', 'clock'],
+    ['pip', 'We\'re with you, Callie!', 'clock', 'pip'],
+    ['narrator', 'The Clock Tower is open! Find it on the map, near Callie\'s cottage.', 'clock'],
+  ],
+  enter_clock:[
+    ['callie', 'The Shadow Paw\'s hideout. Every stolen treasure in Whiskerton is up here somewhere.', 'clock'],
+    ['nibbles', 'Spinning gears, a giant pendulum and clockwork guards. Watch your step!', 'clock', 'nibbles'],
+    ['callie', 'Grab the treasures, and this time... the Shadow Paw is getting unmasked.', 'clock'],
+  ],
+  ending:[
+    ['paw', 'NO! My beautiful collection!', 'clock'],
+    ['callie', 'It\'s over, Shadow Paw. Or should I say...', 'clock'],
+    ['duchess', 'Hmph! DUCHESS VELVETINE. Yes, it was me. I wanted every shiny thing in Whiskerton, and a calico costume was the perfect disguise.', 'clock'],
+    ['chief', 'Duchess Velvetine, you are under arrest!', 'town'],
+    ['chief', 'And Callie... I\'m sorry I ever doubted you. Every treasure is going back where it belongs.', 'town'],
+    ['callie', 'Thanks, Chief. But maybe just ONE tiny fish treat as a reward?', 'town'],
+    ['narrator', 'THE END! Callie\'s name is cleared. Keep exploring Whiskerton: there are stars, fishbones and secrets still to find.', 'town'],
+  ],
+};
+const SCENE_END = { pip:() => addCrew('pip'), nibbles:() => addCrew('nibbles'), hazel:() => addCrew('hazel') };
+const WHO = { callie:'Callie', chief:'Chief Barkley', pip:'Pip', nibbles:'Nibbles', hazel:'Hazel', paw:'The Shadow Paw', duchess:'Duchess Velvetine', narrator:'' };
+function addCrew(id) { if (!hasCrew(id)) { story.crew.push(id); persist(); } refreshCrewHud(); }
+for (const id in CLUES) SCENES['clue_' + id] = [['narrator', `Clue found: ${CLUES[id].name}. ${CLUES[id].text}`, id === 'museum' ? 'museum' : id === 'mansion' ? 'mansion' : id], ['callie', ({ museum:'So the Shadow Paw isn\'t a calico at all. It\'s a DISGUISE!', mansion:'Whoever the Shadow Paw is, they\'re very, very rich.', aquarium:'Pink nail polish? The Shadow Paw is very fashionable.', play:'The Clock Tower? Nobody has been up there in years...', station:'All the stolen treasures are going to the Clock Tower!', lighthouse:'A white fluffy cat... in a TIARA?', petshop:'D.V.? Who is D.V.?', market:'The Duchess... D.V.... I have a funny feeling about this.' })[id], id === 'museum' ? 'museum' : id === 'mansion' ? 'mansion' : id]];
+
+// ---------- drawing the scene panels ----------
+const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
+  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'] };
+function drawBackdrop(c, w, h, key) {
+  const [a, b] = SB[key] || SB.town, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const R = rng(key.length * 97);
+  c.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 40; i++) c.fillRect(R() * w, R() * h * .5, 1.5, 1.5);
+  c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(w * .85, h * .2, 22, 0, 7); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.35)';   // a skyline of rooftops
+  let x = 0; while (x < w) { const bw = 40 + R() * 70, bh = 50 + R() * 90; c.fillRect(x, h - bh, bw, bh); if (R() < .5) { c.beginPath(); c.moveTo(x - 6, h - bh); c.lineTo(x + bw / 2, h - bh - 30); c.lineTo(x + bw + 6, h - bh); c.fill(); } x += bw + 4; }
+  if (key === 'clock') { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(w * .42, h * .1, 90, h); c.fillStyle = '#f6eedc'; c.beginPath(); c.arc(w * .42 + 45, h * .3, 30, 0, 7); c.fill(); c.strokeStyle = '#2b2340'; c.lineWidth = 4; c.beginPath(); c.moveTo(w * .42 + 45, h * .3); c.lineTo(w * .42 + 45, h * .3 - 20); c.moveTo(w * .42 + 45, h * .3); c.lineTo(w * .42 + 60, h * .3 + 6); c.stroke(); }
+  if (key === 'lighthouse') { c.fillStyle = 'rgba(255,240,180,.18)'; c.beginPath(); c.moveTo(w * .2, h * .35); c.lineTo(w, h * .1); c.lineTo(w, h * .5); c.fill(); }
+}
+const P2 = (c, f, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); f(c); c.restore(); };
+const ell = (c, x, y, rx, ry, col, rot = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fill(); };
+const tri = (c, pts, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); };
+const eyes = (c, y, dx, col = '#58c86a', r = 9) => { for (const s of [-1, 1]) { ell(c, s * dx, y, r, r * 1.15, '#fff'); ell(c, s * dx, y + 1, r * .7, r * .85, col); ell(c, s * dx, y + 1, r * .3, r * .6, '#111'); ell(c, s * dx + 3, y - 3, 2.5, 2.5, '#fff'); } };
+const whiskers = (c, y, col = '#2b2340') => { c.strokeStyle = col; c.lineWidth = 2; for (const s of [-1, 1]) for (const k of [-6, 2]) { c.beginPath(); c.moveTo(s * 18, y + k * .5); c.lineTo(s * 62, y + k * 1.6); c.stroke(); } };
+const FACES = {
+  callie:c => { tri(c, [-58, -40, -46, -100, -10, -60], '#e98a2f'); tri(c, [58, -40, 46, -100, 10, -60], '#2a2426'); tri(c, [-50, -50, -44, -84, -22, -62], '#f4a3b4');
+    ell(c, 0, 0, 72, 64, '#fbf6ee'); ell(c, -34, -26, 34, 30, '#e98a2f', -.4); ell(c, 40, -30, 28, 24, '#2a2426', .3);
+    c.fillStyle = '#1d1b2e'; c.fillRect(-70, -18, 140, 28); eyes(c, -4, 26); ell(c, 0, 20, 7, 5, '#f4a3b4'); whiskers(c, 26);
+    c.strokeStyle = '#2b2340'; c.lineWidth = 3; c.beginPath(); c.arc(-7, 30, 7, 0, 3.1); c.arc(7, 30, 7, 0, 3.1); c.stroke(); },
+  chief:c => { ell(c, -58, 10, 20, 44, '#7a4a28', .2); ell(c, 58, 10, 20, 44, '#7a4a28', -.2); ell(c, 0, 4, 66, 62, '#c9955a'); ell(c, 0, 30, 40, 30, '#ecd2a6');
+    eyes(c, -4, 24, '#5a3a20', 8); ell(c, 0, 18, 14, 10, '#1a1414'); c.fillStyle = '#2d4a8a'; c.fillRect(-60, -72, 120, 40); ell(c, 0, -34, 66, 10, '#22386a'); ell(c, 0, -56, 12, 12, '#f2c440');
+    c.strokeStyle = '#2b2340'; c.lineWidth = 3; c.beginPath(); c.arc(0, 40, 12, .3, 2.8); c.stroke(); },
+  pip:c => { ell(c, 0, 10, 60, 64, '#8a9ab8'); ell(c, 0, 40, 46, 30, '#6ac8a8'); ell(c, 0, 52, 40, 20, '#9a7ab8'); for (const s of [-1, 1]) { ell(c, s * 24, -8, 14, 14, '#fff'); ell(c, s * 24, -8, 8, 8, '#ff9a3c'); ell(c, s * 24, -8, 4, 4, '#111'); }
+    tri(c, [-10, 6, 10, 6, 0, 26], '#e9b23b'); c.strokeStyle = '#5a4a3a'; c.lineWidth = 5; c.beginPath(); c.moveTo(-50, -10); c.lineTo(50, -10); c.stroke(); for (const s of [-1, 1]) { c.strokeStyle = '#c99a34'; c.lineWidth = 4; c.beginPath(); c.arc(s * 24, -8, 16, 0, 7); c.stroke(); } },
+  nibbles:c => { for (const s of [-1, 1]) { ell(c, s * 52, -42, 34, 34, '#a89888'); ell(c, s * 52, -42, 22, 22, '#f4a3b4'); } ell(c, 0, 10, 56, 56, '#a89888'); ell(c, 0, 30, 30, 22, '#d8c8b8'); eyes(c, -2, 20, '#2b2340', 8);
+    ell(c, 0, 24, 9, 7, '#f4a3b4'); whiskers(c, 30); c.fillStyle = '#5a4a3a'; c.fillRect(-46, -40, 92, 10); for (const s of [-1, 1]) { ell(c, s * 20, -36, 14, 14, '#9fe8ff'); c.strokeStyle = '#c99a34'; c.lineWidth = 3; c.beginPath(); c.arc(s * 20, -36, 14, 0, 7); c.stroke(); } },
+  hazel:c => { for (const s of [-1, 1]) ell(c, s * 44, -44, 16, 16, '#c87a40'); ell(c, 0, 10, 70, 60, '#e8a860'); for (const s of [-1, 1]) ell(c, s * 42, 30, 28, 22, '#f8d8b0'); ell(c, 0, 26, 28, 22, '#fff0dc');
+    eyes(c, -4, 22, '#2b2340', 8); ell(c, 0, 16, 7, 5, '#f4a3b4'); c.strokeStyle = '#2b2340'; c.lineWidth = 3; c.beginPath(); c.moveTo(-6, 30); c.lineTo(0, 34); c.lineTo(6, 30); c.stroke();
+    c.fillStyle = '#c0c8d8'; c.save(); c.rotate(.5); c.fillRect(30, -70, 6, 40); c.restore(); ell(c, 28, -56, 8, 8, '#e8508a'); },
+  paw:c => { tri(c, [-58, -40, -46, -104, -10, -60], '#14121c'); tri(c, [58, -40, 46, -104, 10, -60], '#14121c'); ell(c, 0, 0, 72, 64, '#1a1824');
+    c.fillStyle = '#6a2a8a'; c.fillRect(-72, -20, 144, 30); for (const s of [-1, 1]) { ell(c, s * 26, -5, 12, 9, '#ffe24a'); ell(c, s * 26, -5, 3, 8, '#111'); }
+    c.strokeStyle = '#ffe24a'; c.lineWidth = 3; c.beginPath(); c.arc(0, 26, 16, .2, 2.9); c.stroke(); tri(c, [-8, 30, -3, 30, -6, 38], '#fff'); tri(c, [3, 30, 8, 30, 6, 38], '#fff'); },
+  duchess:c => { ell(c, 0, 8, 84, 74, '#f4f0f8'); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; ell(c, Math.cos(a) * 70, 8 + Math.sin(a) * 60, 22, 18, '#ffffff'); } tri(c, [-60, -40, -50, -96, -16, -60], '#f4f0f8'); tri(c, [60, -40, 50, -96, 16, -60], '#f4f0f8');
+    eyes(c, -4, 26, '#5a8ae8', 9); ell(c, 0, 18, 7, 5, '#ff8ab0'); whiskers(c, 24, '#8a8a9a'); tri(c, [-30, -60, -20, -88, -8, -66, 0, -96, 8, -66, 20, -88, 30, -60], '#f2c440'); ell(c, 0, -80, 6, 6, '#e8508a');
+    for (let i = -4; i <= 4; i++) ell(c, i * 12, 62 + Math.abs(i) * -2, 6, 6, '#fffaf0'); },
+};
+const sceneCv = $('storyCanvas'), sceneCtx = sceneCv.getContext('2d');
+let sceneQ = null, sceneI = 0, sceneTyped = 0, sceneTimer = null, sceneDone = null, sceneId = null;
+function sceneLines(id) { return (SCENES[id] || []).filter(l => !l[3] || hasCrew(l[3])); }
+function playScene(id, done) {
+  const lines = sceneLines(id);
+  story.seen[id] = true; persist();
+  if (!lines.length) { if (SCENE_END[id]) SCENE_END[id](); return done && done(); }
+  initAudio(); sceneQ = lines; sceneI = 0; sceneDone = done; sceneId = id;
+  state = 'story'; setPlaying(false); show('story'); showLine();
+}
+function showLine() {
+  const [who, text, bg] = sceneQ[sceneI], w = sceneCv.width, h = sceneCv.height, c = sceneCtx;
+  drawBackdrop(c, w, h, bg || 'town');
+  if (who !== 'narrator') { c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 20; P2(c, FACES[who], who === 'callie' ? w * .28 : w * .72, h * .56, 1.35); c.restore();
+    if (who !== 'callie' && sceneQ.some(l => l[0] === 'callie')) { c.globalAlpha = .55; P2(c, FACES.callie, w * .2, h * .68, .8); c.globalAlpha = 1; } }
+  else { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, w, h); c.font = '700 64px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffe27a'; c.fillText(sceneId === 'ending' ? '★ ★ ★' : '…', w / 2, h * .56); }
+  $('storyWho').textContent = WHO[who]; $('storyWho').style.display = WHO[who] ? '' : 'none';
+  $('storyBox').classList.toggle('narr', who === 'narrator');
+  sceneTyped = 0; clearInterval(sceneTimer);
+  const el = $('storyText'); el.textContent = '';
+  sceneTimer = setInterval(() => { sceneTyped += 2; el.textContent = text.slice(0, sceneTyped); if (sceneTyped % 6 === 0) tone(520 + Math.random() * 120, .025, 'triangle', .012); if (sceneTyped >= text.length) clearInterval(sceneTimer); }, 22);
+  $('storyNext').textContent = sceneI === sceneQ.length - 1 ? 'Done' : 'Next ›';
+}
+function nextLine() {
+  if (!sceneQ) return;
+  const text = sceneQ[sceneI][1];
+  if (sceneTyped < text.length) { sceneTyped = text.length; clearInterval(sceneTimer); $('storyText').textContent = text; return; }
+  sfx.click(); sceneI++;
+  if (sceneI < sceneQ.length) return showLine();
+  endScene();
+}
+function endScene() {
+  clearInterval(sceneTimer); const id = sceneId, done = sceneDone; sceneQ = null; sceneDone = null; sceneId = null;
+  if (SCENE_END[id]) SCENE_END[id]();
+  show(null);
+  if (done) done(); else { state = 'play'; setPlaying(true); canvas.focus(); }
+}
+function queueScene(id) { if (!story.seen[id] && !story.pending.includes(id)) { story.pending.push(id); persist(); } }
+function runPending(done) { const id = story.pending.shift(); persist(); if (!id) return done(); if (story.seen[id]) return runPending(done); playScene(id, () => runPending(done)); }
+$('storyNext').onclick = nextLine; $('storySkip').onclick = () => { sfx.click(); endScene(); }; sceneCv.onclick = nextLine;
+// what to do next, shown in town
+function goalText() {
+  if (story.seen.ending) return 'Case closed! Collect every star and golden fishbone.';
+  if (clueCount() >= CLUES_FOR_FINALE) return 'Break into the Clock Tower and unmask the Shadow Paw!';
+  if (!story.clues.museum) return 'Get to the Moonstone in the museum before the Shadow Paw does';
+  if (!story.clues.mansion) return 'Search Barkington Manor for clues';
+  return `Find clues around town (${clueCount()} of ${CLUES_FOR_FINALE})`;
+}
+// ---------- little 3D friends: Pip, Nibbles, Hazel, and the Shadow Paw ----------
+function makePip(parent) {
+  const root = node(parent), b = node(root), grey = mat('#8a9ab8', { spec:.3 }), neck = mat('#6ac8a8', { spec:.6 });
+  sph(b, .7, grey, 0, .45, 0, 1, .9, 1.3, 12); sph(b, .42, neck, 0, .72, .22, 1, 1, 1, 10); const hd = node(b, 0, .95, .3); sph(hd, .36, grey, 0, 0, 0, 1, 1, 1, 10);
+  const bk = cyl(hd, { diameterTop:0, diameterBottom:.1, height:.16, tessellation:6 }, mat('#e9b23b'), 0, -.03, .2); bk.rotation.x = Math.PI / 2; for (const sx of [-1, 1]) sph(hd, .07, mat('#ff9a3c'), sx * .1, .05, .13, 1, 1, .6, 6);
+  const wings = [-1, 1].map(sx => { const w = node(b, sx * .28, .6, 0); sph(w, .5, grey, sx * .08, 0, -.05, .3, .7, 1, 8); return w; }); sph(b, .3, grey, 0, .4, -.45, .8, .3, 1, 8);
+  return { root, body:b, head:hd, wings };
+}
+function makeMouseNpc(parent) {
+  const root = node(parent), b = node(root), fur = mat('#a89888'), pink = mat('#f4a3b4');
+  sph(b, .7, fur, 0, .35, 0, 1, .9, 1.2, 12); const hd = node(b, 0, .7, .3); sph(hd, .46, fur, 0, 0, 0, 1, .95, 1.1, 10); sph(hd, .08, pink, 0, -.04, .26, 1, 1, 1, 6);
+  for (const sx of [-1, 1]) { sph(hd, .34, fur, sx * .22, .22, -.02, 1, 1, .3, 8); sph(hd, .22, pink, sx * .22, .22, .02, 1, 1, .2, 8); sph(hd, .07, GM.eye, sx * .1, .06, .2, 1, 1, .6, 6); }
+  sph(hd, .14, mat('#9fe8ff', { emit:'#2a7a9a' }), -.1, .2, .18, 1, 1, .4, 8); sph(hd, .14, mat('#9fe8ff', { emit:'#2a7a9a' }), .1, .2, .18, 1, 1, .4, 8);
+  const tl = cyl(b, { diameter:.05, height:.7 }, pink, 0, .2, -.55); tl.rotation.x = 1.2;
+  return { root, body:b, head:hd };
+}
+function makeHamsterNpc(parent) {
+  const root = node(parent), b = node(root), fur = mat('#e8a860'), cream = mat('#fff0dc');
+  sph(b, .95, fur, 0, .45, 0, 1, .95, 1, 12); sph(b, .6, cream, 0, .38, .22, 1, .9, .7, 10); const hd = node(b, 0, .88, .12); sph(hd, .55, fur, 0, 0, 0, 1, .9, 1, 10);
+  for (const sx of [-1, 1]) { sph(hd, .3, cream, sx * .2, -.08, .16, 1, .8, .8, 8); sph(hd, .16, mat('#c87a40'), sx * .2, .24, 0, 1, 1, .5, 6); sph(hd, .06, GM.eye, sx * .12, .06, .24, 1, 1, .6, 6); }
+  const pick = cyl(hd, { diameter:.04, height:.4 }, LM.silver, .25, .3, 0); pick.rotation.z = .6;
+  return { root, body:b, head:hd };
+}
+function makeShadowPaw(parent) {
+  const root = node(parent), b = node(root), blk = mat('#1a1824', { spec:.4 }), purple = mat('#6a2a8a', { spec:.3 }), eyeM = mat('#ffe24a', { emit:'#ffd020' });
+  sph(b, 1, blk, 0, .5, 0, .62, .55, .95, 12); const hd = node(b, 0, .95, .38); sph(hd, .66, blk, 0, 0, 0, 1, 1, 1, 14);
+  for (const sx of [-1, 1]) { const e = cyl(hd, { diameterTop:0, diameterBottom:.26, height:.3, tessellation:4 }, blk, sx * .2, .34, -.02); e.rotation.z = -sx * .3; sph(hd, .1, eyeM, sx * .13, .05, .28, 1, .7, .5, 8); }
+  box(hd, .7, .14, .5, purple, 0, .05, .08);
+  const cape = box(b, .9, .05, 1.1, purple, 0, .9, -.25); cape.rotation.x = -.5;
+  for (const [lx, lz] of [[-.18, .25], [.18, .25], [-.18, -.25], [.18, -.25]]) cyl(b, { diameter:.12, height:.4 }, blk, lx, .2, lz);
+  const tl = cyl(b, { diameterTop:.04, diameterBottom:.1, height:.9 }, blk, 0, .7, -.6); tl.rotation.x = -.8;
+  b.getChildMeshes().forEach(m => shadows.addShadowCaster(m));
+  return { root, body:b, head:hd, cape };
+}
+
+// ---------- clues, the Shadow Paw's big moment, locked chests ----------
+function buildStoryBits() {
+  const def = L.def; L.clue = null; L.chests = []; L.paw = null; L.toy = null; L.clueGot = false;
+  if (CLUES[W.id] && def.clueAt && !story.clues[W.id]) {
+    const [c, r, s = 0] = def.clueAt, x = c * TS, z = -r * TS, y0 = s * STOREY;
+    const n = node(L.root, x, y0 + 1.1, z), glass = mat('#bff6ff', { emit:'#5ac8e8', alpha:.8 }), gold = mat('#f2c440', { emit:'#8a6008', spec:.8 });
+    const ring = tor(n, { diameter:.6, thickness:.09, tessellation:24 }, gold, 0, .1, 0); ring.rotation.x = Math.PI / 2;
+    const lens = cyl(n, { diameter:.52, height:.04, tessellation:24 }, glass, 0, .1, 0); lens.rotation.x = Math.PI / 2;
+    const hdl = cyl(n, { diameter:.1, height:.5 }, mat('#5a2f1e'), .27, -.27, 0); hdl.rotation.z = .8;
+    const beam = cyl(L.root, { diameter:.9, height:30, tessellation:14 }, mat('#7ff0ff', { unlit:true, alpha:.14 }), x, y0 + 15, z); glow.addExcludedMesh(beam);
+    L.clue = { n, beam, x, z, y:y0, got:false };
+  }
+  for (const [k, ch] of (def.chests || []).entries()) {
+    const [c, r, s = 0] = ch, x = c * TS, z = -r * TS, y0 = s * STOREY, n = node(L.root, x, y0, z), key = L.idx + ':' + k, open = !!story.bones[key];
+    const wood = mat('#7a4a2a'), band = mat('#f2c440', { emit:'#5a4008', spec:.6 });
+    box(n, 1.1, .55, .75, wood, 0, .28, 0); for (const sx of [-.4, .4]) box(n, .1, .57, .77, band, sx, .28, 0);
+    const lid = node(n, 0, .56, -.37); box(lid, 1.1, .22, .75, wood, 0, .1, .37); for (const sx of [-.4, .4]) box(lid, .1, .24, .77, band, sx, .1, .37); box(lid, .16, .2, .06, band, 0, -.02, .76);
+    if (open) lid.rotation.x = -1.6;
+    n.getChildMeshes().forEach(m => { shadows.addShadowCaster(m); L.casters.push(m); });
+    addCol({ type:'box', x, z, hw:.56, hd:.4, top:y0 + .78, bottom:y0 });
+    L.chests.push({ n, lid, x, z, y:y0, key, open, t:open ? 1 : 0 });
+  }
+}
+function stepStory(dt) {
+  if (!L.chests) return;
+  if (L.clue && !L.clue.got && Math.hypot(L.clue.x - P.x, L.clue.z - P.z) < 1.1 && Math.abs(P.y - L.clue.y) < 1.4) {
+    const cl = L.clue; cl.got = true; L.clueGot = true; story.clues[W.id] = true; persist();
+    cl.n.setEnabled(false); cl.beam.setEnabled(false); burst(cl.x, cl.y + 1.1, cl.z, '#9ff0ff', 50, { col2:'#ffffff', pmax:5 }); sfx.prize();
+    toast(`Clue found: ${CLUES[W.id].name}!`, 2.6);
+    setTimeout(() => { if (L && state === 'play' && L.clueGot) shadowPawAppears(); }, 1400);
+  }
+  for (const ch of L.chests) {
+    if (ch.open || Math.hypot(ch.x - P.x, ch.z - P.z) > 1.6 || Math.abs(P.y - ch.y) > 1.3) continue;
+    if (!hasCrew('hazel')) { hint('chest' + ch.key, 'Locked tight. A lockpicking friend could open this...'); continue; }
+    ch.open = true; story.bones[ch.key] = true; persist(); sfx.door(); setTimeout(sfx.prize, 300);
+    burst(ch.x, ch.y + .9, ch.z, '#ffe27a', 40, { col2:'#ff9a3c', pmax:4.5 }); toast('Hazel picked the lock! A golden fishbone!', 2.6);
+  }
+  if (L.toy) stepToy(dt);
+}
+// the Shadow Paw pops up, taunts Callie, sets off the alarm and vanishes in a puff of smoke
+function shadowPawAppears() {
+  let best = null;
+  for (let k = 0; k < 16; k++) {
+    const a = P.face + Math.PI * .5 + k * .39, d = 6.5, x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d, s = support(x, z, P.y + 1);
+    if (!s || Math.abs(s.top - P.y) > 1.2 || s.bouncy || s.water) continue;
+    if (!los(P.x, P.y + .6, P.z, x, s.top + .6, z)) continue;
+    best = { x, z, y:s.top, a }; break;
+  }
+  if (!best) best = { x:P.x + Math.sin(P.face) * 4, z:P.z + Math.cos(P.face) * 4, y:P.y, a:P.face };
+  const m = makeShadowPaw(L.root); m.root.position.set(best.x, best.y, best.z); m.root.rotation.y = Math.atan2(P.x - best.x, P.z - best.z);
+  burst(best.x, best.y + .8, best.z, '#a05ac8', 40, { col2:'#2a1a3a', grav:0, pmax:3, max:.5, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD });
+  L.paw = { m, t:0, x:best.x, z:best.z, y:best.y, run:best.a };
+  if (camMode === 'free') { yaw = Math.atan2(P.x - best.x, P.z - best.z); input.lastCam = performance.now() / 1000 + 2; } else P.face = Math.atan2(best.x - P.x, best.z - P.z);
+  sfx.huh(); toast(['"Too slow, little calico! Heh heh heh!"', '"Looking for clues? Catch me if you can!"', '"Nobody believes a cat in a mask!"'][Math.floor(Math.random() * 3)], 2.6);
+}
+function stepPaw(dt) {
+  const pw = L.paw; if (!pw) return; pw.t += dt; const m = pw.m;
+  if (pw.t < 1.6) { m.root.rotation.y = Math.atan2(P.x - pw.x, P.z - pw.z); m.body.position.y = Math.abs(Math.sin(pw.t * 6)) * .06; m.cape.rotation.x = -.5 + Math.sin(pw.t * 8) * .08; return; }
+  if (pw.t < 2.8) { const sp = 7 * dt; pw.x += Math.sin(pw.run) * sp; pw.z += Math.cos(pw.run) * sp; m.root.position.set(pw.x, pw.y, pw.z); m.root.rotation.y = pw.run; m.body.position.y = Math.abs(Math.sin(pw.t * 16)) * .22; m.cape.rotation.x = -1.1; return; }
+  burst(pw.x, pw.y + .8, pw.z, '#a05ac8', 40, { col2:'#2a1a3a', grav:0, pmax:3, max:.5, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD });
+  m.root.dispose(); L.paw = null;
+  if (!L.def.noAlarm && !alarm) { alarm = true; sfx.alarm(); toast('The Shadow Paw set off the alarm! The guards are awake and hurrying!', 3.2); for (const g of L.guards) if (g.asleep) { g.asleep = false; g.awakeT = 99; } }
+}
+// ---------- crew tricks ----------
+const crewCool = { pip:0, nibbles:0 }; let lookT = 0, pipBird = null;
+function useCrew(id) {
+  if (state !== 'play' || L.def.hub || L.def.home || !hasCrew(id)) return;
+  if (crewCool[id] > 0) { toast(`${CREW[id].name} needs ${Math.ceil(crewCool[id])} more seconds.`, 1.4); return; }
+  if (id === 'pip') {
+    crewCool.pip = 20; lookT = 7; tone(900, .1, 'triangle', .06, 1300); toast('Pip: "Coo! I can see every guard from up here!"', 2.2);
+    if (!pipBird) { pipBird = makePip(null); pipBird.root.scaling.setAll(.7); }
+    pipBird.root.setEnabled(true);
+    for (const w of [...L.guards, ...(L.seals || [])]) { const r = w.m; if (!r.mark) { const mk = MB.CreatePlane('mark', { size:1.1 }, scene); mk.parent = r.root; mk.position.y = 3.6; mk.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; mk.material = MARK_M; mk.renderingGroupId = 1; mk.isPickable = false; r.mark = mk; } }
+  } else if (id === 'nibbles') {
+    crewCool.nibbles = 14; sfx.wind();
+    const n = node(L.root), bodyM = mat('#c0c8d8', { spec:.7 });
+    sph(n, .36, bodyM, 0, .14, 0, 1, .7, 1.4, 10); for (const sx of [-1, 1]) sph(n, .14, bodyM, sx * .1, .26, .1, 1, 1, .4, 6); const key = cyl(n, { diameter:.04, height:.2 }, GM.gold, 0, .28, -.18); key.rotation.x = Math.PI / 2;
+    L.toy = { n, x:P.x + Math.sin(P.face) * .6, z:P.z + Math.cos(P.face) * .6, y:P.y, a:P.face, t:0, run:2.0, squeak:0 };
+    n.position.set(L.toy.x, L.toy.y, L.toy.z); toast('Nibbles: "Off you go, little mouse!"', 1.8);
+  }
+}
+const MARK_M = (() => { const t = new BABYLON.DynamicTexture('markt', { width:128, height:128 }, scene, false), c = t.getContext(); c.fillStyle = '#c07aff'; c.beginPath(); c.moveTo(20, 20); c.lineTo(108, 20); c.lineTo(64, 110); c.closePath(); c.fill(); c.lineWidth = 8; c.strokeStyle = '#fff'; c.stroke(); t.hasAlpha = true; t.update();
+  const m = new BABYLON.StandardMaterial('markm', scene); m.disableLighting = true; m.emissiveTexture = t; m.opacityTexture = t; m.backFaceCulling = false; return m; })();
+function stepToy(dt) {
+  const ty = L.toy; ty.t += dt;
+  if (ty.t < ty.run) {
+    const sp = 4.2 * dt, nx = ty.x + Math.sin(ty.a) * sp, nz = ty.z + Math.cos(ty.a) * sp;
+    const blocked = boxesAt(nx, nz).some(b => b.top > ty.y + .4 && (b.bottom ?? -99) < ty.y + .3 && inBox(b, nx, nz)) || !support(nx, nz, ty.y + .3);
+    if (blocked) ty.run = ty.t; else { ty.x = nx; ty.z = nz; }
+    if ((ty.squeak -= dt) <= 0) { ty.squeak = .25; tone(1500 + Math.random() * 300, .05, 'square', .02); }
+  } else if (!ty.called) { ty.called = true; noiseAt(ty.x, ty.z, ty.y, 15, true); toast('Squeak squeak! The guards are going to look.', 2); }
+  ty.n.position.set(ty.x, ty.y + Math.abs(Math.sin(ty.t * 20)) * .04 * (ty.t < ty.run ? 1 : 0), ty.z); ty.n.rotation.y = ty.a;
+  if (ty.t > ty.run + 4) { burst(ty.x, ty.y + .2, ty.z, '#c0c8d8', 14, { grav:0, pmax:1.5 }); ty.n.dispose(); L.toy = null; }
+}
+function tickCrew(dt) {
+  for (const id in crewCool) crewCool[id] = Math.max(0, crewCool[id] - dt);
+  lookT = Math.max(0, lookT - dt);
+  const look = lookT > 0 && state !== 'title';
+  for (const w of [...(L ? L.guards : []), ...((L && L.seals) || [])]) if (w.m.mark) { w.m.mark.setEnabled(look); if (look) w.m.mark.position.y = 3.6 + Math.sin(worldT * 5) * .15; }
+  if (pipBird) { pipBird.root.setEnabled(look); if (look) { const a = worldT * 1.6; pipBird.root.position.set(P.x + Math.cos(a) * 3, P.y + 4.5 + Math.sin(worldT * 3) * .2, P.z + Math.sin(a) * 3); pipBird.root.rotation.y = -a; pipBird.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.sin(worldT * 18) * .8); } }
+  for (const id of ['pip', 'nibbles']) { const b = $('crew_' + id); if (!b) continue; const cd = crewCool[id], max = id === 'pip' ? 20 : 14; b.querySelector('.cd').style.height = (cd > 0 ? cd / max * 100 : 0) + '%'; b.classList.toggle('ready', cd <= 0); }
+}
+function refreshCrewHud() {
+  const bar = $('crewBar'); bar.innerHTML = '';
+  for (const id of ['pip', 'nibbles']) {
+    if (!hasCrew(id)) continue;
+    const b = document.createElement('button'); b.className = 'crewBtn ready'; b.id = 'crew_' + id; b.title = `${CREW[id].trick} (${CREW[id].key})`;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); c.fillStyle = CREW[id].col; c.beginPath(); c.arc(48, 48, 48, 0, 7); c.fill(); P2(c, FACES[id], 48, 54, .42);
+    b.appendChild(cv); const k = document.createElement('span'); k.className = 'k'; k.textContent = isTouch ? CREW[id].trick : CREW[id].key; b.appendChild(k);
+    const cd = document.createElement('div'); cd.className = 'cd'; b.appendChild(cd);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); useCrew(id); });
+    bar.appendChild(b);
+  }
+}
+// ---------- town: Chief Barkley and the crew hang around and chat ----------
+function buildTownNpcs() {
+  L.npcs = [];
+  const add = (id, c, r, face, m) => { const [x, z] = [c * TS, -r * TS]; m.root.position.set(x, 0, z); m.root.rotation.y = face; L.npcs.push({ id, x, z, m }); (L.dynamic = L.dynamic || []).push(m.root); };
+  const chief = makeGuard(L.root, 'dog'); add('chief', 15, 13, Math.PI * .75, chief); chief.bq.setEnabled(true); chief.bq.position.y = 3.0;
+  if (hasCrew('pip')) add('pip', 7.4, 12, -Math.PI / 2, (() => { const m = makePip(L.root); m.root.scaling.setAll(.9); return m; })());
+  if (hasCrew('nibbles')) add('nibbles', 7.6, 17.6, -Math.PI / 2, (() => { const m = makeMouseNpc(L.root); m.root.scaling.setAll(.8); return m; })());
+  if (hasCrew('hazel')) add('hazel', 9.4, 18.3, -Math.PI * .7, (() => { const m = makeHamsterNpc(L.root); m.root.scaling.setAll(.8); return m; })());
+}
+const NPC_LINES = {
+  chief:() => story.seen.ending ? ['Callie! The hero of Whiskerton! Fish treats are on me, forever.'] : clueCount() >= CLUES_FOR_FINALE ? ['The Clock Tower, you say? I\'ll have my officers waiting at the bottom. Go get that thief!'] : clueCount() ? [`Hmm. ${clueCount()} clue${clueCount() > 1 ? 's' : ''} already... Maybe you really ARE innocent, Callie.`, 'Keep digging. Bring me proof and I\'ll listen.'] : ['I\'ve got my eye on you, Callie. Calico fur at every crime scene...', 'If you\'re innocent, prove it!'],
+  pip:() => [['Coo! Press 1 in a heist and I\'ll point out every guard.', 'Lookout tip: guards on the floor below NEVER look up. Use the high ground!', 'I miss the museum roof. Great view. Great breadcrumbs.'][Math.floor(Math.random() * 3)]],
+  nibbles:() => [['My wind-up mice run in the direction you\'re facing. Aim for an empty corner!', 'Press 2 to send a mouse. The guards walk over to look, and you sneak past behind them.', 'I\'m working on a jetpack for mice. Don\'t tell anyone.'][Math.floor(Math.random() * 3)]],
+  hazel:() => [['Every heist has a locked chest somewhere. I open it, you get a golden fishbone.', `So far you've found ${Object.keys(story.bones).length} golden fishbone${Object.keys(story.bones).length === 1 ? '' : 's'}!`, 'That Shadow Paw locked me in a cage. Nobody locks up Hazel!'][Math.floor(Math.random() * 3)]],
+};
+let lastNpc = null;
+function stepNpcs() {
+  if (!L.npcs) return;
+  for (const n of L.npcs) { n.m.root.rotation.y += angDiff(n.m.root.rotation.y, Math.atan2(P.x - n.x, P.z - n.z)) * .05; if (n.m.wings) n.m.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.max(0, Math.sin(worldT * 3)) * .3); }
+  const n = L.npcs.find(n => Math.hypot(n.x - P.x, n.z - P.z) < 1.8);
+  if (n && n !== lastNpc) { lastNpc = n; P.vx = P.vz = 0; SCENES.__talk = NPC_LINES[n.id]().map(t => [n.id, t, 'town']); playScene('__talk', () => { delete story.seen.__talk; state = 'play'; setPlaying(true); canvas.focus(); }); }
+  else if (!n) lastNpc = null;
+}
+function caseFileHtml() {
+  const rows = Object.keys(CLUES).map(id => `<li class="${story.clues[id] ? 'got' : ''}">${story.clues[id] ? '🔍 <b>' + CLUES[id].name + '</b>' : '❔ <span>Not found yet</span>'}</li>`).join('');
+  const crew = ['pip', 'nibbles', 'hazel'].map(id => hasCrew(id) ? `<b>${CREW[id].name}</b> the ${CREW[id].who}` : '<span>???</span>').join(' · ');
+  return `<h3>Case file: the Shadow Paw</h3><p class="goal">${goalText()}</p><ul>${rows}</ul><p>Crew: ${crew}</p><p>Golden fishbones: ${Object.keys(story.bones).length}</p>`;
+}
 function toast(msg, secs = 2.2) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); toastTimer = secs; }
 
 /* ---------------- camera ---------------- */
@@ -3896,6 +4431,8 @@ engine.runRenderLoop(() => {
     lastHud = hud; $('hudFish').textContent = `${fishGot} / ${L.treats.length}`; $('hudTime').textContent = fmt(gameT);
     $('hudDoor').classList.toggle('on', doorT > 0); $('hudDoor').textContent = `Doors open: ${Math.ceil(doorT)}`;
   }
+  if (L.paw) stepPaw(dt);
+  tickCrew(dt);
   frameFX(dt);
   scene.render();
 });
@@ -3920,7 +4457,7 @@ function frameFX(dt) {
 }
 
 /* ---------------- menus + flow ---------------- */
-const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini'];
+const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
@@ -3967,6 +4504,7 @@ function resetRunState() {
   L.loot.forEach(p => { p.got = false; p.t = 0; p.beam.setEnabled(true); });
   L.knocks.forEach(k => { k.done = false; k.crashed = false; k.t = 0; k.item.position.set(0, 1, 0); k.item.rotation.set(0, 0, 0); k.item.scaling.setAll(1); });
   L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOff; L.exit.nagged = false;
+  if (L.paw) { L.paw.m.root.dispose(); L.paw = null; } if (L.toy) { L.toy.n.dispose(); L.toy = null; } lookT = 0; crewCool.pip = crewCool.nibbles = 0; refreshCrewHud();
   for (const t of L.trains) { t.s = 0; t.dir = 1; t.wait = 0; t.c.x = t.ax; t.c.z = t.az; }
   checkpoint = { x:L.start.x, z:L.start.z, y:0 };
   placeCat(L.start.x, L.start.z, 0);
@@ -3999,6 +4537,10 @@ $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on');
 const lastOfWorld = i => { const wl = worldLevels(LEVELS[i].world); return wl[wl.length - 1] === i; };
 function finishLevel() {
   state = 'done'; doneT = 0; P.vx = P.vz = 0; sfx.vent(); setTimeout(sfx.win, 400);
+  { const wid = W.id;
+    if (L.clueGot) queueScene('clue_' + wid);
+    if (lastOfWorld(levelIdx)) { if (wid === 'museum') queueScene('pip'); if (wid === 'mansion') queueScene('nibbles'); if (wid === 'petshop') queueScene('hazel'); if (wid === 'clock') queueScene('ending'); }
+    if (clueCount() >= CLUES_FOR_FINALE) queueScene('unlock'); }
   const allFish = L.loot.length > 1 ? lootGot === L.loot.length : fishGot === L.treats.length, clean = timesCaught === 0;
   const stars = 1 + (allFish ? 1 : 0) + (clean ? 1 : 0);
   save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
@@ -4009,7 +4551,7 @@ function finishLevel() {
   const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${L.def.prizeName.toLowerCase()}`;
   $('doneSub').textContent = `${L.def.name}: Callie got ${lootTxt}`;
   $('doneStars').innerHTML = starHtml(stars);
-  $('doneTally').innerHTML = `<div>✔ Got ${lootTxt} and escaped</div><div>${allFish ? '✔' : '✘'} ${L.loot.length > 1 ? `Every treasure: ${lootGot} of ${L.loot.length}` : `Fish treats: ${fishGot} of ${L.treats.length}`}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>`;
+  $('doneTally').innerHTML = `<div>✔ Got ${lootTxt} and escaped</div><div>${allFish ? '✔' : '✘'} ${L.loot.length > 1 ? `Every treasure: ${lootGot} of ${L.loot.length}` : `Fish treats: ${fishGot} of ${L.treats.length}`}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>${CLUES[W.id] && L.def.clueAt ? `<div>${story.clues[W.id] ? '🔍 Clue: ' + CLUES[W.id].name : '✘ You missed the clue! Look again next time.'}</div>` : ''}`;
   $('nextBtn').style.display = lastOfWorld(levelIdx) ? 'none' : '';
 }
 function showDone() {
@@ -4023,7 +4565,7 @@ function showDone() {
   } else show('done');
 }
 const goClub = () => { location.href = CLUBHOUSE_URL; };
-$('playBtn').onclick = () => { initAudio(); sfx.click(); goTown(); };
+$('playBtn').onclick = () => { initAudio(); sfx.click(); if (!story.seen.intro) playScene('intro', () => goTown()); else goTown(); };
 $('howBtn').onclick = () => { sfx.click(); show('howto'); };
 if (TEST_MODE) {
   $('testBtn').style.display = ''; $('testBtn').onclick = () => { initAudio(); showWorlds(); };
