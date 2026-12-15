@@ -90,6 +90,10 @@
   .big.home { background:#3b82c4; box-shadow:0 5px 0 #2c6497; font-size:18px; }
   .big.soft { background:#ece3d4; color:#2b2340; box-shadow:0 5px 0 #c9bba6; font-size:18px; }
   #title .card { max-width:520px; }
+  .prof { display:flex; align-items:center; gap:12px; margin:14px auto 0; padding:8px 10px; max-width:440px; background:#ece3d4; border-radius:18px; text-align:left; }
+  .prof canvas, .prof .ic { width:48px; height:48px; border-radius:50%; background:#fff8ec; flex:none; display:grid; place-items:center; font-size:24px; }
+  .prof div { flex:1; line-height:1.2; } .prof b { display:block; color:#2b2340; } .prof span { color:#6e6385; font-size:13px; }
+  .prof button { font:600 15px Fredoka, sans-serif; border:0; border-radius:14px; padding:8px 14px; background:#7a4fc4; color:#fff; box-shadow:0 3px 0 #573593; cursor:pointer; flex:none; }
   #title svg.face { width:132px; height:118px; display:block; margin:-6px auto 2px; }
   .lv { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
   .lvBtn { display:flex; align-items:center; gap:14px; text-align:left; border:none; border-radius:20px; padding:12px 18px; background:#ece3d4; color:#2b2340; font:600 18px Fredoka, sans-serif; box-shadow:0 4px 0 #c9bba6; cursor:pointer; }
@@ -172,6 +176,7 @@
     <button class="big soft" id="howBtn">? How to Play</button>
     <button class="big home" id="clubBtn">‹ Game Clubhouse</button>
   </div>
+  <div class="prof" id="titleProf"></div>
   <p class="keys" id="titleKeys"></p>
 </div></div>
 
@@ -2904,6 +2909,7 @@ const keys = {};
 const input = { jumpHeld:false, jumpPressed:false, stick:null, camDX:0, camDY:0, lastCam:-10, gpJump:false, sneakToggle:false };
 const KEY_MOVE = { KeyW:'f', ArrowUp:'f', KeyS:'b', ArrowDown:'b', KeyA:'l', ArrowLeft:'l', KeyD:'r', ArrowRight:'r' };
 addEventListener('keydown', e => {
+  if (document.querySelector('.chx-back')) return;   // the Clubhouse profile panel is open
   initAudio();
   if (state === 'mini') { miniKey(e, true); return; }
   if (state === 'story') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) nextLine(); } else if (e.code === 'Escape') { sfx.click(); endScene(); } return; }
@@ -3040,9 +3046,90 @@ function moveInput(gp) {
 /* ---------------- game state ---------------- */
 let state = 'loading', levelIdx = 0, worldIdx = 0, worldT = 0, gameT = 0, fishGot = 0, lootGot = 0, timesCaught = 0, hasPrize = false, alarm = false;
 let checkpoint = { x:0, z:0 }, caughtT = 0, doneT = 0, caughtBy = null, doorT = 0, lastSqueak = -1, hinted = {};
-const save = (() => { try { return JSON.parse(localStorage.getItem('ch_save')) || {}; } catch (e) { return {}; } })();
-save.stars = save.stars || []; save.best = save.best || [];
-const persist = () => localStorage.setItem('ch_save', JSON.stringify(save));
+// ----- Game Clubhouse profiles: each profile has its own save, synced to the cloud (plays fine as a guest / offline) -----
+const SAVE_KEY = 'ch_save', CLUB_GAME = 'callies-heist';
+const CLUB_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://clubhouse-api.mark-8a5.workers.dev';
+const club = () => window.Clubhouse && window.Clubhouse.profile ? window.Clubhouse : null;
+// before the SDK arrives, use the Clubhouse session cached on this device so saves land in the right profile from the start
+const cachedProfileId = () => { try { const p = localStorage.getItem('clubhouse.token') && JSON.parse(localStorage.getItem('clubhouse.profile')); return p && p.id; } catch (e) { return null; } };
+const saveKey = () => { const id = window.Clubhouse ? club() && club().profile.id : cachedProfileId(); return id ? SAVE_KEY + '.' + id : SAVE_KEY; };
+const save = {};
+// fill the save in place: the town, minigames and story code all hold on to `save` and `save.story`
+function loadSave() {
+  let d = {}; try { d = JSON.parse(localStorage.getItem(saveKey())) || {}; } catch (e) {}
+  const st = save.story;
+  for (const k of Object.keys(save)) delete save[k];
+  Object.assign(save, d);
+  if (st) { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, d.story || {}); save.story = st; } else save.story = d.story || {};
+  save.stars = save.stars || []; save.best = save.best || []; save.town = save.town || []; save.mini = save.mini || {};
+  const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {};
+}
+loadSave();
+let cloudAt = 0, cloudBusy = false, cloudDirty = false, cloudNote = '';
+const saveSummary = () => `${save.stars.filter(s => s > 0).length} of ${LEVELS.filter(l => l.world >= 0).length} heists · ${save.stars.reduce((a, s) => a + (s || 0), 0)} stars · ${Object.keys(save.story.clues).length} clues`;
+function cloudPush(force) {
+  const C = club(); if (!C || cloudBusy || !cloudDirty || (!force && Date.now() - cloudAt < 20000)) return;
+  cloudBusy = true; cloudAt = Date.now(); cloudDirty = false;
+  C.save(CLUB_GAME, save, saveSummary()).then(() => { cloudNote = ''; }, () => { cloudNote = 'offline'; cloudDirty = true; }).finally(() => { cloudBusy = false; renderProf(); });
+}
+const persist = () => { save.savedAt = Date.now(); try { localStorage.setItem(saveKey(), JSON.stringify(save)); } catch (e) {} cloudDirty = true; cloudPush(); };
+setInterval(() => cloudPush(), 5000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) cloudPush(true); });
+// bring the profile's cloud save onto this device when it's newer; a guest save on this device moves into a brand-new profile
+async function cloudPull() {
+  const C = club(); if (!C) return;
+  let cloud = null; try { cloud = await C.load(CLUB_GAME); cloudNote = ''; } catch (e) { cloudNote = 'offline'; return; }
+  const key = saveKey(); let local = null; try { local = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  try {
+    if (cloud && cloud.data && (!local || (cloud.data.savedAt || 0) > (local.savedAt || 0))) localStorage.setItem(key, JSON.stringify(cloud.data));
+    else if (!cloud && !local && localStorage.getItem(SAVE_KEY)) { localStorage.setItem(key, localStorage.getItem(SAVE_KEY)); cloudDirty = true; toast('Your heists on this device now belong to your profile', 2.6); }
+    else if (local && (!cloud || (local.savedAt || 0) > (cloud.data.savedAt || 0))) cloudDirty = true;
+  } catch (e) {}
+}
+function renderProf() {
+  const el = $('titleProf'); if (!el) return; const C = club();
+  if (C) {
+    el.innerHTML = `<canvas width="96" height="96"></canvas><div><b></b><span>${cloudNote === 'offline' ? 'Offline · saving on this device' : 'Your heists save to your profile'}</span></div><button>Switch</button>`;
+    el.querySelector('b').textContent = C.profile.name; C.drawPortrait(el.querySelector('canvas'), C.profile.avatar);
+  } else el.innerHTML = `<div class="ic">🐾</div><div><b>Playing as a guest</b><span>Sign in to keep your progress on any device.</span></div><button>${window.Clubhouse ? 'Sign in' : cloudNote === 'offline' ? 'Offline' : 'Connecting…'}</button>`;
+  el.querySelector('button').onclick = openProfile;
+}
+// after a profile change: reload that profile's save and redraw the town behind the title
+function reloadProfileSave() { loadSave(); townSpot = save.spot != null ? save.spot : 1; if (state === 'title') goTitle(); }
+function openProfile() {
+  if (!window.Clubhouse) { toast('Profiles need an internet connection', 2); return; }
+  initAudio(); sfx.click(); cloudPush(true);
+  const before = club() && club().profile.id;
+  Clubhouse.open({ title:'Your Clubhouse profile', onClose: async () => {
+    const now = club() ? club().profile.id : null;
+    if (now !== before) { await cloudPull(); reloadProfileSave(); }
+    renderProf();
+  } });
+}
+// analytics: play() once real play starts; one levelStart and exactly one levelEnd per heist run
+let clubLive = false, clubPlaying = false, runLv = null;
+const heistId = i => WORLDS[LEVELS[i].world].id + '-' + (worldLevels(LEVELS[i].world).indexOf(i) + 1);
+function clubPlay() { clubPlaying = true; if (clubLive) Clubhouse.play(CLUB_GAME); }
+function heistEnd(result) { const r = runLv; runLv = null; if (r && r.sent && clubLive) Clubhouse.levelEnd(CLUB_GAME, r.id, result, r.ord); }
+function heistStart() {
+  heistEnd('quit'); clubPlay();
+  runLv = { id:heistId(levelIdx), ord:levelIdx + 1, sent:clubLive };
+  if (clubLive) Clubhouse.levelStart(CLUB_GAME, runLv.id, runLv.ord);
+}
+const heistSetback = () => { if (runLv && runLv.sent && clubLive && Clubhouse.event) Clubhouse.event(CLUB_GAME, 'fail', runLv.id, { ord:runLv.ord }); };   // caught or splashed: the heist goes on, but it counts as a fail on the dashboard
+addEventListener('pagehide', () => heistEnd('quit'));
+function loadClubhouse() {
+  const sc = document.createElement('script'); sc.src = CLUB_API + '/sdk.js'; sc.async = true;
+  sc.onload = async () => {
+    try { await Clubhouse.ready(); } catch (e) {}
+    clubLive = true; if (clubPlaying) Clubhouse.play(CLUB_GAME);
+    await cloudPull();
+    if (state === 'title' || state === 'loading') reloadProfileSave(); else persist();
+    renderProf(); cloudPush(true);
+  };
+  sc.onerror = () => { cloudNote = 'offline'; renderProf(); };
+  document.head.appendChild(sc);
+}
 // test mode (add ?test to the address): every place and every heist is open
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE || w[0] === i || (save.stars[i - 1] || 0) > 0; };
@@ -3375,6 +3462,7 @@ function stepMachines(dt) {
   for (const pe of L.pends) { const th = Math.sin(worldT * pe.speed + pe.ph) * pe.amp; pe.piv.rotation.z = th; pe.c.x = pe.px - Math.sin(th) * pe.len; const by = pe.len + 1 - Math.cos(th) * pe.len; pe.c.top = by + .75; pe.c.bottom = by - .75; }
 }
 function getCaught(who) {
+  heistSetback();
   state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
   P.vx = P.vz = 0; callie.poof = 1; callie.squash = 1;
   burst(P.x, P.y + .6, P.z, '#ffffff', 34, { grav:0, pmax:3.2, max:.42, col2:'#ffd0e0' });
@@ -3394,6 +3482,7 @@ function tileAtY(x, z, y) {
   return L.floors[y > 2.4 ? 1 : 0][r][c];
 }
 function splash() {
+  heistSetback();
   sfx.splash(); burst(P.x, P.y + .2, P.z, '#bfe8ff', 44, { col2:'#4a9ad8', up:3, grav:-16, pmin:2, pmax:6, max:.34 }); toast('Splash! Callie hates baths.');
   placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
 }
@@ -3447,12 +3536,12 @@ function enterTown(spot) {
   if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX);
   setupTown(spot);
   document.body.classList.add('town');
-  show(null); state = 'play'; setPlaying(true); canvas.focus();
+  show(null); state = 'play'; setPlaying(true); canvas.focus(); clubPlay();
   $('hudGoal').textContent = goalText();
   if (story.pending.length) setTimeout(() => runPending(() => { refreshEntrances(); $('hudGoal').textContent = goalText(); show(null); state = 'play'; setPlaying(true); canvas.focus(); }), 450);
   else if (!save.seenTown) { save.seenTown = true; persist(); toast('Welcome to Whiskerton! Walk into a glowing door to start a heist. Talk to Chief Barkley in the square.', 4); }
 }
-function goTown(spot = townSpot) { fade(() => enterTown(spot)); }
+function goTown(spot = townSpot) { heistEnd('quit'); fade(() => enterTown(spot)); }
 function stepTown() {
   stepNpcs();
   L.treats.forEach((t, i) => {
@@ -3477,7 +3566,7 @@ function startHome() {
   levelIdx = HOME_IDX; document.body.classList.remove('town'); document.body.classList.add('home');
   buildLevel(HOME_IDX); resetRunState(); hasPrize = true;
   L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn;
-  lastSpot = null; state = 'play'; setPlaying(true); show(null); canvas.focus();
+  lastSpot = null; state = 'play'; setPlaying(true); show(null); canvas.focus(); clubPlay();
   $('hudName').textContent = 'Callie\'s cottage';
   toast('Home sweet home! Walk onto a glowing spot to play.', 3);
 }
@@ -4469,10 +4558,10 @@ function setKeyText() {
 }
 setKeyText();
 const starHtml = n => [0, 1, 2].map(k => `<span class="star${k < n ? ' on' : ''}">★</span>`).join('');
-function goTitle() { state = 'title'; setPlaying(false); alarm = false; if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX); setupTown(townSpot); document.body.classList.remove('town'); show('title'); }
+function goTitle() { heistEnd('quit'); state = 'title'; setPlaying(false); alarm = false; if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX); setupTown(townSpot); document.body.classList.remove('town'); show('title'); renderProf(); }
 let menuFromTitle = false;
 function showWorlds() {
-  sfx.click(); menuFromTitle = state === 'title';
+  heistEnd('quit'); sfx.click(); menuFromTitle = state === 'title';
   const list = $('wList'); list.innerHTML = '';
   WORLDS.forEach((w, i) => {
     const b = document.createElement('button'); b.className = 'lvBtn';
@@ -4485,7 +4574,7 @@ function showWorlds() {
   show('worlds');
 }
 function showLevels(w = worldIdx) {
-  sfx.click(); worldIdx = w;
+  heistEnd('quit'); sfx.click(); worldIdx = w;
   const list = $('lvList'); list.innerHTML = '';
   $('lvTitle').textContent = WORLDS[w].name;
   worldLevels(w).forEach((i, k) => {
@@ -4519,14 +4608,14 @@ function resetRunState() {
   lastHud = ''; $('flash').classList.remove('on');
 }
 function startLevel(i) {
-  sfx.click(); levelIdx = i; worldIdx = LEVELS[i].world; document.body.classList.remove('town');
+  heistEnd('quit'); sfx.click(); levelIdx = i; worldIdx = LEVELS[i].world; document.body.classList.remove('town');
   if (!L || L.idx !== i) buildLevel(i);
   resetRunState();
   const wl = worldLevels(worldIdx);
   $('briefNum').textContent = `${WORLDS[worldIdx].name} · heist ${wl.indexOf(i) + 1} of ${wl.length}`; $('briefName').textContent = LEVELS[i].name; $('briefText').innerHTML = LEVELS[i].brief;
   state = 'brief'; setPlaying(false); show('brief');
 }
-function beginPlay() { initAudio(); show(null); state = 'play'; setPlaying(true); canvas.focus(); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
+function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
 function restartLevel() { startLevel(levelIdx); beginPlay(); }
 function togglePause() {
   if (state === 'play') { state = 'paused'; show('pause'); }
@@ -4536,7 +4625,7 @@ function toggleMute() { muted = !muted; localStorage.setItem('ch_muted', muted ?
 $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on');
 const lastOfWorld = i => { const wl = worldLevels(LEVELS[i].world); return wl[wl.length - 1] === i; };
 function finishLevel() {
-  state = 'done'; doneT = 0; P.vx = P.vz = 0; sfx.vent(); setTimeout(sfx.win, 400);
+  heistEnd('finish'); state = 'done'; doneT = 0; P.vx = P.vz = 0; sfx.vent(); setTimeout(sfx.win, 400);
   { const wid = W.id;
     if (L.clueGot) queueScene('clue_' + wid);
     if (lastOfWorld(levelIdx)) { if (wid === 'museum') queueScene('pip'); if (wid === 'mansion') queueScene('nibbles'); if (wid === 'petshop') queueScene('hazel'); if (wid === 'clock') queueScene('ending'); }
@@ -4564,7 +4653,7 @@ function showDone() {
     show('final');
   } else show('done');
 }
-const goClub = () => { location.href = CLUBHOUSE_URL; };
+const goClub = () => { heistEnd('quit'); location.href = CLUBHOUSE_URL; };
 $('playBtn').onclick = () => { initAudio(); sfx.click(); if (!story.seen.intro) playScene('intro', () => goTown()); else goTown(); };
 $('howBtn').onclick = () => { sfx.click(); show('howto'); };
 if (TEST_MODE) {
@@ -4595,6 +4684,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 
 buildLevel(TOWN_IDX); setupTown(townSpot);
 scene.executeWhenReady(() => { $('loading').style.display = 'none'; goTitle(); });
+renderProf(); loadClubhouse();
 </script>
 </body>
 </html>
