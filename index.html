@@ -90,6 +90,8 @@
   .big.home { background:#3b82c4; box-shadow:0 5px 0 #2c6497; font-size:18px; }
   .big.soft { background:#ece3d4; color:#2b2340; box-shadow:0 5px 0 #c9bba6; font-size:18px; }
   #title .card { max-width:520px; }
+  .runs { margin:8px auto 0; font-size:16px; color:#7a4fc4; font-weight:600; }
+  .againNote { max-width:440px; margin:10px auto 0; font-size:15px; color:#6e6385; }
   .prof { display:flex; align-items:center; gap:12px; margin:14px auto 0; padding:8px 10px; max-width:440px; background:#ece3d4; border-radius:18px; text-align:left; }
   .prof canvas, .prof .ic { width:48px; height:48px; border-radius:50%; background:#fff8ec; flex:none; display:grid; place-items:center; font-size:24px; }
   .prof div { flex:1; line-height:1.2; } .prof b { display:block; color:#2b2340; } .prof span { color:#6e6385; font-size:13px; }
@@ -173,9 +175,12 @@
   <div class="btns">
     <button class="big" id="playBtn">Play</button>
     <button class="big alt" id="testBtn" style="display:none">Test: pick any level</button>
+    <button class="big alt" id="storyAgainBtn" style="display:none">↺ Play the story again</button>
     <button class="big soft" id="howBtn">? How to Play</button>
     <button class="big home" id="clubBtn">‹ Game Clubhouse</button>
   </div>
+  <p class="runs" id="storyRuns" style="display:none"></p>
+  <p class="againNote" id="storyAgainNote" style="display:none">Start a brand-new mystery with a different culprit? Clues, crew and places lock again, but your stars, best times, golden fishbones and fish treats are kept. Tap again to start.</p>
   <div class="prof" id="titleProf"></div>
   <p class="keys" id="titleKeys"></p>
 </div></div>
@@ -791,7 +796,7 @@ const LEVELS = [
     cams:[] },
   // ---------- the Clock Tower: the Shadow Paw's hideout, with gears, pendulums, a lift and the secret vault ----------
   { world:8, name:'The Clock Tower', open:true, indoor:true, need:3, house:[1, 1, 8, 5], prizeName:'Stolen treasures', pawOnLoot:3,
-    brief:'The Shadow Paw\'s hideout! Every stolen treasure in Whiskerton is hidden in this tower. Take back <b>at least 3 of the 5</b>, then escape down the coal chute in the corner.<br><b>Watch out:</b> ride the <b>spinning gears</b> up to the catwalks, time your run past the <b>swinging pendulums</b>, and take the <b>lift</b> up to the Duchess\'s secret vault. Clockwork guards stop to wind up.',
+    brief:'The Shadow Paw\'s hideout! Every stolen treasure in Whiskerton is hidden in this tower. Take back <b>at least 3 of the 5</b>, then escape down the coal chute in the corner.<br><b>Watch out:</b> ride the <b>spinning gears</b> up to the catwalks, time your run past the <b>swinging pendulums</b>, and take the <b>lift</b> up to the Shadow Paw\'s secret vault. Clockwork guards stop to wind up.',
     climbHint:'Up you go!',
     loot:[ { type:'helmet', name:'Fire station\'s silver helmet' }, { type:'whisk', name:'Bakery\'s golden whisk' }, { type:'necklace', name:'Mayor\'s pearl necklace' }, { type:'book', name:'Library\'s oldest book' }, { type:'bell', name:'School bell' } ],
     gears:[ { at:[11, 4], r:2.0, top:1.0, speed:.5 }, { at:[14.5, 4], r:2.0, top:1.9, speed:-.45, loot:true }, { at:[18, 4.2], r:1.9, top:2.6, speed:.55 } ],
@@ -3062,7 +3067,7 @@ function loadSave() {
   Object.assign(save, d);
   if (st) { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, d.story || {}); save.story = st; } else save.story = d.story || {};
   save.stars = save.stars || []; save.best = save.best || []; save.town = save.town || []; save.mini = save.mini || {};
-  const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {};
+  const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {}; s.solved = s.solved || [];
 }
 loadSave();
 let cloudAt = 0, cloudBusy = false, cloudDirty = false, cloudNote = '';
@@ -3095,7 +3100,7 @@ function renderProf() {
   el.querySelector('button').onclick = openProfile;
 }
 // after a profile change: reload that profile's save and redraw the town behind the title
-function reloadProfileSave() { loadSave(); townSpot = save.spot != null ? save.spot : 1; if (state === 'title') goTitle(); }
+function reloadProfileSave() { loadSave(); applyMystery(); townSpot = save.spot != null ? save.spot : 1; if (state === 'title') goTitle(); else refreshStoryAgain(); }
 function openProfile() {
   if (!window.Clubhouse) { toast('Profiles need an internet connection', 2); return; }
   initAudio(); sfx.click(); cloudPush(true);
@@ -3132,7 +3137,9 @@ function loadClubhouse() {
 }
 // test mode (add ?test to the address): every place and every heist is open
 const TEST_MODE = new URLSearchParams(location.search).has('test');
-const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE || w[0] === i || (save.stars[i - 1] || 0) > 0; };
+// a heist counts as done for unlocking: by its stars, or after "Play the story again" only if escaped on this playthrough
+const beaten = i => save.story.beat ? !!save.story.beat[i] : (save.stars[i] || 0) > 0;
+const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE || w[0] === i || beaten(i - 1); };
 const worldStars = w => worldLevels(w).reduce((a, i) => a + (save.stars[i] || 0), 0);
 
 function catSeenBy(ex, ey, ez, face, fov, range) {
@@ -3587,7 +3594,7 @@ const MAP_TILE = { 'w':'#2f6a9a', ',':'#2f5a32', '=':'#4a4a55', '-':'#8f8a80', '
 const MAP_STYLE = { clock:'#8a6aa8', petshop:'#f0a8c8', market:'#c8783a', lighthouse:'#e8e0d0', play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
 const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
 let mapHits = [];
-function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (!TEST_MODE && ((b.needs != null && !((save.stars[b.needs] || 0) > 0)) || (b.needClues && clueCount() < b.needClues))) ? 'locked' : 'open'; }
+function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (!TEST_MODE && ((b.needs != null && !beaten(b.needs)) || (b.needClues && clueCount() < b.needClues))) ? 'locked' : 'open'; }
 function drawMap() {
   const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
   const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3935,7 +3942,7 @@ $('miniBack').onclick = closeMini;
 /* ================= the story: Callie is framed by the Shadow Paw, gathers a crew and clears her name ================= */
 save.story = save.story || {};
 const story = save.story;
-story.clues = story.clues || {}; story.crew = story.crew || []; story.seen = story.seen || {}; story.pending = story.pending || []; story.bones = story.bones || {};
+story.clues = story.clues || {}; story.crew = story.crew || []; story.seen = story.seen || {}; story.pending = story.pending || []; story.bones = story.bones || {}; story.solved = story.solved || [];
 const hasCrew = id => story.crew.includes(id);
 const clueCount = () => Object.keys(story.clues).length;
 const CLUES_FOR_FINALE = 5;
@@ -3944,16 +3951,7 @@ const CREW = {
   nibbles:{ name:'Nibbles', who:'mouse inventor', trick:'Wind-up mouse', key:'2', col:'#a89888' },
   hazel:{ name:'Hazel', who:'lockpicking hamster', trick:'Lockpick', col:'#e8a860' },
 };
-const CLUES = {
-  museum:{ name:'Dyed calico fur', text:'A tuft of calico fur... but it is DYED. Real calico fur is never this shiny!' },
-  mansion:{ name:'Velvet glove', text:'A purple velvet glove with tiny diamond buttons, snagged on Sir Barkington\'s bed.' },
-  aquarium:{ name:'Painted paw prints', text:'Wet paw prints by the tanks, with tiny claws painted PINK.' },
-  play:{ name:'Golden invitation', text:'"You are invited to the Midnight Gala at the Clock Tower. Velvet gloves only."' },
-  station:{ name:'Luggage tag', text:'Tied to a crate of stolen treasures: "Deliver to the Clock Tower, top floor. Handle with velvet gloves."' },
-  lighthouse:{ name:'Lighthouse logbook', text:'Last entry: "Strange boat at midnight. A white fluffy cat in a tiara, unloading crates."' },
-  petshop:{ name:'Costume receipt', text:'"One calico cat costume, extra fluffy. Paid for by: D.V."' },
-  market:{ name:'Dye seller\'s tip', text:'"A fancy white Persian bought every bottle of calico dye I had. She called herself the Duchess."' },
-};
+const CLUES = {};   // the current mystery's clues, one per place, filled by applyMystery()
 // a scene is a list of lines: [speaker, text, backdrop]; a line with need:'pip' only shows once Pip is in the crew
 const SCENES = {
   intro:[
@@ -4015,31 +4013,139 @@ const SCENES = {
     ['callie', 'The Night Market. Somebody here sold the Shadow Paw something important.', 'market'],
     ['pip', 'The rooftops are the quickest way round. Watch out for the searchlight!', 'market', 'pip'],
   ],
-  unlock:[
-    ['callie', 'Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'clock'],
-    ['callie', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.', 'clock'],
-    ['pip', 'We\'re with you, Callie!', 'clock', 'pip'],
-    ['narrator', 'The Clock Tower is open! Find it on the map, near Callie\'s cottage.', 'clock'],
-  ],
   enter_clock:[
     ['callie', 'The Shadow Paw\'s hideout. Every stolen treasure in Whiskerton is up here somewhere.', 'clock'],
     ['nibbles', 'Spinning gears, a giant pendulum and clockwork guards. Watch your step!', 'clock', 'nibbles'],
     ['callie', 'Grab the treasures, and this time... the Shadow Paw is getting unmasked.', 'clock'],
   ],
-  ending:[
-    ['paw', 'NO! My beautiful collection!', 'clock'],
-    ['callie', 'It\'s over, Shadow Paw. Or should I say...', 'clock'],
-    ['duchess', 'Hmph! DUCHESS VELVETINE. Yes, it was me. I wanted every shiny thing in Whiskerton, and a calico costume was the perfect disguise.', 'clock'],
-    ['chief', 'Duchess Velvetine, you are under arrest!', 'town'],
-    ['chief', 'And Callie... I\'m sorry I ever doubted you. Every treasure is going back where it belongs.', 'town'],
-    ['callie', 'Thanks, Chief. But maybe just ONE tiny fish treat as a reward?', 'town'],
-    ['narrator', 'THE END! Callie\'s name is cleared. Keep exploring Whiskerton: there are stars, fishbones and secrets still to find.', 'town'],
-  ],
 };
-const SCENE_END = { pip:() => addCrew('pip'), nibbles:() => addCrew('nibbles'), hazel:() => addCrew('hazel') };
-const WHO = { callie:'Callie', chief:'Chief Barkley', pip:'Pip', nibbles:'Nibbles', hazel:'Hazel', paw:'The Shadow Paw', duchess:'Duchess Velvetine', narrator:'' };
+const SCENE_END = { pip:() => addCrew('pip'), nibbles:() => addCrew('nibbles'), hazel:() => addCrew('hazel'),
+  ending:() => { const id = mystery().id; if (!story.solved.includes(id)) { story.solved.push(id); persist(); } } };
+const WHO = { callie:'Callie', chief:'Chief Barkley', pip:'Pip', nibbles:'Nibbles', hazel:'Hazel', paw:'The Shadow Paw', culprit:'', narrator:'' };
 function addCrew(id) { if (!hasCrew(id)) { story.crew.push(id); persist(); } refreshCrewHud(); }
-for (const id in CLUES) SCENES['clue_' + id] = [['narrator', `Clue found: ${CLUES[id].name}. ${CLUES[id].text}`, id === 'museum' ? 'museum' : id === 'mansion' ? 'mansion' : id], ['callie', ({ museum:'So the Shadow Paw isn\'t a calico at all. It\'s a DISGUISE!', mansion:'Whoever the Shadow Paw is, they\'re very, very rich.', aquarium:'Pink nail polish? The Shadow Paw is very fashionable.', play:'The Clock Tower? Nobody has been up there in years...', station:'All the stolen treasures are going to the Clock Tower!', lighthouse:'A white fluffy cat... in a TIARA?', petshop:'D.V.? Who is D.V.?', market:'The Duchess... D.V.... I have a funny feeling about this.' })[id], id === 'museum' ? 'museum' : id === 'mansion' ? 'mansion' : id]];
+
+// ---------- the mysteries: each playthrough of the story has its own Shadow Paw; "Play the story again" moves on to the next ----------
+// each has a clue for every place ([name, text, Callie's reaction]), the Clock Tower unlock lines and the unmasking
+const MYSTERIES = [
+  { id:'duchess', name:'Duchess Velvetine', face:c => { ell(c, 0, 8, 84, 74, '#f4f0f8'); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; ell(c, Math.cos(a) * 70, 8 + Math.sin(a) * 60, 22, 18, '#ffffff'); } tri(c, [-60, -40, -50, -96, -16, -60], '#f4f0f8'); tri(c, [60, -40, 50, -96, 16, -60], '#f4f0f8');
+    eyes(c, -4, 26, '#5a8ae8', 9); ell(c, 0, 18, 7, 5, '#ff8ab0'); whiskers(c, 24, '#8a8a9a'); tri(c, [-30, -60, -20, -88, -8, -66, 0, -96, 8, -66, 20, -88, 30, -60], '#f2c440'); ell(c, 0, -80, 6, 6, '#e8508a');
+    for (let i = -4; i <= 4; i++) ell(c, i * 12, 62 + Math.abs(i) * -2, 6, 6, '#fffaf0'); },
+    clues:{
+      museum:['Dyed calico fur', 'A tuft of calico fur... but it is DYED. Real calico fur is never this shiny!', 'So the Shadow Paw isn\'t a calico at all. It\'s a DISGUISE!'],
+      mansion:['Velvet glove', 'A purple velvet glove with tiny diamond buttons, snagged on Sir Barkington\'s bed.', 'Whoever the Shadow Paw is, they\'re very, very rich.'],
+      aquarium:['Painted paw prints', 'Wet paw prints by the tanks, with tiny claws painted PINK.', 'Pink nail polish? The Shadow Paw is very fashionable.'],
+      play:['Golden invitation', '"You are invited to the Midnight Gala at the Clock Tower. Velvet gloves only."', 'The Clock Tower? Nobody has been up there in years...'],
+      station:['Luggage tag', 'Tied to a crate of stolen treasures: "Deliver to the Clock Tower, top floor. Handle with velvet gloves."', 'All the stolen treasures are going to the Clock Tower!'],
+      lighthouse:['Lighthouse logbook', 'Last entry: "Strange boat at midnight. A white fluffy cat in a tiara, unloading crates."', 'A white fluffy cat... in a TIARA?'],
+      petshop:['Costume receipt', '"One calico cat costume, extra fluffy. Paid for by: D.V."', 'D.V.? Who is D.V.?'],
+      market:['Dye seller\'s tip', '"A fancy white Persian bought every bottle of calico dye I had. She called herself the Duchess."', 'The Duchess... D.V.... I have a funny feeling about this.'],
+    },
+    unlock:['Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.'],
+    ending:[
+      ['paw', 'NO! My beautiful collection!'],
+      ['callie', 'It\'s over, Shadow Paw. Or should I say...'],
+      ['culprit', 'Hmph! DUCHESS VELVETINE. Yes, it was me. I wanted every shiny thing in Whiskerton, and a calico costume was the perfect disguise.'],
+      ['chief', 'Duchess Velvetine, you are under arrest!'],
+      ['chief', 'And Callie... I\'m sorry I ever doubted you. Every treasure is going back where it belongs.'],
+      ['callie', 'Thanks, Chief. But maybe just ONE tiny fish treat as a reward?'],
+    ] },
+  { id:'gullbeak', name:'Captain Gullbeak',
+    face:c => { ell(c, 0, 10, 68, 62, '#f6f6f2'); ell(c, 0, -22, 62, 30, '#c8ccd4'); c.fillStyle = '#22305a'; c.fillRect(-54, -92, 108, 46); ell(c, 0, -46, 74, 11, '#1a2448'); ell(c, 0, -70, 10, 10, '#f2c440');
+      for (const s of [-1, 1]) { ell(c, s * 26, -6, 11, 11, '#fff'); ell(c, s * 26, -6, 7, 7, '#f2c440'); ell(c, s * 26, -6, 3, 3, '#111'); c.strokeStyle = '#5a5a6a'; c.lineWidth = 4; c.beginPath(); c.moveTo(s * 40, -24); c.lineTo(s * 12, -16); c.stroke(); }
+      tri(c, [-18, 12, 18, 12, 4, 62], '#f2c440'); tri(c, [4, 62, 18, 12, 14, 50], '#d8962a'); ell(c, 2, 44, 4, 4, '#e24a3b'); },
+    intro:'Whiskerton, midnight. The Shadow Paw is BACK, and treasures are vanishing all over town again!',
+    clues:{
+      museum:['Feathery fur', 'A tuft of calico fur... with a white FEATHER glued into it!', 'A feather? Cats don\'t have feathers! It\'s a disguise again.'],
+      mansion:['Sandy footprints', 'Sandy prints across Sir Barkington\'s carpet, with three long toes, not four paws.', 'Three toes? That\'s no cat.'],
+      aquarium:['Pecked sardine', 'A half-eaten sardine by the tanks. It was pecked, not nibbled.', 'Pecked... somebody with a BEAK.'],
+      play:['Nest map', 'A scribbled map with a big X on top of the Clock Tower: "MY NEST. MINE."', 'A nest on the Clock Tower? Nobody has been up there in years...'],
+      station:['Sailor\'s knot', 'A crate of stolen treasures tied with a fancy sailor\'s knot, addressed to "the top of the Clock Tower".', 'Only a sailor ties a knot like that.'],
+      lighthouse:['Torn captain\'s hat', 'A little captain\'s hat, torn on the rocks. Inside it says "Property of Capt. G."', 'Capt. G? A sea captain?'],
+      petshop:['Squawking parrot', 'The parrot won\'t stop squawking: "MINE! MINE! SHINY! MINE!" It must have heard the thief.', 'Mine, mine, mine... that\'s what SEAGULLS say!'],
+      market:['Fishmonger\'s tip', '"A big gull in a captain\'s hat bought a calico costume and a hundred sardines. Paid in shiny buttons!"', 'Captain Gullbeak, from the harbour... I have a funny feeling about this.'],
+    },
+    unlock:['A feather. Three-toed footprints. A sailor\'s knot. A map of a nest...', 'The Shadow Paw has built a NEST of treasures on top of the Clock Tower. Tonight, I\'m climbing up.'],
+    ending:[
+      ['paw', 'SQUAWK! My shiny, shiny nest!'],
+      ['callie', 'It\'s over, Shadow Paw. Or should I say...'],
+      ['culprit', 'CAPTAIN GULLBEAK! Aye, it was me! Every shiny thing in town, for the shiniest nest on the whole coast. MINE!'],
+      ['chief', 'Captain Gullbeak, you are under arrest! And give back those buttons.'],
+      ['chief', 'Callie, you\'ve saved Whiskerton again. I should never have doubted you. Twice.'],
+      ['callie', 'Can my reward be the hundred sardines?'],
+    ] },
+  { id:'fifi', name:'The Great Fifi',
+    face:c => { for (const s of [-1, 1]) { ell(c, s * 62, 26, 26, 42, '#f6a8c8'); for (let k = 0; k < 3; k++) ell(c, s * 62, 0 + k * 24, 20, 16, '#f9b8d4'); }
+      for (let k = 0; k < 7; k++) ell(c, -48 + k * 16, -44, 18, 18, '#f6a8c8'); ell(c, 0, 14, 52, 54, '#fbd0e0');
+      c.fillStyle = '#1d1b2e'; c.fillRect(-30, -124, 60, 58); ell(c, 0, -66, 50, 9, '#1d1b2e'); c.fillStyle = '#e8508a'; c.fillRect(-30, -84, 60, 9);
+      eyes(c, -2, 20, '#7a4fc4', 8); c.strokeStyle = '#2b2340'; c.lineWidth = 2; for (const s of [-1, 1]) for (const k of [-6, 0, 6]) { c.beginPath(); c.moveTo(s * 20 + k, -12); c.lineTo(s * 20 + k * 1.6, -20); c.stroke(); }
+      ell(c, 0, 36, 22, 16, '#fbd0e0'); ell(c, 0, 26, 8, 6, '#2b2340'); c.lineWidth = 3; c.beginPath(); c.arc(0, 38, 9, .3, 2.8); c.stroke(); },
+    intro:'Whiskerton, midnight. The town was quiet for a while... and then, POOF! Treasures started vanishing again.',
+    clues:{
+      museum:['Glittery fur', 'A tuft of calico fur, sprinkled with sparkly magic GLITTER.', 'Glitter? The Shadow Paw is in disguise... and very sparkly.'],
+      mansion:['Playing card', 'The ace of hearts, tucked under Sir Barkington\'s pillow. On the back is a tiny picture of a poodle.', 'A playing card... somebody is doing card tricks.'],
+      aquarium:['Pink pom-pom', 'A fluffy pink pom-pom, caught on the corner of the shark tank.', 'That\'s not cat fur. It\'s... curly.'],
+      play:['Show poster', '"Midnight at the Clock Tower: the GRAND VANISHING SHOW! Watch all of Whiskerton\'s treasures DISAPPEAR!"', 'A show at the Clock Tower? Nobody has been up there in years...'],
+      station:['Trick box', 'A crate with a secret false bottom, marked "Props. Deliver to the Clock Tower stage."', 'A magic trick box, full of stolen treasures!'],
+      lighthouse:['Snapped wand', 'A snapped magic wand on the rocks, still fizzing with sparkles.', 'A magic wand? Who carries a magic wand around?'],
+      petshop:['Runaway rabbit', 'A white rabbit hiding in the hay: "She pulls me out of a top hat every single night! I ran away!"', 'A rabbit in a hat... the Shadow Paw is a MAGICIAN!'],
+      market:['Costume seller\'s tip', '"A tall pink poodle bought my calico cat costume. She said it was for her greatest trick ever."', 'A pink poodle magician... the Great Fifi?'],
+    },
+    unlock:['Glitter. A playing card. A trick box. A poster for a vanishing show...', 'The Shadow Paw is putting on a show at the Clock Tower. Time to steal the spotlight.'],
+    ending:[
+      ['paw', 'Ta-daaa! Wait... where did all my treasures go?!'],
+      ['callie', 'I made them vanish. And now for MY trick...'],
+      ['culprit', 'THE GREAT FIFI! Fine, it was me! The greatest magic trick of all time: making a whole town\'s treasures disappear!'],
+      ['chief', 'Fifi, for your next trick you\'ll be vanishing into a jail cell.'],
+      ['chief', 'Callie, thank you. Whiskerton owes you one more time.'],
+      ['callie', 'No applause needed. Fish treats are fine.'],
+    ] },
+  { id:'mayor', name:'Mayor Whiskerbottom',
+    face:c => { tri(c, [-58, -40, -46, -100, -10, -60], '#8a8a96'); tri(c, [58, -40, 46, -100, 10, -60], '#8a8a96'); tri(c, [-50, -50, -44, -84, -22, -62], '#f4a3b4'); tri(c, [50, -50, 44, -84, 22, -62], '#f4a3b4');
+      ell(c, 0, 0, 72, 64, '#a2a2ae'); c.fillStyle = '#5e5e6c'; for (const x of [-22, -6, 10]) c.fillRect(x, -62, 9, 30); for (const s of [-1, 1]) { c.fillRect(s * 70 - (s > 0 ? 22 : 0), -6, 22, 7); c.fillRect(s * 68 - (s > 0 ? 20 : 0), 10, 20, 7); }
+      eyes(c, -6, 26, '#e8b83a', 9); c.strokeStyle = '#c99a34'; c.lineWidth = 3; c.beginPath(); c.arc(26, -5, 14, 0, 7); c.stroke(); c.beginPath(); c.moveTo(40, -2); c.lineTo(46, 30); c.stroke();
+      ell(c, 0, 18, 7, 5, '#f4a3b4'); for (const s of [-1, 1]) ell(c, s * 18, 28, 20, 8, '#ece8e0', s * .2); whiskers(c, 26);
+      for (let k = -5; k <= 5; k++) ell(c, k * 11, 62 + k * k * .6, 6, 5, '#f2c440'); ell(c, 0, 76, 13, 13, '#f2c440'); ell(c, 0, 76, 7, 7, '#c99a34'); },
+    intro:'Whiskerton, midnight. The town is getting ready for the big election... and the treasures are vanishing all over again!',
+    clues:{
+      museum:['Costume tag', 'A tuft of calico fur with a shop tag still stuck to it: "Costume fur, 2 for 1."', 'A costume! The Shadow Paw isn\'t a calico at all.'],
+      mansion:['Gold chain link', 'A link from a heavy gold chain, the fancy kind worn on very special days.', 'Who wears a big gold chain around town?'],
+      aquarium:['Grey striped hairs', 'A few grey striped hairs, stuck under the calico fur on a tank lid.', 'Grey stripes... the Shadow Paw is really a tabby!'],
+      play:['Speech notes', '"My fellow Whiskertonians! I, your HERO, have found every stolen treasure! Ceremony at the Clock Tower."', 'Found them? But they haven\'t been found yet...'],
+      station:['Official stamp', 'Every crate of stolen treasures is stamped "TOWN HALL. TOP SECRET. Clock Tower."', 'The Town Hall?! All of it is going to the Clock Tower!'],
+      lighthouse:['Rosette badge', 'A big shiny rosette on the jetty: "VOTE WHISKERBOTTOM!"', 'Whiskerbottom... like the Mayor?'],
+      petshop:['Chewed photo', 'A puppy is chewing a photo of a grey tabby in a calico costume, practising a sneaky pose.', 'A grey tabby, practising being ME!'],
+      market:['Banner order', '"One banner please: MAYOR WHISKERBOTTOM, HERO OF WHISKERTON. Deliver it to the Clock Tower."', 'The Mayor wants to "find" the treasures and be a hero. I have a funny feeling about this.'],
+    },
+    unlock:['A costume tag. A gold chain. Grey striped hairs. A speech about finding the treasures...', 'Somebody wants to "find" every treasure at a Clock Tower ceremony. Not if I find them first.'],
+    ending:[
+      ['paw', 'Wait! I was going to FIND them all tomorrow! Then everyone would vote for me!'],
+      ['callie', 'It\'s over, Shadow Paw. Or should I say...'],
+      ['culprit', 'MAYOR WHISKERBOTTOM. Oh, dear. I only wanted to be the hero of Whiskerton...'],
+      ['chief', 'Mayor or not, you are under arrest!'],
+      ['chief', 'Callie, YOU are the real hero of Whiskerton. Again!'],
+      ['callie', 'Can I have a rosette? A fishy one?'],
+    ] },
+];
+const mystery = () => MYSTERIES[(story.mystery || 0) % MYSTERIES.length];
+const BASE_INTRO = SCENES.intro.map(l => l.slice());
+// put the current mystery's clues, scenes and culprit in place: at start-up, after a profile switch and on "Play the story again"
+function applyMystery() {
+  const m = mystery();
+  for (const k of Object.keys(CLUES)) delete CLUES[k];
+  for (const id in m.clues) {
+    const [name, text, react] = m.clues[id]; CLUES[id] = { name, text };
+    SCENES['clue_' + id] = [['narrator', `Clue found: ${name}. ${text}`, id], ['callie', react, id]];
+  }
+  SCENES.intro = BASE_INTRO.map(l => l.slice());
+  if (m.intro) { SCENES.intro[0][1] = m.intro; SCENES.intro[5][1] = 'Somebody is framing me AGAIN. Fine. I\'ll sneak in FIRST, keep the treasures safe, and find clues.'; }
+  SCENES.unlock = [['callie', m.unlock[0], 'clock'], ['callie', m.unlock[1], 'clock'], ['pip', 'We\'re with you, Callie!', 'clock', 'pip'], ['narrator', 'The Clock Tower is open! Find it on the map, near Callie\'s cottage.', 'clock']];
+  SCENES.ending = m.ending.map(([who, t], i) => [who, t, i >= 3 ? 'town' : 'clock'])
+    .concat([['narrator', `THE END! Callie's name is cleared. Keep exploring Whiskerton, or pick "Play the story again" on the title screen for a whole new mystery.`, 'town']]);
+  WHO.culprit = m.name; FACES.culprit = m.face;
+  if (story.seen.ending && !story.solved.includes(m.id)) story.solved.push(m.id);   // saves from before the solved list
+}
+// "Mystery 2 of 4 · story replays: 1 · cases solved: 1 of 4"
+const storyTally = () => (story.replays || story.solved.length) ? `Mystery ${(story.mystery || 0) % MYSTERIES.length + 1} of ${MYSTERIES.length} · story replays: ${story.replays || 0} · cases solved: ${story.solved.length} of ${MYSTERIES.length}` : '';
 
 // ---------- drawing the scene panels ----------
 const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
@@ -4077,9 +4183,6 @@ const FACES = {
   paw:c => { tri(c, [-58, -40, -46, -104, -10, -60], '#14121c'); tri(c, [58, -40, 46, -104, 10, -60], '#14121c'); ell(c, 0, 0, 72, 64, '#1a1824');
     c.fillStyle = '#6a2a8a'; c.fillRect(-72, -20, 144, 30); for (const s of [-1, 1]) { ell(c, s * 26, -5, 12, 9, '#ffe24a'); ell(c, s * 26, -5, 3, 8, '#111'); }
     c.strokeStyle = '#ffe24a'; c.lineWidth = 3; c.beginPath(); c.arc(0, 26, 16, .2, 2.9); c.stroke(); tri(c, [-8, 30, -3, 30, -6, 38], '#fff'); tri(c, [3, 30, 8, 30, 6, 38], '#fff'); },
-  duchess:c => { ell(c, 0, 8, 84, 74, '#f4f0f8'); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; ell(c, Math.cos(a) * 70, 8 + Math.sin(a) * 60, 22, 18, '#ffffff'); } tri(c, [-60, -40, -50, -96, -16, -60], '#f4f0f8'); tri(c, [60, -40, 50, -96, 16, -60], '#f4f0f8');
-    eyes(c, -4, 26, '#5a8ae8', 9); ell(c, 0, 18, 7, 5, '#ff8ab0'); whiskers(c, 24, '#8a8a9a'); tri(c, [-30, -60, -20, -88, -8, -66, 0, -96, 8, -66, 20, -88, 30, -60], '#f2c440'); ell(c, 0, -80, 6, 6, '#e8508a');
-    for (let i = -4; i <= 4; i++) ell(c, i * 12, 62 + Math.abs(i) * -2, 6, 6, '#fffaf0'); },
 };
 const sceneCv = $('storyCanvas'), sceneCtx = sceneCv.getContext('2d');
 let sceneQ = null, sceneI = 0, sceneTyped = 0, sceneTimer = null, sceneDone = null, sceneId = null;
@@ -4120,6 +4223,7 @@ function endScene() {
 }
 function queueScene(id) { if (!story.seen[id] && !story.pending.includes(id)) { story.pending.push(id); persist(); } }
 function runPending(done) { const id = story.pending.shift(); persist(); if (!id) return done(); if (story.seen[id]) return runPending(done); playScene(id, () => runPending(done)); }
+applyMystery();
 $('storyNext').onclick = nextLine; $('storySkip').onclick = () => { sfx.click(); endScene(); }; sceneCv.onclick = nextLine;
 // what to do next, shown in town
 function goalText() {
@@ -4304,7 +4408,7 @@ function stepNpcs() {
 function caseFileHtml() {
   const rows = Object.keys(CLUES).map(id => `<li class="${story.clues[id] ? 'got' : ''}">${story.clues[id] ? '🔍 <b>' + CLUES[id].name + '</b>' : '❔ <span>Not found yet</span>'}</li>`).join('');
   const crew = ['pip', 'nibbles', 'hazel'].map(id => hasCrew(id) ? `<b>${CREW[id].name}</b> the ${CREW[id].who}` : '<span>???</span>').join(' · ');
-  return `<h3>Case file: the Shadow Paw</h3><p class="goal">${goalText()}</p><ul>${rows}</ul><p>Crew: ${crew}</p><p>Golden fishbones: ${Object.keys(story.bones).length}</p>`;
+  return `<h3>Case file: the Shadow Paw</h3><p class="goal">${goalText()}</p>${storyTally() ? `<p>${storyTally()}</p>` : ''}<ul>${rows}</ul><p>Crew: ${crew}</p><p>Golden fishbones: ${Object.keys(story.bones).length}</p>`;
 }
 function toast(msg, secs = 2.2) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); toastTimer = secs; }
 
@@ -4558,7 +4662,25 @@ function setKeyText() {
 }
 setKeyText();
 const starHtml = n => [0, 1, 2].map(k => `<span class="star${k < n ? ' on' : ''}">★</span>`).join('');
-function goTitle() { heistEnd('quit'); state = 'title'; setPlaying(false); alarm = false; if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX); setupTown(townSpot); document.body.classList.remove('town'); show('title'); renderProf(); }
+function goTitle() { heistEnd('quit'); state = 'title'; setPlaying(false); alarm = false; if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX); setupTown(townSpot); document.body.classList.remove('town'); show('title'); renderProf(); refreshStoryAgain(); }
+// "Play the story again": clear the mystery (clues, crew, scenes) and relock places for a fresh run; keep stars, times and collectibles
+let storyAgainArmed = false;
+function refreshStoryAgain() {
+  storyAgainArmed = false;
+  const runs = storyTally(); $('storyRuns').textContent = runs; $('storyRuns').style.display = runs ? '' : 'none';
+  $('storyAgainBtn').style.display = story.seen.intro ? '' : 'none';
+  $('storyAgainBtn').textContent = '↺ Play the story again'; $('storyAgainNote').style.display = 'none';
+}
+function restartStory() {
+  story.clues = {}; story.crew = []; story.seen = {}; story.pending = []; story.beat = {}; story.replays = (story.replays || 0) + 1; story.mystery = ((story.mystery || 0) + 1) % MYSTERIES.length; applyMystery();
+  save.spot = null; townSpot = 1; persist(); cloudPush(true); refreshCrewHud();
+  playScene('intro', () => goTown());
+}
+$('storyAgainBtn').onclick = () => {
+  initAudio(); sfx.click();
+  if (!storyAgainArmed) { storyAgainArmed = true; $('storyAgainBtn').textContent = 'Yes, start the story over'; $('storyAgainNote').style.display = ''; return; }
+  refreshStoryAgain(); restartStory();
+};
 let menuFromTitle = false;
 function showWorlds() {
   heistEnd('quit'); sfx.click(); menuFromTitle = state === 'title';
@@ -4633,6 +4755,7 @@ function finishLevel() {
   const allFish = L.loot.length > 1 ? lootGot === L.loot.length : fishGot === L.treats.length, clean = timesCaught === 0;
   const stars = 1 + (allFish ? 1 : 0) + (clean ? 1 : 0);
   save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
+  if (story.beat) story.beat[levelIdx] = true;
   const nb = !save.best[levelIdx] || gameT < save.best[levelIdx];
   if (nb) save.best[levelIdx] = +gameT.toFixed(2);
   persist();
