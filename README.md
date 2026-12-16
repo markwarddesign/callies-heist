@@ -8,7 +8,7 @@ A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calic
 
 **The story:** treasures are vanishing all over Whiskerton and the thief, the Shadow Paw, leaves calico fur behind, so everyone blames Callie. She sneaks into each place first to keep its treasures safe and find a clue. Along the way she recruits a crew: Pip the pigeon (lookout: shows every guard through walls, key 1), Nibbles the mouse inventor (a squeaky wind-up mouse decoy, key 2) and Hazel the lockpicking hamster (opens locked chests of golden fishbones). Five clues open the Clock Tower, the Shadow Paw's hideout, for the finale. The story plays out in illustrated scenes, Chief Barkley and the crew chat in town, and the town map has a case file.
 
-- **Play the story again**: once the story has started, the title screen offers a fresh run with a new culprit. Clues, crew, scenes and place unlocks reset; stars, best times, golden fishbones and fish treats stay. There are four mysteries, each with its own clues, Clock Tower reveal and ending: Duchess Velvetine, Captain Gullbeak, the Great Fifi and Mayor Whiskerbottom. Each replay moves on to the next one. The title screen and case file show the current mystery, the number of replays and the cases solved.
+- **The Case Book**: four mysteries, each with a different Shadow Paw and its own clues, Clock Tower reveal and ending. Open it from the title screen or the Case file tab on the town map. You can start any case, continue a paused one where you left off, or start a case over. Each case keeps its own clues, crew, scenes and place unlocks. Stars, best times, golden fishbones and fish treats are shared. Culprits show as silhouettes until their case is solved. The Case Book also counts cases solved and story replays.
 
 - **The Clock Tower**, the finale: spinning gears to ride, swinging pendulums, a lift up to a secret vault, clockwork guards and a final unmasking.
 
@@ -44,7 +44,7 @@ A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calic
 | Look around | drag the mouse, Q / E, scroll to zoom | drag on the right side |
 | Paw (knock things off tables) | F | Paw button |
 | Camera: Free, Follow (right behind Callie), Cat's eye (first person) | V | Camera button (top right), gamepad Y |
-| Town map (click a place to travel there) | Tab | Map button |
+| Town map (click a place to travel there; C switches to the case file) | Tab | Map button |
 | Pause / restart / mute | P or Esc / R / M | II button |
 
 Gamepads work too (A jump, B or left trigger sneak, X paw, Start pause).

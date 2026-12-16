@@ -36,6 +36,28 @@
   #camBtn { display:none; align-items:center; justify-content:center; }
   body.playing #camBtn { display:flex; }
   body.town #mapBtn { display:flex; }
+  .card.caseCard { max-width:860px; padding:20px 22px; }
+  .caseList { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; text-align:left; }
+  .caseItem { display:flex; gap:12px; background:#f3ead9; border-radius:18px; padding:12px; position:relative; border:3px solid transparent; }
+  .caseItem.cur { border-color:#7a4fc4; background:#f1e8fb; }
+  .caseItem canvas { width:84px; height:84px; flex:none; border-radius:50%; background:#2a2140; }
+  .caseItem .info { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .caseItem .num { font-size:13px; font-weight:700; color:#7a4fc4; text-transform:uppercase; letter-spacing:.04em; }
+  .caseItem h3 { margin:0 0 2px; font-size:19px; line-height:1.15; }
+  .caseItem.solved .num { padding-right:76px; display:block; }
+  .caseItem .blurb { font-size:14px; color:#5a4f70; margin:0 0 6px; line-height:1.3; }
+  .caseItem .stat { font-size:13px; font-weight:600; color:#6e6385; margin-bottom:8px; }
+  .caseItem .stat b { color:#2a8a4a; }
+  .caseItem .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; }
+  .caseItem .acts button { font:600 15px Fredoka, sans-serif; border:0; border-radius:14px; padding:7px 14px; background:#7a4fc4; color:#fff; box-shadow:0 3px 0 #573593; cursor:pointer; }
+  .caseItem .acts button.soft { background:#e6dccb; color:#2b2340; box-shadow:0 3px 0 #c9bba6; }
+  .caseItem .acts button.warn { background:#e9892f; box-shadow:0 3px 0 #b8661b; }
+  .caseItem .stamp { position:absolute; top:10px; right:10px; transform:rotate(8deg); border:3px solid #2a8a4a; color:#2a8a4a; font-weight:700; font-size:13px; padding:0 8px; border-radius:8px; letter-spacing:.06em; }
+  @media (max-width:760px) { .caseList { grid-template-columns:1fr; } .caseItem canvas { width:64px; height:64px; } }
+  .mapTabs { display:inline-flex; gap:4px; background:#ece3d4; padding:4px; border-radius:16px; margin:2px 0 4px; }
+  .mapTabs button { font:600 16px Fredoka, sans-serif; border:0; border-radius:12px; padding:6px 16px; background:transparent; color:#5a4f70; cursor:pointer; }
+  .mapTabs button.on { background:#7a4fc4; color:#fff; }
+  #mapView.caseTab .mapWrap, #mapView.caseTab .mapLegend, #mapView:not(.caseTab) #caseFile { display:none; }
   .card.mapCard { max-width:1040px; padding:18px 20px; }
   .mapWrap { display:flex; gap:16px; align-items:flex-start; margin-top:8px; }
   #mapCanvas { flex:1 1 auto; min-width:0; width:100%; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); cursor:pointer; background:#1e4a24; }
@@ -71,9 +93,12 @@
   .crewBtn .k { position:absolute; right:-2px; bottom:-2px; background:#fff8ec; color:#2b2340; font:700 12px Fredoka, sans-serif; border-radius:10px; padding:1px 6px; }
   .crewBtn .cd { position:absolute; left:0; right:0; bottom:0; background:rgba(10,10,30,.65); }
   .crewBtn:not(.ready) canvas { filter:grayscale(.8); }
-  #caseFile { text-align:left; margin-top:12px; background:#f3ead9; border-radius:16px; padding:10px 16px; }
+  #caseFile { text-align:left; margin-top:8px; background:#f3ead9; border-radius:16px; padding:14px 18px; }
+  #caseFile .caseHead { display:flex; gap:14px; align-items:center; margin-bottom:6px; } #caseFile .caseHead canvas { width:64px; height:64px; border-radius:50%; background:#2a2140; flex:none; }
+  #caseFile .caseHead .num { font-size:13px; font-weight:700; color:#7a4fc4; text-transform:uppercase; }
+  #caseFile .btns { margin-top:10px; }
   #caseFile h3 { margin:0 0 4px; font-size:18px; } #caseFile .goal { color:#7a4fc4; font-weight:600; margin:2px 0 6px; }
-  #caseFile ul { list-style:none; padding:0; margin:0 0 6px; display:grid; grid-template-columns:1fr 1fr; gap:3px 14px; font-size:14px; }
+  #caseFile ul { list-style:none; padding:0; margin:6px 0 8px; display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:15px; }
   #caseFile li span, #caseFile p span { color:#9a90aa; } #caseFile p { margin:4px 0; font-size:14px; }
   @media (max-width:760px) { #caseFile ul { grid-template-columns:1fr; } #storyText { font-size:18px; } }
   .overlay { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(12,14,34,.5); padding:16px; overflow:auto; }
@@ -91,7 +116,6 @@
   .big.soft { background:#ece3d4; color:#2b2340; box-shadow:0 5px 0 #c9bba6; font-size:18px; }
   #title .card { max-width:520px; }
   .runs { margin:8px auto 0; font-size:16px; color:#7a4fc4; font-weight:600; }
-  .againNote { max-width:440px; margin:10px auto 0; font-size:15px; color:#6e6385; }
   .prof { display:flex; align-items:center; gap:12px; margin:14px auto 0; padding:8px 10px; max-width:440px; background:#ece3d4; border-radius:18px; text-align:left; }
   .prof canvas, .prof .ic { width:48px; height:48px; border-radius:50%; background:#fff8ec; flex:none; display:grid; place-items:center; font-size:24px; }
   .prof div { flex:1; line-height:1.2; } .prof b { display:block; color:#2b2340; } .prof span { color:#6e6385; font-size:13px; }
@@ -175,12 +199,11 @@
   <div class="btns">
     <button class="big" id="playBtn">Play</button>
     <button class="big alt" id="testBtn" style="display:none">Test: pick any level</button>
-    <button class="big alt" id="storyAgainBtn" style="display:none">↺ Play the story again</button>
+    <button class="big alt" id="caseBookBtn" style="display:none">📖 Case Book</button>
     <button class="big soft" id="howBtn">? How to Play</button>
     <button class="big home" id="clubBtn">‹ Game Clubhouse</button>
   </div>
   <p class="runs" id="storyRuns" style="display:none"></p>
-  <p class="againNote" id="storyAgainNote" style="display:none">Start a brand-new mystery with a different culprit? Clues, crew and places lock again, but your stars, best times, golden fishbones and fish treats are kept. Tap again to start.</p>
   <div class="prof" id="titleProf"></div>
   <p class="keys" id="titleKeys"></p>
 </div></div>
@@ -224,14 +247,25 @@
   <div class="btns"><button class="big" id="goBtn">Let's sneak!</button><button class="big soft" id="briefBack">‹ Back</button></div>
 </div></div>
 
+<!-- case book: pick a mystery, continue it or start it over -->
+<div class="overlay" id="cases"><div class="card caseCard">
+  <h1>📖 Case Book</h1>
+  <h2>Every case has a different Shadow Paw. Which one will you crack?</h2>
+  <div class="caseList" id="caseList"></div>
+  <p class="runs" id="caseTally"></p>
+  <p class="keys">Each case keeps its own clues and crew. Your stars, best times, golden fishbones and fish treats are shared.</p>
+  <div class="btns"><button class="big soft" id="casesBack">Back</button></div>
+</div></div>
+
 <!-- town map -->
 <div class="overlay" id="mapView"><div class="card mapCard">
   <h1>Whiskerton</h1>
   <h2 id="mapSub"></h2>
+  <div class="mapTabs"><button id="tabMap" class="on">🗺 Map</button><button id="tabCase">🔍 Case file</button></div>
   <div class="mapWrap"><canvas id="mapCanvas"></canvas><div id="mapPlaces"></div></div>
   <div id="caseFile"></div>
   <div class="mapLegend"><span style="--c:#58e070">Open</span><span style="--c:#ff9ec8">Home</span><span style="--c:#ff5a4a">Locked</span><span style="--c:#e9b23b">Coming soon</span><span style="--c:#ff9a3c">Fish treat</span><span style="--c:#fbf6ee">Callie</span></div>
-  <p class="keys" id="mapKeys">Click a place to travel to its door · Tab or Esc to close</p>
+  <p class="keys" id="mapKeys"></p>
   <div class="btns"><button class="big" id="mapClose">Back to Callie</button></div>
 </div></div>
 
@@ -2918,6 +2952,7 @@ addEventListener('keydown', e => {
   initAudio();
   if (state === 'mini') { miniKey(e, true); return; }
   if (state === 'story') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) nextLine(); } else if (e.code === 'Escape') { sfx.click(); endScene(); } return; }
+  if (state === 'cases') { if (e.code === 'Escape') closeCases(); return; }
   if (e.code === 'Digit1') useCrew('pip');
   if (e.code === 'Digit2') useCrew('nibbles');
   if (KEY_MOVE[e.code]) { keys[KEY_MOVE[e.code]] = true; e.preventDefault(); }
@@ -2930,6 +2965,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyF') input.paw = true;
   if (e.code === 'Tab') { e.preventDefault(); if (state === 'map') closeMap(); else openMap(); return; }
   if (state === 'map' && e.code === 'Escape') { closeMap(); return; }
+  if (state === 'map' && e.code === 'KeyC' && !e.repeat) { sfx.click(); setMapTab(mapTab === 'map' ? 'case' : 'map'); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
   if (e.code === 'KeyR' && (state === 'play' || state === 'paused') && !L.def.hub && !L.def.home) restartLevel();
   if (e.code === 'Enter' || e.code === 'Space') {
@@ -3100,7 +3136,7 @@ function renderProf() {
   el.querySelector('button').onclick = openProfile;
 }
 // after a profile change: reload that profile's save and redraw the town behind the title
-function reloadProfileSave() { loadSave(); applyMystery(); townSpot = save.spot != null ? save.spot : 1; if (state === 'title') goTitle(); else refreshStoryAgain(); }
+function reloadProfileSave() { loadSave(); applyMystery(); townSpot = save.spot != null ? save.spot : 1; if (state === 'title') goTitle(); else refreshTitleCases(); }
 function openProfile() {
   if (!window.Clubhouse) { toast('Profiles need an internet connection', 2); return; }
   initAudio(); sfx.click(); cloudPush(true);
@@ -3674,12 +3710,20 @@ function listPlaces() {
   const tot = save.stars.reduce((a, s) => a + (s || 0), 0);
   $('mapSub').textContent = `Fish treats ${fishGot}/${L.treats.length} · ★ ${tot} stars earned`;
   $('caseFile').innerHTML = caseFileHtml();
+  $('mapCases').onclick = () => { state = 'play'; openCases('map'); };
 }
-function openMap() {
+let mapTab = 'map';
+function setMapTab(t) {
+  mapTab = t; $('mapView').classList.toggle('caseTab', t === 'case'); $('tabMap').classList.toggle('on', t === 'map'); $('tabCase').classList.toggle('on', t === 'case');
+  $('mapKeys').textContent = t === 'map' ? 'Click a place to travel to its door · C for the case file · Tab or Esc to close' : 'Press C for the map · Tab or Esc to close';
+  if (t === 'map') requestAnimationFrame(drawMap); else drawCaseFace($('caseFace'), curCase());
+}
+function openMap(tab) {
   if (state !== 'play' || !L || !L.def.hub) return;
-  sfx.click(); state = 'map'; show('mapView'); listPlaces();
-  requestAnimationFrame(drawMap);
+  sfx.click(); state = 'map'; show('mapView'); listPlaces(); setMapTab(tab || mapTab);
 }
+$('tabMap').onclick = () => { sfx.click(); setMapTab('map'); };
+$('tabCase').onclick = () => { sfx.click(); setMapTab('case'); };
 function closeMap() { if (state !== 'map') return; sfx.click(); show(null); state = 'play'; canvas.focus(); }
 function travelTo(bi) {
   sfx.click();
@@ -3692,7 +3736,7 @@ $('mapCanvas').addEventListener('click', e => {
 });
 $('mapBtn').onclick = () => { initAudio(); openMap(); };
 $('mapClose').onclick = closeMap;
-addEventListener('resize', () => { if (state === 'map') drawMap(); });
+addEventListener('resize', () => { if (state === 'map' && mapTab === 'map') drawMap(); });
 /* ---------------- toast ---------------- */
 let toastTimer = 0;
 /* ---------------- the cottage mini games: little 2D games on a canvas ---------------- */
@@ -4027,7 +4071,7 @@ function addCrew(id) { if (!hasCrew(id)) { story.crew.push(id); persist(); } ref
 // ---------- the mysteries: each playthrough of the story has its own Shadow Paw; "Play the story again" moves on to the next ----------
 // each has a clue for every place ([name, text, Callie's reaction]), the Clock Tower unlock lines and the unmasking
 const MYSTERIES = [
-  { id:'duchess', name:'Duchess Velvetine', face:c => { ell(c, 0, 8, 84, 74, '#f4f0f8'); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; ell(c, Math.cos(a) * 70, 8 + Math.sin(a) * 60, 22, 18, '#ffffff'); } tri(c, [-60, -40, -50, -96, -16, -60], '#f4f0f8'); tri(c, [60, -40, 50, -96, 16, -60], '#f4f0f8');
+  { id:'duchess', title:'The Calico Copycat', blurb:'Treasures are vanishing, and calico fur is left at every scene. Somebody is pretending to be Callie!', name:'Duchess Velvetine', face:c => { ell(c, 0, 8, 84, 74, '#f4f0f8'); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; ell(c, Math.cos(a) * 70, 8 + Math.sin(a) * 60, 22, 18, '#ffffff'); } tri(c, [-60, -40, -50, -96, -16, -60], '#f4f0f8'); tri(c, [60, -40, 50, -96, 16, -60], '#f4f0f8');
     eyes(c, -4, 26, '#5a8ae8', 9); ell(c, 0, 18, 7, 5, '#ff8ab0'); whiskers(c, 24, '#8a8a9a'); tri(c, [-30, -60, -20, -88, -8, -66, 0, -96, 8, -66, 20, -88, 30, -60], '#f2c440'); ell(c, 0, -80, 6, 6, '#e8508a');
     for (let i = -4; i <= 4; i++) ell(c, i * 12, 62 + Math.abs(i) * -2, 6, 6, '#fffaf0'); },
     clues:{
@@ -4049,7 +4093,7 @@ const MYSTERIES = [
       ['chief', 'And Callie... I\'m sorry I ever doubted you. Every treasure is going back where it belongs.'],
       ['callie', 'Thanks, Chief. But maybe just ONE tiny fish treat as a reward?'],
     ] },
-  { id:'gullbeak', name:'Captain Gullbeak',
+  { id:'gullbeak', title:'The Midnight Nest', blurb:'Shiny things are disappearing all over town, and somebody leaves sand everywhere they go.', name:'Captain Gullbeak',
     face:c => { ell(c, 0, 10, 68, 62, '#f6f6f2'); ell(c, 0, -22, 62, 30, '#c8ccd4'); c.fillStyle = '#22305a'; c.fillRect(-54, -92, 108, 46); ell(c, 0, -46, 74, 11, '#1a2448'); ell(c, 0, -70, 10, 10, '#f2c440');
       for (const s of [-1, 1]) { ell(c, s * 26, -6, 11, 11, '#fff'); ell(c, s * 26, -6, 7, 7, '#f2c440'); ell(c, s * 26, -6, 3, 3, '#111'); c.strokeStyle = '#5a5a6a'; c.lineWidth = 4; c.beginPath(); c.moveTo(s * 40, -24); c.lineTo(s * 12, -16); c.stroke(); }
       tri(c, [-18, 12, 18, 12, 4, 62], '#f2c440'); tri(c, [4, 62, 18, 12, 14, 50], '#d8962a'); ell(c, 2, 44, 4, 4, '#e24a3b'); },
@@ -4073,7 +4117,7 @@ const MYSTERIES = [
       ['chief', 'Callie, you\'ve saved Whiskerton again. I should never have doubted you. Twice.'],
       ['callie', 'Can my reward be the hundred sardines?'],
     ] },
-  { id:'fifi', name:'The Great Fifi',
+  { id:'fifi', title:'The Vanishing Show', blurb:'Now you see the treasures, now you don\'t! Glitter keeps turning up where they used to be.', name:'The Great Fifi',
     face:c => { for (const s of [-1, 1]) { ell(c, s * 62, 26, 26, 42, '#f6a8c8'); for (let k = 0; k < 3; k++) ell(c, s * 62, 0 + k * 24, 20, 16, '#f9b8d4'); }
       for (let k = 0; k < 7; k++) ell(c, -48 + k * 16, -44, 18, 18, '#f6a8c8'); ell(c, 0, 14, 52, 54, '#fbd0e0');
       c.fillStyle = '#1d1b2e'; c.fillRect(-30, -124, 60, 58); ell(c, 0, -66, 50, 9, '#1d1b2e'); c.fillStyle = '#e8508a'; c.fillRect(-30, -84, 60, 9);
@@ -4099,7 +4143,7 @@ const MYSTERIES = [
       ['chief', 'Callie, thank you. Whiskerton owes you one more time.'],
       ['callie', 'No applause needed. Fish treats are fine.'],
     ] },
-  { id:'mayor', name:'Mayor Whiskerbottom',
+  { id:'mayor', title:'The Hero of Whiskerton', blurb:'The big election is coming, and the treasures are going missing just in time.', name:'Mayor Whiskerbottom',
     face:c => { tri(c, [-58, -40, -46, -100, -10, -60], '#8a8a96'); tri(c, [58, -40, 46, -100, 10, -60], '#8a8a96'); tri(c, [-50, -50, -44, -84, -22, -62], '#f4a3b4'); tri(c, [50, -50, 44, -84, 22, -62], '#f4a3b4');
       ell(c, 0, 0, 72, 64, '#a2a2ae'); c.fillStyle = '#5e5e6c'; for (const x of [-22, -6, 10]) c.fillRect(x, -62, 9, 30); for (const s of [-1, 1]) { c.fillRect(s * 70 - (s > 0 ? 22 : 0), -6, 22, 7); c.fillRect(s * 68 - (s > 0 ? 20 : 0), 10, 20, 7); }
       eyes(c, -6, 26, '#e8b83a', 9); c.strokeStyle = '#c99a34'; c.lineWidth = 3; c.beginPath(); c.arc(26, -5, 14, 0, 7); c.stroke(); c.beginPath(); c.moveTo(40, -2); c.lineTo(46, 30); c.stroke();
@@ -4140,12 +4184,12 @@ function applyMystery() {
   if (m.intro) { SCENES.intro[0][1] = m.intro; SCENES.intro[5][1] = 'Somebody is framing me AGAIN. Fine. I\'ll sneak in FIRST, keep the treasures safe, and find clues.'; }
   SCENES.unlock = [['callie', m.unlock[0], 'clock'], ['callie', m.unlock[1], 'clock'], ['pip', 'We\'re with you, Callie!', 'clock', 'pip'], ['narrator', 'The Clock Tower is open! Find it on the map, near Callie\'s cottage.', 'clock']];
   SCENES.ending = m.ending.map(([who, t], i) => [who, t, i >= 3 ? 'town' : 'clock'])
-    .concat([['narrator', `THE END! Callie's name is cleared. Keep exploring Whiskerton, or pick "Play the story again" on the title screen for a whole new mystery.`, 'town']]);
+    .concat([['narrator', `THE END! Callie's name is cleared. Keep exploring Whiskerton, or open the Case Book (on the title screen or the town map) for a whole new mystery.`, 'town']]);
   WHO.culprit = m.name; FACES.culprit = m.face;
   if (story.seen.ending && !story.solved.includes(m.id)) story.solved.push(m.id);   // saves from before the solved list
 }
 // "Mystery 2 of 4 · story replays: 1 · cases solved: 1 of 4"
-const storyTally = () => (story.replays || story.solved.length) ? `Mystery ${(story.mystery || 0) % MYSTERIES.length + 1} of ${MYSTERIES.length} · story replays: ${story.replays || 0} · cases solved: ${story.solved.length} of ${MYSTERIES.length}` : '';
+const storyTally = () => (story.replays || story.solved.length || story.mystery) ? `Now playing: Case ${(story.mystery || 0) % MYSTERIES.length + 1}, ${mystery().title} · ${story.solved.length} of ${MYSTERIES.length} solved` : '';
 
 // ---------- drawing the scene panels ----------
 const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
@@ -4227,7 +4271,7 @@ applyMystery();
 $('storyNext').onclick = nextLine; $('storySkip').onclick = () => { sfx.click(); endScene(); }; sceneCv.onclick = nextLine;
 // what to do next, shown in town
 function goalText() {
-  if (story.seen.ending) return 'Case closed! Collect every star and golden fishbone.';
+  if (story.seen.ending) return story.solved.length < MYSTERIES.length ? 'Case closed! Open the Case Book for a new mystery.' : 'Every case solved! Collect every star and golden fishbone.';
   if (clueCount() >= CLUES_FOR_FINALE) return 'Break into the Clock Tower and unmask the Shadow Paw!';
   if (!story.clues.museum) return 'Get to the Moonstone in the museum before the Shadow Paw does';
   if (!story.clues.mansion) return 'Search Barkington Manor for clues';
@@ -4406,9 +4450,11 @@ function stepNpcs() {
   else if (!n) lastNpc = null;
 }
 function caseFileHtml() {
-  const rows = Object.keys(CLUES).map(id => `<li class="${story.clues[id] ? 'got' : ''}">${story.clues[id] ? '🔍 <b>' + CLUES[id].name + '</b>' : '❔ <span>Not found yet</span>'}</li>`).join('');
+  const m = mystery(), rows = Object.keys(CLUES).map(id => `<li class="${story.clues[id] ? 'got' : ''}">${story.clues[id] ? '🔍 <b>' + CLUES[id].name + '</b>' : '❔ <span>Not found yet</span>'}</li>`).join('');
   const crew = ['pip', 'nibbles', 'hazel'].map(id => hasCrew(id) ? `<b>${CREW[id].name}</b> the ${CREW[id].who}` : '<span>???</span>').join(' · ');
-  return `<h3>Case file: the Shadow Paw</h3><p class="goal">${goalText()}</p>${storyTally() ? `<p>${storyTally()}</p>` : ''}<ul>${rows}</ul><p>Crew: ${crew}</p><p>Golden fishbones: ${Object.keys(story.bones).length}</p>`;
+  return `<div class="caseHead"><canvas id="caseFace"></canvas><div><span class="num">Case ${curCase() + 1} of ${MYSTERIES.length}</span><h3>${m.title}</h3><p class="goal">${goalText()}</p></div></div>
+    <p>Clues: ${clueCount()} of ${Object.keys(CLUES).length} (the Clock Tower opens at ${CLUES_FOR_FINALE})</p><ul>${rows}</ul><p>Crew: ${crew}</p><p>Golden fishbones: ${Object.keys(story.bones).length} · cases solved: ${story.solved.length} of ${MYSTERIES.length}</p>
+    <div class="btns"><button class="big alt" id="mapCases">📖 Case Book: switch or replay a case</button></div>`;
 }
 function toast(msg, secs = 2.2) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); toastTimer = secs; }
 
@@ -4650,7 +4696,7 @@ function frameFX(dt) {
 }
 
 /* ---------------- menus + flow ---------------- */
-const OVERLAYS = ['title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story'];
+const OVERLAYS = ['cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
@@ -4662,25 +4708,8 @@ function setKeyText() {
 }
 setKeyText();
 const starHtml = n => [0, 1, 2].map(k => `<span class="star${k < n ? ' on' : ''}">★</span>`).join('');
-function goTitle() { heistEnd('quit'); state = 'title'; setPlaying(false); alarm = false; if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX); setupTown(townSpot); document.body.classList.remove('town'); show('title'); renderProf(); refreshStoryAgain(); }
+function goTitle() { heistEnd('quit'); state = 'title'; setPlaying(false); alarm = false; if (!L || L.idx !== TOWN_IDX) buildLevel(TOWN_IDX); setupTown(townSpot); document.body.classList.remove('town'); show('title'); renderProf(); refreshTitleCases(); }
 // "Play the story again": clear the mystery (clues, crew, scenes) and relock places for a fresh run; keep stars, times and collectibles
-let storyAgainArmed = false;
-function refreshStoryAgain() {
-  storyAgainArmed = false;
-  const runs = storyTally(); $('storyRuns').textContent = runs; $('storyRuns').style.display = runs ? '' : 'none';
-  $('storyAgainBtn').style.display = story.seen.intro ? '' : 'none';
-  $('storyAgainBtn').textContent = '↺ Play the story again'; $('storyAgainNote').style.display = 'none';
-}
-function restartStory() {
-  story.clues = {}; story.crew = []; story.seen = {}; story.pending = []; story.beat = {}; story.replays = (story.replays || 0) + 1; story.mystery = ((story.mystery || 0) + 1) % MYSTERIES.length; applyMystery();
-  save.spot = null; townSpot = 1; persist(); cloudPush(true); refreshCrewHud();
-  playScene('intro', () => goTown());
-}
-$('storyAgainBtn').onclick = () => {
-  initAudio(); sfx.click();
-  if (!storyAgainArmed) { storyAgainArmed = true; $('storyAgainBtn').textContent = 'Yes, start the story over'; $('storyAgainNote').style.display = ''; return; }
-  refreshStoryAgain(); restartStory();
-};
 let menuFromTitle = false;
 function showWorlds() {
   heistEnd('quit'); sfx.click(); menuFromTitle = state === 'title';
@@ -4776,6 +4805,78 @@ function showDone() {
     show('final');
   } else show('done');
 }
+// ---------- the Case Book: each case keeps its own clues, crew, scenes and unlocks in story.cases while another one is on ----------
+const CASE_KEYS = ['clues', 'crew', 'seen', 'pending', 'beat'];
+const curCase = () => (story.mystery || 0) % MYSTERIES.length;
+const caseProgress = i => i === curCase() ? story : (story.cases || {})[MYSTERIES[i].id] || null;
+const caseStarted = i => { const c = caseProgress(i); return !!(c && c.seen && c.seen.intro); };
+const caseSolved = i => story.solved.includes(MYSTERIES[i].id);
+function switchCase(i, fresh) {
+  story.cases = story.cases || {};
+  if (fresh && (caseStarted(i) || caseSolved(i))) story.replays = (story.replays || 0) + 1;
+  if (i !== curCase()) { const saved = {}; for (const k of CASE_KEYS) if (story[k] !== undefined) saved[k] = story[k]; story.cases[mystery().id] = saved; }
+  const m = MYSTERIES[i], c = fresh ? null : i === curCase() ? null : story.cases[m.id];
+  story.mystery = i; delete story.cases[m.id];
+  story.clues = c ? c.clues || {} : {}; story.crew = c ? c.crew || [] : []; story.seen = c ? c.seen || {} : {}; story.pending = c ? c.pending || [] : [];
+  if (c) { if (c.beat) story.beat = c.beat; else delete story.beat; } else story.beat = {};   // a case from before the Case Book unlocks places by stars
+  applyMystery(); persist(); cloudPush(true); refreshCrewHud();
+}
+// a case's culprit: a dark silhouette with a question mark until the case is solved
+function drawCaseFace(cv, i) {
+  if (!cv) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), sz = Math.max(64, Math.round((r.width || 84) * dpr));
+  cv.width = cv.height = sz; const c = cv.getContext('2d'), solved = caseSolved(i);
+  if (solved) { c.fillStyle = '#4a3a6a'; c.fillRect(0, 0, sz, sz); }
+  c.save(); c.translate(sz / 2, sz * .56); c.scale(sz / 250, sz / 250); MYSTERIES[i].face(c); c.restore();
+  if (!solved) {
+    c.save(); c.translate(sz / 2, sz * .56); c.scale(sz / 250, sz / 250); c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#5a4a7a'; c.fillRect(-200, -200, 400, 400); c.restore();
+    c.fillStyle = '#2a2140'; c.globalCompositeOperation = 'destination-over'; c.fillRect(0, 0, sz, sz); c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#ffe27a'; c.font = `700 ${sz * .4}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', sz / 2, sz * .56);
+  }
+}
+let casesFrom = 'title', caseConfirm = -1;
+function openCases(from) {
+  initAudio(); sfx.click(); casesFrom = from; caseConfirm = -1; state = 'cases'; setPlaying(false); show('cases'); renderCases();
+}
+function closeCases() {
+  sfx.click();
+  if (casesFrom === 'map') { state = 'play'; setPlaying(true); openMap('case'); } else goTitle();
+}
+function renderCases() {
+  const box = $('caseList'); box.innerHTML = '';
+  MYSTERIES.forEach((m, i) => {
+    const cur = i === curCase(), solved = caseSolved(i), started = caseStarted(i), p = caseProgress(i);
+    const clues = p ? Object.keys(p.clues || {}).length : 0, crew = p ? (p.crew || []).length : 0, done = !!(p && p.seen && p.seen.ending);
+    const el = document.createElement('div'); el.className = 'caseItem' + (cur ? ' cur' : '') + (solved ? ' solved' : '');
+    let stat = !started ? (solved ? '' : 'Not started yet') : done ? '' : `${cur ? 'In progress' : 'Paused'} · ${clues} clue${clues === 1 ? '' : 's'} · crew ${crew}/3`;
+    if (solved) stat = `<b>Solved!</b> The Shadow Paw was ${m.name}.` + (stat ? ` Replaying · ${stat.split(' · ').slice(1).join(' · ')}` : '');
+    el.innerHTML = `<canvas></canvas><div class="info"><span class="num">Case ${i + 1}${cur ? ' · playing now' : ''}</span><h3>${m.title}</h3><p class="blurb">${m.blurb}</p><div class="stat">${stat}</div><div class="acts"></div></div>${solved ? '<span class="stamp">SOLVED</span>' : ''}`;
+    const acts = el.querySelector('.acts'), btn = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; acts.appendChild(b); };
+    if (caseConfirm === i) {
+      el.querySelector('.stat').textContent = 'Start this case again from the very beginning? Its clues, crew and unlocked places reset.';
+      btn('Yes, start over', 'warn', () => playCase(i, true));
+      btn('Cancel', 'soft', () => { sfx.click(); caseConfirm = -1; renderCases(); });
+    } else if (started && !done) {
+      btn(cur ? 'Continue' : 'Continue this case', '', () => playCase(i, false));
+      btn('Start over', 'soft', () => { sfx.click(); caseConfirm = i; renderCases(); });
+    } else if (started || solved) {
+      btn('Play it again', '', () => { sfx.click(); caseConfirm = i; renderCases(); });
+    } else btn('Start this case', '', () => playCase(i, true));
+    box.appendChild(el); drawCaseFace(el.querySelector('canvas'), i);
+  });
+  $('caseTally').textContent = `Cases solved: ${story.solved.length} of ${MYSTERIES.length} · story replays: ${story.replays || 0}`;
+}
+function playCase(i, fresh) {
+  sfx.click();
+  if (fresh || i !== curCase()) { switchCase(i, fresh); buildLevel(TOWN_IDX); }   // rebuild the town so its crew and clues match the case
+  if (!story.seen.intro) playScene('intro', () => goTown()); else goTown();
+}
+function refreshTitleCases() {
+  $('caseBookBtn').style.display = MYSTERIES.some((_, i) => caseStarted(i) || caseSolved(i)) ? '' : 'none';
+  const t = storyTally(); $('storyRuns').textContent = t; $('storyRuns').style.display = t ? '' : 'none';
+}
+$('caseBookBtn').onclick = () => openCases('title');
+$('casesBack').onclick = closeCases;
 const goClub = () => { heistEnd('quit'); location.href = CLUBHOUSE_URL; };
 $('playBtn').onclick = () => { initAudio(); sfx.click(); if (!story.seen.intro) playScene('intro', () => goTown()); else goTown(); };
 $('howBtn').onclick = () => { sfx.click(); show('howto'); };
