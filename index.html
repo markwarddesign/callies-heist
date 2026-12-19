@@ -2981,7 +2981,7 @@ function buildHarbourExtras(root, def, R, fw, fh) {
   // the green hills behind town, little cottages, and blue mountains far away
   const hillM = [mat('#3f7a3a'), mat('#4a8a42'), mat('#356a34')];
   const land = MB.CreateGround('land', { width:1400, height:700 }, scene); land.parent = root; land.position.set(fw / 2, -.03, -(def.quayEdge) * TS + 350); land.material = hillM[2]; land.isPickable = false;
-  for (let i = 0; i < 12; i++) sph(root, 70 + R() * 50, hillM[i % 3], -110 + i * 30 + R() * 10, -16 + (L.hillY || 0) * 1.5, 75 + R() * 60, 1, .5 + R() * .25, .8, 16).isPickable = false;
+  for (let i = 0; i < 12; i++) { const d = 70 + R() * 50, x = -110 + i * 30 + R() * 10, y = -16 + (L.hillY || 0) * 1.5, z = 75 + R() * 60, sy = .5 + R() * .25; sph(root, d, hillM[i % 3], x, y, z, 1, sy, .8, 16).isPickable = false; (L.humps = L.humps || []).push({ x, z, y, rx:d / 2, ry:d / 2 * sy, rz:d / 2 * .8 }); }
   for (let i = 0; i < 7; i++) sph(root, 150 + R() * 70, mat('#56658a'), -200 + i * 75, -34, 250 + R() * 30, 1, .6, .55, 12);
   for (const [x, z, ry] of [[14, 14, .2], [40, 22, -.3], [70, 16, .1], [98, 26, .4], [118, 13, -.2], [-30, 32, .6]]) { const y = L.extG ? L.extG(x, z) : 0; thatchCottage(root, x, z, 3.4, 2.6, ry, '#c8403a', y); addCol({ type:'cyl', x, z, r:1.9, top:y + 4, bottom:y - 3 }); }
   for (let i = 0; i < 18; i++) { const tx = -20 + R() * (fw + 40), tz = 6 + R() * 30, n = node(root, tx, L.extG ? L.extG(tx, tz) : 0, tz); if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 3.5))) n.setEnabled(false); else addCol({ type:'cyl', x:tx, z:tz, r:.4, top:n.position.y + 4, bottom:n.position.y - 2 }); townTree(n, R); n.scaling.setAll(.8 + R() * .5); }
@@ -3442,9 +3442,9 @@ function buildTown(idx) {
       return h;
     };
     // the beach below the chalk cliffs, and the cliff path down to it from the west headland
-    const xW = -15, zTop = -37, zS = -(def.cove ? 41.5 : 33.5) * TS;
+    const WX = 250, WZ = 190, xHead = -141.5, xW = -15, zTop = -37, zS = -(def.cove ? 41.5 : 33.5) * TS;
     const bh = (x, z) => .45 + (z + 38) * .012;
-    const BEACH = { x0:-136, x1:-14.5, z0:-85, z1:-37.2 };
+    const BEACH = { x0:-139.5, x1:-14.5, z0:-85, z1:-37.2 };
     const PATH = [[0, -75], [-1.25, -75.05], [-8, -75.5], [-12.5, -79], [-17, -81.6], [-19.8, -79], [-19.8, -50], [-22, -46.5]].map(([x, z]) => ({ x, z }));
     { const top = L.extG(-12.5, -79); PATH.forEach((p, i) => { p.y = i <= 1 ? T(p.x, p.z) : i <= 3 ? L.extG(p.x, p.z) + .05 : null; });
       PATH[4].y = top - .6; PATH[5].y = top - 1.2; PATH[7].y = bh(PATH[7].x, PATH[7].z) + .02;
@@ -3457,27 +3457,29 @@ function buildTown(idx) {
     // where Callie can go outside town: the lanes, the two yards, the cliff path and the beach
     const tw = (L.cols - 1) * TS, th2 = (L.rows - 1) * TS;
     L.inTown = (x, z) => x >= -1.2 && x <= tw + 1.2 && z <= 1.2 && z >= -th2 - 1.2;
-    L.outTop = (x, z) => {
-      let best = null; const up = v => { if (v != null && (best == null || v > best)) best = v; };
+    L.outTops = (x, z) => {
+      const all = []; const up = v => { if (v != null) all.push(v); };
       const rn = outNear(x, z); if (rn && rn.d < rn.rd.w / 2 + 1.1) up(L.extG(x, z));
       if (CH && x > chX - 7.2 && x < chX + 9 && z > chZ - 9.7 && z < chZ + 13.7) up(L.extG(x, z));
       if (FM && Math.hypot(x - fmX + 1, z - fmZ + 4) < 9) up(L.extG(x, z));
-      const pn = pathNear(x, z); if (pn.d < .95) up(pn.y);
-      if (x > BEACH.x0 && x < BEACH.x1 && z > BEACH.z0 && z < BEACH.z1) up(bh(x, z));
-      if (x > -130 && x < FW + 130 && z > zS + .5 && z < 100 && !(x < xW - .3 && z < zTop - .6)) {
+      const pn = pathNear(x, z); if (pn.d < 1.05) up(pn.y);
+      if (x > BEACH.x0 && x < BEACH.x1 && z > BEACH.z0 && z < BEACH.z1 && !(x > -20.8 && z < -46)) up(bh(x, z));   // not down the gap between the cliff path and the cliffs
+      if (x > -WX + 1 && x < FW + WX - 1 && z > zS + .5 && z < WZ - 1 && !(x < xW - .3 && x > xHead && z < zTop - .6)) {
         up(L.extG(x, z));
         for (const hp of L.humps || []) { const q = 1 - ((x - hp.x) / hp.rx) ** 2 - ((z - hp.z) / hp.rz) ** 2; if (q > 0) up(hp.y + hp.ry * Math.sqrt(q)); }
       }
-      return best;
+      return all;
     };
-    L.walkOut = (x, z) => L.inTown(x, z) || L.outTop(x, z) != null;
-    { const X0 = -140, X1 = FW + 140, Z0 = zS - 1, Z1 = 110, ext = MB.CreateGround('hillside', { width:X1 - X0, height:Z1 - Z0, subdivisions:260 }, scene);
+    L.outTop = (x, z) => { const a = L.outTops(x, z); return a.length ? Math.max(...a) : null; };
+    // somewhere Callie can stand, no higher than she can step up to (so the cliff path is a wall from below, not a trap)
+    L.walkOut = (x, z, y) => L.inTown(x, z) || L.outTops(x, z).some(t => y == null || t <= y + STEP_UP + .05);
+    { const X0 = -WX - 10, X1 = FW + WX + 10, Z0 = zS - 1, Z1 = WZ + 30, ext = MB.CreateGround('hillside', { width:X1 - X0, height:Z1 - Z0, subdivisionsX:480, subdivisionsY:230 }, scene);
       ext.parent = root; ext.position.set((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
       const pp = ext.getVerticesData('position'), inTown = (x, z) => x > -TS / 2 && x < FW - TS / 2 && z < TS / 2;
       for (let i = 0; i < pp.length; i += 3) {
         const x = pp[i] + ext.position.x, z = pp[i + 2] + ext.position.z;
         const tl = inTown(x, z) ? at(Math.round(x / TS), Math.round(-z / TS)) : '';
-        pp[i + 1] = (x < xW && z < zTop - .5) || 'wvkq'.includes(tl) && tl ? -3 : L.extG(x, z) - (inTown(x, z) ? .4 : 0);   // the west beach lies down below its cliffs, and the sea is sea
+        pp[i + 1] = (x < xW && x > xHead && z < zTop - .5) || 'wvkq'.includes(tl) && tl ? -3 : L.extG(x, z) - (inTown(x, z) ? .4 : 0);   // the west beach lies down below its cliffs, and the sea is sea
       }
       ext.setVerticesData('position', pp); const nr = []; BABYLON.VertexData.ComputeNormals(pp, ext.getIndices(), nr); ext.setVerticesData('normal', nr);
       const uv = ext.getVerticesData('uv'); for (let i = 0; i < uv.length; i += 2) { uv[i] *= (X1 - X0) / TS; uv[i + 1] *= (Z1 - Z0) / TS; } ext.setVerticesData('uv', uv);
@@ -3487,13 +3489,13 @@ function buildTown(idx) {
     const topH = L.hillY;
     L.hillY = topH;
     const chalkM = mat('#ffffff', { tex:chalkTex }), sandM = mat('#d8bf88'), wetM = mat('#a89068'), rockM = mat('#ffffff', { tex:cliffTex }), capM = mat('#4f8a3e'), pathStoneM = mat('#ffffff', { tex:stoneTex });
-    { const sand = MB.CreateGround('wbeach', { width:126, height:52, subdivisions:30 }, scene); sand.parent = root; sand.position.set(-77, 0, -63);
-      const pp = sand.getVerticesData('position'); for (let i = 0; i < pp.length; i += 3) pp[i + 1] = bh(pp[i] - 77, pp[i + 2] - 63);
+    { const sand = MB.CreateGround('wbeach', { width:128, height:52, subdivisions:30 }, scene); sand.parent = root; sand.position.set(-78, 0, -63);
+      const pp = sand.getVerticesData('position'); for (let i = 0; i < pp.length; i += 3) pp[i + 1] = bh(pp[i] - 78, pp[i + 2] - 63);
       sand.setVerticesData('position', pp); const nr = []; BABYLON.VertexData.ComputeNormals(pp, sand.getIndices(), nr); sand.setVerticesData('normal', nr);
       sand.material = sandM; sand.receiveShadows = true; sand.isPickable = false;
       box(root, 126, .2, 4, wetM, -77, bh(0, -87) - .06, -87); }
     const chalk = (x, z, cw, dep, hgt, alongX) => { addCol({ type:'box', x, z, hw:(alongX ? cw : dep) / 2, hd:(alongX ? dep : cw) / 2, top:hgt + .05, bottom:-3 }); box(root, alongX ? cw : dep, hgt + 3, alongX ? dep : cw, chalkM, x, hgt / 2 - 1.5, z); box(root, (alongX ? cw : dep) + .3, .6, (alongX ? dep : cw) + .3, capM, x, hgt - .25, z); };
-    for (let x = xW - 2; x > -136; x -= 4.2 + R() * 1.5) { const dep = 2 + R() * 1.6; chalk(x, zTop - dep / 2 + .8, 4.6 + R() * 1.4, dep, L.extG(x, zTop + 3) + .3 + R() * .8, true);
+    for (let x = xW - 2; x > xHead + 1; x -= 4.2 + R() * 1.5) { const dep = 2 + R() * 1.6; chalk(x, zTop - dep / 2 + .8, 4.6 + R() * 1.4, dep, L.extG(x, zTop + 3) + .3 + R() * .8, true);
       if (R() < .45) { const bx = x + (R() - .5) * 3, bz = zTop - dep - 1.6 - R() * 2, bs = 1 + R() * 1.2, bl = box(root, bs, .8 + R(), bs, chalkM, bx, bh(bx, bz) + .1, bz); bl.rotation.y = R() * 3; addCol({ type:'cyl', x:bx, z:bz, r:bs * .6, top:bh(bx, bz) + .6, bottom:-2 }); } }
     for (let z = zTop - 2; z > zS; z -= 4.2 + R() * 1.5) { const cw = 4.6 + R() * 1.4, dep = 2 + R() * 1.6; if (z + cw / 2 > -84 && z - cw / 2 < -77) continue; chalk(xW - dep / 2 + .8, z, cw, dep, L.extG(xW + 3, z) + .3 + R() * .8, false); }
     // the cliff path: flagstones on a stone causeway, with a low wall on the open side
@@ -3506,12 +3508,20 @@ function buildTown(idx) {
       for (let i = 0; i < P2.length; i += 2) { const [x, y, z] = P2[i]; if (x > -11) continue; const a = P2[Math.max(0, i - 2)], b = P2[Math.min(P2.length - 1, i + 2)], cz = box(root, 2.3, y + 3, 1.2, pathStoneM, x, (y - 3) / 2, z); cz.rotation.y = Math.atan2(b[0] - a[0], b[2] - a[2]) + Math.PI / 2;
         if (z < -76.5 || x < -19) { const sd = side(1.15)[i]; if (x < -19) { sd[0] = -20.95; } const wl = box(root, .3, .55, 1.05, pathStoneM, sd[0], y + .3, sd[2]); wl.rotation.y = cz.rotation.y + Math.PI / 2; } }
     }
+    for (let z = zTop + .5; z > zS; z -= 4.4) chalk(xHead - 1.2, z - 2.2, 4.6, 3.4, L.extG(xHead - 4, z) + .3, false);
     // where the land outside town drops into the sea to the south: dark rock faces, and boulders below
-    for (const [x0, x1] of [[xW, -1], [FW - 1, FW + 140]]) for (let x = x0; x < x1; x += 6) { const hh = L.extG(x + 3, zS + 1) + 2; box(root, 6.4, hh, 1.6, rockM, x + 3, hh / 2 - 2, zS - .7); }
-    for (let i = 0; i < 80; i++) {
-      const x = (R() < .2 ? xW + R() * 14 : FW + R() * 120), z = zS - 1.5 - R() * 6, sc = 1.2 + R() * 3;
+    for (const [x0, x1] of [[-WX - 10, xHead - 2], [xW, -1], [FW - 1, FW + WX + 10]]) for (let x = x0; x < x1; x += 6) { const hh = L.extG(x + 3, zS + 1) + 2; box(root, 6.4, hh, 1.6, rockM, x + 3, hh / 2 - 2, zS - .7); }
+    for (let i = 0; i < 160; i++) {
+      const q = R(), x = q < .15 ? xW + R() * 14 : q < .5 ? -WX + R() * (WX - 145) : FW + R() * WX, z = zS - 1.5 - R() * 6, sc = 1.2 + R() * 3;
       const rk = sph(root, 1, rockM, x, sc * .2 - .3, z, sc * (1 + R()), sc * (.6 + R() * .5), sc * (1 + R()), 7); rk.rotation.y = R() * 6;
     }
+    { const hm = mat('#3a6a32'), hl = mat('#4a7e3c');
+      const run = (x0, z0, x1, z1) => { const len = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(len / 8);
+        for (let k = 0; k < n; k++) { const t = (k + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = L.extG(x, z), b = box(root, x1 !== x0 ? len / n + .2 : 1.6, 6, z1 !== z0 ? len / n + .2 : 1.6, k % 2 ? hm : hl, x, y + 1, z); b.isPickable = false; sph(root, 2.4, hl, x, y + 4, z, x1 !== x0 ? 3.4 : 1, .6, z1 !== z0 ? 3.4 : 1, 8).isPickable = false; } };
+      run(-WX, zS, -WX, WZ); run(FW + WX, zS, FW + WX, WZ); run(-WX, WZ, FW + WX, WZ); }
+    for (let i = 0; i < 70; i++) { const tx = -WX + 10 + R() * (FW + 2 * WX - 20), tz = zS + 10 + R() * (WZ - zS - 20); if (L.inTown(tx, tz) || Math.abs(tx - FW / 2) < FW / 2 + 12 && tz < 40) continue;
+      if (tx < xW && tz < zTop + 4 && tx > xHead - 6) continue; if (L.yards.some(p => Math.hypot(tx - p.x, tz - p.z) < 18)) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 4))) continue;
+      const y = L.extG(tx, tz), n = node(root, tx, y, tz); townTree(n, R); n.scaling.setAll(.8 + R() * .6); addCol({ type:'cyl', x:tx, z:tz, r:.4, top:y + 4, bottom:y - 2 }); }
     // the country house at the end of the western lane, and a farm at the end of the eastern one
     if (CH) {
       countryHouse(root, chX, chY, chZ, -Math.PI / 2, R);
@@ -4073,7 +4083,7 @@ function inside(c, x, z, pad) {
 function support(x, z, maxTop) {
   let best = null;
   for (const c of COL) if (!c.sea && c.top <= maxTop && (!best || c.top > best.top) && inside(c, x, z, PR * .5)) best = c;
-  if (L && L.outTop && !L.inTown(x, z)) { const th = L.outTop(x, z); if (th != null && th <= maxTop && (!best || th > best.top)) best = { top:th, ground:true, terrain:true }; }
+  if (L && L.outTops && !L.inTown(x, z)) { for (const th of L.outTops(x, z)) if (th <= maxTop && (!best || th > best.top)) best = { top:th, ground:true, terrain:true }; }
   else if (L && L.terrain) { const th = L.terrain(x, z); if (th > 0 && th <= maxTop && (!best || th > best.top)) best = { top:th, ground:true, terrain:true }; }
   return best;
 }
@@ -4432,8 +4442,8 @@ function step(dt, gp) {
   const ox0 = P.x, oz0 = P.z;
   P.x += P.vx * dt; P.z += P.vz * dt;
   pushOut();
-  if (L.walkOut && !L.walkOut(P.x, P.z)) {   // outside town, stay on the lanes, the paths and the beach
-    if (L.walkOut(P.x, oz0)) P.z = oz0; else if (L.walkOut(ox0, P.z)) P.x = ox0; else { P.x = ox0; P.z = oz0; }
+  if (L.walkOut && !L.walkOut(P.x, P.z, P.y)) {   // outside town, stay on the lanes, the paths and the beach
+    if (L.walkOut(P.x, oz0, P.y)) P.z = oz0; else if (L.walkOut(ox0, P.z, P.y)) P.x = ox0; else { P.x = ox0; P.z = oz0; }
   }
   const prevY = P.y;
   if (!P.grounded) P.y += P.vy * dt;
@@ -4629,10 +4639,10 @@ function stepTown() {
     const lost = P.y < -1.5 || (L.walkOut ? !L.walkOut(P.x, P.z) : P.x < -TS || P.z > TS || P.x > L.cols * TS || P.z < -L.rows * TS);
     if (!wet && !lost && P.grounded && tl !== 'Y' && (tl !== '#' || !L.inTown(P.x, P.z))) townSafe = { x:P.x, z:P.z, y:P.y };
     else if (lost || wet && (P.grounded || P.y < .3)) {
-      sfx.splash ? sfx.splash() : noise(.4, .08); burst(P.x, .3, P.z, '#bfe6ff', 24, { col2:'#ffffff', up:3, grav:-12 });
+      if (wet || P.y < -1) { sfx.splash ? sfx.splash() : noise(.4, .08); burst(P.x, .3, P.z, '#bfe6ff', 24, { col2:'#ffffff', up:3, grav:-12 }); }
       const b = townSafe || { x:lastEnt ? lastEnt.x : P.x, z:lastEnt ? lastEnt.z : P.z, y:0 };
       placeCat(b.x, b.z, b.y); P.vx = P.vz = P.vy = 0;
-      toast('Splash! Cats and water don\'t mix. Back onto dry land!', 2.4);
+      toast(wet || P.y < -1 ? 'Splash! Cats and water don\'t mix. Back onto dry land!' : 'Whoops! Callie scrambles back out.', 2.4);
       return;
     } }
   L.treats.forEach((t, i) => {
