@@ -242,7 +242,7 @@
   <div class="row"><div class="ic" style="background:#5d4b8a">≈</div><div><b>Sneak.</b> Sneaking is slower, but Callie is lower, quieter and harder to spot. If you run near a guard, they'll hear you and turn around.</div></div>
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
   <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
-  <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>cardboard box</b> (F or Paw) and stand still to vanish. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
+  <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>box</b> (F or Paw) and stand still to vanish: guards who see a box move will stare, so freeze! Shoeboxes are too small (your tail shows), paper bags rustle, laundry baskets are quick and guards love presents. A <b>lost kitten</b> hides in every heist: listen for its mew, find it and lead it home. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
   <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b> and <b>sweeping lasers</b>.</div></div>
   <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
@@ -470,7 +470,7 @@ const LEVELS = [
     cams:[ { at:[21,4], dir:'w', sweep:.75, speed:.5 }, { at:[0,8], dir:'e', sweep:.6, speed:.45 } ] },
 
   // ---------- Barkington Manor: one open level, house + garden, two storeys ----------
-  { world:1, name:'Barkington Manor', boxes:[[9, 14], [12, 6]], checks:[[16, 12], [13, 7, 1]], sprinklers:[[9, 17], [11, 19]], clueAt:[10, 14, 1], chests:[[25, 17]],  open:true, need:3, house:[6, 4, 24, 15],
+  { world:1, name:'Barkington Manor', boxes:[[9, 14, 0, 'basket'], [12, 6]], checks:[[16, 12], [13, 7, 1]], sprinklers:[[9, 17], [11, 19]], clueAt:[10, 14, 1], chests:[[25, 17]],  open:true, need:3, house:[6, 4, 24, 15],
     brief:'Barkington Manor is a whole house and garden, and Callie can go anywhere. Steal <b>at least 3 of the 5 treasures</b> in any order, then slip out through the gap under the hedge.<br><b>Cat tricks:</b> jump in through open windows, sneak through cat flaps, climb the ivy to the upper floor, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables so the guards go and look. Cats hate water! <b>Sprinklers</b> water the garden, and glowing <b>paw prints</b> are checkpoints.',
     loot:[ { type:'necklace', name:'Pearl necklace' }, { type:'bell', name:'Silver bell' }, { type:'koi', name:'Ruby koi' }, { type:'bone', name:'Golden bone' }, { type:'collar', name:'Diamond collar' } ],
     stairs:[ { at:[16, 11], dir:'n' } ],
@@ -656,7 +656,7 @@ const LEVELS = [
     ],
     cams:[] },
   // ---------- Whiskerton Station: platforms, two busy tracks, a footbridge and a signal box ----------
-  { world:4, name:'Whiskerton Station', boxes:[[16, 14]], roofed:[[1, 1, 13, 6]], clueAt:[24, 13], chests:[[7, 1]],  open:true, noHouse:true, floorTile:'cobble', need:3, house:[19, 1, 25, 5], prizeName:'Treasures',
+  { world:4, name:'Whiskerton Station', boxes:[[16, 14, 0, 'shoe']], roofed:[[1, 1, 13, 6]], clueAt:[24, 13], chests:[[7, 1]],  open:true, noHouse:true, floorTile:'cobble', need:3, house:[19, 1, 25, 5], prizeName:'Treasures',
     brief:'The night trains never stop at Whiskerton Station. Steal <b>at least 3 of the 5</b> treasures, then squeeze out under the freight yard fence.<br><b>Cat tricks:</b> hop up onto a train roof and ride it, cross the tracks by the <b>footbridge</b>, and climb the ivy into the <b>signal box</b>. Stay off the tracks when a train is coming! Watch out for the <b>sniffer hound</b>: he follows your scent. Sneak to leave no trail.',
     loot:[ { type:'ticket', name:'Ruby ticket' }, { type:'watch', name:'Golden pocket watch' }, { type:'lantern', name:'Silver lantern' }, { type:'train', name:'Model train' }, { type:'whistle', name:'Conductor\'s whistle' } ],
     stairs:[ { at:[15, 4], dir:'s' }, { at:[15, 14], dir:'n' } ],
@@ -715,7 +715,7 @@ const LEVELS = [
     ],
     cams:[ { at:[21, 5], dir:'s', sweep:.8, speed:.4 } ] },
   // ---------- Old Gull Lighthouse: a foggy island, a sweeping lamp beam, ghosts and a spiral stair ----------
-  { world:5, name:'Old Gull Lighthouse', boxes:[[15, 6], [20, 16]], checks:[[14, 8], [20, 10]], clueAt:[22, 11], chests:[[26, 9]],  open:true, noHouse:true, catwalks:true, need:3, house:[4, 11, 11, 16], prizeName:'Treasures',
+  { world:5, name:'Old Gull Lighthouse', boxes:[[15, 6], [20, 16, 0, 'shoe']], checks:[[14, 8], [20, 10]], clueAt:[22, 11], chests:[[26, 9]],  open:true, noHouse:true, catwalks:true, need:3, house:[4, 11, 11, 16], prizeName:'Treasures',
     brief:'Old Gull Lighthouse stands on a foggy island. Steal <b>at least 3 of the 5</b> treasures, then row away in the little boat at the end of the jetty.<br><b>Watch out:</b> the <b>lamp beam</b> sweeps round the island. If it catches you out in the open, you\'re spotted, so duck behind rocks and crates, or hide under an upturned boat. <b>Ghosts</b> drift right through walls (but they still can\'t see through them). Climb the <b>spiral stairs</b> round the tower for the top treasure, and don\'t fall in the sea! Old crates make good <b>boxes</b> to hide in, and glowing <b>paw prints</b> are checkpoints.',
     loot:[ { type:'bottle', name:'Ship in a bottle' }, { type:'coin', name:'Pirate coin' }, { type:'compass', name:'Captain\'s compass' }, { type:'bell', name:'Golden bell' }, { type:'lens', name:'Golden lamp lens' } ],
     tower:{ at:[19.5, 5.5] }, ocean:true, lookAt:[19.5, 5.5], startPitch:.38,
@@ -755,7 +755,7 @@ const LEVELS = [
     ],
     cams:[] },
   // ---------- Pawsome Pets: parrots that squawk, puppies that yip, shelves to climb ----------
-  { world:6, name:'Pawsome Pets', boxes:[[19, 15]], sprinklers:[[10, 14], [14, 10]], vacs:[ { route:[[6, 3], [14, 3]] } ], clueAt:[18, 2], chests:[[1, 16]],  open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 22, 16], prizeName:'Treasures',
+  { world:6, name:'Pawsome Pets', boxes:[[19, 15, 0, 'bag']], vacs:[ { route:[[6, 3], [14, 3]] } ], clueAt:[18, 2], chests:[[1, 16]],  open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 22, 16], prizeName:'Treasures',
     brief:'Pawsome Pets is closed for the night, and it has the best cat treasures in town. Steal <b>at least 3 of the 5</b>, then slip out through the delivery hatch in the back room.<br><b>Cat tricks:</b> climb the <b>cat tree</b> and run along the tops of the shelves (jump from shelf to shelf), hop over the <b>puppy pen</b> fences, and <b>paw</b> hamster balls off tables so the keepers go and look. If a <b>parrot</b> or a <b>puppy</b> spots you, they make a racket and the keepers come running. A <b>sniffer hound</b> works the night shift, <b>misters</b> spray the aisles and a robo-vacuum tidies up.',
     climbHint:'Up the cat tree!',
     loot:[ { type:'catnip', name:'Royal catnip' }, { type:'collar', name:'Diamond collar' }, { type:'mousetoy', name:'Golden toy mouse' }, { type:'bowl', name:'Golden food bowl' }, { type:'feather', name:'Peacock feather wand' } ],
@@ -791,7 +791,7 @@ const LEVELS = [
             { at:[17, 10], face:'s', sweep:1.1, kind:'puppy' }, { at:[20, 12], face:'w', sweep:1.1, kind:'puppy' } ],
     cams:[] },
   // ---------- the Night Market: stalls below, rooftops and washing lines above, and a searchlight tower ----------
-  { world:7, name:'Night Market', boxes:[[8, 8]], checks:[[16, 8], [9, 16]], clueAt:[11, 4, 1], chests:[[27, 3, 1]],  open:true, noHouse:true, catwalks:true, floorTile:'cobble', need:3, house:[0, 0, -1, -1], prizeName:'Treasures',
+  { world:7, name:'Night Market', boxes:[[8, 8, 0, 'gift']], checks:[[16, 8], [9, 16]], clueAt:[11, 4, 1], chests:[[27, 3, 1]],  open:true, noHouse:true, catwalks:true, floorTile:'cobble', need:3, house:[0, 0, -1, -1], prizeName:'Treasures',
     brief:'The Night Market is packed with treasures, and the night watch walks the streets with lanterns. Steal <b>at least 3 of the 5</b>, then slip down the storm drain in the far corner.<br><b>Cat tricks:</b> climb the ivy or hop up the stall awnings onto the <b>rooftops</b>, and tiptoe across the <b>washing lines</b> from roof to roof. The watch never looks up, but the <b>searchlight</b> on the clock tower sweeps the rooftops, so hide behind a chimney when it comes round. Hide under stall counters on the street. A <b>sniffer hound</b> follows scent around the stalls. Sneak or take to the rooftops!',
     loot:[ { type:'fan', name:'Silk fan' }, { type:'ring', name:'Ruby ring' }, { type:'luckycat', name:'Lucky golden cat' }, { type:'lantern', name:'Golden lantern' }, { type:'dragon', name:'Jade dragon' } ],
     searchlight:{ at:[16, 11], h:7 },
@@ -1386,7 +1386,7 @@ function bubbleTex(ch, bg, fg, size = 74) {
   return m;
 }
 const BUB_Q = bubbleTex('?', '#ffe27a', '#2b2340'), BUB_X = bubbleTex('!', '#ff5a4a', '#ffffff'),
-      BUB_Z = bubbleTex('z', '#d9ccff', '#2b2340', 70), BUB_W = bubbleTex('···', '#bff6ff', '#2b2340', 56);
+      BUB_Z = bubbleTex('z', '#d9ccff', '#2b2340', 70), BUB_W = bubbleTex('···', '#bff6ff', '#2b2340', 56), BUB_H = bubbleTex('♥', '#ffd6e6', '#e8406a', 72);
 function letterMat(ch, bg, fg) {
   const t = paintTex('letter' + ch, 128, 128, (c, r, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = fg; c.font = 'bold 86px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, w / 2, h / 2 + 4); });
   return mat('#ffffff', { tex:t });
@@ -1557,8 +1557,8 @@ function callieColour(x, y, z) {
 }
 const COAT_SAMPLES = [[0, 0, 0], ...[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [.6, .6, .6], [-.6, -.6, .6], [.6, -.6, -.6], [-.6, .6, -.6]].map(v => v.map(q => q * .9))];
 // mesh the field with surface nets: one vertex per cell the surface passes through, smooth normals from the field itself
-function sculptCallie() {
-  const S = LOW_END ? .024 : .017, X0 = -.48, Y0 = -.04, Z0 = -.62, NX = Math.ceil(.96 / S), NY = Math.ceil(1.42 / S), NZ = Math.ceil(1.5 / S);
+function sculptCallie(colFn = callieColour, S0 = 0) {
+  const S = S0 || (LOW_END ? .024 : .017), X0 = -.48, Y0 = -.04, Z0 = -.62, NX = Math.ceil(.96 / S), NY = Math.ceil(1.42 / S), NZ = Math.ceil(1.5 / S);
   const F = new Float32Array((NX + 1) * (NY + 1) * (NZ + 1)), at = (i, j, k) => (k * (NY + 1) + j) * (NX + 1) + i;
   for (let k = 0; k <= NZ; k++) for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) F[at(i, j, k)] = callieSDF(X0 + i * S, Y0 + j * S, Z0 + k * S);
   const cellV = new Int32Array(NX * NY * NZ).fill(-1), pos = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -1585,7 +1585,7 @@ function sculptCallie() {
     let gx = callieSDF(x + e, y, z) - callieSDF(x - e, y, z), gy = callieSDF(x, y + e, z) - callieSDF(x, y - e, z), gz = callieSDF(x, y, z + e) - callieSDF(x, y, z - e), gl = Math.hypot(gx, gy, gz) || 1;
     nor.push(gx / gl, gy / gl, gz / gl);
     // soften the patch edges: average the coat over a little cloud of points round the vertex
-    let cr = 0, cg = 0, cb = 0; for (const [ox, oy, oz] of COAT_SAMPLES) { const c = callieColour(x + ox * S, y + oy * S, z + oz * S); cr += c[0]; cg += c[1]; cb += c[2]; }
+    let cr = 0, cg = 0, cb = 0; for (const [ox, oy, oz] of COAT_SAMPLES) { const c = colFn(x + ox * S, y + oy * S, z + oz * S); cr += c[0]; cg += c[1]; cb += c[2]; }
     col.push(cr / COAT_SAMPLES.length, cg / COAT_SAMPLES.length, cb / COAT_SAMPLES.length, 1);
     // bones: 0 body, 1 head, 2-3 ears, 4-7 legs
     const d = [segD(x, y, z, 0, .47, -.36, 0, .5, .2) * .9, Math.max(0, Math.hypot(x - hx, y - hy, z - hz) - .22)];
@@ -1668,6 +1668,439 @@ function makeCallie() {
     tp:{ up:1.1, curl:.8, wrap:0, sway:1, puff:1 } };
 }
 const callie = makeCallie();
+/* ---------------- lost kittens: one hides in every heist. Find it and it trots after Callie, hides in her box with her, and comes home to the cottage ---------------- */
+const KCOATS = {
+  ginger:{ base:[.93, .55, .2], stripe:[.74, .34, .09] },
+  grey:{ base:[.58, .61, .68], stripe:[.38, .4, .47] },
+  tux:{ base:[.15, .14, .16], socks:true },
+  cream:{ base:[.99, .89, .73], stripe:[.9, .73, .5] },
+  tortie:{ base:[.2, .15, .13], patch:[.88, .52, .2] },
+  snow:{ base:[.97, .96, .94], cap:[.6, .63, .7] },
+  tabby:{ base:[.62, .47, .31], stripe:[.3, .2, .12] },
+};
+const KITTENS = [   // one for each heist, in heist order
+  { name:'Biscuit', coat:'ginger' }, { name:'Pebble', coat:'grey' }, { name:'Socks', coat:'tux' }, { name:'Mochi', coat:'cream' },
+  { name:'Tilly', coat:'tortie' }, { name:'Snowdrop', coat:'snow' }, { name:'Nutmeg', coat:'tabby' }, { name:'Pumpkin', coat:'ginger' },
+  { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' } ];
+const heistNo = i => LEVELS.slice(0, i).filter(l => l.world >= 0).length;
+const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 ? KITTENS[heistNo(i)] : null;
+const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
+const kittensHome = () => KITTENS.filter((k, n) => save.kittens && save.kittens[n]);
+function kittenCoat(cd) {
+  const W = CAL_COL.white, PK = CAL_COL.pink;
+  return (x, y, z) => {
+    const [hx, hy, hz] = CAL.H, qx = x - hx, qy = y - hy, qz = z - hz;
+    const n = .045 * (Math.sin(x * 17 + y * 5) + Math.sin(z * 19 - x * 7) + Math.sin(y * 23 + z * 3)) / 3;
+    for (const e of CAL.ears) {
+      const ex = qx - e.b[0], ey = qy - e.b[1], ez = qz - e.b[2], t = (ex * e.d[0] + ey * e.d[1]) / (e.d[0] * e.d[0] + e.d[1] * e.d[1]);
+      if (t > .08 && t < .3) { const px = ex - e.d[0] * t, py = ey - e.d[1] * t, r = lerp(.135, .018, t / .3);
+        if (ez > -.005 && Math.hypot(px, py) < r * .62 && t < .26) return PK;
+        return cd.cap || cd.base; }
+    }
+    if (z < -.43 && y > .5 && Math.abs(x) < .11) return cd.base;
+    const muzzle = qz > .15 && qy < -.03, chest = z > .12 && y < .6 && qz < -.05;
+    if (muzzle || chest || y < (cd.socks ? .15 : .3) + n) return W;
+    if (cd.cap && qy > .08 + n && qz < .22) return cd.cap;
+    if (cd.patch && Math.sin(x * 9 + z * 4) + Math.sin(z * 11 - y * 6) + Math.sin(y * 8 + x * 13) > .7) return cd.patch;
+    if (cd.stripe) {
+      if (qy > .1 && qz > -.05 && Math.sin(x * 52) > .35) return cd.stripe;   // the "M" on a tabby's forehead
+      if (qz < -.1 && y > .36 && Math.sin(z * 27 + Math.sin(y * 8 + x * 3) * 1.5) > .4) return cd.stripe;
+    }
+    return cd.base;
+  };
+}
+const KGEO = {}, KMATS = {};
+let kIrisM = null;
+const c3 = a => new C3(a[0], a[1], a[2]);
+function kittenMats(coat) {
+  if (KMATS[coat]) return KMATS[coat];
+  const cd = KCOATS[coat], hx = a => '#' + a.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+  const lid = new BABYLON.StandardMaterial('klid' + coat, scene); lid.diffuseColor = c3(cd.base); lid.specularColor = new C3(.05, .05, .05); lid.backFaceCulling = false;
+  const tex = paintTex('ktail' + coat, 8, 128, (c, r, w, h) => { c.fillStyle = hx(cd.base); c.fillRect(0, 0, w, h);
+    if (cd.stripe || cd.patch) { c.fillStyle = hx(cd.stripe || cd.patch); for (let y = 10; y < h; y += 22) c.fillRect(0, y, w, 9); } });
+  const tail = new BABYLON.StandardMaterial('ktailm' + coat, scene); tail.diffuseTexture = tex; tail.specularColor = new C3(.06, .06, .06);
+  { const f = new BABYLON.FresnelParameters(); f.bias = .6; f.power = 2.4; f.leftColor = new C3(.2, .23, .34); f.rightColor = C3.Black(); tail.emissiveFresnelParameters = f; }
+  return KMATS[coat] = { lid, tail };
+}
+function makeKitten(kd, parent) {
+  const cd = KCOATS[kd.coat];
+  if (!KGEO[kd.coat]) KGEO[kd.coat] = sculptCallie(kittenCoat(cd), LOW_END ? .04 : .03);
+  const g = KGEO[kd.coat], km = kittenMats(kd.coat);
+  const root = new BABYLON.TransformNode('kitten', scene); if (parent) root.parent = parent;
+  const sc = node(root); sc.scaling.setAll(.46);
+  const body = node(sc), head = node(body, ...CAL.H);
+  const ears = CAL.ears.map(e => { const ear = node(head, ...e.b); ear.sx = e.sx; return ear; });
+  const legs = CAL.hips.map(([x, y, z]) => node(body, x, y, z));
+  const skin = new BABYLON.Mesh('kittenSkin', scene), vd = new BABYLON.VertexData();
+  vd.positions = g.pos; vd.indices = g.idx; vd.normals = g.nor; vd.colors = g.col; vd.matricesIndices = g.mi; vd.matricesWeights = g.mw; vd.applyToMesh(skin);
+  skin.parent = sc; skin.material = callie.skin.material; skin.isPickable = false;
+  const skel = new BABYLON.Skeleton('kittenBones', 'kittenBones', scene), bones = [];
+  const bone = (n, par) => { const m = BABYLON.Matrix.Compose(n.scaling, BABYLON.Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z), n.position);
+    const b = new BABYLON.Bone('kb' + bones.length, skel, par, m, m.clone(), m.clone()); b.linkTransformNode(n); bones.push(b); return b; };
+  const bBody = bone(body, null), bHead = bone(head, bBody); ears.forEach(e => bone(e, bHead)); legs.forEach(l => bone(l, bBody));
+  skin.skeleton = skel; skin.numBoneInfluencers = 4;
+  head.scaling.setAll(1.24);   // a kitten's head is big for its body
+  // big round blue kitten eyes
+  if (!kIrisM) {
+    const t = paintTex('kittenIris', 8, 128, (c, r, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h);
+      [[0, '#d8f2ff'], [.14, '#8fd0f8'], [.3, '#4a9ee0'], [.42, '#2a62a8'], [.48, '#122a50'], [.52, '#122a50'], [.58, '#2a62a8'], [.7, '#4a9ee0'], [.86, '#8fd0f8'], [1, '#d8f2ff']].forEach(([o, col]) => gr.addColorStop(o, col)); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+    kIrisM = new BABYLON.StandardMaterial('kirism', scene); kIrisM.diffuseTexture = t; kIrisM.emissiveColor = new C3(.26, .3, .36); kIrisM.specularColor = new C3(.6, .6, .6); kIrisM.specularPower = 64;
+  }
+  const LID_FWD = BABYLON.Vector3.TransformCoordinates(new V3(0, 1, 0), BABYLON.Matrix.RotationX(1)).z > 0 ? 1 : -1, eyes = [];
+  for (const sx of [-1, 1]) {
+    const e = node(head, sx * .13, .062, .272); e.rotation.z = sx * .1; e.rotation.y = sx * .1; e.scaling.z = .8;
+    sph(e, .2, CM.eyeW, 0, 0, 0, 1, 1.05, .55);
+    const look = node(e); e.look = look;
+    const iris = sph(look, .172, kIrisM, -sx * .004, -.004, .028, 1, .42, 1.07, 16); iris.rotation.x = Math.PI / 2;
+    sph(look, .1, CM.pupil, -sx * .005, -.004, .05, .8, 1.05, .36, 10);
+    sph(look, .052, CM.shine, .03, .04, .076, 1, 1, .5, 8); sph(look, .022, CM.shine, -.026, -.036, .076, 1, 1, .5, 6);
+    const lidP = node(e); lidP.scaling.set(1.06, 1.11, .98);
+    const lid = MB.CreateSphere('klid', { diameter:.2, segments:10, slice:.5 }, scene); part(lid, lidP, km.lid);
+    e.lid = lid; e.lidOpen = -LID_FWD * .78; e.lidShut = LID_FWD * Math.PI / 2 * .98; lid.rotation.x = e.lidOpen;
+    eyes.push(e);
+    for (let k = 0; k < 2; k++) { const w = cyl(head, { diameter:.012, height:.3, tessellation:4 }, CM.whisker, sx * .34, -.11 + (k - .5) * .04, .2); w.rotation.z = Math.PI / 2 + sx * (k - .5) * .25; w.rotation.y = -sx * .3; }
+  }
+  sph(head, .08, CM.pink, 0, -.07, .36, 1.35, .72, .8);
+  const md = projectPatch(-MOUTH_TH, MOUTH_TH, MOUTH_Y0, MOUTH_Y1, 24, 12, .006); md.parent = head;
+  const mouthMat = decalMat(callie.mouthFrames[0]); md.material = mouthMat;
+  const tailRoot = node(body, 0, .585, -.475);
+  const tailPath = Array.from({ length:TAIL_N }, (_, i) => new V3(0, i * TAIL_SEG * .3, -i * TAIL_SEG));
+  const tailR = k => (.068 - k * .026) * (k > .9 ? Math.max(.4, 1 - (k - .9) * 7) : 1);
+  const tail = MB.CreateTube('ktail', { path:tailPath, radiusFunction:i => tailR(i / (TAIL_N - 1)), tessellation:10, cap:BABYLON.Mesh.CAP_ALL, updatable:true }, scene);
+  tail.parent = tailRoot; tail.material = km.tail; tail.isPickable = false;
+  const heart = part(MB.CreatePlane('kheart', { size:.5 }, scene), root, BUB_H, 0, 1.05, 0); heart.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; heart.setEnabled(false);
+  root.getChildMeshes().forEach(m => { if (m !== heart) shadows.addShadowCaster(m); glow.addExcludedMesh(m); m.isPickable = false; });
+  return { kd, root, sc, body, head, ears, legs, eyes, tail, tailRoot, tailPath, tailR, skel, skin, mouthMat, heart,
+    phase:0, sitK:1, lieK:0, lidK:0, blink:1 + Math.random() * 2, mew:0, mewWait:2 + Math.random() * 3, hop:0, lookY:0, tilt:0, tiltWait:2,
+    x:0, y:0, z:0, face:0, spd:0, sit:true, nap:false, mode:'wait' };
+}
+// the kitten's tail, in its tail root's space: a happy question mark, swaying, or tucked round its paws when it sits
+function kittenTail(k, t) {
+  const up = [], sway = Math.sin(t * 2.3 + k.x) * .5;
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < TAIL_N; i++) {
+    const u = i / (TAIL_N - 1), ang = .75 + u * u * 1.9 * (.7 + k.spd * .3);
+    up.push(new V3(x, y, z));
+    x += Math.sin(sway * u) * TAIL_SEG * .5; y += Math.sin(ang) * TAIL_SEG; z -= Math.cos(ang) * TAIL_SEG;
+  }
+  const s = Math.max(k.sitK, k.lieK);
+  if (s > .01) { const tk = tuckPath({ root:k.sc, tailRoot:k.tailRoot, tailR:k.tailR }, k.lieK, t); for (let i = 0; i < TAIL_N; i++) up[i] = BABYLON.Vector3.Lerp(up[i], tk[i], s); }
+  for (let i = 0; i < TAIL_N; i++) k.tailPath[i].copyFrom(up[i]);
+  MB.CreateTube('ktail', { path:k.tailPath, radiusFunction:i => k.tailR(i / (TAIL_N - 1)), instance:k.tail });
+}
+function poseKitten(k, dt, t, lookAt) {
+  const sp = clamp(k.spd, 0, 1), sit = k.sitK = lerp(k.sitK, k.sit && !k.nap ? 1 : 0, Math.min(1, dt * 6)), lie = k.lieK = lerp(k.lieK, k.nap ? 1 : 0, Math.min(1, dt * 3));
+  k.phase += dt * (6 + sp * 16) * (sp > .03 ? 1 : 0);
+  k.hop = Math.max(0, k.hop - dt * 2.2);
+  k.legs.forEach((l, i) => {
+    const front = i < 2, ph = k.phase + (i === 0 || i === 3 ? 0 : Math.PI);
+    let rx = Math.sin(ph) * (.6 + sp * .3) * sp * (front ? 1 : -1);
+    if (k.hop > 0) rx = front ? -.7 : .8;
+    if (sit > .01) rx = lerp(rx, front ? .52 : -.95, sit);
+    if (lie > .01) rx = lerp(rx, front ? -1.45 : -1.35, lie);
+    l.rotation.x = rx;
+  });
+  k.body.position.y = Math.abs(Math.sin(k.phase)) * .06 * sp - sit * .02 - lie * .2 + Math.sin(k.hop * Math.PI) * .5;
+  k.body.rotation.x = -sit * .5 * (1 - lie) + Math.sin(k.phase * 2) * .04 * sp;
+  k.body.scaling.set(1, 1 + lie * Math.sin(t * 4) * .03, 1);
+  // look at Callie (or whatever's worth looking at), and tip the head to one side now and then, curious
+  let wy = 0;
+  if (lookAt) wy = clamp(angDiff(k.face, Math.atan2(lookAt[0] - k.x, lookAt[2] - k.z)), -1, 1);
+  k.lookY = lerp(k.lookY, wy, Math.min(1, dt * 5));
+  if ((k.tiltWait -= dt) <= 0) { k.tiltWait = 2 + Math.random() * 4; k.tiltTo = Math.random() < .5 ? (Math.random() < .5 ? -.35 : .35) : 0; }
+  k.tilt = lerp(k.tilt, (k.tiltTo || 0) * (1 - sp), Math.min(1, dt * 4));
+  k.head.rotation.y = k.lookY * (1 - lie);
+  k.head.rotation.x = sit * .35 + (lie > .01 ? lie * .3 : 0) - (k.mew > 0 ? .18 : 0);
+  k.head.rotation.z = k.tilt + lie * .25;
+  k.ears.forEach(e => { e.rotation.z = -e.sx * (k.tilt * e.sx > 0 ? .15 : 0); });
+  // blink, shut eyes for a nap, and mew
+  k.blink -= dt; if (k.blink < 0) k.blink = 1.8 + Math.random() * 3;
+  const shut = k.blink < .1 || lie > .6;
+  k.lidK = lerp(k.lidK, shut ? 1 : 0, Math.min(1, dt * (shut ? 30 : 14)));
+  k.eyes.forEach(e => { e.lid.rotation.x = lerp(e.lidOpen, e.lidShut, k.lidK); e.look.rotation.y = clamp(k.lookY * .4, -.3, .3); });
+  k.mew = Math.max(0, k.mew - dt);
+  const mf = k.mew > 0 ? Math.round(Math.sin(clamp(1 - k.mew / .6, 0, 1) * Math.PI) * 4) : 0;
+  k.mouthMat.diffuseTexture = callie.mouthFrames[mf];
+  k.heart.setEnabled(k.mew > 0 || k.hearts > 0); if (k.heart.isEnabled()) { k.heart.position.y = 1.0 + (k.hearts > 0 ? (1.2 - k.hearts) * .5 : 0); k.heart.scaling.setAll(.8 + Math.sin(t * 9) * .08); }
+  if (k.hearts > 0) k.hearts -= dt;
+  kittenTail(k, t);
+  k.root.position.set(k.x, k.y, k.z); k.root.rotation.y = k.face;
+}
+function mewSound(vol = 1) {
+  const v = .05 * vol; if (v < .004) return;
+  tone(820 + Math.random() * 120, .16, 'triangle', v, 1250); tone(1250, .16, 'triangle', v * .8, 760, .13);
+}
+// a spot for the lost kitten: a cosy corner on the ground floor, well away from the start, the guards and the treasure
+function kittenSpot(def) {
+  if (def.kitten) { const [c, r, s = 0] = def.kitten; const x = c * TS, z = -r * TS, f = support(x, z, s * 3 + .6); return { x, z, y:f ? f.top : s * 3 }; }
+  const R = rng(levelIdx * 977 + 31), free = (x, z) => tileAt(x, z) === '.' && freeAt(x, z, 0), cands = [];
+  const away = [[L.start.x, L.start.z, 7], [L.exit.x, L.exit.z, 3], ...L.guards.flatMap(g => g.wp.map(([x, z]) => [x, z, 2.2])), ...L.loot.map(p => [p.x, p.z, 2.5]), ...(L.clue ? [[L.clue.x, L.clue.z, 2.5]] : []), ...(L.boxes || []).map(b => [b.x, b.z, 1.5])];
+  for (let r = 1; r < L.rows - 1; r++) for (let c = 1; c < L.cols - 1; c++) {
+    const x = c * TS, z = -r * TS; if (!free(x, z)) continue;
+    const f = support(x, z, .6); if (!f || f.top > .3) continue;
+    if (away.some(([ax, az, d]) => Math.hypot(ax - x, az - z) < d)) continue;
+    let walls = 0; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!free((c + dc) * TS, -(r + dr) * TS)) walls++;
+    if (walls < 1 || walls > 2) continue;   // tucked against a wall, but not in a dead-end hole
+    cands.push({ x, z, y:f.top, score:Math.hypot(L.start.x - x, L.start.z - z) + R() * 6 + walls * 2 });
+  }
+  cands.sort((a, b) => b.score - a.score);
+  return cands[Math.min(cands.length - 1, Math.floor(R() * Math.min(4, cands.length)))] || null;
+}
+function freeAt(x, z, y) { return !boxesAt(x, z).some(b => b.top > y + .35 && (b.bottom ?? -99) < y + .3 && inBox(b, x, z)) && !!support(x, z, y + .3); }
+function buildKittens(def) {
+  L.kits = []; L.ktrail = [];
+  if (def.home) {
+    // every rescued kitten lives at home now
+    const spots = []; for (let r = 1; r < L.rows - 1; r++) for (let c = 1; c < L.cols - 1; c++) { const x = c * TS, z = -r * TS; if (freeAt(x, z, 0) && !(L.spots || []).some(sp => Math.hypot(sp.x - x, sp.z - z) < 1.2)) spots.push([x, z]); }
+    L.homeSpots = spots;
+    KITTENS.forEach((kd, n) => {
+      if (!save.kittens[n]) return;
+      const k = makeKitten(kd, L.root), [x, z] = spots[(n * 7) % spots.length] || [L.start.x, L.start.z];
+      Object.assign(k, { mode:'home', x, z, y:0, face:Math.random() * 6, act:'sit', actT:1 + Math.random() * 3 });
+      k.tag = nameTag(kd.name, k.root); L.kits.push(k); L.dynamic.push(k.root);
+    });
+    return;
+  }
+  const kd = kittenFor(levelIdx); if (!kd) return;
+  const spot = kittenSpot(def); if (!spot) return;
+  const k = makeKitten(kd, L.root); k.spot = spot; Object.assign(k, { x:spot.x, z:spot.z, y:spot.y });
+  L.kit = k; L.kits.push(k); L.dynamic.push(k.root);
+  resetKitten(k);
+}
+function nameTag(name, parent) {
+  const t = paintTex('tag' + name, 256, 72, (c, r, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(43,35,64,.85)'; c.beginPath(); c.roundRect(8, 8, w - 16, h - 16, 26); c.fill();
+    c.fillStyle = '#fff'; c.font = '600 38px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, w / 2, h / 2 + 2); });
+  t.hasAlpha = true; const m = new BABYLON.StandardMaterial('tagm' + name, scene); m.diffuseTexture = t; m.useAlphaFromDiffuseTexture = true; m.emissiveColor = C3.White(); m.disableLighting = true;
+  const p = part(MB.CreatePlane('tag', { width:.9, height:.25 }, scene), parent, m, 0, 1.0, 0); p.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; p.setEnabled(false); glow.addExcludedMesh(p); return p;
+}
+function resetKitten(k) {
+  if (k.box) { k.box.kit = null; k.box = null; }
+  const gone = rescued(levelIdx);
+  k.mode = gone ? 'gone' : 'wait'; k.root.setEnabled(!gone);
+  Object.assign(k, { x:k.spot.x, z:k.spot.z, y:k.spot.y, sit:true, nap:false, spd:0, hearts:0 });
+  k.face = Math.atan2(L.start.x - k.x, L.start.z - k.z);
+  L.ktrail.length = 0;
+}
+// where a kitten sits in a box with Callie (or on its own at home): its head pops out over the edge
+function kittenInBox(k, b, side) {
+  const a = b.n.rotation.y, ox = side * .24, oz = -.12;
+  k.x = b.n.position.x + Math.cos(a) * ox + Math.sin(a) * oz; k.z = b.n.position.z - Math.sin(a) * ox + Math.cos(a) * oz;
+  k.y = b.n.position.y + b.rim - .47 + .05; k.face = a; k.spd = 0; k.sit = true;
+}
+function stepKittens(dt) {
+  if (!L.kits || !L.kits.length) return;
+  if (L.def.home) return stepHomeKittens(dt);
+  const k = L.kit; if (!k || k.mode === 'gone') return;
+  // Callie's footsteps, for the kitten to follow
+  const tr = L.ktrail, last = tr[tr.length - 1];
+  if (!last || Math.hypot(last.x - P.x, last.z - P.z, (last.y - P.y) * .6) > .1) { tr.push({ x:P.x, y:P.y, z:P.z }); if (tr.length > 60) tr.shift(); }
+  const dC = Math.hypot(k.x - P.x, k.z - P.z);
+  if (k.mode === 'wait') {
+    k.sit = true; k.spd = 0;
+    if ((k.mewWait -= dt) <= 0) { k.mewWait = 3.5 + Math.random() * 3; k.mew = .6; mewSound(Math.max(0, 1 - dC / 16)); }
+    if (dC < .95 && Math.abs(P.y - k.y) < .7 && state === 'play') {
+      k.mode = 'follow'; k.hop = 1; k.mew = .6; k.hearts = 1.2; mewSound(1.4); sfx.fish();
+      burst(k.x, k.y + .5, k.z, '#ff8ab0', 22, { col2:'#ffe27a', max:.26 });
+      toast(`You found ${k.kd.name}, a lost kitten! ${k.kd.name} will follow you home.`, 3.4);
+      tr.length = 0; tr.push({ x:P.x, y:P.y, z:P.z });
+    }
+    return;
+  }
+  // hide in the box with Callie
+  if (P.box) {
+    if (k.mode !== 'box') {
+      const b = P.box, d = Math.hypot(b.n.position.x - k.x, b.n.position.z - k.z);
+      if (d < .7 || d > 6) { k.mode = 'box'; k.box = b; b.kit = k; k.hop = 1; hint('kitbox', `${k.kd.name} hopped in the box too!`); }
+      else { moveKitten(k, b.n.position.x, b.n.position.z, b.n.position.y, dt); return; }
+    }
+    kittenInBox(k, k.box, 1); return;
+  }
+  if (k.mode === 'box') { k.mode = 'follow'; if (k.box) k.box.kit = null; k.box = null; k.hop = 1; }
+  // follow: a little way behind Callie along the way she went. If she's whisked off (a vent, a checkpoint), pop over to her
+  if (dC > 7) { const tp = tr[Math.max(0, tr.length - 4)] || P; k.x = tp.x; k.z = tp.z; k.y = tp.y; burst(k.x, k.y + .3, k.z, '#ffffff', 10, { max:.2 }); }
+  let want = null, acc = 0;
+  for (let i = tr.length - 1; i > 0; i--) { acc += Math.hypot(tr[i].x - tr[i - 1].x, tr[i].z - tr[i - 1].z); if (acc > .95) { want = tr[i - 1]; break; } }
+  if (want) moveKitten(k, want.x, want.z, want.y, dt); else { k.spd = lerp(k.spd, 0, Math.min(1, dt * 8)); k.still = (k.still || 0) + dt; k.sit = k.still > .5; }
+}
+function moveKitten(k, tx, tz, ty, dt) {
+  const dx = tx - k.x, dz = tz - k.z, d = Math.hypot(dx, dz);
+  const v = Math.min(d * 6, RUN_V * 1.15), st = Math.min(d, v * dt);
+  if (d > .02) { k.x += dx / d * st; k.z += dz / d * st; k.face += angDiff(k.face, Math.atan2(dx, dz)) * Math.min(1, dt * 12); }
+  k.y = lerp(k.y, ty, Math.min(1, dt * 12));
+  k.spd = lerp(k.spd, v / RUN_V, Math.min(1, dt * 10));
+  if (v > .4) { k.still = 0; k.sit = false; } else { k.still = (k.still || 0) + dt; k.sit = k.still > .5; }
+}
+// at home: the kittens wander about, sit and wash, nap, hop in the boxes and trot over to say hello
+function stepHomeKittens(dt) {
+  const clear = (ax, az, bx, bz) => { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / .3); for (let i = 1; i <= n; i++) if (!freeAt(lerp(ax, bx, i / n), lerp(az, bz, i / n), 0)) return false; return true; };
+  for (const k of L.kits) {
+    const dC = Math.hypot(k.x - P.x, k.z - P.z);
+    k.tag.setEnabled(dC < 2.4 && !P.box);
+    if (k.act === 'walk' || k.act === 'visit') {
+      const [tx, tz] = k.act === 'visit' ? [P.x - Math.sin(P.face) * .2 + (k.x - P.x) * .3, P.z - Math.cos(P.face) * .2 + (k.z - P.z) * .3] : k.to;
+      moveKitten(k, tx, tz, 0, dt); k.spd = Math.min(k.spd, .55);
+      if (Math.hypot(tx - k.x, tz - k.z) < (k.act === 'visit' ? .75 : .1) || (k.actT -= dt) <= 0) { if (k.act === 'visit') { k.mew = .6; mewSound(.8); k.hearts = 1.2; } k.act = 'sit'; k.actT = 2 + Math.random() * 3; }
+      continue;
+    }
+    if (k.act === 'gobox') {
+      const b = k.box; if (!b || P.box === b) { k.act = 'sit'; k.actT = 1; if (b) b.kit = null; k.box = null; continue; }
+      moveKitten(k, b.x, b.z, 0, dt); k.spd = Math.min(k.spd, .6);
+      if (Math.hypot(b.x - k.x, b.z - k.z) < .55) { k.act = 'boxed'; k.hop = 1; k.actT = 5 + Math.random() * 6; }
+      continue;
+    }
+    if (k.act === 'boxed') {
+      if (P.box === k.box || (k.actT -= dt) <= 0) { k.act = 'sit'; k.actT = 1.5; const b = k.box; b.kit = null; k.box = null; k.hop = 1; k.x = b.x + Math.sin(k.face) * .7; k.z = b.z + Math.cos(k.face) * .7; k.y = 0; continue; }
+      kittenInBox(k, k.box, 0); if ((k.mewWait -= dt) <= 0) { k.mewWait = 4 + Math.random() * 4; k.mew = .6; mewSound(.3); }
+      continue;
+    }
+    // sitting or napping, then off to do something else
+    k.spd = lerp(k.spd, 0, Math.min(1, dt * 8)); k.sit = true;
+    if ((k.actT -= dt) > 0) continue;
+    k.nap = false;
+    const roll = Math.random(), freeBox = (L.boxes || []).filter(b => !b.kit && P.box !== b);
+    if (roll < .22 && dC < 6) { k.act = 'visit'; k.actT = 5; }
+    else if (roll < .42 && freeBox.length) { k.box = freeBox[Math.floor(Math.random() * freeBox.length)]; k.box.kit = k; k.act = 'gobox'; k.actT = 8; }
+    else if (roll < .55) { k.act = 'sit'; k.nap = true; k.actT = 6 + Math.random() * 6; }
+    else {
+      const opts = L.homeSpots.filter(([x, z]) => Math.hypot(x - k.x, z - k.z) > 1.2 && clear(k.x, k.z, x, z));
+      if (opts.length) { k.to = opts[Math.floor(Math.random() * opts.length)]; k.act = 'walk'; k.actT = 6; } else { k.act = 'sit'; k.actT = 2; }
+    }
+  }
+}
+function animKittens(dt, t, live) {
+  if (!L || !L.kits) return;
+  for (const k of L.kits) {
+    if (k.mode === 'gone') continue;
+    const hide = state === 'done' && k.mode !== 'home';
+    k.root.setEnabled(!hide);
+    if (hide) continue;
+    const look = k.mode === 'box' || k.act === 'boxed' ? null : [P.x, P.y + .5, P.z];
+    k.tail.setEnabled(k.mode !== 'box' && k.act !== 'boxed');
+    poseKitten(k, live ? dt : 0, t, look);
+  }
+}
+
+/* ---------------- boxes of every kind ----------------
+   card    a cardboard box: stand still inside and nobody can see you
+   shoe    a shoebox: too small, so Callie's tail sticks out. Guards close by can spot it
+   basket  a laundry basket: light, so she scurries faster, peeking out over the washing with a sock on her head
+   bag     a paper bag: nobody sees you inside, but it rustles when you move
+   gift    a present: guards love presents, so they stare but don't mind a wobble */
+const BOX_RIM = { card:.7, shoe:.34, basket:.56, bag:.97, gift:.86 };
+const BOX_HINT = {
+  card:'A box! {key} to hop in. Stand still inside and nobody can see you.',
+  shoe:'A shoebox! {key} to squeeze in. It\'s a bit small, so Callie\'s tail sticks out. Guards up close will spot it!',
+  basket:'A laundry basket! {key} to hop in. It\'s light, so Callie can scurry along in it.',
+  bag:'A paper bag! {key} to hop in. Nobody can see you in it, but it rustles when you move.',
+  gift:'A present! {key} to hop in. Guards love presents. They\'ll stare, but they won\'t mind a little wobble.',
+};
+const BASKET_SINK = .22;
+let KB = null;
+function boxMats() {
+  if (KB) return KB;
+  const wick = paintTex('wicker', 128, 64, (c, r, w, h) => {
+    c.clearRect(0, 0, w, h); c.fillStyle = '#c89a5a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#a8743a'; for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 * 8; x < w; x += 16) c.fillRect(x, y, 8, 8);
+    c.globalCompositeOperation = 'destination-out'; for (let y = 3; y < h; y += 16) for (let x = 4; x < w; x += 16) c.fillRect(x, y, 7, 6);
+  });
+  wick.hasAlpha = true;
+  const wickM = new BABYLON.StandardMaterial('wickm', scene); wickM.diffuseTexture = wick; wickM.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST; wickM.backFaceCulling = false; wickM.specularColor = new C3(.05, .05, .05);
+  wick.uScale = 3; wick.vScale = 1.2;
+  const paper = paintTex('paperbag', 64, 64, (c, r, w, h) => { c.fillStyle = '#c89a62'; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(90,60,20,${.05 + r() * .1})`; c.beginPath(); const x = r() * w, y = r() * h; c.moveTo(x, y); c.lineTo(x + (r() - .5) * 30, y + (r() - .5) * 30); c.stroke(); } });
+  return KB = { wick:wickM, rim:mat('#a8743a'), shoe:mat('#e8eef8'), shoeLid:mat('#ff8a5a'), logo:mat('#3a7ad8'),
+    paper:mat('#ffffff', { tex:paper }), paperDk:mat('#b0844a'), hole:mat('#1a1410'),
+    gift:mat('#e8404a', { spec:.4 }), ribbon:mat('#ffd24a', { spec:.6, emit:'#5a4010' }),
+    cloth:['#ff9ac0', '#8ac8ff', '#ffe27a', '#ffffff', '#a8e89a'].map(c => mat(c)), sock:mat('#ff6a8a'), sockStripe:mat('#ffffff') };
+}
+function buildBox(n, b, kind) {
+  const K = boxMats(), ex = {};
+  if (kind === 'shoe') {
+    box(b, .62, .32, .98, K.shoe, 0, .16, 0);
+    for (const sx of [-1, 1]) box(b, .006, .1, .5, K.logo, sx * .313, .18, 0);
+    const lid = box(b, .68, .06, 1.04, K.shoeLid, .74, .03, .06); lid.rotation.y = .18;
+    // her bottom and tail, sticking out of the back
+    const butt = node(b, 0, .3, -.46); ex.butt = butt;
+    sph(butt, .44, CM.white, 0, 0, 0, 1, .78, .62); sph(butt, .3, CM.orange, .09, .07, -.03, 1, .8, .6);
+    const tn = node(butt, 0, .05, -.12); ex.tail = tn;
+    const pts = Array.from({ length:9 }, (_, i) => { const u = i / 8; return new V3(0, Math.sin(u * 1.9) * .34, -.05 - Math.sin(u * 1.2) * .22 + u * u * .14); });
+    const tl = MB.CreateTube('stail', { path:pts, radiusFunction:i => .045 - i * .002, tessellation:8, cap:BABYLON.Mesh.CAP_ALL }, scene); part(tl, tn, callie.tail.material);
+    butt.setEnabled(false);
+    ex.eyesAt = [0, .38, .44];
+  } else if (kind === 'basket') {
+    box(b, .95, .03, 1.3, K.rim, 0, .015, 0);
+    for (const sx of [-1, 1]) { box(b, .04, .55, 1.3, K.wick, sx * .475, .275, 0); box(b, .95, .55, .04, K.wick, 0, .275, sx * .65); }
+    for (const sx of [-1, 1]) { box(b, 1.0, .06, .07, K.rim, 0, .56, sx * .655); box(b, .07, .06, 1.36, K.rim, sx * .48, .56, 0); }
+    // a pile of washing at the back and sides, and a sock over the rim
+    [[-.28, .42, -.38, 0], [.25, .44, -.42, 1], [0, .4, -.5, 2], [-.3, .4, .05, 3], [.3, .38, 0, 4], [.2, .42, .4, 0]].forEach(([x, y, z, c]) => sph(b, .42, K.cloth[c], x, y, z, 1, .45, .9, 10));
+    const sk = node(b, .45, .5, .2); box(sk, .08, .3, .1, K.sock, 0, -.1, 0); box(sk, .09, .05, .11, K.sockStripe, 0, -.02, 0); sk.rotation.z = -.4;
+    ex.eyesAt = null;
+  } else if (kind === 'bag') {
+    box(b, .8, .95, .62, K.paper, 0, .475, 0);
+    for (let k = 0; k < 6; k++) { const f = box(b, .17, .12, .64, K.paperDk, -.33 + k * .132, .96, 0); f.rotation.z = k % 2 ? .35 : -.35; }
+    for (const sx of [-.13, .13]) sph(b, .16, K.hole, sx, .7, .312, 1, .8, .1, 10);
+    const ears = node(b, 0, .95, .05); ex.ears = ears;
+    for (const [sx, m] of [[-.15, CM.orange], [.15, CM.black]]) { const e = cyl(ears, { diameterTop:0, diameterBottom:.16, height:.2, tessellation:8 }, m, sx, .07, 0); e.rotation.z = -sx * 1.4; e.scaling.z = .5; }
+    ears.setEnabled(false);
+    ex.eyesAt = [0, .7, .3];
+  } else if (kind === 'gift') {
+    box(b, .9, .66, .9, K.gift, 0, .33, 0);
+    box(b, .92, .67, .16, K.ribbon, 0, .335, 0); box(b, .16, .67, .92, K.ribbon, 0, .335, 0);
+    const lid = node(b, 0, .66, 0); ex.lid = lid;
+    box(lid, .98, .14, .98, K.gift, 0, .07, 0); box(lid, 1.0, .15, .17, K.ribbon, 0, .07, 0); box(lid, .17, .15, 1.0, K.ribbon, 0, .07, 0);
+    for (const sx of [-1, 1]) { const lp = tor(lid, { diameter:.28, thickness:.07, tessellation:16 }, K.ribbon, sx * .13, .26, 0); lp.rotation.x = Math.PI / 2; lp.rotation.y = sx * .5; lp.scaling.y = .7; }
+    sph(lid, .12, K.ribbon, 0, .2, 0);
+    ex.eyesAt = [0, .58, .46];
+  } else {
+    box(b, .95, .7, .95, XM.card, 0, .35, 0); box(b, .97, .06, .2, XM.tape, 0, .7, 0);
+    for (const [fx, fz, rx, rz] of [[0, .46, -.9, 0], [0, -.46, .9, 0], [.46, 0, 0, .9], [-.46, 0, 0, -.9]]) { const f = box(b, fz ? .95 : .04, .38, fz ? .04 : .95, XM.cardDk, fx, .7, fz); f.rotation.x = rx * .5; f.rotation.z = rz * .5; f.position.y += .14; }
+    ex.eyesAt = [0, .52, .48];
+  }
+  let eyes = null;
+  if (ex.eyesAt) { eyes = node(b, ...ex.eyesAt); for (const sx of [-.13, .13]) { sph(eyes, .12, XM.eyeW, sx, 0, 0, 1, 1, .4, 8); sph(eyes, .06, GM.eye, sx, -.01, .03, 1, 1, .4, 6); } eyes.setEnabled(false); }
+  else eyes = node(b);
+  return { eyes, ex };
+}
+// Callie's sock hat, for peeking out of the washing
+let sockHat = null;
+function setSockHat(on) {
+  if (!sockHat && on) { const K = boxMats(); sockHat = node(callie.head, .06, .3, -.02); sockHat.rotation.z = -.35;
+    cyl(sockHat, { diameter:.16, height:.26, tessellation:10 }, K.sock, 0, .1, 0); cyl(sockHat, { diameter:.165, height:.05, tessellation:10 }, K.sockStripe, 0, .02, 0);
+    sph(sockHat, .17, K.sock, .03, .24, .06, 1, .8, 1.4, 8); sockHat.getChildMeshes().forEach(m => { shadows.addShadowCaster(m); glow.addExcludedMesh(m); }); }
+  if (sockHat) sockHat.setEnabled(on);
+}
+// a box that moves! A guard who sees one stops and stares. Freeze and they shrug it off; keep moving and they twig
+function boxStare(g, s, dt) {
+  if (g.shrugT > 0) g.shrugT -= dt;
+  if (g.boxStare && !P.box) g.boxStare = null;
+  if (!P.box) return false;
+  const gift = P.box.kind === 'gift', moving = P.speed >= .3;
+  if (s > 0 && moving) {
+    const bs = g.boxStare || (g.boxStare = { move:0, still:0 });
+    if (bs.move === 0) { sfx.huh(); hint('boxstare', gift ? 'Ooh, a present! The guard is staring. Stand still!' : 'The guard saw the box move! Freeze and they\'ll shrug it off.'); }
+    bs.move += dt; bs.still = 0;
+    g.alert = Math.max(g.alert, .3);
+    if (bs.move > (gift ? 2.6 : 1.1)) g.alert += dt * (gift ? .45 : .9);
+    g.look = { x:P.x, z:P.z }; g.seen = true;
+    return true;
+  }
+  if (g.boxStare) {
+    const bs = g.boxStare; bs.still += dt;
+    g.alert = Math.max(.3, g.alert - dt * .2);
+    if (bs.still > (gift ? .9 : 1.6)) { g.boxStare = null; g.alert = 0; g.shrugT = 1.3; tone(420, .14, 'sine', .04, 300); tone(300, .16, 'sine', .04, 260, .14); }
+    return true;
+  }
+  return false;
+}
+// the paper bag rustles when Callie moves in it; and remember every kind of box she's been in, for the cottage
+let rustleT = 0;
+function stepBoxes(dt) {
+  if (!P.box) return;
+  if (!save.boxKinds[P.box.kind]) { save.boxKinds[P.box.kind] = 1; persist(); }
+  if (P.box.kind === 'bag' && P.speed > .3) {
+    if ((rustleT -= dt) <= 0) { rustleT = .45; noise(.12, .05); if (L.guards) makeNoise(3.2); hint('rustle', 'Crinkle crinkle! The bag is noisy. Guards nearby can hear it.'); }
+  } else rustleT = 0;
+}
+
 // something worth looking at: a nearby guard (most of all a suspicious one), the clue, or the treasure
 function callieLookTarget() {
   if (state === 'story' && sceneOpts.npc) return [sceneOpts.npc.x, P.y + 1.2, sceneOpts.npc.z];
@@ -1806,7 +2239,7 @@ const GSTYLE = {
 };
 function addBubbles(root, y) {
   const mk = (m, s) => { const p = part(MB.CreatePlane('bub', { size:s }, scene), root, m, 0, y, 0); p.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; p.setEnabled(false); glow.addExcludedMesh(p); return p; };
-  return { bq:mk(BUB_Q, .8), bx:mk(BUB_X, .9), bz:mk(BUB_Z, .75), bw:mk(BUB_W, .75) };
+  return { bq:mk(BUB_Q, .8), bx:mk(BUB_X, .9), bz:mk(BUB_Z, .75), bw:mk(BUB_W, .75), bh:mk(BUB_H, .8) };
 }
 function makeGhost(parent) {
   const root = node(parent), body = node(root), gm = mat('#e8f0ff', { emit:'#6a7a9a', alpha:.72 });
@@ -4153,6 +4586,7 @@ function disposeLevel() {
   L.casters.forEach(m => shadows.removeShadowCaster(m));
   L.cones.forEach(c => c.mt.dispose());
   L.floorMat.dispose();
+  (L.kits || []).forEach(k => k.skel.dispose());
   L.root.dispose(false, false);
   L = null; COL = [];
 }
@@ -4191,13 +4625,12 @@ function buildExtras(def) {
     return v;
   });
   // cardboard boxes
-  L.boxes = (def.boxes || []).map(([c, r, s = 0]) => {
+  const boxDefs = def.home ? HOME_BOXES.filter(d => save.boxKinds[d[3]]) : (def.boxes || []);
+  L.boxes = boxDefs.map(([c, r, s = 0, kind = 'card']) => {
     const [x, z] = Wt(c, r), y = yOf(x, z, s), n = node(root, x, y, z), b = node(n);
-    box(b, .95, .7, .95, XM.card, 0, .35, 0); box(b, .97, .06, .2, XM.tape, 0, .7, 0);
-    for (const [fx, fz, rx, rz] of [[0, .46, -.9, 0], [0, -.46, .9, 0], [.46, 0, 0, .9], [-.46, 0, 0, -.9]]) { const f = box(b, fz ? .95 : .04, .38, fz ? .04 : .95, XM.cardDk, fx, .7, fz); f.rotation.x = rx * .5; f.rotation.z = rz * .5; f.position.y += .14; }
-    const eyes = node(b, 0, .52, .48); for (const sx of [-.13, .13]) { sph(eyes, .12, XM.eyeW, sx, 0, 0, 1, 1, .4, 8); sph(eyes, .06, GM.eye, sx, -.01, .03, 1, 1, .4, 6); }
-    eyes.setEnabled(false); caster(n); dyn.push(n);
-    return { n, b, eyes, x, z, y, x0:x, z0:z, y0:y };
+    const { eyes, ex } = buildBox(n, b, kind);
+    caster(n); dyn.push(n);
+    return { n, b, eyes, ex, kind, rim:BOX_RIM[kind], x, z, y, x0:x, z0:z, y0:y };
   });
   // vents
   L.vents = [];
@@ -4242,14 +4675,18 @@ function buildExtras(def) {
   L.hounds = L.guards.filter(g => g.sniff);
   L.scent = []; L.scentMarks = [];
   if (L.hounds.length) for (let i = 0; i < 28; i++) { const d = cyl(root, { diameter:.34, height:.02, tessellation:10 }, XM.scent, 0, -9, 0); d.isPickable = false; glow.addExcludedMesh(d); dyn.push(d); L.scentMarks.push(d); }
+  buildKittens(def);
 }
+// the boxes in Callie's cottage: one of every kind she's been in
+const HOME_BOXES = [[3, 2, 0, 'card'], [9, 3, 0, 'shoe'], [2, 5, 0, 'basket'], [8, 6, 0, 'bag'], [4, 6, 0, 'gift']];
 function setCheck(k, on) { k.on = on; k.parts.forEach(p => p.material = on ? XM.pawOn : XM.pawOff); }
 function resetExtras(full) {
   if (!L.vacs) return;
   for (const v of L.vacs) { v.c.x = v.wp[0][0]; v.c.z = v.wp[0][1]; v.i = 1 % v.wp.length; v.cd = 0; v.beep = 0; }
   if (P.box) leaveBox(true);
-  for (const b of L.boxes) { b.x = b.x0; b.z = b.z0; b.y = b.y0; b.n.position.set(b.x, b.y, b.z); b.n.rotation.y = 0; b.eyes.setEnabled(false); }
+  for (const b of L.boxes) { b.x = b.x0; b.z = b.z0; b.y = b.y0; b.n.position.set(b.x, b.y, b.z); b.n.rotation.y = 0; b.eyes.setEnabled(false); b.kit = null; }
   for (const e of L.vents) e.armed = true;
+  if (full && L.kit) resetKitten(L.kit);
   L.scent.length = 0; for (const g of L.hounds) g.sniffCd = 0;
   if (full) for (const k of L.checks) setCheck(k, false);
 }
@@ -4267,7 +4704,7 @@ function extrasInput(m) {
   }
   const b = P.grounded && L.boxes.find(b => Math.hypot(b.x - P.x, b.z - P.z) < 1.0 && Math.abs(b.y - P.y) < .4);
   if (b) {
-    hint('box', isTouch ? 'A box! Tap Paw to hop in. Stand still inside and nobody can see you.' : 'A box! Press F to hop in. Stand still inside and nobody can see you.');
+    hint('box_' + b.kind, BOX_HINT[b.kind].replace('{key}', isTouch ? 'Tap Paw' : 'Press F'));
     if (input.paw) { input.paw = false; P.box = b; b.eyes.setEnabled(true); sfx.paw(); tone(700, .08, 'triangle', .05, 900, .05); P.vx = P.vz = 0; }
   }
 }
@@ -4360,7 +4797,7 @@ function stepExtras(dt) {
 }
 // how easy Callie is to see: invisible in a still box, hard to spot moving in one or riding a robo-vac
 function seenMul() {
-  if (P.box) return P.speed < .3 ? 0 : .35;
+  if (P.box) return P.speed < .3 ? 0 : P.box.kind === 'basket' ? .5 : .35;
   if (P.grounded && P.onC && P.onC.vac) return .35;
   return 1;
 }
@@ -4380,6 +4817,10 @@ function animExtras(dt, t) {
       b.b.rotation.z = moving ? Math.sin(t * 14) * .06 : 0;
       b.eyes.setEnabled(moving || Math.sin(t * 1.3) > -.2);
     }
+    const mine = P.box === b, still = mine && Math.hypot(P.vx, P.vz) <= .3;
+    if (b.ex.butt) { b.ex.butt.setEnabled(mine); if (mine) b.ex.tail.rotation.z = Math.sin(t * (still ? 3 : 9)) * .35; }
+    if (b.ex.ears) b.ex.ears.setEnabled(mine && still && Math.sin(t * .9) > -.4);
+    if (b.ex.lid) b.ex.lid.position.y = .66 + (mine ? (still ? .03 : .07 + Math.abs(Math.sin(t * 10)) * .07) : 0);
   }
   for (const e of L.vents) e.rim.scaling.setAll(1 + Math.sin(t * 3 + e.x) * .04);
   for (const sp of L.sprinklers) {
@@ -4565,6 +5006,7 @@ function loadSave() {
   if (st) { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, d.story || {}); save.story = st; } else save.story = d.story || {};
   save.stars = save.stars || []; save.best = save.best || []; save.town = save.townV === 7 && save.town || []; save.townV = 7; save.mini = save.mini || {};
   const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {}; s.solved = s.solved || [];
+  save.kittens = save.kittens || {}; save.boxKinds = save.boxKinds || {};
 }
 loadSave();
 let cloudAt = 0, cloudBusy = false, cloudDirty = false, cloudNote = '';
@@ -4640,13 +5082,14 @@ const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE
 const worldStars = w => worldLevels(w).reduce((a, i) => a + (save.stars[i] || 0), 0);
 
 function catSeenBy(ex, ey, ez, face, fov, range) {
-  if (P.hidden || (P.box && P.speed < .3)) return 0;
+  const tailOut = P.box && P.box.kind === 'shoe' && P.speed < .3;   // a shoebox is too small: her tail sticks out
+  if (!tailOut && (P.hidden || (P.box && P.speed < .3))) return 0;
   const dx = P.x - ex, dz = P.z - ez, d = Math.hypot(dx, dz);
-  if (d > range || d < .01) return 0;
+  if (d > (tailOut ? 3.2 : range) || d < .01) return 0;
   if (Math.abs(angDiff(face, Math.atan2(dx, dz))) > fov / 2) return 0;
   const cy = P.y + (P.sneak ? .28 : .5);
   if (!los(ex, ey, ez, P.x, cy, P.z)) return 0;
-  return (1 - d / range * .55) * seenMul();
+  return (1 - d / range * .55) * (tailOut ? .6 : seenMul());
 }
 const G_FOV = .95, G_RANGE = 8.5, G_EYE = 1.95;
 function guardSpeed(g) { return (g.robot ? 2.6 : g.ghost ? 1.7 : 2.3) * (alarm ? 1.38 : 1); }
@@ -4747,7 +5190,8 @@ function stepGuard(g, dt) {
   // follow the floor, up and down the stairs
   { const f = support(g.x, g.z, g.y + .6); if (f) g.y = f.top; }
   const s = Math.abs(P.y - g.y) < 2 ? catSeenBy(g.x, g.y + G_EYE, g.z, g.face, G_FOV, g.robot ? 9 : G_RANGE) : 0;
-  if (s > 0) {
+  if (boxStare(g, s, dt)) {}
+  else if (s > 0) {
     g.alert += dt * 1.55 * s * (P.sneak ? .45 : 1) * (alarm ? 1.3 : 1);
     g.look = { x:P.x, z:P.z }; g.seen = true;
   } else if (!g.robot && !P.sneak && P.speed > 3 && near < 4.2 && sameFloor && los(g.x, g.y + 1, g.z, P.x, P.y + .5, P.z)) {
@@ -4842,7 +5286,7 @@ function step(dt, gp) {
   const tile = tileAtY(P.x, P.z, P.y), onIce = tile === 'i' && P.grounded && P.y < .1;
   const m = moveInput(gp);
   P.inPit = tile === 'm' && P.y < .3;
-  const maxv = (P.box ? SNEAK_V * .85 : P.sneak ? SNEAK_V : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = onIce ? 5 : P.grounded ? 50 : 24;
+  const maxv = (P.box ? SNEAK_V * (P.box.kind === 'basket' ? 1.05 : .85) : P.sneak ? SNEAK_V : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = onIce ? 5 : P.grounded ? 50 : 24;
   let dvx = m.x * maxv - P.vx, dvz = m.z * maxv - P.vz; const dl = Math.hypot(dvx, dvz), mx = acc * dt;
   if (dl > mx) { dvx *= mx / dl; dvz *= mx / dl; }
   if (P.flingT > 0) P.flingT -= dt; else { P.vx += dvx; P.vz += dvz; }
@@ -4898,6 +5342,7 @@ function step(dt, gp) {
   if (L.floors && P.y < .12 && tileAt(P.x, P.z) === 'w') return splash();
   if (P.grounded && P.onC && P.onC.water) return splash();
   extrasInput(m);
+  stepKittens(dt); stepBoxes(dt);
   // paw things off tables
   if (L.knocks.length) {
     const nk = L.knocks.find(k => !k.done && Math.hypot(k.x - P.x, k.z - P.z) < 2.3 && Math.abs(P.y - k.y0) < 1.5);
@@ -5011,7 +5456,7 @@ function resetWatchers() {
     g.x = g.wp[0][0]; g.z = g.wp[0][1]; g.i = g.wp.length > 1 ? 1 : 0; g.wait = 0; g.alert = 0; g.look = null; g.wasSus = false;
     g.face = g.base = g.sleep ? g.face0 : g.wp.length > 1 ? Math.atan2(g.wp[1][0] - g.x, g.wp[1][1] - g.z) : Math.atan2(L.cols * TS / 2 - g.x, -L.rows * TS / 2 - g.z);
     g.asleep = g.sleep && !alarm; g.awakeT = alarm ? 99 : 6;
-    g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null;
+    g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null; g.boxStare = null; g.shrugT = 0;
     { const f = support(g.x, g.z, (g.s0 || 0) * STOREY + .6); g.y = f ? f.top : 0; }
   }
   for (const c of L.cams) { c.alert = 0; c.face = c.base; c.t = 0; c.look = null; c.wasSus = false; }
@@ -5126,7 +5571,8 @@ function startHome() {
   L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn;
   lastSpot = null; state = 'play'; setPlaying(true); show(null); canvas.focus(); clubPlay();
   $('hudName').textContent = 'Callie\'s cottage';
-  toast('Home sweet home! Walk onto a glowing spot to play.', 3);
+  { const ks = kittensHome().map(k => k.name), who = ks.length > 2 ? ks.slice(0, -1).join(', ') + ' and ' + ks[ks.length - 1] : ks.join(' and ');
+    toast(ks.length ? `Home sweet home! ${who} ${ks.length > 1 ? 'are' : 'is'} happy to see you.` : 'Home sweet home! Walk onto a glowing spot to play.', 3.2); }
 }
 function useEntrance(e) {
   const b = e.b;
@@ -6295,8 +6741,11 @@ engine.runRenderLoop(() => {
     r.head.rotation.y = g.asleep || g.alert > .22 ? 0 : Math.sin(t * .9 + g.x) * .15;
     if (r.key) r.key.rotation.z += dt * (winding ? 14 : 2);
     const caughtMe = state === 'caught' && caughtBy === g;
-    r.bx.setEnabled(caughtMe); r.bq.setEnabled(!caughtMe && !g.asleep && (g.alert > .12 || (g.inv && !g.inv.back)));
-    r.bz.setEnabled(!!g.asleep && !caughtMe); r.bw.setEnabled(winding && !caughtMe);
+    const giftStare = !!(g.boxStare && P.box && P.box.kind === 'gift');
+    r.bx.setEnabled(caughtMe); r.bq.setEnabled(!caughtMe && !g.asleep && !giftStare && !(g.shrugT > 0) && (g.alert > .12 || (g.inv && !g.inv.back)));
+    if (r.bh) r.bh.setEnabled(giftStare && !caughtMe);
+    r.bz.setEnabled(!!g.asleep && !caughtMe); r.bw.setEnabled((winding || g.shrugT > 0) && !caughtMe);
+    r.head.rotation.z = g.shrugT > 0 ? Math.sin(g.shrugT * 10) * .2 : 0;
     if (r.bq.isEnabled()) r.bq.scaling.setAll(.7 + g.alert * .5);
     if (r.bz.isEnabled()) { r.bz.position.y = 2.8 + Math.sin(t * 2) * .12; r.bz.scaling.setAll(.85 + Math.sin(t * 2) * .1); }
     const blind = (g.asleep || winding) && !caughtMe, vis = !L.up || (g.y || 0) < 2.4 || L.up.isEnabled();
@@ -6304,7 +6753,11 @@ engine.runRenderLoop(() => {
     g.cone.m.setEnabled(!blind && vis);
     if (!blind && vis) updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, g.robot ? 9 : G_RANGE, caughtMe ? 1 : g.alert, g.y || 0);
   }
-  animExtras(dt, t); if (P.box && live) callie.root.setEnabled(false);
+  animExtras(dt, t);
+  { const inBasket = !!(P.box && P.box.kind === 'basket' && live);
+    if (P.box && live) { if (inBasket) { callie.root.position.y = P.box.n.position.y - BASKET_SINK; callie.idleT = 0; } else callie.root.setEnabled(false); }
+    setSockHat(inBasket); callie.tail.setEnabled(!inBasket); }
+  animKittens(dt, t, live && state === 'play');
   for (const it of L.spin || []) it.rotation.y = t * 1.2;
   for (const sp of L.spots || []) sp.ring.rotation.y = t;
   for (const f of L.swim || []) {
@@ -6429,7 +6882,7 @@ function showLevels(w = worldIdx) {
   worldLevels(w).forEach((i, k) => {
     const lv = LEVELS[i], b = document.createElement('button'); b.className = 'lvBtn'; b.disabled = !unlocked(i);
     const st = save.stars[i] || 0;
-    b.innerHTML = `<span class="n" style="background:${WORLDS[w].color}">${k + 1}</span><span><b>${lv.name}</b><small>${unlocked(i) ? 'Steal: ' + lv.prizeName + (save.best[i] ? ' · best ' + fmt(save.best[i]) : '') : 'Locked: finish heist ' + k + ' first'}</small></span><span class="st">${starHtml(st)}</span>`;
+    b.innerHTML = `<span class="n" style="background:${WORLDS[w].color}">${k + 1}</span><span><b>${lv.name}</b><small>${unlocked(i) ? 'Steal: ' + lv.prizeName + (save.best[i] ? ' · best ' + fmt(save.best[i]) : '') + (rescued(i) ? ' · 🐱 ' + kittenFor(i).name : '') : 'Locked: finish heist ' + k + ' first'}</small></span><span class="st">${starHtml(st)}</span>`;
     b.onclick = () => { if (unlocked(i)) startLevel(i); };
     list.appendChild(b);
   });
@@ -6486,12 +6939,16 @@ function finishLevel() {
   if (story.beat) story.beat[levelIdx] = true;
   const nb = !save.best[levelIdx] || gameT < save.best[levelIdx];
   if (nb) save.best[levelIdx] = +gameT.toFixed(2);
+  let kitTxt = '';
+  if (L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box')) { save.kittens[heistNo(levelIdx)] = 1; kitTxt = `<div>🐱 Rescued ${L.kit.kd.name}! ${L.kit.kd.name} will be waiting at home.</div>`; }
+  else if (L.kit && L.kit.mode === 'wait') kitTxt = '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
   persist();
   $('doneTitle').textContent = 'Escaped!';
   const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${L.def.prizeName.toLowerCase()}`;
   $('doneSub').textContent = `${L.def.name}: Callie got ${lootTxt}`;
   $('doneStars').innerHTML = starHtml(stars);
   $('doneTally').innerHTML = `<div>✔ Got ${lootTxt} and escaped</div><div>${allFish ? '✔' : '✘'} ${L.loot.length > 1 ? `Every treasure: ${lootGot} of ${L.loot.length}` : `Fish treats: ${fishGot} of ${L.treats.length}`}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>${CLUES[W.id] && L.def.clueAt ? `<div>${story.clues[W.id] ? '🔍 Clue: ' + CLUES[W.id].name : '✘ You missed the clue! Look again next time.'}</div>` : ''}`;
+  $('doneTally').innerHTML += kitTxt;
   $('nextBtn').style.display = lastOfWorld(levelIdx) ? 'none' : '';
 }
 function showDone() {
