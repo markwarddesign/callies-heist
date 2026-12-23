@@ -243,7 +243,7 @@
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
   <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
   <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>box</b> (F or Paw) and stand still to vanish: guards who see a box move will stare, so freeze! Shoeboxes are too small (your tail shows), paper bags rustle, laundry baskets are quick and guards love presents. A <b>lost kitten</b> hides in every heist: listen for its mew, find it and lead it home. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
-  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> and the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out).</div></div>
+  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) and <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow).</div></div>
   <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
   <div class="btns"><button class="big" id="howBack">Got it!</button></div>
@@ -398,6 +398,9 @@ const WORLDS = [
     clear:'#050c14', hemi:'#b8d4f0', ground:'#2a3438', hemiI:.68, wall:'#6a6458', wallTex:() => caveTex(), dado:'#585248', trim:'#4e4a40', frame:'#8a6a3a', music:{ shift:-5, tempo:.22 },
     fog:{ color:'#08141e', density:.01 },
     ending:['Callie paddled home in a borrowed rowing boat at dawn, with the smuggled treasures tucked under a fishing net and a sea shell held to one ear.', 'The smugglers swore off smuggling for good. They run a very nice tea shop on the quay now, and they always keep a saucer of milk by the door.'] },
+  { id:'bakery', name:'Butterpaw Bakery', color:'#c8784a', guard:'baker', blurb:'Floury paw prints, rising dough and a sleepy baker\'s dog',
+    clear:'#140c0a', hemi:'#ffe8cc', ground:'#3a2a22', hemiI:.82, wall:'#f0dcc0', dado:'#8a4a2a', trim:'#e9b23b', frame:'#8a5a32', music:{ shift:1, tempo:.19 },
+    ending:['Callie trotted home at dawn with a warm iced bun balanced on her head and the golden whisk in her mouth.', 'The bakers found a trail of tiny floury paw prints all the way to the door, and one perfect bite out of the biggest cake. They put it in the window anyway.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -977,6 +980,61 @@ const LEVELS = [
     ],
     seals:[ { at:[19, 3], face:'w', sweep:.8, kind:'parrot' } ],
     cams:[] },
+  // ---------- Butterpaw Bakery: floury paw prints give Callie away, and the dough rises like a lift ----------
+  { world:10, name:'Butterpaw Bakery', flour:true, boxes:[[3, 13, 0, 'gift'], [22, 5]], checks:[[12, 11], [9, 5]], vents:[ [[1, 9], [24, 15]] ], clueAt:[23, 5], chests:[[24, 6]], open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 24, 16], prizeName:'Treasures',
+    brief:'Butterpaw Bakery bakes all night long, and its golden treasures are kept in the back. Steal <b>at least 3 of the 5</b>, then slip out of the cat flap in the pantry.<br><b>Watch your paws!</b> Step in <b>spilt flour</b> and Callie leaves white paw prints for a while, and the bakers <b>follow them</b>. Keep away from the flour, or lead them on a wild goose chase. The big tubs of <b>dough rise</b> like a lift: hop on and ride up to the high shelf above the ovens. Paw cakes off their stands to make the bakers come and look.',
+    climbHint:'Up the ladder!',
+    loot:[ { type:'whisk', name:'Golden whisk' }, { type:'bowl', name:'Golden mixing bowl' }, { type:'crown', name:'Royal cake topper' }, { type:'trophy', name:'Bake-off trophy' }, { type:'key', name:'Secret recipe box key' } ],
+    floors:[
+      [ // the bakehouse, the pantry and the shop (f = spilt flour, D = dough rising in a tub, H = an oven)
+        'YYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'YHHH..HHH..R....TT#c.cc.PY',
+        'Y...D.......f.....#c....cY',
+        'Y.ff....ttt...D...#..c...Y',
+        'Y..f....ttt...ff..#.cc..cY',
+        'Y.........f.......#......Y',
+        'Yc...ttt.....ttt.........Y',
+        'Yc...ttt..f..ttt..#..p...Y',
+        'Ypp.........f.....#c...ccY',
+        'Y.c...f.......Pk..#X.....Y',
+        'Y####..#######..##########',
+        'Y........................Y',
+        'Y.kk.......t.....kk......Y',
+        'Y...........P............Y',
+        'Y.TT..o..ccc......o..TT..Y',
+        'Y.......t......t.........Y',
+        'YS.....k..........k....P.Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the high shelf above the ovens
+        '                          ',
+        ' P..........              ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+        '                          ',
+      ],
+    ],
+    guards:[
+      { route:[[3, 5], [16, 5], [16, 8], [3, 8]], sniff:true },
+      { route:[[20, 2], [23, 2], [23, 5], [20, 5]], sniff:true },
+      { route:[[2, 11], [23, 11]], sniff:true },
+      { route:[[2, 13], [11, 13]], sniff:true },
+      { at:[20, 16], face:'w', sleep:true, style:'hound', sniff:true },
+    ],
+    cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -1017,7 +1075,7 @@ const LEVELS = [
       'Y,#####AS,,#####----A-F---####----A----####,,,,############Y',
       'Yf#####,S,,#####---B------####--F------####,,,,############Y',
       'Y,#####,S,,#####-----O----####------B--####,,,,f--l-----l--Y',
-      'Y,#####,S,,#####--l--------------l-----####,,,,,S,,ef,,e,A,Y',
+      'Y,#####,S,,#####--l--------------l-----####,,,,,,,,ef,,e,A,Y',
       'Y,,,,,,,,,,----------------f-----------,,,,,,,,,SSSSSSSSSSSY',
       'YA,F,,f,,,,,f,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Y',
       'YSSSSSSS,,,,,,,,,,f,,,,,,,,,,,,,,,,,f,,,f,,,,,,,,,,,,,,,,,,Y',
@@ -1075,8 +1133,9 @@ const LEVELS = [
       { name:'The Clock Tower', rect:[26, 11, 29, 14], h:15, style:'clock', door:['s', 27.5], world:8, needClues:5 },
       { name:'Old Gull Lighthouse', rect:[38, 51, 41, 54], h:15, style:'lighthouse', door:['n', 39.5], world:5, needs:3, island:true },
       { name:'Smugglers\' Cove', cave:[-80, -40.2], style:'cove', world:9, needs:3 },
+      { name:'Butterpaw Bakery', rect:[47, 11, 50, 13], h:4.2, style:'bakery', door:['w', 12], world:10, needs:3 },
     ],
-    terraces:[[1, 19, 7, 21], [11, 19, 24, 21], [31, 19, 47, 21], [31, 2, 43, 4], [47, 11, 58, 13]],
+    terraces:[[1, 19, 7, 21], [11, 19, 24, 21], [31, 19, 47, 21], [31, 2, 43, 4], [51, 11, 58, 13]],
     // the town climbs a hill from the quay; ROADS curve through these tile points, and PADS are levelled ground
     hill:{ top:13, foot:21.5, pow:.8 },
     roads:[{ w:3.6, pts:[[1.2, 8.6], [6, 8.4], [12, 8.8], [18, 8.6], [24, 8.6], [30, 8.8], [36, 8.5], [40, 8.7], [43.3, 9.7], [45.2, 11.6], [45.2, 13.8], [43.6, 16], [40, 17.2], [33, 17.3], [26, 17.1], [19, 17.4], [13, 17.2], [10, 18.4], [9.3, 20.2], [10.2, 22.2], [13, 23.3], [19, 23.6], [24, 23.1], [28, 22.9], [33, 23.1], [38, 23.6], [43, 23.9], [50, 23.6], [56, 23.2], [59.6, 23]] }],
@@ -1344,6 +1403,11 @@ const caveTex = () => caveT || (caveT = paintTex('cavewall', 256, 256, (c, r, w,
   for (let i = 0; i < 10; i++) { c.beginPath(); let x = r() * w, y = r() * h; c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - .5) * 50; y += r() * 30; c.lineTo(x, y); } c.stroke(); }
   c.fillStyle = 'rgba(80,140,90,.4)'; for (let i = 0; i < 40; i++) c.fillRect(r() * w, h - r() * 50, 3, 3);   // a little seaweed green near the floor
 }));
+FLOOR_TEX.bakery = (c, r, s) => {   // terracotta tiles with a dusting of flour
+  const q = s / 2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { c.fillStyle = ['#c0704a', '#b8653f', '#c87a52'][Math.floor(r() * 3)]; c.fillRect(i * q, j * q, q, q); }
+  c.strokeStyle = '#e8d8c0'; c.lineWidth = 4; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke();
+  c.fillStyle = 'rgba(255,250,240,.18)'; for (let i = 0; i < 60; i++) c.fillRect(r() * s, r() * s, 2, 2);
+};
 const floorTex = {};
 for (const k in FLOOR_TEX) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
@@ -1763,7 +1827,7 @@ const KITTENS = [   // one for each heist, in heist order
   { name:'Biscuit', coat:'ginger' }, { name:'Pebble', coat:'grey' }, { name:'Socks', coat:'tux' }, { name:'Mochi', coat:'cream' },
   { name:'Tilly', coat:'tortie' }, { name:'Snowdrop', coat:'snow' }, { name:'Nutmeg', coat:'tabby' }, { name:'Pumpkin', coat:'ginger' },
   { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' },
-  { name:'Barnacle', coat:'tortie' } ];
+  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' } ];
 const heistNo = i => LEVELS.slice(0, i).filter(l => l.world >= 0).length;
 const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 ? KITTENS[heistNo(i)] : null;
 const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
@@ -2319,6 +2383,7 @@ const GSTYLE = {
   keeper:{ suit:'#1f7a8a', dk:'#174c58', fur:'#8a5a3a', muz:'#e0c09a', ear:'#5a3a22' },   // night keepers are otters
   hound:{ suit:'#8a6a3a', dk:'#5a4220', fur:'#b8783a', muz:'#e8c89a', ear:'#6a3a1a' },    // sniffer hounds in detective coats
   smuggler:{ suit:'#ece4d2', dk:'#2a3a5a', fur:'#8a6a4a', muz:'#dcc4a0', ear:'#4a3020' },  // sea dogs in striped shirts
+  baker:{ suit:'#f6f2ea', dk:'#5a4a3a', fur:'#d8a070', muz:'#f2dcc0', ear:'#a8683a' },      // bakers in whites, with a dusting of flour
 };
 function addBubbles(root, y) {
   const mk = (m, s) => { const p = part(MB.CreatePlane('bub', { size:s }, scene), root, m, 0, y, 0); p.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; p.setEnabled(false); glow.addExcludedMesh(p); return p; };
@@ -2351,6 +2416,9 @@ function makeGuard(parent, style) {
   if (style === 'dog' || style === 'keeper' || style === 'hound') {
     box(body, .14, .1, .05, GM.gold, 0, .86, .36);
     const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
+  } else if (style === 'baker') {   // an apron and a row of buttons
+    const ap = sph(body, .9, mat('#e8c8a0'), 0, 1.0, .18, .86, .9, .5, 14); ap.scaling.set(.8, .82, .5);
+    for (const y of [1.25, 1.4, 1.55]) sph(body, .06, mat('#c8a070'), 0, y, .38, 1, 1, .6, 6);
   } else if (style === 'smuggler') {   // navy stripes round the shirt
     for (const [y, dm] of [[.98, .9], [1.15, .95], [1.32, .9]]) { const st = tor(body, { diameter:dm, thickness:.055, tessellation:24 }, dk, 0, y, 0); st.scaling.z = .85; }
   } else if (style === 'butler') {
@@ -2379,6 +2447,11 @@ function makeGuard(parent, style) {
     cyl(head, { diameter:.66, height:.2 }, suit, 0, .3, -.02);
     const brim = cyl(head, { diameter:.5, height:.04 }, dk, 0, .22, .22); brim.scaling.z = .7;
     const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
+  } else if (style === 'baker') {   // a tall puffy chef's hat
+    const wm = mat('#ffffff');
+    cyl(head, { diameter:.6, height:.28, tessellation:18 }, wm, 0, .38, -.02);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; sph(head, .36, wm, Math.sin(a) * .16, .66, -.02 + Math.cos(a) * .16, 1, 1, 1, 10); }
+    sph(head, .4, wm, 0, .74, -.02, 1, 1, 1, 10);
   } else if (style === 'smuggler') {   // a red bandana, an eye patch and a gold earring
     const band = mat('#c8303a');
     sph(head, .76, band, 0, .12, -.03, 1.02, .6, 1.02, 16);
@@ -2692,6 +2765,19 @@ PROPS.cove = {
   p:PROPS.lighthouse.p, o:PROPS.lighthouse.o, b:PROPS.museum.b,
   T:(n, r) => { for (let k = 0; k < 3; k++) { const sz = 1.6 - k * .16, ox = (r() - .5) * .16, oz = (r() - .5) * .16, b = box(n, sz, .94, sz, LM.crateW, ox, .47 + k * .95, oz); b.rotation.y = (r() - .5) * .3; const band = box(n, sz + .04, .07, sz + .04, LM.woodDk, ox, .12 + k * .95, oz); band.rotation.y = b.rotation.y; } } };
 ART.cove = ART.aquarium;
+PROPS.bakery = {
+  c:(n, r) => { LM.flourSack = LM.flourSack || mat('#efe6d2'); LM.flourLbl = LM.flourLbl || signMat('FLOUR', '#efe6d2', '#8a4a2a', 256, 128);
+    box(n, 1.1, .9, .9, LM.flourSack, 0, .45, 0); sph(n, 1.0, LM.flourSack, 0, .9, 0, 1.1, .32, .9, 10); sph(n, .3, LM.flourSack, 0, 1.06, 0, 1, .8, 1, 8);
+    const p = MB.CreatePlane('flour', { width:.7, height:.35 }, scene); p.parent = n; p.position.set(0, .45, -.46); p.material = LM.flourLbl; p.isPickable = false; },
+  p:(n) => { cyl(n, { diameter:1.0, height:.85, tessellation:14 }, mat('#c8c0b0', { spec:.5 }), 0, .43, 0); cyl(n, { diameter:1.05, height:.08, tessellation:14 }, mat('#8a8278'), 0, .88, 0); },
+  o:(n) => { LM.cakeA = LM.cakeA || mat('#fff0f4'); LM.cakeB = LM.cakeB || mat('#ff9ab8');   // a tiered party cake on a stand
+    cyl(n, { diameter:.2, height:.7 }, mat('#e8e0d0'), 0, .35, 0); cyl(n, { diameter:.9, height:.06 }, mat('#e8e0d0'), 0, .72, 0);
+    cyl(n, { diameter:.8, height:.35 }, LM.cakeA, 0, .92, 0); cyl(n, { diameter:.6, height:.3 }, LM.cakeB, 0, 1.25, 0); cyl(n, { diameter:.4, height:.25 }, LM.cakeA, 0, 1.52, 0);
+    sph(n, .14, mat('#e8303a'), 0, 1.7, 0, 1, 1, 1, 8); },
+  T:(n, r) => { box(n, 1.8, 2.9, 1.2, LM.woodDk, 0, 1.45, 0); LM.loaf = LM.loaf || mat('#c8843e'); LM.loaf2 = LM.loaf2 || mat('#a8642a');
+    for (let row = 0; row < 4; row++) { box(n, 1.84, .06, 1.24, LM.wood, 0, .3 + row * .7, 0); for (let k = 0; k < 3; k++) sph(n, .46, r() < .5 ? LM.loaf : LM.loaf2, -.56 + k * .56, .44 + row * .7, -.62, 1.1, .6, .7, 8); } },
+  b:PROPS.museum.b };
+ART.bakery = ART.mansion;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -2764,7 +2850,7 @@ function afterBuild() {
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
-  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', home:'#ffd8a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
 }
 function buildGrid(idx) {
@@ -3029,7 +3115,7 @@ function buildOpen(idx) {
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
   const src = (name, h, m) => { const b = MB.CreateBox(name, { width:TS, height:h, depth:TS }, scene); b.material = m; b.receiveShadows = true; b.isPickable = false; b.parent = root; b.position.y = -50; return b; };
   const plankM = mat('#ffffff', { tex:floorTex.planks });
-  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'play' ? LM.deck : def.catwalks && W.id !== 'cove' ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
+  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'play' ? LM.deck : def.catwalks && W.id !== 'cove' && W.id !== 'bakery' ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
   const inst = (s, parent, x, y, z) => { const i = s.createInstance('i'); i.parent = parent; i.position.set(x, y, z); i.isPickable = false; return i; };
 
   // indoors there is a ceiling: walls go all the way up, unless the floor above sits on them (catwalks, upstairs)
@@ -3315,6 +3401,26 @@ function buildOpen(idx) {
       L.exit = { n, ring, beam, x, z };
     }
     else if (ch === 'P') addLoot(s, x, z);
+    else if (ch === 'H') {   // a brick bread oven with a glowing door
+      LM.ovenBrick = LM.ovenBrick || mat('#ffffff', { tex:brickTex }); LM.ovenFire = LM.ovenFire || mat('#ff9a3a', { emit:'#ff6a1a' }); LM.iron = LM.iron || mat('#2a2628', { spec:.4 });
+      const n = node(root, x, 0, z); box(n, TS, 2.0, TS - .1, LM.ovenBrick, 0, 1.0, 0);
+      const dr = box(n, 1.1, .7, .06, LM.ovenFire, 0, .95, -TS / 2 + .02); box(n, 1.3, .1, .1, LM.iron, 0, 1.36, -TS / 2); box(n, 1.3, .1, .1, LM.iron, 0, .56, -TS / 2);
+      box(n, .5, .06, .12, LM.iron, 0, 1.15, -TS / 2 - .04); cyl(n, { diameter:.5, height:1.2, tessellation:10 }, LM.ovenBrick, 0, 2.6, .3);
+      caster(n); addCol({ type:'box', x, z, hw:TS / 2, hd:TS / 2, top:2.0, bottom:0 });
+    }
+    else if (ch === 'f') {   // spilt flour on the floor
+      LM.flourM = LM.flourM || mat('#f2ede2');
+      for (let k = 0; k < 4; k++) { const d = cyl(root, { diameter:.8 + R() * .9, height:.012, tessellation:14 }, LM.flourM, x + (R() - .5) * 1.0, .02 + k * .001, z + (R() - .5) * 1.0); d.scaling.z = .6 + R() * .6; d.rotation.y = R() * 3; d.isPickable = false; glow.addExcludedMesh(d); d.receiveShadows = true; }
+    }
+    else if (ch === 'D') {   // a big tub of dough that rises and falls like a lift
+      LM.tub = LM.tub || mat('#9a6a3a'); LM.dough = LM.dough || mat('#f4e2c0', { spec:.15 });
+      const n = node(root, x, 0, z); cyl(n, { diameterTop:1.7, diameterBottom:1.5, height:.7, tessellation:20 }, LM.tub, 0, .35, 0);
+      for (const y of [.15, .55]) tor(n, { diameter:1.62, thickness:.06, tessellation:20 }, LM.iron || LM.rail, 0, y, 0);
+      const dough = sph(n, 1.5, LM.dough, 0, .7, 0, 1, .4, 1, 16); tor(n, { diameter:1.6, thickness:.22, tessellation:20 }, LM.dough, 0, .72, 0);
+      caster(n);
+      const col = addCol({ type:'cyl', x, z, r:.78, top:.9, bottom:0 });
+      (L.doughs = L.doughs || []).push({ n, dough, col, x, z, ph:(c * 3 + r) % 5 * 1.3, was:0 }); (L.dynamic = L.dynamic || []).push(dough);
+    }
     else if (ch === '!') {   // a smuggler's lantern, hanging from the cave roof on a chain, with a warm pool of light below
       LM.lanternG = LM.lanternG || mat('#ffd27a', { emit:'#ffaa3a' }); LM.lanternPool = LM.lanternPool || mat('#ffb060', { unlit:true, alpha:.13 });
       const n = node(root, x + .45, 0, z + .45);
@@ -3377,7 +3483,8 @@ function buildOpen(idx) {
       const n = propNode();
       box(n, 1.2, .1, 1.2, LM.woodDk, 0, .95, 0); box(n, 1.0, .55, 1.0, LM.woodDk, 0, .45, 0);
       const item = node(n, 0, 1.0, 0);
-      if (W.id === 'petshop') { sph(item, .55, LM.globe, 0, .28, 0, 1, 1, 1, 16); sph(item, .26, mat('#e8b070'), 0, .2, 0, 1.2, .9, 1, 10); sph(item, .07, GM.eye, .1, .26, .2, 1, 1, 1, 6); }
+      if (W.id === 'bakery') { cyl(item, { diameter:.12, height:.22 }, mat('#e8e0d0'), 0, .11, 0); cyl(item, { diameter:.6, height:.04 }, mat('#e8e0d0'), 0, .23, 0); cyl(item, { diameter:.48, height:.3 }, LM.cakeA || mat('#fff0f4'), 0, .4, 0); cyl(item, { diameter:.5, height:.06 }, mat('#ff9ab8'), 0, .56, 0); sph(item, .1, mat('#e8303a'), 0, .64, 0, 1, 1, 1, 8); }
+      else if (W.id === 'petshop') { sph(item, .55, LM.globe, 0, .28, 0, 1, 1, 1, 16); sph(item, .26, mat('#e8b070'), 0, .2, 0, 1.2, .9, 1, 10); sph(item, .07, GM.eye, .1, .26, .2, 1, 1, 1, 6); }
       else if (W.id === 'play') { cyl(item, { diameterTop:.34, diameterBottom:.24, height:.46, tessellation:14 }, LM.cup, 0, .23, 0); const st = cyl(item, { diameter:.04, height:.5, tessellation:6 }, LM.stripe, .06, .5, 0); st.rotation.z = -.3; }
       else if (W.id === 'aquarium') { cyl(item, { diameter:.36, height:.12 }, LM.woodDk, 0, .06, 0); sph(item, .5, LM.globe, 0, .36, 0, 1, 1, 1, 16); sph(item, .16, LM.fishCols[0], 0, .32, 0, 1.4, .8, .6, 8); }
       else { cyl(item, { diameterTop:.26, diameterBottom:.22, height:.42 }, LM.vase2, 0, .3, 0); sph(item, .4, LM.vase2, 0, .22, 0, 1, .9, 1);
@@ -3501,7 +3608,7 @@ function buildOpen(idx) {
   // where guards can walk when they go to check out a noise (not through furniture, water or stairs)
   for (const s of [0, 1]) {
     const w = new Uint8Array(rows * cols);
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) w[r * cols + c] = '.,=qSX_!'.includes(at(s, c, r)) && !(s === 0 && stairTiles.has(r * cols + c)) ? 1 : 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) w[r * cols + c] = '.,=qSX_!f'.includes(at(s, c, r)) && !(s === 0 && stairTiles.has(r * cols + c)) ? 1 : 0;
     L.walk[s] = w;
   }
   // guards
@@ -4662,7 +4769,12 @@ function buildTown(idx) {
       const BAL = [LM.balls[0], LM.balls[1], LM.balls[2], LM.balls[3], LM.trampPad2];
       for (let k = 0; k < 7; k++) { const bx = cx - 2.5 + k * .8, by = h + 2.2 + Math.sin(k * 1.7) * .5, bz = cz + Math.cos(k * 2.3) * .6; sph(n, .7, BAL[k % 5], bx, by, bz, 1, 1.2, 1, 12); cyl(n, { diameter:.02, height:by - h, tessellation:4 }, CM.whisker, bx, h + (by - h) / 2, bz); }
     } else if (b.style === 'bakery') {
-      for (let k = 0; k < 6; k++) { const aw = box(n, .6, .08, 1.4, k % 2 ? LM.marble : LM.toyRed, doorAlong - 1.5 + k * .6, 2.75, ZN + .7); aw.rotation.x = .45; }
+      const sd = b.door[0], horiz = sd === 's' || sd === 'n', sgn = sd === 'n' || sd === 'e' ? 1 : -1, face = sd === 's' ? ZS : sd === 'n' ? ZN : sd === 'w' ? X0 : X1;
+      const at = (along, out, y, w, d, m) => horiz ? box(n, w, y, d, m, along, 0, face + sgn * out) : box(n, d, y, w, m, face + sgn * out, 0, along);   // a striped awning over the door, and a big gold loaf on the roof
+      for (let k = 0; k < 6; k++) { const aw = at(doorAlong - 1.5 + k * .6, .7, .08, .6, 1.4, k % 2 ? LM.marble : LM.toyRed); aw.position.y = 2.75; if (horiz) aw.rotation.x = sgn * .45; else aw.rotation.z = -sgn * .45; }
+      const lp = horiz ? [doorAlong, face - sgn * .2] : [face - sgn * .2, doorAlong];
+      const loaf = sph(n, 1.1, mat('#d89a4a', { emit:'#3a2408' }), lp[0], 4.85, lp[1], horiz ? 1.3 : .5, .6, horiz ? .5 : 1.3, 14);
+      for (let k = -1; k <= 1; k++) { const sc = horiz ? box(n, .06, .12, .3, mat('#a8682a'), lp[0] + k * .35, 5.13, lp[1]) : box(n, .3, .12, .06, mat('#a8682a'), lp[0], 5.13, lp[1] + k * .35); if (horiz) sc.rotation.z = .4; else sc.rotation.x = .4; }
     } else if (b.style === 'station') {
       const clock = cyl(n, { diameter:1.6, height:.1 }, mat('#f6eedc', { emit:'#5a5040' }), cx + 6, 3.3, ZN + T + .06); clock.rotation.x = Math.PI / 2;
       box(n, .06, .6, .04, GM.eye, cx + 6, 3.45, ZN + T + .13); box(n, .4, .06, .04, GM.eye, cx + 6.15, 3.3, ZN + T + .13);
@@ -4812,7 +4924,8 @@ function buildExtras(def) {
   // sniffer hounds, and the scent puffs they follow
   L.hounds = L.guards.filter(g => g.sniff);
   L.scent = []; L.scentMarks = [];
-  if (L.hounds.length) for (let i = 0; i < 28; i++) { const d = cyl(root, { diameter:.34, height:.02, tessellation:10 }, XM.scent, 0, -9, 0); d.isPickable = false; glow.addExcludedMesh(d); dyn.push(d); L.scentMarks.push(d); }
+  XM.flourPrint = XM.flourPrint || mat('#ffffff', { unlit:true, alpha:.8 });
+  if (L.hounds.length) for (let i = 0; i < 28; i++) { const d = cyl(root, { diameter:def.flour ? .26 : .34, height:.02, tessellation:10 }, def.flour ? XM.flourPrint : XM.scent, 0, -9, 0); d.isPickable = false; glow.addExcludedMesh(d); dyn.push(d); L.scentMarks.push(d); }
   // the tide: the sand marked 'a' floods every so often (low, rising, high, falling)
   L.tide = null;
   if (def.tide) {
@@ -4841,6 +4954,7 @@ function resetExtras(full) {
   for (const b of L.boxes) { b.x = b.x0; b.z = b.z0; b.y = b.y0; b.n.position.set(b.x, b.y, b.z); b.n.rotation.y = 0; b.eyes.setEnabled(false); b.kit = null; }
   for (const e of L.vents) e.armed = true;
   if (full && L.kit) resetKitten(L.kit);
+  P.flourT = 0;
   L.scent.length = 0; for (const g of L.hounds) g.sniffCd = 0;
   if (full) for (const k of L.checks) setCheck(k, false);
 }
@@ -4883,6 +4997,8 @@ function stepVacs(dt) {
   }
 }
 // how high the tide is at time k of its cycle: out, coming in, in, going out
+// how high a tub of dough has risen at time k of its ten-second rise
+const doughTop = k => k < 4 ? .9 : k < 6 ? lerp(.9, 2.3, tideSmooth(4, 6, k)) : k < 8 ? 2.3 : lerp(2.3, .9, tideSmooth(8, 10, k));
 const tideSmooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const tideLevel = k => k < 11 ? -.2 : k < 14 ? lerp(-.2, .42, tideSmooth(11, 14, k)) : k < 19 ? .42 : k < 22 ? lerp(.42, -.2, tideSmooth(19, 22, k)) : -.2;
 // returns something that caught Callie, 'splash', or nothing
@@ -4932,6 +5048,21 @@ function stepExtras(dt) {
     if (across < .24 + PR * .4 && along < sw.span / 2) { sfx.zap(); return sw; }
     if (across < 3) hint('sweep' + sw.h, sw.h < .5 ? 'A sweeping laser! Jump over it as it passes.' : 'A sweeping laser! Sneak under it.');
   }
+  // spilt flour: step in it and Callie leaves white paw prints for a while
+  if (L.def.flour) {
+    if (P.grounded && P.y < .3 && tileAt(P.x, P.z) === 'f') {
+      if (!(P.flourT > 0)) { tone(900, .06, 'triangle', .03); burst(P.x, .2, P.z, '#ffffff', 14, { col2:'#f4ecd8', up:1.2, grav:-2, pmin:.4, pmax:1.2, max:.22, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); }
+      P.flourT = 7; hint('flour', 'Floury paws! You\'ll leave white paw prints for a little while, and the bakers follow them.');
+    } else if (P.flourT > 0) P.flourT -= dt;
+  }
+  for (const dg of L.doughs || []) {
+    const k = (worldT + dg.ph) % 10, top = doughTop(k), wasTop = dg.col.top;
+    dg.col.top = top; dg.k = k;
+    if (P.grounded && P.onC === dg.col) { P.y = top; if (top > wasTop + .001) hint('dough', 'Whee! The dough is rising. Ride it up, then jump to the high shelf.'); }
+    else if (Math.hypot(P.x - dg.x, P.z - dg.z) < 2.6 && P.y < .5) hint('doughnear', 'A tub of rising dough! Hop on and it will lift you up.');
+    if (dg.was < 4 && k >= 4) tone(160, .5, 'sine', .03, 240);
+    dg.was = k;
+  }
   // the tide comes in over the sand: get caught on it and the sea washes Callie back
   if (L.tide) {
     const td = L.tide, k = (worldT % td.per), was = td.k; td.k = k;
@@ -4945,7 +5076,8 @@ function stepExtras(dt) {
   // sniffer hounds: lay scent (not while sneaking, boxed or riding) and let the hounds follow it
   if (L.hounds.length) {
     const last = L.scent[L.scent.length - 1];
-    if (P.grounded && !P.sneak && !P.box && !riding && P.speed > 1 && (!last || Math.hypot(last.x - P.x, last.z - P.z) > .7)) L.scent.push({ x:P.x, z:P.z, y:P.y, t:worldT });
+    const laying = L.def.flour ? P.flourT > 0 && P.grounded && !P.box && P.speed > .4 : P.grounded && !P.sneak && !P.box && !riding && P.speed > 1;
+    if (laying && (!last || Math.hypot(last.x - P.x, last.z - P.z) > (L.def.flour ? .55 : .7))) L.scent.push({ x:P.x, z:P.z, y:P.y, t:worldT });
     while (L.scent.length && worldT - L.scent[0].t > 9) L.scent.shift();
     if (L.scent.length > 40) L.scent.shift();
     for (const g of L.hounds) {
@@ -4957,7 +5089,8 @@ function stepExtras(dt) {
       if (!head || (g.inv && !g.inv.back && Math.hypot(g.inv.tx - head.x, g.inv.tz - head.z) < .8)) continue;
       goInvestigate(g, head.x, head.z); g.sniffCd = 1.2; g.sniffing = 1.2;
       tone(180, .08, 'sine', .04, 260); tone(200, .08, 'sine', .04, 280, .12);
-      hint('hound', 'A sniffer hound is following your scent! Sneak, hide in a box or ride something to leave no trail.');
+      if (L.def.flour) hint('flourfollow', 'A baker spotted your floury paw prints and is following them! Keep moving till the flour wears off, or lead them away.');
+      else hint('hound', 'A sniffer hound is following your scent! Sneak, hide in a box or ride something to leave no trail.');
     }
   }
   return null;
@@ -4990,6 +5123,8 @@ function animExtras(dt, t) {
     if (b.ex.lid) b.ex.lid.position.y = .66 + (mine ? (still ? .03 : .07 + Math.abs(Math.sin(t * 10)) * .07) : 0);
   }
   for (const e of L.vents) e.rim.scaling.setAll(1 + Math.sin(t * 3 + e.x) * .04);
+  for (const dg of L.doughs || []) { const tp = dg.col.top, h = tp - .55, wide = 1 + (tp - .9) * .12; dg.dough.scaling.set(wide, Math.max(.25, h / 1.5), wide); dg.dough.position.y = .55 + h / 2; }   // the dough dome reaches up to the tub's standing height
+  if (P.flourT > 0 && P.speed > .5 && Math.random() < dt * 6) burst(P.x, .1, P.z, '#ffffff', 3, { up:.6, grav:-1, pmin:.2, pmax:.6, max:.14, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD });
   if (L.tide) {
     const td = L.tide, lv = td.level + Math.sin(t * 1.7) * .015;
     td.water.position.y = lv; td.water.setEnabled(lv > -.15);
@@ -6205,6 +6340,10 @@ const SCENES = {
     ['callie', 'The Night Market. Somebody here sold the Shadow Paw something important.', 'market'],
     ['pip', 'The rooftops are the quickest way round. Watch out for the searchlight!', 'market', 'pip'],
   ],
+  enter_bakery:[
+    ['callie', 'Butterpaw Bakery. Mmm... it smells like warm bread in here.', 'bakery'],
+    ['pip', 'Mind the spilt flour! Step in it and you\'ll leave paw prints everywhere. The dough tubs go up and down, too: ride one up!', 'bakery', 'pip'],
+  ],
   enter_cove:[
     ['callie', 'Smugglers\' Cove. Caves under the cliffs, stuffed with smuggled treasure.', 'cove'],
     ['pip', 'Watch the tide! It rushes in over the sand and out again. Wait on a crate, or take the plank bridge.', 'cove', 'pip'],
@@ -6236,6 +6375,7 @@ const MYSTERIES = [
       petshop:['Costume receipt', '"One calico cat costume, extra fluffy. Paid for by: D.V."', 'D.V.? Who is D.V.?'],
       market:['Dye seller\'s tip', '"A fancy white Persian bought every bottle of calico dye I had. She called herself the Duchess."', 'The Duchess... D.V.... I have a funny feeling about this.'],
       cove:['Smuggler\'s ledger', '"Ten crates of calico dye, rowed in by moonlight. Paid in diamonds by a lady in a tiara."', 'Diamonds and a tiara... this thief is very posh indeed.'],
+      bakery:['Diamond-studded piping bag', 'A piping bag with real diamonds on it, still full of very expensive pink icing.', 'Only someone terribly rich would ice a cake with diamonds.'],
     },
     unlock:['Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.'],
     ending:[
@@ -6261,6 +6401,7 @@ const MYSTERIES = [
       petshop:['Squawking parrot', 'The parrot won\'t stop squawking: "MINE! MINE! SHINY! MINE!" It must have heard the thief.', 'Mine, mine, mine... that\'s what SEAGULLS say!'],
       market:['Fishmonger\'s tip', '"A big gull in a captain\'s hat bought a calico costume and a hundred sardines. Paid in shiny buttons!"', 'Captain Gullbeak, from the harbour... I have a funny feeling about this.'],
       cove:['Sardine-tin map', 'A treasure map scratched on a sardine tin. X marks... the Clock Tower. It smells VERY fishy.', 'Who draws maps on sardine tins? Someone who eats a LOT of sardines.'],
+      bakery:['Fishy pie order', '"One hundred sardine pies, extra crust, for Capt. G. Deliver to the Clock Tower."', 'Sardine pies? Someone REALLY loves fish.'],
     },
     unlock:['A feather. Three-toed footprints. A sailor\'s knot. A map of a nest...', 'The Shadow Paw has built a NEST of treasures on top of the Clock Tower. Tonight, I\'m climbing up.'],
     ending:[
@@ -6288,6 +6429,7 @@ const MYSTERIES = [
       petshop:['Runaway rabbit', 'A white rabbit hiding in the hay: "She pulls me out of a top hat every single night! I ran away!"', 'A rabbit in a hat... the Shadow Paw is a MAGICIAN!'],
       market:['Costume seller\'s tip', '"A tall pink poodle bought my calico cat costume. She said it was for her greatest trick ever."', 'A pink poodle magician... the Great Fifi?'],
       cove:['Sparkly top hat', 'A purple top hat hidden in a tea crate. Pull out the lining and... a white rabbit hops out!', 'A magician\'s hat! Someone here does magic tricks.'],
+      bakery:['Trick cake', 'A cake with a hidden spring inside. Cut it, and BOING! Out pops a paper dove.', 'A magic trick cake... who would bake one of those?'],
     },
     unlock:['Glitter. A playing card. A trick box. A poster for a vanishing show...', 'The Shadow Paw is putting on a show at the Clock Tower. Time to steal the spotlight.'],
     ending:[
@@ -6315,6 +6457,7 @@ const MYSTERIES = [
       petshop:['Chewed photo', 'A puppy is chewing a photo of a grey tabby in a calico costume, practising a sneaky pose.', 'A grey tabby, practising being ME!'],
       market:['Banner order', '"One banner please: MAYOR WHISKERBOTTOM, HERO OF WHISKERTON. Deliver it to the Clock Tower."', 'The Mayor wants to "find" the treasures and be a hero. I have a funny feeling about this.'],
       cove:['Speech notes', '"Citizens of Whiskerton! I, your Mayor, have FOUND all the lost treasures!" The ink is still wet.', 'Found them? How can you find treasures before anyone knows where they are?'],
+      bakery:['Victory cake', 'A giant cake iced: "THREE CHEERS FOR MAYOR WHISKERBOTTOM, WHO FOUND THE TREASURES!"', 'Found the treasures? But nobody has found them yet...'],
     },
     unlock:['A costume tag. A gold chain. Grey striped hairs. A speech about finding the treasures...', 'Somebody wants to "find" every treasure at a Clock Tower ceremony. Not if I find them first.'],
     ending:[
@@ -6338,9 +6481,10 @@ const NEWS = {
   lighthouse:['GHOSTLY GOINGS-ON AT OLD GULL', 'The lighthouse ghosts deny everything. "We were playing cards all night," they insist.'],
   petshop:['PARROTS SQUAWK, PUPPIES YIP, HAMSTER MISSING!', 'The Pawsome Pets hamster was later found "helping with enquiries", whatever that means.'],
   market:['SEARCHLIGHT SPOTS ROOFTOP RUNNER', 'Night Market stallholders say the culprit "moved just like a cat". Chief Barkley is taking notes.'],
+  bakery:['FLOURY FOOTPRINTS FOUND AT BAKERY', 'The bakers followed a trail of tiny white paw prints all night, and ended up back where they started. "Very tiring," they said.'],
   cove:['TIDE TURNS ON SMUGGLERS', 'Smugglers in the sea caves say a masked cat "walked on water". Experts say she was probably standing on a crate.'],
 };
-const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9];
+const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9, 10];
 const theName = wi => (['aquarium', 'play', 'market', 'museum'].includes(WORLDS[wi].id) ? 'the ' : '') + WORLDS[wi].name;   // the order the story suggests, after the museum
 const worldDone = wi => { const wl = worldLevels(wi); return wl.length ? beaten(wl[wl.length - 1]) : true; };
 const townBuilding = wi => LEVELS[TOWN_IDX].buildings.find(b => b.world === wi);
@@ -6367,13 +6511,14 @@ const LURK = {
   lighthouse:['The ferry is the only way to the island. Ghosts? Pfft. I\'m far scarier than any ghost.', 'The ferry, then. And I\'ll keep out of that lamp beam.'],
   petshop:['That nosy hamster saw my face. Well, she\'s locked in a cage now, isn\'t she? Heh heh.', 'A hamster in a cage? I\'d better get her out!'],
   market:['One more bottle from the Night Market, and my disguise will be PERFECT.', 'A disguise... so they\'re not who they seem!'],
+  bakery:['The Golden Whisk, at Butterpaw Bakery. Those bakers follow any footprint they see... so I won\'t leave any. Heh.', 'Footprints... I\'d better keep my paws out of the flour.'],
   cove:['The smugglers\' cave floods every time the tide comes in. Fools! I\'ll cross while it\'s out and be gone before it turns.', 'Cross while the tide is out... I\'ll time it just right.'],
 };
 for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LURK[id][0], 'town'], ['callie', '(whispering) ' + LURK[id][1], 'town'], ['paw', 'Hm? Who\'s there?!', 'town']];
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
-  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${w.id === 'cove' ? 9 : wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
+  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
   const el = $('chapter'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
 function cine(secs) { document.body.classList.add('cine'); clearTimeout(cine.t); cine.t = setTimeout(() => document.body.classList.remove('cine'), secs * 1000); }
@@ -6439,7 +6584,7 @@ const storyTally = () => (story.replays || story.solved.length || story.mystery)
 
 // ---------- drawing the scene panels ----------
 const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
-  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'] };
+  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'] };
 function drawBackdrop(c, w, h, key) {
   if (key.startsWith('gazette:')) return drawGazette(c, w, h, key.slice(8));
   const [a, b] = SB[key] || SB.town, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
