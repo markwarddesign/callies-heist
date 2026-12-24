@@ -243,7 +243,7 @@
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
   <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
   <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>box</b> (F or Paw) and stand still to vanish: guards who see a box move will stare, so freeze! Shoeboxes are too small (your tail shows), paper bags rustle, laundry baskets are quick and guards love presents. A <b>lost kitten</b> hides in every heist: listen for its mew, find it and lead it home. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
-  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash. Ride the fish market's <b>conveyor belts</b>, and mind the <b>seagull lookouts</b>.</div></div>
+  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash. Ride the fish market's <b>conveyor belts</b>, and mind the <b>seagull lookouts</b>. At the fair, ride the <b>carousel</b> and the <b>ferris wheel</b>.</div></div>
   <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
   <div class="btns"><button class="big" id="howBack">Got it!</button></div>
@@ -413,6 +413,9 @@ const WORLDS = [
   { id:'fishmarket', name:'Gullpoint Fish Market', color:'#3a8aa8', guard:'fishmonger', blurb:'Conveyor belts, seagull lookouts and the Golden Sardine',
     clear:'#08121a', hemi:'#d8ecff', ground:'#22303a', hemiI:.8, wall:'#d8e4e8', dado:'#3a6a7a', trim:'#f2c230', frame:'#3a6a7a', music:{ shift:2, tempo:.2 },
     ending:['Callie rode the conveyor belt round and round the cannery with the Golden Sardine, until she fell asleep in a tin. A big tin.', 'The fishmongers found every seagull fast asleep, and one sardine missing from the morning catch. Just one. Nobody could prove a thing.'] },
+  { id:'fair', name:'The Fair on the Green', color:'#d83a6a', guard:'fairhand', blurb:'A carousel, a ferris wheel, a hall of mirrors and a spotlight',
+    clear:'#0a0818', hemi:'#ffe0f0', ground:'#1a2a1a', hemiI:.72, wall:'#e8503a', wallTex:() => stripeTex, dado:'#8a2a3a', trim:'#ffe27a', frame:'#e9b23b', music:{ shift:5, tempo:.17 },
+    ending:['Callie rode the carousel round and round under the stars, on a golden horse called Biscuit, until the lights went out one by one.', 'In the morning the fairhands found the ferris wheel stopped at the very top, and a little calico cat asleep in the highest seat, holding a stick of candyfloss.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -1283,6 +1286,71 @@ const LEVELS = [
     ],
     seals:[ { at:[9, 13], face:'e', sweep:1.1, kind:'gull' }, { at:[20, 14], face:'w', sweep:1.1, kind:'gull' } ],
     cams:[] },
+  // ---------- The Fair on the Green: a carousel to ride, a ferris wheel up to the high deck, a hall of mirrors and a spotlight ----------
+  { world:15, name:'The Fair on the Green', carousel:{ at:[8, 11], r:3.0 }, ferris:{ at:[22, 6], r:3.6 }, mirrors:[19, 13, 29, 19], roofed:[[19, 13, 29, 19]], searchlight:{ at:[15, 11], h:7 },
+    boxes:[[10, 19, 0, 'gift'], [19, 2, 0, 'basket']], checks:[[12, 19], [27, 11]], clueAt:[29, 20], chests:[[30, 20]], open:true, noHouse:true, catwalks:true, need:3, house:[0, 0, -1, -1], prizeName:'Prizes',
+    brief:'The fair has come to the green, and its prizes are solid gold. Win... well, take <b>at least 3 of the 5</b>, then slip out through the gap in the hedge in the far corner.<br><b>Cat tricks:</b> hop on the <b>carousel</b>: a cat riding a golden horse is hard to spot. Ride the <b>ferris wheel</b> and jump off onto the ticket booth roof, where a prize is waiting. One prize is hidden in the middle of the <b>hall of mirrors</b>. Watch out for the <b>spotlight</b> sweeping the green, and the puppy by the carousel.',
+    climbHint:'Jump off onto the roof!',
+    loot:[ { type:'trophy', name:'Golden prize cup' }, { type:'crown', name:'Carnival queen\'s crown' }, { type:'marble', name:'Giant rainbow gobstopper' }, { type:'bell', name:'High striker\'s golden bell' }, { type:'gem', name:'Fortune teller\'s crystal' } ],
+    floors:[
+      [ // the green: stalls, the carousel, the ferris wheel, the spotlight and the hall of mirrors
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'YP............................XY',
+        'Y..............................Y',
+        'Y..M...M...M...................Y',
+        'Y..............................Y',
+        'Y........................##....Y',
+        'Y....o...................##...TY',
+        'Y........................##....Y',
+        'Y..............................Y',
+        'Y............c....k.........c..Y',
+        'Y..............................Y',
+        'Y..............................Y',
+        'Y.c...........................PY',
+        'Y..................###########.Y',
+        'Y................c.#.........#.Y',
+        'Y...........o..P...#.###.##..#.Y',
+        'Y.........k..........#P..#.#.#.Y',
+        'Y..M.........M.....#.#.###.#.#.Y',
+        'Y..................#...#.....#.Y',
+        'Y..................###########.Y',
+        'YS.............................Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the ticket booth roof by the ferris wheel
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                         ..     ',
+        '                         .P     ',
+        '                         ..     ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+        '                                ',
+      ],
+    ],
+    guards:[
+      { route:[[2, 7], [14, 7]] },
+      { route:[[17, 2], [17, 12]] },
+      { route:[[2, 19], [17, 19]] },
+      { route:[[19, 10], [29, 10]], style:'ringmaster' },
+      { at:[27, 18], face:'w', sleep:true },
+    ],
+    seals:[ { at:[12, 12], face:'w', sweep:1.0, kind:'puppy' } ],
+    cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -1381,6 +1449,7 @@ const LEVELS = [
       { name:'The Clock Tower', rect:[26, 11, 29, 14], h:15, style:'clock', door:['s', 27.5], world:8, needClues:5 },
       { name:'Old Gull Lighthouse', rect:[38, 51, 41, 54], h:15, style:'lighthouse', door:['n', 39.5], world:5, needs:3, island:true },
       { name:'Smugglers\' Cove', cave:[-80, -40.2], style:'cove', world:9, needs:3 },
+      { name:'The Fair on the Green', fair:[-30, 14], style:'fair', world:15, needs:3 },
       { name:'Gullpoint Fish Market', rect:[45, 38, 48, 40], h:4.0, style:'fishmarket', door:['n', 46.5], world:14, needs:3 },
       { name:'The Silver Gull', ship:[69, -73.6], style:'ship', world:13, needs:3 },
       { name:'The Old Library', rect:[39, 2, 43, 4], h:5.4, style:'library', door:['s', 41], world:12, needs:3 },
@@ -2089,7 +2158,7 @@ const KITTENS = [   // one for each heist, in heist order
   { name:'Biscuit', coat:'ginger' }, { name:'Pebble', coat:'grey' }, { name:'Socks', coat:'tux' }, { name:'Mochi', coat:'cream' },
   { name:'Tilly', coat:'tortie' }, { name:'Snowdrop', coat:'snow' }, { name:'Nutmeg', coat:'tabby' }, { name:'Pumpkin', coat:'ginger' },
   { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' },
-  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' }, { name:'Sprat', coat:'snow' } ];
+  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' }, { name:'Sprat', coat:'snow' }, { name:'Toffee', coat:'cream' } ];
 const heistNo = i => LEVELS.slice(0, i).filter(l => l.world >= 0).length;
 const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 ? KITTENS[heistNo(i)] : null;
 const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
@@ -2653,6 +2722,8 @@ const GSTYLE = {
   keeper:{ suit:'#1f7a8a', dk:'#174c58', fur:'#8a5a3a', muz:'#e0c09a', ear:'#5a3a22' },   // night keepers are otters
   hound:{ suit:'#8a6a3a', dk:'#5a4220', fur:'#b8783a', muz:'#e8c89a', ear:'#6a3a1a' },    // sniffer hounds in detective coats
   smuggler:{ suit:'#ece4d2', dk:'#2a3a5a', fur:'#8a6a4a', muz:'#dcc4a0', ear:'#4a3020' },  // sea dogs in striped shirts
+  fairhand:{ suit:'#f4f0e8', dk:'#c8303a', fur:'#d8b48a', muz:'#f4e4cc', ear:'#8a5a3a' },   // fairhands in striped waistcoats
+  ringmaster:{ suit:'#c8303a', dk:'#14141a', fur:'#8a6a4a', muz:'#e8d4b8', ear:'#4a3020' },   // the ringmaster
   fishmonger:{ suit:'#f2c230', dk:'#2a3a4a', fur:'#c8a888', muz:'#f0e0cc', ear:'#7a5a44' },   // fishmongers in yellow oilskins
   sailor:{ suit:'#2a3a6a', dk:'#1a2240', fur:'#e0c8a0', muz:'#f8ecd8', ear:'#8a6a4a' },   // sailors in navy jumpers
   captain:{ suit:'#1a2448', dk:'#0e142a', fur:'#f0f0f0', muz:'#ffffff', ear:'#c8c8cc' },   // the old captain
@@ -2692,6 +2763,12 @@ function makeGuard(parent, style) {
   if (style === 'dog' || style === 'keeper' || style === 'hound') {
     box(body, .14, .1, .05, GM.gold, 0, .86, .36);
     const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
+  } else if (style === 'fairhand') {   // a red striped waistcoat and a bow tie
+    for (const x of [-.24, -.08, .08, .24]) box(body, .06, .7, .06, mat('#c8303a'), x, 1.15, .39);
+    for (const sx of [-1, 1]) { const bt = sph(body, .14, mat('#2a2a6a'), sx * .08, 1.58, .38, 1, .7, .5, 6); }
+  } else if (style === 'ringmaster') {   // gold buttons, a white shirt front and long coat tails
+    box(body, .26, .6, .06, mat('#f8f8f4'), 0, 1.25, .39); for (const y of [1.0, 1.2, 1.4]) for (const sx of [-1, 1]) sph(body, .07, GM.gold, sx * .2, y, .39, 1, 1, .5, 6);
+    for (const sx of [-1, 1]) { const tl = box(body, .26, .6, .08, mat('#c8303a'), sx * .16, .6, -.36); tl.rotation.x = .15; }
   } else if (style === 'fishmonger') {   // toggles down the oilskin, and a striped apron
     for (const y of [.95, 1.2, 1.45]) box(body, .16, .05, .06, mat('#5a3a22'), 0, y, .4);
     const ap = box(body, .7, .8, .06, mat('#3a6aa8'), 0, .95, .4); for (const y of [.75, .95, 1.15]) box(body, .72, .05, .07, mat('#f4f4f0'), 0, y, .41);
@@ -2737,6 +2814,11 @@ function makeGuard(parent, style) {
     cyl(head, { diameter:.66, height:.2 }, suit, 0, .3, -.02);
     const brim = cyl(head, { diameter:.5, height:.04 }, dk, 0, .22, .22); brim.scaling.z = .7;
     const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
+  } else if (style === 'fairhand') {   // a straw boater with a red band
+    const sm = mat('#e8cf7a'); cyl(head, { diameter:.95, height:.04, tessellation:20 }, sm, 0, .34, 0); cyl(head, { diameter:.56, height:.22, tessellation:18 }, sm, 0, .45, 0); cyl(head, { diameter:.57, height:.07, tessellation:18 }, mat('#c8303a'), 0, .4, 0);
+  } else if (style === 'ringmaster') {   // a tall black top hat and a curly moustache
+    const bm = mat('#14141a'); cyl(head, { diameter:.8, height:.05, tessellation:20 }, bm, 0, .34, 0); cyl(head, { diameter:.5, height:.6, tessellation:18 }, bm, 0, .66, 0); cyl(head, { diameter:.51, height:.08, tessellation:18 }, GM.gold, 0, .42, 0);
+    for (const sx of [-1, 1]) { const ms = tor(head, { diameter:.16, thickness:.035, tessellation:12 }, bm, sx * .09, -.08, .35); ms.rotation.x = Math.PI / 2; }
   } else if (style === 'fishmonger') {   // a yellow sou'wester hat, long at the back
     const hm = mat('#f2c230'); sph(head, .76, hm, 0, .18, -.02, 1.02, .5, 1.02, 14); const br = cyl(head, { diameter:1.1, height:.05, tessellation:20 }, hm, 0, .16, -.08); br.rotation.x = -.25;
   } else if (style === 'sailor') {   // a little round white sailor's cap
@@ -3179,6 +3261,13 @@ PROPS.fishmarket = {
   p:(n) => { cyl(n, { diameterTop:.7, diameterBottom:.55, height:.6, tessellation:14 }, mat('#3a7ab8'), 0, .3, 0); for (let k = 0; k < 3; k++) { const f = fishShape(n, -.1 + k * .1, .62, 0, .8, k); f.rotation.z = 1.2; } },
   b:PROPS.museum.b };
 ART.fishmarket = ART.aquarium;
+PROPS.fair = {
+  c:(n) => { box(n, 1.4, .8, .9, mat('#e8c868'), 0, .4, 0); for (const y of [.2, .6]) box(n, 1.42, .06, .92, mat('#b8963a'), 0, y, 0); },   // a hay bale
+  T:(n) => { box(n, .5, 3.6, .3, mat('#f4f0e8'), 0, 1.8, 0); for (let k = 0; k < 6; k++) box(n, .52, .3, .32, mat(['#e8303a', '#f2b62b', '#3aa8e8'][k % 3]), 0, .5 + k * .5, 0);   // the high striker
+    sph(n, .5, GM.gold, 0, 3.8, 0, 1, 1, 1, 12); box(n, 1.0, .2, 1.0, mat('#8a5a32'), 0, .1, 0); },
+  o:(n, r) => { for (let k = 0; k < 5; k++) { const a = k * 1.3, b = sph(n, .5, TOY_COLS[k % 5], Math.sin(a) * .3, 2.4 + (k % 2) * .4, Math.cos(a) * .3, 1, 1.15, 1, 10); cyl(n, { diameter:.02, height:2.4, tessellation:3 }, mat('#ffffff'), Math.sin(a) * .15, 1.2, Math.cos(a) * .15); } box(n, .4, .3, .4, mat('#8a5a32'), 0, .15, 0); },   // a bunch of balloons
+  p:PROPS.ship ? PROPS.ship.p : PROPS.museum.b, b:PROPS.museum.b };
+ART.fair = ART.toys;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -3251,7 +3340,7 @@ function afterBuild() {
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
-  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
 }
 function buildGrid(idx) {
@@ -3516,7 +3605,7 @@ function buildOpen(idx) {
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
   const src = (name, h, m) => { const b = MB.CreateBox(name, { width:TS, height:h, depth:TS }, scene); b.material = m; b.receiveShadows = true; b.isPickable = false; b.parent = root; b.position.y = -50; return b; };
   const plankM = mat('#ffffff', { tex:floorTex.planks });
-  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'play' ? LM.deck : def.catwalks && W.id !== 'cove' && W.id !== 'bakery' ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
+  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'play' ? LM.deck : def.catwalks && !['cove', 'bakery', 'ship', 'fair', 'fishmarket'].includes(W.id) ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
   const inst = (s, parent, x, y, z) => { const i = s.createInstance('i'); i.parent = parent; i.position.set(x, y, z); i.isPickable = false; return i; };
 
   // indoors there is a ceiling: walls go all the way up, unless the floor above sits on them (catwalks, upstairs)
@@ -3884,7 +3973,8 @@ function buildOpen(idx) {
       const n = propNode();
       box(n, 1.2, .1, 1.2, LM.woodDk, 0, .95, 0); box(n, 1.0, .55, 1.0, LM.woodDk, 0, .45, 0);
       const item = node(n, 0, 1.0, 0);
-      if (W.id === 'fishmarket') { cyl(item, { diameterTop:.5, diameterBottom:.4, height:.45, tessellation:12 }, mat('#e8a83a'), 0, .22, 0); for (let k = 0; k < 3; k++) { const f = fishShape(item, -.08 + k * .08, .5, 0, .7, k * 2); f.rotation.z = 1.3; } }
+      if (W.id === 'fair') { for (const [x, y] of [[-.18, 0], [.18, 0], [0, .3]]) { cyl(item, { diameter:.3, height:.3, tessellation:12 }, mat('#c8d0d8', { spec:.9 }), x, .15 + y, 0); cyl(item, { diameter:.31, height:.12, tessellation:12 }, mat('#e8303a'), x, .15 + y, 0); } }
+      else if (W.id === 'fishmarket') { cyl(item, { diameterTop:.5, diameterBottom:.4, height:.45, tessellation:12 }, mat('#e8a83a'), 0, .22, 0); for (let k = 0; k < 3; k++) { const f = fishShape(item, -.08 + k * .08, .5, 0, .7, k * 2); f.rotation.z = 1.3; } }
       else if (W.id === 'library') { for (let k = 0; k < 4; k++) { const bb = box(item, .5 - k * .04, .1, .36, LM.bookCols[(k * 2 + c) % 6], (k % 2 - .5) * .05, .05 + k * .1, 0); bb.rotation.y = (k % 3 - 1) * .2; } }
       else if (W.id === 'bakery') { cyl(item, { diameter:.12, height:.22 }, mat('#e8e0d0'), 0, .11, 0); cyl(item, { diameter:.6, height:.04 }, mat('#e8e0d0'), 0, .23, 0); cyl(item, { diameter:.48, height:.3 }, LM.cakeA || mat('#fff0f4'), 0, .4, 0); cyl(item, { diameter:.5, height:.06 }, mat('#ff9ab8'), 0, .56, 0); sph(item, .1, mat('#e8303a'), 0, .64, 0, 1, 1, 1, 8); }
       else if (W.id === 'petshop') { sph(item, .55, LM.globe, 0, .28, 0, 1, 1, 1, 16); sph(item, .26, mat('#e8b070'), 0, .2, 0, 1.2, .9, 1, 10); sph(item, .07, GM.eye, .1, .26, .2, 1, 1, 1, 6); }
@@ -4519,6 +4609,7 @@ function departFerry(withRider) {
   } else toast('Toot toot! The ferry is coming to fetch you.', 2.6);
 }
 function stepFerry(dt) {
+  for (const wh of L.townSpin || []) wh.rotation.z += dt * .25;   // the little ferris wheel at the fair
   const F = L.ferry; if (!F) return;
   if (F.sail) {
     F.t = Math.min(1, F.t + dt / F.dur);
@@ -4616,7 +4707,7 @@ function buildTown(idx) {
   };
   const doorTile = b => { const [c0, r0, c1, r1] = b.rect, [sd, a] = b.door; return sd === 's' ? [a, r1 + 1] : sd === 'n' ? [a, r0 - 1] : sd === 'e' ? [c1 + 1, a] : [c0 - 1, a]; };
   const PADS = [...(def.pads || []).map(p => ({ rect:p, h:base((p[0] + p[2]) / 2 * TS, -p[3] * TS) })),
-    ...def.buildings.filter(b => !b.island && !b.cave && !b.ship).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
+    ...def.buildings.filter(b => !b.island && !b.cave && !b.ship && !b.fair).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
   map.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'O') PADS.push({ rect:[c - 1, r - 1, c + 1, r + 1], h:base(c * TS, -r * TS) }); }));
   const ROADS = (def.roads || []).map(rd => {
     const pts = roadCurve(rd.pts, .25).map(([c, r]) => [c * TS, -r * TS]);
@@ -4874,6 +4965,7 @@ function buildTown(idx) {
   // THE ROAD: a cobbled ribbon that follows its curve and its own gentle slope, with kerbs, double yellow lines and lamps
   { const kerbM = mat('#c8c0ae'), lampM2 = mat('#ffe2a0', { emit:'#e0a040' }), laneM = mat('#4e4e54'), vergeM = mat('#6a6a48');
     const YARDS = L.yards = [def.countryHouse, def.farm].filter(Boolean).map(([c, r]) => ({ x:c * TS, z:-r * TS, y:L.extH(c * TS, -r * TS) }));
+    for (const b of def.buildings) if (b.fair) YARDS.push({ x:b.fair[0], z:b.fair[1], y:L.extH(b.fair[0], b.fair[1]) });
     L.padH = (x, z) => { let h = L.extH(x, z); for (const p of YARDS) { const w = 1 - ss(10, 18, Math.hypot(x - p.x, z - p.z)); h += (p.y - h) * w; } return h; };
     const OUT = (def.outRoads || []).map(rd => {
       const pts = roadCurve(rd.pts, .25).map(([c, r]) => [c * TS, -r * TS]), raw = pts.map(([x, z]) => L.padH(x, z));
@@ -5048,6 +5140,28 @@ function buildTown(idx) {
   }
   // buildings
   def.buildings.forEach((b, bi) => {
+    if (b.fair) {   // the fair on the hill: a striped big top, a little ferris wheel, bunting and an entrance arch
+      const [fx, fz] = b.fair, gy = L.padH ? L.padH(fx, fz) : L.extH(fx, fz), n = node(root, fx, gy, fz), sA = mat('#e8303a'), sB = mat('#f8f4ec'), gold = GM.gold, bulbM = mat('#fff2b0', { emit:'#ffd060' });
+      const top = node(n, -5, 0, 2); cyl(top, { diameter:9, height:3, tessellation:16 }, sB, 0, 1.5, 0);
+      for (let k = 0; k < 16; k++) { const seg = cyl(top, { diameterTop:0, diameterBottom:9.4, height:3.4, tessellation:16, arc:1 / 16 }, k % 2 ? sA : sB, 0, 4.7, 0); seg.rotation.y = k / 16 * Math.PI * 2; if (k % 2 === 0) box(top, .5, 3, .05, sA, Math.sin(k / 16 * Math.PI * 2 + .2) * 4.5, 1.5, Math.cos(k / 16 * Math.PI * 2 + .2) * 4.5).rotation.y = k / 16 * Math.PI * 2 + .2; }
+      const fl = MB.CreatePlane('fflag', { width:1, height:.6 }, scene); fl.parent = top; fl.position.set(.5, 7, 0); fl.material = mat('#f2b62b', { emit:'#5a4000' }); fl.material.backFaceCulling = false; cyl(top, { diameter:.08, height:1.4, tessellation:6 }, gold, 0, 6.8, 0);
+      addColAt(gy, { type:'cyl', x:fx - 5, z:fz + 2, r:4.5, top:3, bottom:-1 });
+      const fw = node(n, 5, 0, 3), frame = mat('#f4f0e8'), wr = 3.4;
+      for (const sz of [-.8, .8]) for (const sx of [-1, 1]) { const lg = cyl(fw, { diameter:.16, height:Math.hypot(2.2, wr + 1), tessellation:6 }, frame, sx * 1.1, (wr + 1) / 2, sz); lg.rotation.z = sx * Math.atan2(2.2, wr + 1); }
+      const wh = node(fw, 0, wr + 1, 0); for (const sz of [-.4, .4]) { const rim = tor(wh, { diameter:wr * 2, thickness:.1, tessellation:32 }, frame, 0, 0, sz); rim.rotation.x = Math.PI / 2; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, sp = cyl(wh, { diameter:.06, height:wr, tessellation:4 }, frame, Math.cos(a) * wr / 2, Math.sin(a) * wr / 2, sz); sp.rotation.z = a - Math.PI / 2; } for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; sph(wh, .16, bulbM, Math.cos(a) * wr, Math.sin(a) * wr, sz * 1.2, 1, 1, 1, 6); } }
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; box(wh, .8, .5, .7, mat(['#e8303a', '#3aa8e8', '#f2b62b', '#58c86a', '#e8508a', '#9a6ad8'][k]), Math.cos(a) * wr, Math.sin(a) * wr - .4, 0); }
+      (L.townSpin = L.townSpin || []).push(wh); addColAt(gy, { type:'box', x:fx + 5, z:fz + 3, hw:2.4, hd:1.0, top:wr + 1, bottom:-1 });
+      const arch = node(n, 0, 0, -6); for (const sx of [-1, 1]) { cyl(arch, { diameter:.4, height:4, tessellation:12 }, sA, sx * 2.2, 2, 0); sph(arch, .5, gold, sx * 2.2, 4.2, 0, 1, 1, 1, 10); addColAt(gy, { type:'cyl', x:fx + sx * 2.2, z:fz - 6, r:.25, top:4, bottom:-1 }); }
+      box(arch, 4.8, .9, .2, mat('#2a1a4a'), 0, 3.6, 0); for (let k = 0; k < 10; k++) sph(arch, .12, bulbM, -2.1 + k * .47, 4.1, -.12, 1, 1, 1, 6);
+      const sign = MB.CreatePlane('sign', { width:4.4, height:.7 }, scene); sign.parent = arch; sign.position.set(0, 3.6, -.12); sign.material = signMat(b.name, '#2a1a4a', '#ffe27a'); glow.addExcludedMesh(sign);
+      for (const [a0, a1] of [[[-2.2, 4], [-5, 5.5]], [[2.2, 4], [5, 6]]]) for (let k = 0; k < 7; k++) { const u = k / 6, bx = a0[0] + (a1[0] - a0[0]) * u, by = a0[1] + (a1[1] - a0[1]) * u - Math.sin(u * Math.PI) * .6; const fl2 = cyl(arch, { diameterTop:0, diameterBottom:.35, height:.35, tessellation:3 }, mat(TOY_COLS ? ['#e8303a', '#f2b62b', '#3aa8e8'][k % 3] : '#e8303a'), bx, by, 0); fl2.rotation.x = Math.PI; fl2.scaling.z = .2; }
+      n.getChildMeshes().forEach(m => { if (m !== sign) shadows.addShadowCaster(m); });
+      const ex = fx, ez = fz - 8, by = L.padH ? L.padH(ex, ez) : gy;
+      const ring = tor(root, { diameter:1.9, thickness:.12, tessellation:32 }, LM.ventOn, ex, by + .07, ez);
+      const beam = cyl(root, { diameter:1.5, height:14, tessellation:14 }, LM.beamExit, ex, by + 7, ez); glow.addExcludedMesh(beam);
+      L.entrances.push({ b, bi, x:ex, z:ez, y:by, nx:0, nz:-1, ring, beam, status:'open' });
+      return;
+    }
     if (b.ship) {   // a tall ship moored side-on along the breakwater, bow to the harbour mouth, with a gangplank down to the breakwater
       const [sx0, sz0] = b.ship, n = node(root, sx0, .7, sz0), hullM = mat('#4a2e1c', { spec:.2 }), goldM = mat('#e9b23b', { spec:.5 }), sailM = mat('#ece2c8'), woodM = mat('#7a5232'), dkM = mat('#2a1a10'), ropeM = mat('#c8a870');
       n.rotation.y = Math.PI / 2;   // local +z (the stern) points east, local +x (the gangplank side) points south
@@ -5416,6 +5530,59 @@ function buildExtras(def) {
     }
     L.toyTrain = { segs, len, cars, s:0, speed:1.7, toot:4 };
   }
+  // the carousel: a turning platform with golden horses that bob up and down
+  L.carousel = null;
+  if (def.carousel) {
+    const [x, z] = Wt(...def.carousel.at), rr = def.carousel.r, n = node(root, x, 0, z), spin = node(n), stripeA = mat('#e8303a'), stripeB = mat('#f8f4ec'), gold = GM.gold;
+    cyl(n, { diameter:rr * 2 + .2, height:.3, tessellation:32 }, mat('#5a2a5a'), 0, .15, 0);
+    cyl(spin, { diameter:rr * 2, height:.12, tessellation:32 }, mat('#f4e4c8'), 0, .36, 0); tor(spin, { diameter:rr * 2, thickness:.12, tessellation:32 }, gold, 0, .4, 0);
+    cyl(spin, { diameter:1.0, height:3.4, tessellation:16 }, mat('#f2b62b', { spec:.5 }), 0, 2.0, 0);
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, seg = cyl(spin, { diameterTop:0, diameterBottom:rr * 2 + .6, height:1.3, tessellation:16, arc:1 / 16 }, k % 2 ? stripeA : stripeB, 0, 4.1, 0); seg.rotation.y = a; }
+    tor(spin, { diameter:rr * 2 + .5, thickness:.1, tessellation:32 }, gold, 0, 3.45, 0);
+    const bulbM = mat('#fff2b0', { emit:'#ffd060' }); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; sph(spin, .14, bulbM, Math.cos(a) * (rr + .25), 3.4, Math.sin(a) * (rr + .25), 1, 1, 1, 6); }
+    const horses = []; const hcol = ['#f8f4ec', '#f2c230', '#f8f4ec', '#e8a8c8', '#f8f4ec', '#9ad8ff'];
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, hx = Math.cos(a) * (rr - .8), hz = Math.sin(a) * (rr - .8);
+      cyl(spin, { diameter:.08, height:3.0, tessellation:8 }, gold, hx, 1.9, hz);
+      const h = node(spin, hx, 1.2, hz); h.rotation.y = -a; const hm = mat(hcol[k]);
+      sph(h, .6, hm, 0, 0, 0, .7, .7, 1.5, 10); const nk = sph(h, .4, hm, 0, .35, .45, .6, 1, .6, 8); nk.rotation.x = .5; sph(h, .36, hm, 0, .62, .65, .7, .7, 1.1, 8);
+      for (const [lx, lz] of [[-.15, .35], [.15, .35], [-.15, -.35], [.15, -.35]]) { const lg = cyl(h, { diameter:.09, height:.6, tessellation:6 }, hm, lx, -.4, lz); lg.rotation.x = lz > 0 ? -.5 : .5; }
+      box(h, .5, .08, .4, mat('#c8303a'), 0, .22, 0); sph(h, .12, mat('#8a5a32'), 0, .7, .1, 1, 2, .6, 6);
+      horses.push({ h, ph:k * 1.1 }); }
+    caster(n); dyn.push(spin, ...horses.map(o => o.h));
+    const col = addCol({ type:'cyl', x, z, r:rr, top:.42, bottom:0, noLos:true, mover:{ dx:0, dz:0 }, ride:true, carousel:true });
+    addCol({ type:'cyl', x, z, r:.5, top:3.6, bottom:0 });
+    L.carousel = { x, z, rr, spin, horses, col, w:.45 };
+  }
+  // the ferris wheel: ride a gondola up and hop off onto the ticket booth roof
+  L.ferris = null;
+  if (def.ferris) {
+    const [x, z] = Wt(...def.ferris.at), rr = def.ferris.r, hub = rr + 1.0, n = node(root, x, 0, z), frame = mat('#f4f0e8', { spec:.4 }), gold = GM.gold;
+    for (const sz of [-.95, .95]) for (const sx of [-1, 1]) { const L2 = Math.hypot(2.6, hub), lg = cyl(n, { diameter:.2, height:L2, tessellation:8 }, frame, sx * 1.3, hub / 2, sz); lg.rotation.z = sx * Math.atan2(2.6, hub); }
+    const ax = cyl(n, { diameter:.3, height:2.2, tessellation:12 }, gold, 0, hub, 0); ax.rotation.x = Math.PI / 2;
+    const wheel = node(n, 0, hub, 0), bulbM = mat('#fff2b0', { emit:'#ffd060' }), bulb2 = mat('#ffb0d8', { emit:'#e05090' });
+    for (const sz of [-.55, .55]) { const rim = tor(wheel, { diameter:rr * 2, thickness:.12, tessellation:40 }, frame, 0, 0, sz); rim.rotation.x = Math.PI / 2; const in2 = tor(wheel, { diameter:rr * 1.1, thickness:.07, tessellation:28 }, frame, 0, 0, sz); in2.rotation.x = Math.PI / 2;
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, sp = cyl(wheel, { diameter:.07, height:rr, tessellation:5 }, frame, Math.cos(a) * rr / 2, Math.sin(a) * rr / 2, sz); sp.rotation.z = a - Math.PI / 2; }
+      for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; sph(wheel, .16, k % 2 ? bulbM : bulb2, Math.cos(a) * rr, Math.sin(a) * rr, sz * 1.15, 1, 1, 1, 6); } }
+    const gcols = ['#e8303a', '#3aa8e8', '#f2b62b', '#58c86a', '#e8508a', '#9a6ad8'], gons = [];
+    for (let k = 0; k < 6; k++) {
+      const gn = node(root, x, 0, z), m = mat(gcols[k]);
+      box(gn, 1.3, .08, 1.0, m, 0, 0, 0); for (const sx of [-1, 1]) box(gn, .06, .4, 1.0, m, sx * .65, .2, 0); for (const sz of [-1, 1]) box(gn, 1.3, .4, .06, m, 0, .2, sz * .5);
+      box(gn, 1.0, .12, .3, mat('#f4f0e8'), 0, .3, -.3); for (const sx of [-.55, .55]) cyl(gn, { diameter:.05, height:1.1, tessellation:5 }, gold, sx, .6, 0);
+      const roof = cyl(gn, { diameterTop:0, diameterBottom:1.6, height:.4, tessellation:4 }, m, 0, 1.3, 0); roof.rotation.y = Math.PI / 4;
+      caster(gn); dyn.push(gn);
+      const col = addCol({ type:'box', x, z, hw:.65, hd:.5, top:.08, bottom:-.2, noLos:true, mover:{ dx:0, dz:0 }, gondola:true });
+      gons.push({ gn, col });
+    }
+    caster(n); dyn.push(wheel);
+    L.ferris = { x, z, rr, hub, wheel, gons, a:0, w:.24 };
+  }
+  // the hall of mirrors: its walls are mirrors
+  if (def.mirrors) {
+    const [m0, n0, m1, n1] = def.mirrors; XM.mirror = XM.mirror || mat('#a8c4dc', { spec:1, emit:'#16222e' }); XM.mirrorFr = XM.mirrorFr || mat('#e9b23b', { spec:.5 }); XM.mirrorCap = XM.mirrorCap || mat('#4a2a5a');
+    if (XM.mirror.specularPower !== 96) { XM.mirror.specularPower = 96; XM.mirror.specularColor = new C3(1, 1, 1); }
+    for (const f of L.faders) { const p = f.main.getAbsolutePosition(), c = Math.round(p.x / TS), r = Math.round(-p.z / TS); if (c >= m0 && c <= m1 && r >= n0 && r <= n1 && p.y < 2) { f.main.material = XM.mirror; glow.addExcludedMesh(f.main); const [, dado, cap, trim] = f.meshes; if (dado) dado.material = XM.mirrorCap; if (cap) cap.material = XM.mirrorCap; if (trim) trim.material = XM.mirrorFr; } }
+    L.mirrorRect = def.mirrors;
+  }
   // conveyor belts: hop on and ride along among the tins
   XM.beltSide = XM.beltSide || mat('#8a9aa8', { spec:.5 }); XM.tin = XM.tin || mat('#c8d0d8', { spec:.9 }); XM.tinLbl = XM.tinLbl || mat('#e8503a');
   L.belts = (def.belts || []).map(([c0, r0, c1, r1], bi) => {
@@ -5441,7 +5608,7 @@ function buildExtras(def) {
     for (const dx of [-.32, .32]) { const h = tor(b, { diameter:.93, thickness:.06, tessellation:16 }, XM.hoop, dx, 0, 0); h.rotation.z = Math.PI / 2; }
     const ln = box(root, .8, .01, Math.abs(z1 - z0) + 1, XM.lane, x, .02, (z0 + z1) / 2); ln.isPickable = false;
     caster(n); dyn.push(n, b);
-    const col = addCol({ type:'cyl', x, z:z0, r:.45, top:.9, bottom:0 });
+    const col = addCol({ type:'cyl', x, z:z0, r:.45, top:.9, bottom:0, noLos:true });
     return { n, b, col, x, z0, z1, ph:ph || 0, z:z0, v:0 };
   });
   L.rollT = 0;
@@ -5627,6 +5794,23 @@ function stepExtras(dt) {
     else if (tt.cars.some(c => Math.hypot(P.x - c.col.x, P.z - c.col.z) < 3)) hint('trainnear', 'A toy train! Jump on board and ride it round the shop.');
     if ((tt.toot -= dt) <= 0) { tt.toot = 9 + Math.random() * 4; if (Math.hypot(P.x - tt.cars[0].col.x, P.z - tt.cars[0].col.z) < 14) { tone(880, .18, 'square', .03); tone(740, .3, 'square', .03, null, .2); } }
   }
+  // the carousel turns, and carries Callie round with it
+  if (L.carousel) {
+    const cs = L.carousel, a = cs.w * dt;
+    if (P.grounded && P.onC === cs.col) {
+      const dx = P.x - cs.x, dz = P.z - cs.z, c = Math.cos(a), s2 = Math.sin(a);
+      cs.col.mover.dx = cs.x + dx * c + dz * s2 - P.x; cs.col.mover.dz = cs.z - dx * s2 + dz * c - P.z; P.face += a;
+      hint('carousel', 'Round and round! A cat riding the carousel is hard to spot.');
+    } else { cs.col.mover.dx = cs.col.mover.dz = 0; if (Math.hypot(P.x - cs.x, P.z - cs.z) < cs.rr + 2.5) hint('carouselnear', 'The carousel! Jump on and ride it.'); }
+  }
+  // the ferris wheel turns, and the gondolas go up and down with it
+  if (L.ferris) {
+    const fw = L.ferris; fw.a += fw.w * dt;
+    fw.gons.forEach((go, k) => { const a = fw.a + k / fw.gons.length * Math.PI * 2, px = fw.x + Math.cos(a) * fw.rr, fy = fw.hub + Math.sin(a) * fw.rr - 1.1, c = go.col;
+      c.mover.dx = px - c.x; c.mover.dz = 0; c.x = px; c.top = fy + .08; c.bottom = fy - .2; go.y = fy; });
+    if (P.grounded && P.onC && P.onC.gondola) hint('gondola', 'Up we go! When you\'re level with the ticket booth roof, jump off onto it.');
+    else if (Math.hypot(P.x - fw.x, P.z - fw.z) < fw.rr + 2) hint('ferrisnear', 'The ferris wheel! Hop into a gondola when it comes down to the ground.');
+  }
   // conveyor belts carry Callie (and the tins) along
   for (const bt of L.belts || []) { bt.s += bt.speed * dt; bt.col.mover.dx = bt.ux * bt.speed * dt; bt.col.mover.dz = bt.uz * bt.speed * dt; }
   if (L.belts && L.belts.length) {
@@ -5733,6 +5917,8 @@ function animExtras(dt, t) {
   for (const e of L.vents) e.rim.scaling.setAll(1 + Math.sin(t * 3 + e.x) * .04);
   for (const dg of L.doughs || []) { const tp = dg.col.top, h = tp - .55, wide = 1 + (tp - .9) * .12; dg.dough.scaling.set(wide, Math.max(.25, h / 1.5), wide); dg.dough.position.y = .55 + h / 2; }   // the dough dome reaches up to the tub's standing height
   if (L.secret) { const sc = L.secret; sc.book.position.y = 1.12 + (sc.open ? 0 : Math.sin(t * 2) * .02); if (sc.open && sc.t < 1) { sc.t = Math.min(1, sc.t + dt * .8); sc.shelf.rotation.y = (sc.along === 'z' ? Math.PI / 2 : 0) + sc.t * 1.45; sc.shelf.position.set(sc.along === 'z' ? 0 : -sc.t * .9, 0, sc.along === 'z' ? sc.t * .9 : 0); } }
+  if (L.carousel) { const cs = L.carousel; cs.spin.rotation.y += cs.w * dt; cs.horses.forEach(o => { o.h.position.y = 1.2 + Math.sin(t * 2.2 + o.ph) * .25; }); }
+  if (L.ferris) { const fw = L.ferris; fw.wheel.rotation.z = fw.a; fw.gons.forEach(go => { go.gn.position.set(go.col.x, go.y, fw.z); go.gn.rotation.z = Math.sin(t * 1.3 + go.col.x) * .04; }); }
   for (const bt of L.belts || []) { bt.tex.uOffset = -bt.s / 1.2; bt.tins.forEach((tn, k) => { tn.position.x = ((bt.s * bt.sgn + k * bt.len / bt.tins.length) % bt.len + bt.len * 1.5) % bt.len - bt.len / 2; }); }
   for (const br of L.barrels || []) { br.n.position.z = br.z; br.b.rotation.x = -(br.z - br.z0) / .45; }
   if (L.toyTrain) for (const car of L.toyTrain.cars) { car.n.position.set(car.col.x, 0, car.col.z); car.n.rotation.y += angDiff(car.n.rotation.y, car.ang || 0) * Math.min(1, dt * 8); }
@@ -6562,7 +6748,7 @@ function drawMap() {
   // buildings
   mapHits = [];
   def.buildings.forEach((b, bi) => {
-    if (b.cave || b.ship) return;
+    if (b.cave || b.ship || b.fair) return;
     const [c0, r0, c1, r1] = b.rect, x = c0 * ts, y = r0 * ts, w = (c1 - c0 + 1) * ts, h = (r1 - r0 + 1) * ts, st = placeStatus(b);
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x + 3, y + 4, w, h);
     c.fillStyle = MAP_STYLE[b.style] || '#cccccc'; c.fillRect(x, y, w, h);
@@ -6959,6 +7145,10 @@ const SCENES = {
     ['callie', 'The Night Market. Somebody here sold the Shadow Paw something important.', 'market'],
     ['pip', 'The rooftops are the quickest way round. Watch out for the searchlight!', 'market', 'pip'],
   ],
+  enter_fair:[
+    ['callie', 'Lights, music, candyfloss... I love the fair! Even at midnight.', 'fair'],
+    ['pip', 'Ride the ferris wheel and jump onto the ticket booth roof. And keep out of that spotlight!', 'fair', 'pip'],
+  ],
   enter_fishmarket:[
     ['callie', 'Mmm, it smells AMAZING in here. Focus, Callie. Treasure first, fish later.', 'fishmarket'],
     ['pip', 'Those seagulls on the posts are lookouts. Ride the conveyor belts and they won\'t spot you!', 'fishmarket', 'pip'],
@@ -7015,6 +7205,7 @@ const MYSTERIES = [
       library:['Bookplate', 'Inside a stolen book: a gold bookplate that says "From the private collection of D.V."', 'D.V. again! Whoever they are, they collect EVERYTHING.'],
       ship:['Ship\'s log', 'The captain\'s log: "Took on one passenger at Whiskerton. Very grand. Paid in gold. Initials D.V."', 'D.V. was on this ship! Where were they going?'],
       fishmarket:['Fancy order', 'An order slip: "Finest caviar, delivered to the Duchess. Charge it to the museum."', 'Charge it to the MUSEUM? That\'s not very honest.'],
+      fair:['Fortune teller\'s card', 'A fortune teller\'s card: "A grand lady with the initials D.V. will find what she has lost... in the clock tower."', 'The clock tower? That\'s where all of this started!'],
     },
     unlock:['Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.'],
     ending:[
@@ -7045,6 +7236,7 @@ const MYSTERIES = [
       library:['Overdue sea charts', 'A pile of sea charts, three hundred years overdue. Borrowed by: Capt. G. Fine: one million sardines.', 'Capt. G owes the library a LOT of sardines.'],
       ship:['Feathered hat', 'A huge feathered captain\'s hat, three sizes too big, stuffed with sardine tins.', 'Captain G\'s hat! Sardines... it HAS to be Captain G.'],
       fishmarket:['Sardine order', 'An order for one million sardines, signed with a big inky gull\'s footprint.', 'One million sardines... the exact amount Captain G owes the library!'],
+      fair:['Coconut shy prize', 'A prize ticket from the coconut shy: "Winner: Capt. G. Prize: one golden sardine (collect from the fish market)."', 'He stole the Golden Sardine as a PRIZE?'],
     },
     unlock:['A feather. Three-toed footprints. A sailor\'s knot. A map of a nest...', 'The Shadow Paw has built a NEST of treasures on top of the Clock Tower. Tonight, I\'m climbing up.'],
     ending:[
@@ -7077,6 +7269,7 @@ const MYSTERIES = [
       library:['Spell book', '"The Great Big Book of Vanishing Tricks", with page 13 torn out: How to Make a Treasure Disappear.', 'A magician\'s book... somebody here is planning a vanishing act.'],
       ship:['Trunk of costumes', 'A trunk full of glittery costumes: a captain, a duchess, a mayor, a pirate... and a cat.', 'A cat costume?! Somebody has been dressing up as ME.'],
       fishmarket:['Vanishing fish', 'A poster: "FIFI\'S AMAZING VANISHING FISH! Tonight only!" Somebody has scribbled out "fish" and written "treasure".', 'Fifi\'s next trick is making treasure disappear!'],
+      fair:['Magic show poster', 'A poster for Fifi\'s Magic Show at the fair, with a glittery paw print in the corner.', 'A paw print... Fifi wants everyone to think it was me!'],
     },
     unlock:['Glitter. A playing card. A trick box. A poster for a vanishing show...', 'The Shadow Paw is putting on a show at the Clock Tower. Time to steal the spotlight.'],
     ending:[
@@ -7109,6 +7302,7 @@ const MYSTERIES = [
       library:['Draft newspaper', 'A hand-written front page: "MAYOR SAVES THE DAY!" Dated next Tuesday.', 'Next Tuesday? Who writes the news before it happens?'],
       ship:['Election poster', 'A poster rolled up in the hold: "VOTE FOR THE MAYOR: HE CAUGHT THE SHADOW PAW!"', 'But nobody has caught the Shadow Paw. Yet.'],
       fishmarket:['Speech notes', 'Notes for a speech: "...and so, I caught the Shadow Paw red-pawed in the fish market. Applause."', 'He\'s planning to catch me HERE. I\'d better be quick.'],
+      fair:['Ribbon and scissors', 'A huge pair of golden scissors and a ribbon: "Opening of the fair, by the Mayor (hero of Whiskerton)".', 'He opened the fair, and the prizes vanished the same night...'],
     },
     unlock:['A costume tag. A gold chain. Grey striped hairs. A speech about finding the treasures...', 'Somebody wants to "find" every treasure at a Clock Tower ceremony. Not if I find them first.'],
     ending:[
@@ -7132,6 +7326,7 @@ const NEWS = {
   lighthouse:['GHOSTLY GOINGS-ON AT OLD GULL', 'The lighthouse ghosts deny everything. "We were playing cards all night," they insist.'],
   petshop:['PARROTS SQUAWK, PUPPIES YIP, HAMSTER MISSING!', 'The Pawsome Pets hamster was later found "helping with enquiries", whatever that means.'],
   market:['SEARCHLIGHT SPOTS ROOFTOP RUNNER', 'Night Market stallholders say the culprit "moved just like a cat". Chief Barkley is taking notes.'],
+  fair:['FAIR PRIZES VANISH INTO THIN AIR', 'Every golden prize at the Fair on the Green disappeared overnight. The ferris wheel was found stopped at the very top.'],
   fishmarket:['GOLDEN SARDINE SWIMS AWAY', 'The famous Golden Sardine has vanished from Gullpoint Fish Market. The seagulls saw everything, but they are not talking.'],
   ship:['ALL HANDS ON DECK! TALL SHIP RAIDED', 'The crew of the Silver Gull found their barrels lashed down and their parrot saying "meow". The captain is offering a reward.'],
   library:['SHHH! SECRET ROOM FOUND AT LIBRARY', 'Librarians were astonished to find a hidden room behind the poetry section. The owl claims she knew all along.'],
@@ -7139,7 +7334,7 @@ const NEWS = {
   bakery:['FLOURY FOOTPRINTS FOUND AT BAKERY', 'The bakers followed a trail of tiny white paw prints all night, and ended up back where they started. "Very tiring," they said.'],
   cove:['TIDE TURNS ON SMUGGLERS', 'Smugglers in the sea caves say a masked cat "walked on water". Experts say she was probably standing on a crate.'],
 };
-const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14];
+const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15];
 const theName = wi => (['aquarium', 'play', 'market', 'museum'].includes(WORLDS[wi].id) ? 'the ' : '') + WORLDS[wi].name;   // the order the story suggests, after the museum
 const worldDone = wi => { const wl = worldLevels(wi); return wl.length ? beaten(wl[wl.length - 1]) : true; };
 const townBuilding = wi => LEVELS[TOWN_IDX].buildings.find(b => b.world === wi);
@@ -7166,6 +7361,7 @@ const LURK = {
   lighthouse:['The ferry is the only way to the island. Ghosts? Pfft. I\'m far scarier than any ghost.', 'The ferry, then. And I\'ll keep out of that lamp beam.'],
   petshop:['That nosy hamster saw my face. Well, she\'s locked in a cage now, isn\'t she? Heh heh.', 'A hamster in a cage? I\'d better get her out!'],
   market:['One more bottle from the Night Market, and my disguise will be PERFECT.', 'A disguise... so they\'re not who they seem!'],
+  fair:['The fair is on the hill past the end of the west road. Ride the ferris wheel to the top prize.', 'Ride the carousel and the ferris wheel!'],
   fishmarket:['The Golden Sardine is in the fish market\'s cold store. Ride the belts, and mind the seagulls.', 'Ride the conveyor belts!'],
   ship:['The Silver Gull is in the harbour... the barrels roll with the ship. Wait for them, then run.', 'Watch the barrels, and bounce on a hammock!'],
   library:['The library owl only watches the floor. The gallery, then... and the book that opens the secret room is RED.', 'Stay on the gallery, and look for a red book!'],
@@ -7177,7 +7373,7 @@ for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LUR
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
-  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
+  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14, fair:15 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
   const el = $('chapter'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
 function cine(secs) { document.body.classList.add('cine'); clearTimeout(cine.t); cine.t = setTimeout(() => document.body.classList.remove('cine'), secs * 1000); }
@@ -7243,7 +7439,7 @@ const storyTally = () => (story.replays || story.solved.length || story.mystery)
 
 // ---------- drawing the scene panels ----------
 const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
-  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'], ship:['#060a14', '#2a4a7a'], fishmarket:['#08121a', '#3a8aa8'] };
+  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'], ship:['#060a14', '#2a4a7a'], fishmarket:['#08121a', '#3a8aa8'], fair:['#0a0818', '#d83a6a'] };
 function drawBackdrop(c, w, h, key) {
   if (key.startsWith('gazette:')) return drawGazette(c, w, h, key.slice(8));
   const [a, b] = SB[key] || SB.town, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
