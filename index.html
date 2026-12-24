@@ -243,7 +243,7 @@
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
   <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
   <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>box</b> (F or Paw) and stand still to vanish: guards who see a box move will stare, so freeze! Shoeboxes are too small (your tail shows), paper bags rustle, laundry baskets are quick and guards love presents. A <b>lost kitten</b> hides in every heist: listen for its mew, find it and lead it home. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
-  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash.</div></div>
+  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash. Ride the fish market's <b>conveyor belts</b>, and mind the <b>seagull lookouts</b>.</div></div>
   <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
   <div class="btns"><button class="big" id="howBack">Got it!</button></div>
@@ -409,7 +409,10 @@ const WORLDS = [
     ending:['Callie curled up in the big armchair by the fire with the golden quill, and fell asleep halfway through a book about a cat detective.', 'In the morning the librarians found every book back on its shelf, and one bookmark shaped like a paw. The owl said nothing. Owls never do.'] },
   { id:'ship', name:'The Silver Gull', color:'#2a4a7a', guard:'sailor', blurb:'A rolling ship, runaway barrels, bouncy hammocks and a parrot',
     clear:'#060a14', hemi:'#ffe2b8', ground:'#2a2018', hemiI:.76, wall:'#6a4428', wallTex:() => floorTex.planks, dado:'#3a2414', trim:'#e9b23b', frame:'#8a5a32', music:{ shift:-3, tempo:.21 },
-    ending:['Callie slept in the captain\'s hammock all the way to sunrise, rocking gently, with the golden compass tucked under her chin.', 'The sailors found every barrel lashed down tight, and the parrot saying a brand new word: "Meow." The captain gave Callie a little sailor\'s hat. It doesn\'t fit, but she wears it anyway.'] },
+    ending:['Callie slept in the captain\'s hammock all the way to sunrise, rocking gently, with the golden compass tucked under her chin.', 'The sailors found every barrel lashed down tight, and the parrot saying a brand new word: "Meow." The captain gave Callie a little sailor\'s hat. It doesn\'t fit, but She wears it anyway.'] },
+  { id:'fishmarket', name:'Gullpoint Fish Market', color:'#3a8aa8', guard:'fishmonger', blurb:'Conveyor belts, seagull lookouts and the Golden Sardine',
+    clear:'#08121a', hemi:'#d8ecff', ground:'#22303a', hemiI:.8, wall:'#d8e4e8', dado:'#3a6a7a', trim:'#f2c230', frame:'#3a6a7a', music:{ shift:2, tempo:.2 },
+    ending:['Callie rode the conveyor belt round and round the cannery with the Golden Sardine, until she fell asleep in a tin. A big tin.', 'The fishmongers found every seagull fast asleep, and one sardine missing from the morning catch. Just one. Nobody could prove a thing.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -1219,6 +1222,67 @@ const LEVELS = [
     ],
     seals:[ { at:[16, 13], face:'n', sweep:1.4, kind:'parrot' } ],
     cams:[] },
+  // ---------- Gullpoint Fish Market: conveyor belts to ride, seagull lookouts and the Golden Sardine ----------
+  { world:14, name:'Gullpoint Fish Market', belts:[[2, 4, 12, 4], [4, 12, 24, 12], [24, 15, 4, 15]],
+    boxes:[[12, 17, 0, 'fish'], [4, 2, 0, 'fish']], checks:[[14, 9], [20, 6]], clueAt:[26, 5], chests:[[1, 9]], open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 28, 18], prizeName:'Treasures',
+    brief:'Gullpoint Fish Market is closed for the night, and in the cold store sits the famous <b>Golden Sardine</b>. Steal <b>at least 3 of the 5</b> treasures, then slide out of the ice chute at the back of the cold store.<br><b>Cat tricks:</b> hop on a <b>conveyor belt</b> and ride it: a cat lying among the tins is very hard to spot. Hide in a <b>fish crate</b>: nobody looks twice at a fish box in a fish market. Watch out for the <b>seagull lookouts</b> on their posts: if one sees Callie it squawks for the fishmongers.',
+    climbHint:'Up the ladder!',
+    loot:[ { type:'goldfish', name:'The Golden Sardine' }, { type:'pearl', name:'Oyster pearl' }, { type:'conch', name:'Singing conch shell' }, { type:'starfish', name:'Silver starfish' }, { type:'coin', name:'Jar of old pennies' } ],
+    floors:[
+      [ // the cannery, the cold store and the market hall
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y.....TT...T..#...........T.XY',
+        'Y............c#....oo........Y',
+        'YR...........................Y',
+        'Y.............#.........P..o.Y',
+        'Y.............#.oo...........Y',
+        'Y..c.....c..P.#........o.oo..Y',
+        'Y.............#..............Y',
+        'Y#####..#############..######Y',
+        'Y..c.....c........c......c...Y',
+        'Y............................Y',
+        'Y............................Y',
+        'Y............................Y',
+        'Y.T...........P..k.........T.Y',
+        'Y...........k................Y',
+        'Y............................Y',
+        'Y..........................P.Y',
+        'Y............................Y',
+        'YS...c....c.....c....c.....c.Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the catwalk above the cannery
+        '                              ',
+        ' .......P....                 ',
+        ' ............                 ',
+        ' .                            ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    guards:[
+      { route:[[2, 10], [27, 10]] },
+      { route:[[26, 17], [3, 17]] },
+      { route:[[3, 5], [11, 5]] },
+      { route:[[16, 3], [26, 3]] },
+      { at:[17, 6], face:'n', sleep:true },
+    ],
+    seals:[ { at:[9, 13], face:'e', sweep:1.1, kind:'gull' }, { at:[20, 14], face:'w', sweep:1.1, kind:'gull' } ],
+    cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -1317,6 +1381,7 @@ const LEVELS = [
       { name:'The Clock Tower', rect:[26, 11, 29, 14], h:15, style:'clock', door:['s', 27.5], world:8, needClues:5 },
       { name:'Old Gull Lighthouse', rect:[38, 51, 41, 54], h:15, style:'lighthouse', door:['n', 39.5], world:5, needs:3, island:true },
       { name:'Smugglers\' Cove', cave:[-80, -40.2], style:'cove', world:9, needs:3 },
+      { name:'Gullpoint Fish Market', rect:[45, 38, 48, 40], h:4.0, style:'fishmarket', door:['n', 46.5], world:14, needs:3 },
       { name:'The Silver Gull', ship:[69, -73.6], style:'ship', world:13, needs:3 },
       { name:'The Old Library', rect:[39, 2, 43, 4], h:5.4, style:'library', door:['s', 41], world:12, needs:3 },
       { name:'Whirligig Toys', rect:[31, 19, 34, 21], h:4.4, style:'toyshop', door:['s', 32.5], world:11, needs:3 },
@@ -1602,7 +1667,11 @@ FLOOR_TEX.library = (c, r, s) => {   // dark polished boards with a red runner p
 const floorTex = {};
 for (const k in FLOOR_TEX) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 FLOOR_TEX.ship = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
-for (const k of ['ship']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+FLOOR_TEX.fishmarket = (c, r, s) => {   // wet grey-blue tiles
+  c.fillStyle = '#5a6a74'; c.fillRect(0, 0, s, s); const n = 4, t = s / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 90 + Math.floor(r() * 24); c.fillStyle = `rgb(${v - 10},${v + 8},${v + 18})`; c.fillRect(i * t + 2, j * t + 2, t - 4, t - 4); }
+  c.fillStyle = 'rgba(200,230,255,.12)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(r() * s, r() * s, 10 + r() * 20, 5 + r() * 8, r() * 3, 0, 7); c.fill(); } };
+for (const k of ['ship', 'fishmarket']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
 // cut stone for the outside walls (one panel per repeat)
 const facadeTex = paintTex('facade', 256, 256, (c, r, w, h) => {
@@ -2020,7 +2089,7 @@ const KITTENS = [   // one for each heist, in heist order
   { name:'Biscuit', coat:'ginger' }, { name:'Pebble', coat:'grey' }, { name:'Socks', coat:'tux' }, { name:'Mochi', coat:'cream' },
   { name:'Tilly', coat:'tortie' }, { name:'Snowdrop', coat:'snow' }, { name:'Nutmeg', coat:'tabby' }, { name:'Pumpkin', coat:'ginger' },
   { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' },
-  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' } ];
+  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' }, { name:'Sprat', coat:'snow' } ];
 const heistNo = i => LEVELS.slice(0, i).filter(l => l.world >= 0).length;
 const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 ? KITTENS[heistNo(i)] : null;
 const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
@@ -2325,12 +2394,13 @@ function animKittens(dt, t, live) {
    basket  a laundry basket: light, so she scurries faster, peeking out over the washing with a sock on her head
    bag     a paper bag: nobody sees you inside, but it rustles when you move
    gift    a present: guards love presents, so they stare but don't mind a wobble */
-const BOX_RIM = { card:.7, shoe:.34, basket:.56, bag:.97, gift:.86 };
+const BOX_RIM = { card:.7, shoe:.34, basket:.56, bag:.97, gift:.86, fish:.66 };
 const BOX_HINT = {
   card:'A box! {key} to hop in. Stand still inside and nobody can see you.',
   shoe:'A shoebox! {key} to squeeze in. It\'s a bit small, so Callie\'s tail sticks out. Guards up close will spot it!',
   basket:'A laundry basket! {key} to hop in. It\'s light, so Callie can scurry along in it.',
   bag:'A paper bag! {key} to hop in. Nobody can see you in it, but it rustles when you move.',
+  fish:'A fish crate! {key} to hop in. It smells wonderful, and nobody looks twice at a fish box in a fish market.',
   gift:'A present! {key} to hop in. Guards love presents. They\'ll stare, but they won\'t mind a little wobble.',
 };
 const BASKET_SINK = .22;
@@ -2389,6 +2459,13 @@ function buildBox(n, b, kind) {
     for (const sx of [-1, 1]) { const lp = tor(lid, { diameter:.28, thickness:.07, tessellation:16 }, K.ribbon, sx * .13, .26, 0); lp.rotation.x = Math.PI / 2; lp.rotation.y = sx * .5; lp.scaling.y = .7; }
     sph(lid, .12, K.ribbon, 0, .2, 0);
     ex.eyesAt = [0, .58, .46];
+  } else if (kind === 'fish') {   // a slatted fish crate with ice and tails poking out
+    const wd = mat('#b8925a'), wd2 = mat('#8a6a3a');
+    for (const y of [.12, .34, .56]) for (const [sx, sz, w, d] of [[0, .45, .95, .05], [0, -.45, .95, .05], [.45, 0, .05, .95], [-.45, 0, .05, .95]]) box(b, w, .16, d, wd, sx, y, sz);
+    for (const [sx, sz] of [[-.44, -.44], [.44, -.44], [-.44, .44], [.44, .44]]) box(b, .08, .68, .08, wd2, sx, .34, sz);
+    box(b, .86, .5, .86, mat('#3a3028'), 0, .3, 0); box(b, .86, .06, .86, LM.ice || mat('#d8f0ff'), 0, .6, 0);
+    for (let k = 0; k < 3; k++) { const f = node(b, -.25 + k * .25, .66, .1 - k * .1); f.rotation.y = k * 1.2; sph(f, .24, mat('#a8b8c8', { spec:.8 }), 0, 0, 0, 1.6, .5, .5, 8); }
+    ex.eyesAt = [0, .5, .48];
   } else {
     box(b, .95, .7, .95, XM.card, 0, .35, 0); box(b, .97, .06, .2, XM.tape, 0, .7, 0);
     for (const [fx, fz, rx, rz] of [[0, .46, -.9, 0], [0, -.46, .9, 0], [.46, 0, 0, .9], [-.46, 0, 0, -.9]]) { const f = box(b, fz ? .95 : .04, .38, fz ? .04 : .95, XM.cardDk, fx, .7, fz); f.rotation.x = rx * .5; f.rotation.z = rz * .5; f.position.y += .14; }
@@ -2576,6 +2653,7 @@ const GSTYLE = {
   keeper:{ suit:'#1f7a8a', dk:'#174c58', fur:'#8a5a3a', muz:'#e0c09a', ear:'#5a3a22' },   // night keepers are otters
   hound:{ suit:'#8a6a3a', dk:'#5a4220', fur:'#b8783a', muz:'#e8c89a', ear:'#6a3a1a' },    // sniffer hounds in detective coats
   smuggler:{ suit:'#ece4d2', dk:'#2a3a5a', fur:'#8a6a4a', muz:'#dcc4a0', ear:'#4a3020' },  // sea dogs in striped shirts
+  fishmonger:{ suit:'#f2c230', dk:'#2a3a4a', fur:'#c8a888', muz:'#f0e0cc', ear:'#7a5a44' },   // fishmongers in yellow oilskins
   sailor:{ suit:'#2a3a6a', dk:'#1a2240', fur:'#e0c8a0', muz:'#f8ecd8', ear:'#8a6a4a' },   // sailors in navy jumpers
   captain:{ suit:'#1a2448', dk:'#0e142a', fur:'#f0f0f0', muz:'#ffffff', ear:'#c8c8cc' },   // the old captain
   librarian:{ suit:'#8a4a6a', dk:'#3a3040', fur:'#e8dccc', muz:'#fbf4ea', ear:'#c8b8a4' },   // librarians in plum cardigans
@@ -2614,6 +2692,9 @@ function makeGuard(parent, style) {
   if (style === 'dog' || style === 'keeper' || style === 'hound') {
     box(body, .14, .1, .05, GM.gold, 0, .86, .36);
     const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
+  } else if (style === 'fishmonger') {   // toggles down the oilskin, and a striped apron
+    for (const y of [.95, 1.2, 1.45]) box(body, .16, .05, .06, mat('#5a3a22'), 0, y, .4);
+    const ap = box(body, .7, .8, .06, mat('#3a6aa8'), 0, .95, .4); for (const y of [.75, .95, 1.15]) box(body, .72, .05, .07, mat('#f4f4f0'), 0, y, .41);
   } else if (style === 'sailor') {   // a square white collar and a red neckerchief
     box(body, .62, .34, .06, mat('#f4f4f0'), 0, 1.5, -.38); const nk = cyl(body, { diameterTop:0, diameterBottom:.26, height:.24, tessellation:3 }, mat('#d8303a'), 0, 1.5, .38); nk.rotation.x = Math.PI;
   } else if (style === 'captain') {   // brass buttons and gold epaulettes
@@ -2656,6 +2737,8 @@ function makeGuard(parent, style) {
     cyl(head, { diameter:.66, height:.2 }, suit, 0, .3, -.02);
     const brim = cyl(head, { diameter:.5, height:.04 }, dk, 0, .22, .22); brim.scaling.z = .7;
     const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
+  } else if (style === 'fishmonger') {   // a yellow sou'wester hat, long at the back
+    const hm = mat('#f2c230'); sph(head, .76, hm, 0, .18, -.02, 1.02, .5, 1.02, 14); const br = cyl(head, { diameter:1.1, height:.05, tessellation:20 }, hm, 0, .16, -.08); br.rotation.x = -.25;
   } else if (style === 'sailor') {   // a little round white sailor's cap
     const wm = mat('#f8f8f4'); cyl(head, { diameterTop:.5, diameterBottom:.56, height:.16, tessellation:16 }, wm, 0, .4, 0); cyl(head, { diameter:.48, height:.04, tessellation:16 }, mat('#2a3a6a'), 0, .49, 0);
   } else if (style === 'captain') {   // a black tricorn hat with gold trim, and a bushy white beard
@@ -2758,6 +2841,20 @@ function makeParrot(parent) {
   for (const sx of [-1, 1]) { sph(head, .1, CM.white, sx * .12, .05, .12, 1, 1, .6, 8); sph(head, .05, GM.eye, sx * .13, .05, .16, 1, 1, .6, 6); }
   const wings = [-1, 1].map(sx => { const w = node(body, sx * .22, .45, 0); sph(w, .42, green, sx * .05, -.15, 0, .3, 1, .8, 8); return w; });
   const b = addBubbles(root, 2.6);
+  return { root, body, head, wings, ...b };
+}
+function makeGull(parent) {   // a herring gull on a tall mooring post
+  const root = node(parent), wm = mat('#f8f8f4'), gm = mat('#9aa4ac'), ym = mat('#f2c230');
+  cyl(root, { diameter:.34, height:1.6, tessellation:12 }, LM.woodDk, 0, .8, 0); tor(root, { diameter:.36, thickness:.06, tessellation:12 }, mat('#c8a870'), 0, 1.2, 0);
+  const body = node(root, 0, 1.6, 0);
+  sph(body, .6, wm, 0, .25, 0, .8, .75, 1.2, 12); sph(body, .2, mat('#2a2a2e'), 0, .3, -.42, .8, .5, 1.6, 8);
+  for (const sx of [-1, 1]) cyl(body, { diameter:.05, height:.2, tessellation:4 }, mat('#e89a6a'), sx * .1, .05, 0);
+  const head = node(body, 0, .62, .25);
+  sph(head, .4, wm, 0, 0, 0, 1, 1, 1.05, 12);
+  for (const sx of [-1, 1]) { sph(head, .09, mat('#f8e8a0'), sx * .14, .05, .1, 1, 1, .5, 8); sph(head, .05, GM.eye, sx * .155, .05, .13, 1, 1, .5, 6); }
+  const bk = cyl(head, { diameterTop:.05, diameterBottom:.12, height:.32, tessellation:8 }, ym, 0, -.03, .3); bk.rotation.x = Math.PI / 2; sph(head, .05, mat('#e8303a'), 0, -.07, .38, 1, 1, 1, 6);
+  const wings = [-1, 1].map(sx => { const w = node(body, sx * .26, .32, 0); sph(w, .5, gm, sx * .05, 0, -.05, .25, .7, 1.4, 8); sph(w, .18, mat('#2a2a2e'), sx * .05, -.05, -.62, .3, .6, 1, 6); return w; });
+  const b = addBubbles(root, 3.0);
   return { root, body, head, wings, ...b };
 }
 function makeOwl(parent) {   // a big tawny owl on a tall wooden perch
@@ -3072,6 +3169,16 @@ PROPS.ship = {
   o:(n) => { for (let k = 0; k < 4; k++) tor(n, { diameter:.9 - k * .08, thickness:.12, tessellation:18 }, mat('#c8a870'), 0, .08 + k * .13, 0); },
   b:(n) => { box(n, 1.4, .7, .8, mat('#6a3a1e'), 0, .35, 0); sph(n, 1, mat('#6a3a1e'), 0, .7, 0, 1.4, .35, .8, 12); for (const x of [-.5, .5]) box(n, .08, .76, .84, GM.gold, x, .38, 0); box(n, .18, .2, .06, GM.gold, 0, .6, -.42); } };
 ART.ship = ART.aquarium;
+LM.ice = LM.ice || mat('#d8f0ff', { alpha:.8, spec:1, emit:'#3a5a6a' }); LM.fishS = LM.fishS || mat('#a8b8c8', { spec:.8 });
+const fishShape = (n, x, y, z, s, ry, m) => { const f = node(n, x, y, z); f.rotation.y = ry; sph(f, .3 * s, m || LM.fishS, 0, 0, 0, 1.6, .5, .5, 8); const tl = cyl(f, { diameterTop:0, diameterBottom:.2 * s, height:.16 * s, tessellation:3 }, m || LM.fishS, .3 * s, 0, 0); tl.rotation.z = -Math.PI / 2; tl.scaling.z = .3; return f; };
+PROPS.fishmarket = {
+  c:(n, r) => { box(n, 1.8, .9, 1.1, mat('#e8eef2'), 0, .45, 0); box(n, 1.84, .12, 1.14, mat('#3a6a7a'), 0, .9, 0);   // a fish counter heaped with ice
+    box(n, 1.6, .14, .9, LM.ice, 0, 1.0, 0); for (let k = 0; k < 6; k++) fishShape(n, -.6 + (k % 3) * .6, 1.1, -.2 + Math.floor(k / 3) * .4, 1, r() * 6, k === 2 ? mat('#e8806a') : null); },
+  T:(n, r) => { for (let k = 0; k < 4; k++) { const b = box(n, 1.3, .6, .9, LM.crateW, (r() - .5) * .2, .3 + k * .62, (r() - .5) * .2); b.rotation.y = (r() - .5) * .3; box(n, 1.2, .08, .8, LM.ice, b.position.x, .62 + k * .62, b.position.z); } },
+  o:(n, r) => { box(n, 1.3, 1.3, 1.3, LM.ice, 0, .65, 0); fishShape(n, 0, .7, 0, 1.6, r() * 6); },
+  p:(n) => { cyl(n, { diameterTop:.7, diameterBottom:.55, height:.6, tessellation:14 }, mat('#3a7ab8'), 0, .3, 0); for (let k = 0; k < 3; k++) { const f = fishShape(n, -.1 + k * .1, .62, 0, .8, k); f.rotation.z = 1.2; } },
+  b:PROPS.museum.b };
+ART.fishmarket = ART.aquarium;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -3144,7 +3251,7 @@ function afterBuild() {
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
-  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', home:'#ffd8a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
 }
 function buildGrid(idx) {
@@ -3777,7 +3884,8 @@ function buildOpen(idx) {
       const n = propNode();
       box(n, 1.2, .1, 1.2, LM.woodDk, 0, .95, 0); box(n, 1.0, .55, 1.0, LM.woodDk, 0, .45, 0);
       const item = node(n, 0, 1.0, 0);
-      if (W.id === 'library') { for (let k = 0; k < 4; k++) { const bb = box(item, .5 - k * .04, .1, .36, LM.bookCols[(k * 2 + c) % 6], (k % 2 - .5) * .05, .05 + k * .1, 0); bb.rotation.y = (k % 3 - 1) * .2; } }
+      if (W.id === 'fishmarket') { cyl(item, { diameterTop:.5, diameterBottom:.4, height:.45, tessellation:12 }, mat('#e8a83a'), 0, .22, 0); for (let k = 0; k < 3; k++) { const f = fishShape(item, -.08 + k * .08, .5, 0, .7, k * 2); f.rotation.z = 1.3; } }
+      else if (W.id === 'library') { for (let k = 0; k < 4; k++) { const bb = box(item, .5 - k * .04, .1, .36, LM.bookCols[(k * 2 + c) % 6], (k % 2 - .5) * .05, .05 + k * .1, 0); bb.rotation.y = (k % 3 - 1) * .2; } }
       else if (W.id === 'bakery') { cyl(item, { diameter:.12, height:.22 }, mat('#e8e0d0'), 0, .11, 0); cyl(item, { diameter:.6, height:.04 }, mat('#e8e0d0'), 0, .23, 0); cyl(item, { diameter:.48, height:.3 }, LM.cakeA || mat('#fff0f4'), 0, .4, 0); cyl(item, { diameter:.5, height:.06 }, mat('#ff9ab8'), 0, .56, 0); sph(item, .1, mat('#e8303a'), 0, .64, 0, 1, 1, 1, 8); }
       else if (W.id === 'petshop') { sph(item, .55, LM.globe, 0, .28, 0, 1, 1, 1, 16); sph(item, .26, mat('#e8b070'), 0, .2, 0, 1.2, .9, 1, 10); sph(item, .07, GM.eye, .1, .26, .2, 1, 1, 1, 6); }
       else if (W.id === 'play') { cyl(item, { diameterTop:.34, diameterBottom:.24, height:.46, tessellation:14 }, LM.cup, 0, .23, 0); const st = cyl(item, { diameter:.04, height:.5, tessellation:6 }, LM.stripe, .06, .5, 0); st.rotation.z = -.3; }
@@ -3922,11 +4030,11 @@ function buildOpen(idx) {
     L.guards.push({ m:g, wp, cone, robot:style === 'robot' || style === 'soldier', ghost:style === 'ghost', sniff:!!gd.sniff, sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
   }
   for (const sd of def.seals || []) {
-    const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), kind = sd.kind || 'seal', m = kind === 'parrot' ? makeParrot(root) : kind === 'puppy' ? makePuppy(root) : kind === 'owl' ? makeOwl(root) : makeSeal(root);
+    const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), kind = sd.kind || 'seal', m = kind === 'parrot' ? makeParrot(root) : kind === 'puppy' ? makePuppy(root) : kind === 'owl' ? makeOwl(root) : kind === 'gull' ? makeGull(root) : makeSeal(root);
     m.root.position.set(x, kind === 'seal' ? .5 : 0, z);
-    if (kind === 'parrot' || kind === 'owl') addCol({ type:'cyl', x, z, r:.3, top:kind === 'owl' ? 2.4 : 1.9, bottom:0, noLos:true });
+    if (kind === 'parrot' || kind === 'owl' || kind === 'gull') addCol({ type:'cyl', x, z, r:.3, top:kind === 'owl' ? 2.4 : 1.9, bottom:0, noLos:true });
     const cone = makeCone(root, kind === 'seal' ? '#9ad8ff' : '#ffb0e0'); L.cones.push(cone);
-    L.seals.push({ m, cone, x, z, base, face:base, sweep:sd.sweep || .8, alert:0, cool:0, wasSus:false, kind, eye:kind === 'owl' ? 2.7 : kind === 'parrot' ? 2.1 : kind === 'puppy' ? .7 : 1.4, range:kind === 'puppy' ? 5.5 : kind === 'parrot' ? 7 : kind === 'owl' ? 9 : 7.5 });
+    L.seals.push({ m, cone, x, z, base, face:base, sweep:sd.sweep || .8, alert:0, cool:0, wasSus:false, kind, eye:kind === 'owl' ? 2.7 : kind === 'gull' ? 2.3 : kind === 'parrot' ? 2.1 : kind === 'puppy' ? .7 : 1.4, range:kind === 'puppy' ? 5.5 : kind === 'parrot' ? 7 : kind === 'owl' ? 9 : kind === 'gull' ? 7.5 : 7.5 });
   }
   for (const cd of def.cams) {
     const [c, r] = cd.at, [x, z] = Wt(c, r), [dx, dz] = DIRS[cd.dir];
@@ -4096,6 +4204,7 @@ const TOWN_STYLES = {
   bakery:{ tex:() => brickTex, roof:'flat', win:'rect' },
   toyshop:{ tex:() => plasterTex, roof:'flat', win:'rect' },
   library:{ tex:() => facadeTex, roof:'flat', win:'rect' },
+  fishmarket:{ tex:() => whiteTex, roof:'pitch', roofTex:() => roofTex, win:'rect' },
   play:{ tex:() => stripeTex, roof:'flat', win:'round' },
   petshop:{ tex:() => plasterTex, roof:'pitch', roofTex:() => redRoofTex, win:'rect' },
   market:{ tex:() => brickTex, roof:'flat', win:'rect' },
@@ -5107,6 +5216,12 @@ function buildTown(idx) {
       const lp = horiz ? [doorAlong, face - sgn * .2] : [face - sgn * .2, doorAlong];
       const loaf = sph(n, 1.1, mat('#d89a4a', { emit:'#3a2408' }), lp[0], 4.85, lp[1], horiz ? 1.3 : .5, .6, horiz ? .5 : 1.3, 14);
       for (let k = -1; k <= 1; k++) { const sc = horiz ? box(n, .06, .12, .3, mat('#a8682a'), lp[0] + k * .35, 5.13, lp[1]) : box(n, .3, .12, .06, mat('#a8682a'), lp[0], 5.13, lp[1] + k * .35); if (horiz) sc.rotation.z = .4; else sc.rotation.x = .4; }
+    } else if (b.style === 'fishmarket') {   // a blue and white awning, fish crates by the door and a golden fish on the ridge
+      const sd = b.door[0], ns = sd === 'n' || sd === 's', fr = sd === 'w' ? X0 : sd === 'e' ? X1 : sd === 'n' ? ZN : ZS, sg = sd === 'w' || sd === 's' ? -1 : 1;
+      const at = (off, out, y) => ns ? [doorAlong + off, y, fr + sg * out] : [fr + sg * out, y, doorAlong + off];
+      for (let k = 0; k < 6; k++) { const [ax, ay, az] = at(-1.5 + k * .6, .5, 2.65); const aw = box(n, ns ? .6 : 1.0, .06, ns ? 1.0 : .6, mat(k % 2 ? '#f4f4f0' : '#3a7ab8'), ax, ay, az); if (ns) aw.rotation.x = sg * .35; else aw.rotation.z = sg * -.35; }
+      for (const [off, k] of [[-2.3, 0], [2.3, 1], [-2.3, 2]]) { const [qx, qy, qz] = at(off, .7, k === 2 ? .62 : 0), cr = node(n, qx, qy, qz); box(cr, .9, .6, .7, LM.crateW, 0, .3, 0); box(cr, .82, .06, .62, mat('#d8f0ff', { emit:'#3a5a6a' }), 0, .6, 0); for (let f = 0; f < 3; f++) sph(cr, .26, mat('#a8b8c8', { spec:.8 }), -.25 + f * .25, .66, 0, 1.6, .5, .5, 8); }
+      const gf = node(n, cx, h + 2.1, cz); cyl(gf, { diameter:.08, height:1.2, tessellation:6 }, LM.iron || mat('#24242a'), 0, -.6, 0); sph(gf, 1, GM.gold, 0, 0, 0, 1.4, .5, .3, 12); const tl = cyl(gf, { diameterTop:0, diameterBottom:.6, height:.5, tessellation:3 }, GM.gold, .85, 0, 0); tl.rotation.z = -Math.PI / 2; tl.scaling.z = .3;
     } else if (b.style === 'library') {   // two columns and a pediment round the door, and a big open book over it
       const fz = b.door[0] === 's' ? ZS : ZN, sg = b.door[0] === 's' ? -1 : 1, colM = mat('#efe8da');
       for (const sx of [-1, 1]) { cyl(n, { diameter:.5, height:3.4, tessellation:14 }, colM, doorAlong + sx * 2.1, 1.7 + .6, fz + sg * .45); addColAt(by, { type:'cyl', x:doorAlong + sx * 2.1, z:fz + sg * .45, r:.28, top:4.1, bottom:0 }); }
@@ -5301,6 +5416,23 @@ function buildExtras(def) {
     }
     L.toyTrain = { segs, len, cars, s:0, speed:1.7, toot:4 };
   }
+  // conveyor belts: hop on and ride along among the tins
+  XM.beltSide = XM.beltSide || mat('#8a9aa8', { spec:.5 }); XM.tin = XM.tin || mat('#c8d0d8', { spec:.9 }); XM.tinLbl = XM.tinLbl || mat('#e8503a');
+  L.belts = (def.belts || []).map(([c0, r0, c1, r1], bi) => {
+    const [x0, z0] = Wt(c0, r0), [x1, z1] = Wt(c1, r1), dl = Math.hypot(x1 - x0, z1 - z0) || 1, ux = (x1 - x0) / dl, uz = (z1 - z0) / dl, alongX = Math.abs(ux) > .5, len = dl + TS * .9;
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, n = node(root, cx, 0, cz); if (!alongX) n.rotation.y = Math.PI / 2;
+    const sgn = alongX ? Math.sign(ux) : -Math.sign(uz);
+    const tex = paintTex('belt' + bi, 64, 64, (c, r, s) => { c.fillStyle = '#2a2a30'; c.fillRect(0, 0, s, s); c.fillStyle = '#3e3e46'; for (let k = 0; k < 4; k++) c.fillRect(k * 16, 0, 6, s); c.fillStyle = '#f2c230'; c.beginPath(); c.moveTo(20, 20); c.lineTo(44, 32); c.lineTo(20, 44); c.fill(); });
+    tex.uScale = Math.round(len / 1.2) * sgn; tex.wrapU = tex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; const bm = new BABYLON.StandardMaterial('beltm' + bi, scene); bm.diffuseTexture = tex; bm.specularColor = new C3(.1, .1, .1);
+    box(n, len, .06, .96, bm, 0, .52, 0);
+    for (const sz of [-.52, .52]) box(n, len, .22, .08, XM.beltSide, 0, .5, sz);
+    for (let x = -len / 2 + .3; x <= len / 2; x += 2) for (const sz of [-.4, .4]) box(n, .08, .45, .08, XM.beltSide, x, .22, sz);
+    for (const ex of [-len / 2, len / 2]) { const rl = cyl(n, { diameter:.4, height:1.04, tessellation:12 }, XM.beltSide, ex, .4, 0); rl.rotation.x = Math.PI / 2; }
+    const tins = []; for (let k = 0; k < Math.floor(len / 2.2); k++) { const t = node(n, 0, .55, (k % 2 ? .25 : -.25)); cyl(t, { diameter:.3, height:.22, tessellation:12 }, XM.tin, 0, .11, 0); cyl(t, { diameter:.31, height:.1, tessellation:12 }, XM.tinLbl, 0, .11, 0); tins.push(t); dyn.push(t); }
+    caster(n);
+    const col = addCol({ type:'box', x:cx, z:cz, hw:alongX ? len / 2 : .5, hd:alongX ? .5 : len / 2, top:.55, bottom:0, noLos:true, mover:{ dx:0, dz:0 }, ride:true, belt:true });
+    return { n, col, ux, uz, len, sgn, tins, tex, s:0, speed:2.4 };
+  });
   // runaway barrels: they roll from side to side across the deck as the ship rocks
   XM.barrel = XM.barrel || mat('#8a5a32'); XM.hoop = XM.hoop || mat('#2a2a2e', { spec:.4 }); XM.lane = XM.lane || mat('#2a1a10', { alpha:.35 });
   L.barrels = (def.barrels || []).map(([c, r0, r1, ph]) => {
@@ -5495,6 +5627,12 @@ function stepExtras(dt) {
     else if (tt.cars.some(c => Math.hypot(P.x - c.col.x, P.z - c.col.z) < 3)) hint('trainnear', 'A toy train! Jump on board and ride it round the shop.');
     if ((tt.toot -= dt) <= 0) { tt.toot = 9 + Math.random() * 4; if (Math.hypot(P.x - tt.cars[0].col.x, P.z - tt.cars[0].col.z) < 14) { tone(880, .18, 'square', .03); tone(740, .3, 'square', .03, null, .2); } }
   }
+  // conveyor belts carry Callie (and the tins) along
+  for (const bt of L.belts || []) { bt.s += bt.speed * dt; bt.col.mover.dx = bt.ux * bt.speed * dt; bt.col.mover.dz = bt.uz * bt.speed * dt; }
+  if (L.belts && L.belts.length) {
+    if (P.grounded && P.onC && P.onC.belt) hint('belt', 'Riding the conveyor belt! A cat lying among the tins is very hard to spot.');
+    else if (L.belts.some(bt => Math.abs((P.x - bt.col.x) * bt.uz - (P.z - bt.col.z) * bt.ux) < 2 && Math.abs((P.x - bt.col.x) * bt.ux + (P.z - bt.col.z) * bt.uz) < bt.len / 2)) hint('beltnear', 'A conveyor belt! Jump on and ride it.');
+  }
   // runaway barrels roll across the deck as the ship rocks: get bowled over and Callie goes back to the last checkpoint
   if (L.barrels && L.barrels.length) {
     const w = .7, k0 = Math.cos(worldT * w);
@@ -5595,6 +5733,7 @@ function animExtras(dt, t) {
   for (const e of L.vents) e.rim.scaling.setAll(1 + Math.sin(t * 3 + e.x) * .04);
   for (const dg of L.doughs || []) { const tp = dg.col.top, h = tp - .55, wide = 1 + (tp - .9) * .12; dg.dough.scaling.set(wide, Math.max(.25, h / 1.5), wide); dg.dough.position.y = .55 + h / 2; }   // the dough dome reaches up to the tub's standing height
   if (L.secret) { const sc = L.secret; sc.book.position.y = 1.12 + (sc.open ? 0 : Math.sin(t * 2) * .02); if (sc.open && sc.t < 1) { sc.t = Math.min(1, sc.t + dt * .8); sc.shelf.rotation.y = (sc.along === 'z' ? Math.PI / 2 : 0) + sc.t * 1.45; sc.shelf.position.set(sc.along === 'z' ? 0 : -sc.t * .9, 0, sc.along === 'z' ? sc.t * .9 : 0); } }
+  for (const bt of L.belts || []) { bt.tex.uOffset = -bt.s / 1.2; bt.tins.forEach((tn, k) => { tn.position.x = ((bt.s * bt.sgn + k * bt.len / bt.tins.length) % bt.len + bt.len * 1.5) % bt.len - bt.len / 2; }); }
   for (const br of L.barrels || []) { br.n.position.z = br.z; br.b.rotation.x = -(br.z - br.z0) / .45; }
   if (L.toyTrain) for (const car of L.toyTrain.cars) { car.n.position.set(car.col.x, 0, car.col.z); car.n.rotation.y += angDiff(car.n.rotation.y, car.ang || 0) * Math.min(1, dt * 8); }
   for (const j of L.jacks || []) {
@@ -6003,6 +6142,7 @@ function stepSeal(sl, dt) {
   if (sl.alert >= 1) {   // ARF! the keepers come running to where Callie is
     sl.alert = 0; sl.cool = 4; sl.barkT = 1.2;
     if (sl.kind === 'parrot') { sfx.squawk(); toast('SQUAWK! The parrot is calling the keepers!', 2.5); }
+    else if (sl.kind === 'gull') { sfx.squawk(); toast('SQUAWK! A seagull is calling the fishmongers!', 2.5); }
     else if (sl.kind === 'owl') { tone(420, .35, 'sine', .06, 360); tone(420, .5, 'sine', .06, 340, .45); toast('HOO! HOO! The owl is calling the librarians!', 2.5); }
     else if (sl.kind === 'puppy') { sfx.yip(); toast('Yip yip yip! The puppy woke everyone up!', 2.5); }
     else { sfx.bark(); toast('Arf! Arf! The sea lion is calling the keepers!', 2.5); }
@@ -6375,7 +6515,7 @@ function useEntrance(e) {
 }
 /* ---------------- town map: drawn straight from the town data, so new places appear by themselves ---------------- */
 const MAP_TILE = { '_':'#e6d3a2', 'q':'#a8a090', 'n':'#e6d3a2', 'X':'#2f5a32', '^':'#d8d0bc', 'v':'#2f6a9a', 'k':'#a07a50', 't':'#5a4a3a', 'w':'#2f6a9a', ',':'#2f5a32', '=':'#4a4a55', '-':'#8f8a80', 's':'#cfc7b4', 'l':'#8f8a80', 'b':'#8f8a80', 'O':'#8f8a80', 'Y':'#1a4220', 'A':'#2f5a32', '|':'#2f5a32', 'G':'#2f5a32', 'c':'#2f5a32', 'd':'#2f5a32', 'f':'#2f5a32', '#':'#2f5a32' };
-const MAP_STYLE = { library:'#a8906a', toyshop:'#7ab8e8', cove:'#2a7a8a', clock:'#8a6aa8', petshop:'#f0a8c8', market:'#c8783a', lighthouse:'#e8e0d0', play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
+const MAP_STYLE = { fishmarket:'#7ab8c8', library:'#a8906a', toyshop:'#7ab8e8', cove:'#2a7a8a', clock:'#8a6aa8', petshop:'#f0a8c8', market:'#c8783a', lighthouse:'#e8e0d0', play:'#e8508a', museum:'#cfc0a0', cottage:'#f0c8c0', manor:'#bfb08e', aquarium:'#3a9aaa', bakery:'#b05c44', station:'#9a4a38' };
 const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
 let mapHits = [];
 function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (!TEST_MODE && ((b.needs != null && !beaten(b.needs)) || (b.needClues && clueCount() < b.needClues))) ? 'locked' : 'open'; }
@@ -6819,6 +6959,10 @@ const SCENES = {
     ['callie', 'The Night Market. Somebody here sold the Shadow Paw something important.', 'market'],
     ['pip', 'The rooftops are the quickest way round. Watch out for the searchlight!', 'market', 'pip'],
   ],
+  enter_fishmarket:[
+    ['callie', 'Mmm, it smells AMAZING in here. Focus, Callie. Treasure first, fish later.', 'fishmarket'],
+    ['pip', 'Those seagulls on the posts are lookouts. Ride the conveyor belts and they won\'t spot you!', 'fishmarket', 'pip'],
+  ],
   enter_ship:[
     ['callie', 'A real tall ship! It\'s rocking... I hope I don\'t get seasick.', 'ship'],
     ['pip', 'When the ship rolls, the barrels roll too. Wait till they\'ve gone past, then run!', 'ship', 'pip'],
@@ -6870,6 +7014,7 @@ const MYSTERIES = [
       toyshop:['Velvet doll\'s dress', 'A tiny purple velvet dress, made for a doll that looks exactly like a fluffy white cat in a tiara.', 'Somebody had a doll made of THEMSELVES. That\'s very vain.'],
       library:['Bookplate', 'Inside a stolen book: a gold bookplate that says "From the private collection of D.V."', 'D.V. again! Whoever they are, they collect EVERYTHING.'],
       ship:['Ship\'s log', 'The captain\'s log: "Took on one passenger at Whiskerton. Very grand. Paid in gold. Initials D.V."', 'D.V. was on this ship! Where were they going?'],
+      fishmarket:['Fancy order', 'An order slip: "Finest caviar, delivered to the Duchess. Charge it to the museum."', 'Charge it to the MUSEUM? That\'s not very honest.'],
     },
     unlock:['Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.'],
     ending:[
@@ -6899,6 +7044,7 @@ const MYSTERIES = [
       toyshop:['Toy ship in a bottle', 'A ship in a bottle with a little gull at the wheel, wearing a captain\'s hat. It says "Capt. G\'s fleet".', 'A gull captain again... and he wants a whole fleet?'],
       library:['Overdue sea charts', 'A pile of sea charts, three hundred years overdue. Borrowed by: Capt. G. Fine: one million sardines.', 'Capt. G owes the library a LOT of sardines.'],
       ship:['Feathered hat', 'A huge feathered captain\'s hat, three sizes too big, stuffed with sardine tins.', 'Captain G\'s hat! Sardines... it HAS to be Captain G.'],
+      fishmarket:['Sardine order', 'An order for one million sardines, signed with a big inky gull\'s footprint.', 'One million sardines... the exact amount Captain G owes the library!'],
     },
     unlock:['A feather. Three-toed footprints. A sailor\'s knot. A map of a nest...', 'The Shadow Paw has built a NEST of treasures on top of the Clock Tower. Tonight, I\'m climbing up.'],
     ending:[
@@ -6930,6 +7076,7 @@ const MYSTERIES = [
       toyshop:['Magic set receipt', '"One deluxe Disappearing Box, extra big. Paid in sparkles."', 'A disappearing box... that\'s how the treasures vanish!'],
       library:['Spell book', '"The Great Big Book of Vanishing Tricks", with page 13 torn out: How to Make a Treasure Disappear.', 'A magician\'s book... somebody here is planning a vanishing act.'],
       ship:['Trunk of costumes', 'A trunk full of glittery costumes: a captain, a duchess, a mayor, a pirate... and a cat.', 'A cat costume?! Somebody has been dressing up as ME.'],
+      fishmarket:['Vanishing fish', 'A poster: "FIFI\'S AMAZING VANISHING FISH! Tonight only!" Somebody has scribbled out "fish" and written "treasure".', 'Fifi\'s next trick is making treasure disappear!'],
     },
     unlock:['Glitter. A playing card. A trick box. A poster for a vanishing show...', 'The Shadow Paw is putting on a show at the Clock Tower. Time to steal the spotlight.'],
     ending:[
@@ -6961,6 +7108,7 @@ const MYSTERIES = [
       toyshop:['Toy mayor puppet', 'A puppet of the Mayor, holding a tiny Moonstone. Its label says "Hero of Whiskerton".', 'The Mayor made a puppet of himself as a hero? Before anyone found anything?'],
       library:['Draft newspaper', 'A hand-written front page: "MAYOR SAVES THE DAY!" Dated next Tuesday.', 'Next Tuesday? Who writes the news before it happens?'],
       ship:['Election poster', 'A poster rolled up in the hold: "VOTE FOR THE MAYOR: HE CAUGHT THE SHADOW PAW!"', 'But nobody has caught the Shadow Paw. Yet.'],
+      fishmarket:['Speech notes', 'Notes for a speech: "...and so, I caught the Shadow Paw red-pawed in the fish market. Applause."', 'He\'s planning to catch me HERE. I\'d better be quick.'],
     },
     unlock:['A costume tag. A gold chain. Grey striped hairs. A speech about finding the treasures...', 'Somebody wants to "find" every treasure at a Clock Tower ceremony. Not if I find them first.'],
     ending:[
@@ -6984,13 +7132,14 @@ const NEWS = {
   lighthouse:['GHOSTLY GOINGS-ON AT OLD GULL', 'The lighthouse ghosts deny everything. "We were playing cards all night," they insist.'],
   petshop:['PARROTS SQUAWK, PUPPIES YIP, HAMSTER MISSING!', 'The Pawsome Pets hamster was later found "helping with enquiries", whatever that means.'],
   market:['SEARCHLIGHT SPOTS ROOFTOP RUNNER', 'Night Market stallholders say the culprit "moved just like a cat". Chief Barkley is taking notes.'],
+  fishmarket:['GOLDEN SARDINE SWIMS AWAY', 'The famous Golden Sardine has vanished from Gullpoint Fish Market. The seagulls saw everything, but they are not talking.'],
   ship:['ALL HANDS ON DECK! TALL SHIP RAIDED', 'The crew of the Silver Gull found their barrels lashed down and their parrot saying "meow". The captain is offering a reward.'],
   library:['SHHH! SECRET ROOM FOUND AT LIBRARY', 'Librarians were astonished to find a hidden room behind the poetry section. The owl claims she knew all along.'],
   toyshop:['TOY TRAIN TAKEN FOR A RIDE', 'The toymaker says his tin soldiers "saw nothing". They were winding down at the time.'],
   bakery:['FLOURY FOOTPRINTS FOUND AT BAKERY', 'The bakers followed a trail of tiny white paw prints all night, and ended up back where they started. "Very tiring," they said.'],
   cove:['TIDE TURNS ON SMUGGLERS', 'Smugglers in the sea caves say a masked cat "walked on water". Experts say she was probably standing on a crate.'],
 };
-const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13];
+const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14];
 const theName = wi => (['aquarium', 'play', 'market', 'museum'].includes(WORLDS[wi].id) ? 'the ' : '') + WORLDS[wi].name;   // the order the story suggests, after the museum
 const worldDone = wi => { const wl = worldLevels(wi); return wl.length ? beaten(wl[wl.length - 1]) : true; };
 const townBuilding = wi => LEVELS[TOWN_IDX].buildings.find(b => b.world === wi);
@@ -7017,6 +7166,7 @@ const LURK = {
   lighthouse:['The ferry is the only way to the island. Ghosts? Pfft. I\'m far scarier than any ghost.', 'The ferry, then. And I\'ll keep out of that lamp beam.'],
   petshop:['That nosy hamster saw my face. Well, she\'s locked in a cage now, isn\'t she? Heh heh.', 'A hamster in a cage? I\'d better get her out!'],
   market:['One more bottle from the Night Market, and my disguise will be PERFECT.', 'A disguise... so they\'re not who they seem!'],
+  fishmarket:['The Golden Sardine is in the fish market\'s cold store. Ride the belts, and mind the seagulls.', 'Ride the conveyor belts!'],
   ship:['The Silver Gull is in the harbour... the barrels roll with the ship. Wait for them, then run.', 'Watch the barrels, and bounce on a hammock!'],
   library:['The library owl only watches the floor. The gallery, then... and the book that opens the secret room is RED.', 'Stay on the gallery, and look for a red book!'],
   toyshop:['Whirligig Toys... the tin soldiers can\'t hear a thing. Only the old toymakers have ears. Heh heh.', 'The soldiers are deaf, but the toymakers aren\'t. Noted!'],
@@ -7027,7 +7177,7 @@ for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LUR
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
-  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10, toyshop:11, library:12, ship:13 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
+  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
   const el = $('chapter'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
 function cine(secs) { document.body.classList.add('cine'); clearTimeout(cine.t); cine.t = setTimeout(() => document.body.classList.remove('cine'), secs * 1000); }
@@ -7093,7 +7243,7 @@ const storyTally = () => (story.replays || story.solved.length || story.mystery)
 
 // ---------- drawing the scene panels ----------
 const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
-  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'], ship:['#060a14', '#2a4a7a'] };
+  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'], ship:['#060a14', '#2a4a7a'], fishmarket:['#08121a', '#3a8aa8'] };
 function drawBackdrop(c, w, h, key) {
   if (key.startsWith('gazette:')) return drawGazette(c, w, h, key.slice(8));
   const [a, b] = SB[key] || SB.town, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
