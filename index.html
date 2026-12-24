@@ -243,7 +243,7 @@
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
   <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
   <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>box</b> (F or Paw) and stand still to vanish: guards who see a box move will stare, so freeze! Shoeboxes are too small (your tail shows), paper bags rustle, laundry baskets are quick and guards love presents. A <b>lost kitten</b> hides in every heist: listen for its mew, find it and lead it home. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
-  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room.</div></div>
+  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash.</div></div>
   <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
   <div class="btns"><button class="big" id="howBack">Got it!</button></div>
@@ -407,6 +407,9 @@ const WORLDS = [
   { id:'library', name:'The Old Library', color:'#6a4a2a', guard:'librarian', blurb:'A watchful owl, a gallery to creep along and a secret room',
     clear:'#0c0a10', hemi:'#ffe6c8', ground:'#2a2018', hemiI:.74, wall:'#5a3a2a', dado:'#3a2418', trim:'#c99a34', frame:'#8a5a32', music:{ shift:-2, tempo:.23 },
     ending:['Callie curled up in the big armchair by the fire with the golden quill, and fell asleep halfway through a book about a cat detective.', 'In the morning the librarians found every book back on its shelf, and one bookmark shaped like a paw. The owl said nothing. Owls never do.'] },
+  { id:'ship', name:'The Silver Gull', color:'#2a4a7a', guard:'sailor', blurb:'A rolling ship, runaway barrels, bouncy hammocks and a parrot',
+    clear:'#060a14', hemi:'#ffe2b8', ground:'#2a2018', hemiI:.76, wall:'#6a4428', wallTex:() => floorTex.planks, dado:'#3a2414', trim:'#e9b23b', frame:'#8a5a32', music:{ shift:-3, tempo:.21 },
+    ending:['Callie slept in the captain\'s hammock all the way to sunrise, rocking gently, with the golden compass tucked under her chin.', 'The sailors found every barrel lashed down tight, and the parrot saying a brand new word: "Meow." The captain gave Callie a little sailor\'s hat. It doesn\'t fit, but she wears it anyway.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -1160,6 +1163,62 @@ const LEVELS = [
     ],
     seals:[ { at:[11, 12], face:'s', sweep:2.6, kind:'owl' } ],
     cams:[] },
+  // ---------- The Silver Gull: a tall ship that rolls, runaway barrels, bouncy hammocks and a parrot ----------
+  { world:13, name:'The Silver Gull', barrels:[[12, 2, 7, 0], [17, 2, 7, .5], [14, 10, 15, 3.1], [19, 10, 15, 3.6]],
+    boxes:[[25, 15, 0, 'basket'], [11, 3]], checks:[[23, 8], [9, 12]], clueAt:[5, 13], chests:[[1, 14]], open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 28, 16], prizeName:'Treasures',
+    brief:'The Silver Gull is moored in the harbour tonight, with the captain\'s treasure on board. Steal <b>at least 3 of the 5</b>, then slip out of the big window at the back of the captain\'s cabin.<br><b>The ship is rolling!</b> Barrels roll from side to side across the gun deck as she rocks: wait for them to roll past, then dash. Bounce on a <b>hammock</b> to get up onto the beams above the deck. And mind the ship\'s <b>parrot</b>: if she sees Callie she squawks for the crew.',
+    climbHint:'Up the rigging!',
+    loot:[ { type:'compass', name:'The captain\'s golden compass' }, { type:'coin', name:'Bag of gold doubloons' }, { type:'bottle', name:'Ship in a bottle' }, { type:'pearl', name:'Black pearl' }, { type:'ring', name:'The pirate queen\'s ring' } ],
+    floors:[
+      [ // the captain's cabin, the gun deck and the hold
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'YX......#.c...c.....c.#...ccPY',
+        'Y.....P.#.............#......Y',
+        'Y.......#...................cY',
+        'Y..tt...#......!..........!..Y',
+        'Y..tt...#.............#......Y',
+        'YT......#.............#..c..TY',
+        'Y.......#.B...........#......Y',
+        'Y....................N#......Y',
+        'Y...!.................#......Y',
+        'Y.......#...........B.#T..c..Y',
+        'YT......#.............#......Y',
+        'Y.......#.............#...p.cY',
+        'Y.......#......!.............Y',
+        'Y.......#.P..................Y',
+        'Y.P...b.#.............#......Y',
+        'Y.......#.c...c.....c.#.....SY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the beams above the gun deck
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '          .....P......        ',
+        '          ............        ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    guards:[
+      { route:[[10, 8], [20, 8]] },
+      { route:[[2, 7], [6, 7], [6, 12], [2, 12]], style:'captain' },
+      { route:[[24, 2], [24, 15]] },
+      { at:[27, 8], face:'w', sleep:true },
+    ],
+    seals:[ { at:[16, 13], face:'n', sweep:1.4, kind:'parrot' } ],
+    cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -1258,6 +1317,7 @@ const LEVELS = [
       { name:'The Clock Tower', rect:[26, 11, 29, 14], h:15, style:'clock', door:['s', 27.5], world:8, needClues:5 },
       { name:'Old Gull Lighthouse', rect:[38, 51, 41, 54], h:15, style:'lighthouse', door:['n', 39.5], world:5, needs:3, island:true },
       { name:'Smugglers\' Cove', cave:[-80, -40.2], style:'cove', world:9, needs:3 },
+      { name:'The Silver Gull', ship:[69, -73.6], style:'ship', world:13, needs:3 },
       { name:'The Old Library', rect:[39, 2, 43, 4], h:5.4, style:'library', door:['s', 41], world:12, needs:3 },
       { name:'Whirligig Toys', rect:[31, 19, 34, 21], h:4.4, style:'toyshop', door:['s', 32.5], world:11, needs:3 },
       { name:'Butterpaw Bakery', rect:[47, 11, 50, 13], h:4.2, style:'bakery', door:['w', 12], world:10, needs:3 },
@@ -1541,6 +1601,8 @@ FLOOR_TEX.library = (c, r, s) => {   // dark polished boards with a red runner p
 };
 const floorTex = {};
 for (const k in FLOOR_TEX) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+FLOOR_TEX.ship = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
+for (const k of ['ship']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
 // cut stone for the outside walls (one panel per repeat)
 const facadeTex = paintTex('facade', 256, 256, (c, r, w, h) => {
@@ -1958,7 +2020,7 @@ const KITTENS = [   // one for each heist, in heist order
   { name:'Biscuit', coat:'ginger' }, { name:'Pebble', coat:'grey' }, { name:'Socks', coat:'tux' }, { name:'Mochi', coat:'cream' },
   { name:'Tilly', coat:'tortie' }, { name:'Snowdrop', coat:'snow' }, { name:'Nutmeg', coat:'tabby' }, { name:'Pumpkin', coat:'ginger' },
   { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' },
-  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' } ];
+  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' } ];
 const heistNo = i => LEVELS.slice(0, i).filter(l => l.world >= 0).length;
 const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 ? KITTENS[heistNo(i)] : null;
 const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
@@ -2514,6 +2576,8 @@ const GSTYLE = {
   keeper:{ suit:'#1f7a8a', dk:'#174c58', fur:'#8a5a3a', muz:'#e0c09a', ear:'#5a3a22' },   // night keepers are otters
   hound:{ suit:'#8a6a3a', dk:'#5a4220', fur:'#b8783a', muz:'#e8c89a', ear:'#6a3a1a' },    // sniffer hounds in detective coats
   smuggler:{ suit:'#ece4d2', dk:'#2a3a5a', fur:'#8a6a4a', muz:'#dcc4a0', ear:'#4a3020' },  // sea dogs in striped shirts
+  sailor:{ suit:'#2a3a6a', dk:'#1a2240', fur:'#e0c8a0', muz:'#f8ecd8', ear:'#8a6a4a' },   // sailors in navy jumpers
+  captain:{ suit:'#1a2448', dk:'#0e142a', fur:'#f0f0f0', muz:'#ffffff', ear:'#c8c8cc' },   // the old captain
   librarian:{ suit:'#8a4a6a', dk:'#3a3040', fur:'#e8dccc', muz:'#fbf4ea', ear:'#c8b8a4' },   // librarians in plum cardigans
   toymaker:{ suit:'#3a7a4a', dk:'#5a3a22', fur:'#c8bcb0', muz:'#f4ece4', ear:'#8a7e74' },   // old toymakers in green waistcoats
   baker:{ suit:'#f6f2ea', dk:'#5a4a3a', fur:'#d8a070', muz:'#f2dcc0', ear:'#a8683a' },      // bakers in whites, with a dusting of flour
@@ -2550,6 +2614,11 @@ function makeGuard(parent, style) {
   if (style === 'dog' || style === 'keeper' || style === 'hound') {
     box(body, .14, .1, .05, GM.gold, 0, .86, .36);
     const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
+  } else if (style === 'sailor') {   // a square white collar and a red neckerchief
+    box(body, .62, .34, .06, mat('#f4f4f0'), 0, 1.5, -.38); const nk = cyl(body, { diameterTop:0, diameterBottom:.26, height:.24, tessellation:3 }, mat('#d8303a'), 0, 1.5, .38); nk.rotation.x = Math.PI;
+  } else if (style === 'captain') {   // brass buttons and gold epaulettes
+    for (const y of [.95, 1.15, 1.35]) for (const sx of [-1, 1]) sph(body, .07, GM.gold, sx * .1, y, .39, 1, 1, .5, 6);
+    for (const sx of [-1, 1]) { box(body, .28, .06, .22, GM.gold, sx * .42, 1.62, 0); for (let k = 0; k < 4; k++) cyl(body, { diameter:.03, height:.12, tessellation:4 }, GM.gold, sx * (.32 + k * .06), 1.55, .08); }
   } else if (style === 'librarian') {   // a cardigan with big buttons, and a book under one arm
     for (const y of [1.0, 1.2, 1.4]) sph(body, .08, mat('#e8d8b0'), 0, y, .39, 1, 1, .5, 6);
     box(body, .1, .5, .38, mat('#2a4a7a'), -.48, 1.1, .05);
@@ -2587,6 +2656,12 @@ function makeGuard(parent, style) {
     cyl(head, { diameter:.66, height:.2 }, suit, 0, .3, -.02);
     const brim = cyl(head, { diameter:.5, height:.04 }, dk, 0, .22, .22); brim.scaling.z = .7;
     const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
+  } else if (style === 'sailor') {   // a little round white sailor's cap
+    const wm = mat('#f8f8f4'); cyl(head, { diameterTop:.5, diameterBottom:.56, height:.16, tessellation:16 }, wm, 0, .4, 0); cyl(head, { diameter:.48, height:.04, tessellation:16 }, mat('#2a3a6a'), 0, .49, 0);
+  } else if (style === 'captain') {   // a black tricorn hat with gold trim, and a bushy white beard
+    const hat = node(head, 0, .4, 0), bm = mat('#14141a'); const tc = cyl(hat, { diameter:.95, height:.1, tessellation:3 }, bm, 0, 0, 0); tc.rotation.y = Math.PI / 6;
+    cyl(hat, { diameterTop:.36, diameterBottom:.46, height:.24, tessellation:14 }, bm, 0, .12, 0); const tr = cyl(hat, { diameter:.98, height:.04, tessellation:3 }, GM.gold, 0, .05, 0); tr.rotation.y = Math.PI / 6;
+    sph(head, .5, mat('#ffffff'), 0, -.3, .2, 1.1, .9, .7, 10);
   } else if (style === 'librarian') {   // a hair bun, and half-moon glasses on a chain
     const hm = mat('#d8ccbc'), gm = mat('#c9a040', { spec:.6 });
     sph(head, .74, hm, 0, .12, -.04, 1.02, .55, 1.02, 14); sph(head, .34, hm, 0, .36, -.26, 1, 1, 1, 10); cyl(head, { diameter:.03, height:.4, tessellation:4 }, mat('#5a3a22'), 0, .42, -.26).rotation.z = 1.2;
@@ -2987,6 +3062,16 @@ PROPS.library = { c:PROPS.lab.c, p:PROPS.mansion.p, b:PROPS.museum.b,
     for (let row = 0; row < 4; row++) { box(n, 1.98, .05, 1.32, LM.wood, 0, .2 + row * .7, 0);
       for (const sd of [-1, 1]) { let x = -.88; while (x < .84) { const w = .1 + r() * .08, hgt = .4 + r() * .18, bk = box(n, w, hgt, .26, LM.bookCols[Math.floor(r() * 6)], x + w / 2, .22 + row * .7 + hgt / 2, sd * .52); if (r() < .12) bk.rotation.z = .25; x += w + .01; } } } } };
 ART.library = ART.mansion;
+LM.iron = LM.iron || mat('#24242a', { spec:.5 });
+PROPS.ship = {
+  c:(n) => { box(n, .9, .36, 1.2, LM.woodDk, 0, .28, 0); for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const w = cyl(n, { diameter:.36, height:.1, tessellation:12 }, LM.woodDk, sx * .5, .18, sz * .4); w.rotation.z = Math.PI / 2; }   // a cannon on its carriage
+    const b = cyl(n, { diameterTop:.3, diameterBottom:.44, height:1.5, tessellation:16 }, LM.iron, 0, .62, -.15); b.rotation.x = Math.PI / 2; sph(n, .46, LM.iron, 0, .62, .6, 1, 1, .8, 10);
+    for (let k = 0; k < 3; k++) sph(n, .22, LM.iron, -.25 + k * .25, .58, .75, 1, 1, 1, 8); },
+  T:(n, r) => { for (let k = 0; k < 3; k++) { const b = cyl(n, { diameter:1.0, height:.95, tessellation:16 }, LM.crateW, (r() - .5) * .3, .48 + k * .96, (r() - .5) * .3); for (const y of [-.3, .3]) tor(n, { diameter:1.02, thickness:.05, tessellation:16 }, LM.iron, b.position.x, b.position.y + y, b.position.z); } },
+  p:(n) => { cyl(n, { diameter:.8, height:.8, tessellation:14 }, LM.crateW, 0, .4, 0); for (const y of [.15, .65]) tor(n, { diameter:.82, thickness:.05, tessellation:14 }, LM.iron, 0, y, 0); },
+  o:(n) => { for (let k = 0; k < 4; k++) tor(n, { diameter:.9 - k * .08, thickness:.12, tessellation:18 }, mat('#c8a870'), 0, .08 + k * .13, 0); },
+  b:(n) => { box(n, 1.4, .7, .8, mat('#6a3a1e'), 0, .35, 0); sph(n, 1, mat('#6a3a1e'), 0, .7, 0, 1.4, .35, .8, 12); for (const x of [-.5, .5]) box(n, .08, .76, .84, GM.gold, x, .38, 0); box(n, .18, .2, .06, GM.gold, 0, .6, -.42); } };
+ART.ship = ART.aquarium;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -3059,7 +3144,7 @@ function afterBuild() {
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
-  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', home:'#ffd8a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
 }
 function buildGrid(idx) {
@@ -3748,9 +3833,14 @@ function buildOpen(idx) {
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = at(0, c + dx, r - dz); if (nb !== 'm' && nb !== 'P') box(root, dz ? TS : .25, .6, dx ? TS : .25, LM.pitWall, x + dx * (TS / 2 - .12), .3, z + dz * (TS / 2 - .12)); }
     }
     else if (ch === 'B' || ch === 'V') {   // a trampoline (V flings Callie into the ball pit)
-      const n = node(root, x, 0, z);
-      cyl(n, { diameter:1.9, height:.42, tessellation:24 }, LM.tramp, 0, .21, 0); tor(n, { diameter:1.9, thickness:.16, tessellation:24 }, ch === 'V' ? LM.trampPad2 : LM.trampPad, 0, .44, 0);
-      const top = cyl(n, { diameter:1.6, height:.04, tessellation:24 }, ch === 'V' ? LM.trampPad2 : LM.tramp, 0, .44, 0);
+      const n = node(root, x, 0, z); let top;
+      if (W.id === 'ship') {   // a canvas hammock slung between two posts
+        for (const sx of [-1, 1]) { cyl(n, { diameter:.12, height:1.3 }, LM.woodDk, sx * .95, .65, 0); const rp = cyl(n, { diameter:.03, height:.5, tessellation:4 }, mat('#c8a870'), sx * .78, .9, 0); rp.rotation.z = sx * 1.0; }
+        top = node(n, 0, .48, 0); sph(top, 1, mat('#e8dcc0'), 0, 0, 0, 1.5, .22, .8, 14); box(top, .5, .08, .3, mat('#c84a3a'), .2, .08, 0);
+      } else {
+        cyl(n, { diameter:1.9, height:.42, tessellation:24 }, LM.tramp, 0, .21, 0); tor(n, { diameter:1.9, thickness:.16, tessellation:24 }, ch === 'V' ? LM.trampPad2 : LM.trampPad, 0, .44, 0);
+        top = cyl(n, { diameter:1.6, height:.04, tessellation:24 }, ch === 'V' ? LM.trampPad2 : LM.tramp, 0, .44, 0);
+      }
       if (ch === 'V') { for (let k = 0; k < 3; k++) { const ar = cyl(n, { diameterTop:0, diameterBottom:.4, height:.4, tessellation:3 }, LM.stripe, -.35 + k * .3 - .3, .48, 0); ar.rotation.z = Math.PI / 2; ar.scaling.z = .3; } }
       caster(n);
       const pad = { top, sq:0 }; L.pads.push(pad);
@@ -4417,7 +4507,7 @@ function buildTown(idx) {
   };
   const doorTile = b => { const [c0, r0, c1, r1] = b.rect, [sd, a] = b.door; return sd === 's' ? [a, r1 + 1] : sd === 'n' ? [a, r0 - 1] : sd === 'e' ? [c1 + 1, a] : [c0 - 1, a]; };
   const PADS = [...(def.pads || []).map(p => ({ rect:p, h:base((p[0] + p[2]) / 2 * TS, -p[3] * TS) })),
-    ...def.buildings.filter(b => !b.island && !b.cave).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
+    ...def.buildings.filter(b => !b.island && !b.cave && !b.ship).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
   map.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'O') PADS.push({ rect:[c - 1, r - 1, c + 1, r + 1], h:base(c * TS, -r * TS) }); }));
   const ROADS = (def.roads || []).map(rd => {
     const pts = roadCurve(rd.pts, .25).map(([c, r]) => [c * TS, -r * TS]);
@@ -4849,6 +4939,36 @@ function buildTown(idx) {
   }
   // buildings
   def.buildings.forEach((b, bi) => {
+    if (b.ship) {   // a tall ship moored side-on along the breakwater, bow to the harbour mouth, with a gangplank down to the breakwater
+      const [sx0, sz0] = b.ship, n = node(root, sx0, .7, sz0), hullM = mat('#4a2e1c', { spec:.2 }), goldM = mat('#e9b23b', { spec:.5 }), sailM = mat('#ece2c8'), woodM = mat('#7a5232'), dkM = mat('#2a1a10'), ropeM = mat('#c8a870');
+      n.rotation.y = Math.PI / 2;   // local +z (the stern) points east, local +x (the gangplank side) points south
+      const W2 = (lx, lz) => [sx0 + lz, sz0 - lx];
+      box(n, 4.4, 2.0, 10, hullM, 0, 1, 0); sph(n, 1, hullM, 0, 1, -5, 4.4, 2.0, 5.2, 16); box(n, 4.5, .16, 10.05, goldM, 0, 1.55, 0); box(n, 4.5, .12, 10.05, dkM, 0, .32, 0);
+      box(n, 4.2, .1, 9.9, woodM, 0, 2.02, 0); box(n, 4.4, 1.5, 3.2, hullM, 0, 2.75, 3.4); box(n, 4.5, .12, 3.3, goldM, 0, 3.5, 3.4);
+      for (const sx of [-1, 1]) { box(n, .1, .5, 6.6, hullM, sx * 2.15, 2.3, -1.6); for (let k = 0; k < 4; k++) { const ph = cyl(n, { diameter:.34, height:.06, tessellation:12 }, mat('#ffd98a', { emit:'#b08030' }), sx * 2.23, 1.1, -3.6 + k * 2.2); ph.rotation.z = Math.PI / 2; } }
+      for (let k = 0; k < 3; k++) box(n, .9, .7, .06, mat('#ffd98a', { emit:'#c09040' }), -1.3 + k * 1.3, 2.75, 5.02);
+      const bs = cyl(n, { diameter:.2, height:4.4, tessellation:8 }, woodM, 0, 2.6, -8.6); bs.rotation.x = -1.2;
+      for (const [mz, mh] of [[-2.8, 10], [.6, 12], [3.6, 8.5]]) {
+        cyl(n, { diameter:.3, height:mh, tessellation:10 }, woodM, 0, 2 + mh / 2, mz); { const [wx, wz] = W2(0, mz); addColAt(.7, { type:'cyl', x:wx, z:wz, r:.2, top:mh + 2, bottom:2 }); }
+        for (const [fy, fw, fh] of [[.36, 3.9, 2.4], [.64, 3.2, 2.0], [.86, 2.4, 1.3]]) {   // square sails on their yards
+          const y = 2 + mh * fy, yd = cyl(n, { diameter:.12, height:fw + .5, tessellation:6 }, woodM, 0, y + fh / 2 + .05, mz); yd.rotation.z = Math.PI / 2;
+          const sl = box(n, fw, fh, .05, sailM, 0, y, mz - .12); sl.rotation.x = .12; }
+        const fl = MB.CreatePlane('flag', { width:.9, height:.5 }, scene); fl.parent = n; fl.position.set(0, 2 + mh + .3, mz - .45); fl.rotation.y = Math.PI / 2; fl.material = mat('#c8303a', { emit:'#401010' }); fl.material.backFaceCulling = false;
+        for (const sx of [-1, 1]) { const rp = cyl(n, { diameter:.04, height:mh * .8, tessellation:4 }, ropeM, sx * 1.15, 2 + mh * .42, mz); rp.rotation.z = sx * .27; }
+      }
+      for (const sx of [-1, 1]) sph(n, .34, mat('#ffd27a', { emit:'#ffaa3a' }), sx * 1.6, 4.0, 4.9, 1, 1.2, 1, 8);
+      const sign = MB.CreatePlane('sign', { width:3.4, height:.7 }, scene); sign.parent = n; sign.position.set(2.27, 2.75, 2.2); sign.rotation.y = -Math.PI / 2; sign.material = signMat(b.name, '#1a2448', '#ffe27a'); glow.addExcludedMesh(sign);
+      // the gangplank slopes down to the breakwater
+      const gz = -1.2, gp = node(n, 3.2, 1.25, gz); gp.rotation.z = -.68; box(gp, 2.6, .1, 1.0, woodM, 0, 0, 0); for (let k = 0; k < 6; k++) box(gp, .06, .04, 1.0, dkM, -1.1 + k * .44, .07, 0);
+      for (const sz of [-.5, .5]) for (const lx of [2.3, 4.1]) cyl(n, { diameter:.07, height:.9, tessellation:6 }, woodM, lx, lx < 3 ? 2.4 : .85, gz + sz);
+      { const [hx, hz] = W2(0, 0); addColAt(.7, { type:'box', x:hx, z:hz, hw:5.2, hd:2.2, top:2.05, bottom:-2 }); const [cx2, cz2] = W2(0, 3.4); addColAt(.7, { type:'box', x:cx2, z:cz2, hw:1.6, hd:2.2, top:3.5, bottom:-2 }); }
+      n.getChildMeshes().forEach(m => { if (m !== sign) shadows.addShadowCaster(m); });
+      const [ex, ez0] = W2(5.6, gz), ez = ez0, by = support(ex, ez, 20) ? support(ex, ez, 20).top : 1.1;
+      const ring = tor(root, { diameter:1.9, thickness:.12, tessellation:32 }, LM.ventOn, ex, by + .07, ez);
+      const beam = cyl(root, { diameter:1.5, height:14, tessellation:14 }, LM.beamExit, ex, by + 7, ez); glow.addExcludedMesh(beam);
+      L.entrances.push({ b, bi, x:ex, z:ez, y:by, nx:1, nz:0, ring, beam, status:'open' });
+      return;
+    }
     if (b.cave) {   // a sea cave in the chalk cliffs on the west beach, with a lantern and the smugglers' rowing boat
       const [ax, az] = b.cave, sandY = z => .45 + (z + 38) * .012, gy = sandY(az), n = node(root, ax, gy, az);
       const chalkM2 = mat('#ffffff', { tex:chalkTex }), darkM = mat('#040608', { unlit:true }), woodM = mat('#5a3a22'), capM2 = mat('#4f8a3e');
@@ -5181,6 +5301,18 @@ function buildExtras(def) {
     }
     L.toyTrain = { segs, len, cars, s:0, speed:1.7, toot:4 };
   }
+  // runaway barrels: they roll from side to side across the deck as the ship rocks
+  XM.barrel = XM.barrel || mat('#8a5a32'); XM.hoop = XM.hoop || mat('#2a2a2e', { spec:.4 }); XM.lane = XM.lane || mat('#2a1a10', { alpha:.35 });
+  L.barrels = (def.barrels || []).map(([c, r0, r1, ph]) => {
+    const [x, z0] = Wt(c, r0), z1 = -r1 * TS, n = node(root, x, .45, z0), b = node(n);
+    const bc = cyl(b, { diameter:.9, height:1.0, tessellation:16 }, XM.barrel, 0, 0, 0); bc.rotation.z = Math.PI / 2;
+    for (const dx of [-.32, .32]) { const h = tor(b, { diameter:.93, thickness:.06, tessellation:16 }, XM.hoop, dx, 0, 0); h.rotation.z = Math.PI / 2; }
+    const ln = box(root, .8, .01, Math.abs(z1 - z0) + 1, XM.lane, x, .02, (z0 + z1) / 2); ln.isPickable = false;
+    caster(n); dyn.push(n, b);
+    const col = addCol({ type:'cyl', x, z:z0, r:.45, top:.9, bottom:0 });
+    return { n, b, col, x, z0, z1, ph:ph || 0, z:z0, v:0 };
+  });
+  L.rollT = 0;
   // the secret room: a bookcase blocks the way in, until Callie paws the odd book on the lectern
   L.secret = null;
   if (def.secret) {
@@ -5363,6 +5495,19 @@ function stepExtras(dt) {
     else if (tt.cars.some(c => Math.hypot(P.x - c.col.x, P.z - c.col.z) < 3)) hint('trainnear', 'A toy train! Jump on board and ride it round the shop.');
     if ((tt.toot -= dt) <= 0) { tt.toot = 9 + Math.random() * 4; if (Math.hypot(P.x - tt.cars[0].col.x, P.z - tt.cars[0].col.z) < 14) { tone(880, .18, 'square', .03); tone(740, .3, 'square', .03, null, .2); } }
   }
+  // runaway barrels roll across the deck as the ship rocks: get bowled over and Callie goes back to the last checkpoint
+  if (L.barrels && L.barrels.length) {
+    const w = .7, k0 = Math.cos(worldT * w);
+    if (Math.sign(k0) !== Math.sign(L.rollT || 1) && Math.hypot(P.x - L.barrels[0].x, P.z - L.barrels[0].z) < 30) { tone(110, .6, 'sawtooth', .018, 80); tone(160, .5, 'triangle', .02, 120, .2); }
+    L.rollT = k0;
+    for (const br of L.barrels) {
+      const k = .5 - .5 * Math.cos(worldT * w + br.ph), z = br.z0 + (br.z1 - br.z0) * k;
+      br.v = (z - br.z) / Math.max(dt, 1e-4); br.z = z; br.col.z = z;
+      const d = Math.hypot(P.x - br.x, P.z - z);
+      if (d < 4.5) hint('barrel', 'The ship is rolling! Wait for the barrels to roll past, then dash across.');
+      if (d < .45 + PR + .06 && P.y < .85 && Math.abs(br.v) > 1.2 && !P.box) { L.splashMsg = 'Bonk! A runaway barrel bowled Callie over!'; tone(140, .25, 'square', .05, 90); noiseAt(P.x, P.z, 0, 8, true); return 'splash'; }
+    }
+  }
   // jack-in-the-boxes pop up with a BOING when Callie walks past (not when she sneaks)
   for (const j of L.jacks || []) {
     j.cd = Math.max(0, j.cd - dt); if (j.t > 0) { j.t -= dt; if (j.t <= 0) j.pop.setEnabled(false); }
@@ -5450,6 +5595,7 @@ function animExtras(dt, t) {
   for (const e of L.vents) e.rim.scaling.setAll(1 + Math.sin(t * 3 + e.x) * .04);
   for (const dg of L.doughs || []) { const tp = dg.col.top, h = tp - .55, wide = 1 + (tp - .9) * .12; dg.dough.scaling.set(wide, Math.max(.25, h / 1.5), wide); dg.dough.position.y = .55 + h / 2; }   // the dough dome reaches up to the tub's standing height
   if (L.secret) { const sc = L.secret; sc.book.position.y = 1.12 + (sc.open ? 0 : Math.sin(t * 2) * .02); if (sc.open && sc.t < 1) { sc.t = Math.min(1, sc.t + dt * .8); sc.shelf.rotation.y = (sc.along === 'z' ? Math.PI / 2 : 0) + sc.t * 1.45; sc.shelf.position.set(sc.along === 'z' ? 0 : -sc.t * .9, 0, sc.along === 'z' ? sc.t * .9 : 0); } }
+  for (const br of L.barrels || []) { br.n.position.z = br.z; br.b.rotation.x = -(br.z - br.z0) / .45; }
   if (L.toyTrain) for (const car of L.toyTrain.cars) { car.n.position.set(car.col.x, 0, car.col.z); car.n.rotation.y += angDiff(car.n.rotation.y, car.ang || 0) * Math.min(1, dt * 8); }
   for (const j of L.jacks || []) {
     const k = j.t > 0 ? Math.min(1, (3 - j.t) * 8) : 0, wob = j.t > 0 ? Math.sin(t * 14) * .15 * j.t / 3 : 0;
@@ -5968,7 +6114,7 @@ function step(dt, gp) {
     else { P.y = s.top; P.onC = s; }
   } else if (s && P.vy <= 0 && P.y <= s.top) {
     P.y = s.top;
-    if (s.bouncy) { P.vy = BOUNCE_V; P.bouncing = true; s.pad.sq = 1; sfx.boing(); callie.squash = .6; bounced(s); hint('pad', L.def.boingNoise ? 'Boing! Steer to land on a ledge. Careful, bouncing is noisy!' : 'Boing! Steer to land on a shelf.'); }
+    if (s.bouncy) { P.vy = BOUNCE_V; P.bouncing = true; s.pad.sq = 1; sfx.boing(); callie.squash = .6; bounced(s); hint('pad', W.id === 'ship' ? 'Boing! Hammocks are bouncy. Steer onto the beams!' : L.def.boingNoise ? 'Boing! Steer to land on a ledge. Careful, bouncing is noisy!' : 'Boing! Steer to land on a shelf.'); }
     else { if (P.vy < -6) { callie.squash = 1; sfx.land(); if (P.vy < -9) burst(P.x, P.y + .05, P.z, '#d8d0c0', 12, { up:.15, grav:0, pmin:.8, pmax:1.8, life:.5, spread:1.4, min:.2, max:.42, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); } P.vy = 0; P.grounded = true; P.onC = s; }
   }
   // walking onto a spring pad bounces you too
@@ -6084,7 +6230,7 @@ function tileAtY(x, z, y) {
 function splash() {
   heistSetback();
   sfx.splash(); burst(P.x, P.y + .2, P.z, '#bfe8ff', 44, { col2:'#4a9ad8', up:3, grav:-16, pmin:2, pmax:6, max:.34 });
-  if (L.tide && L.tide.swept) { L.tide.swept = false; toast('Whoosh! The tide washed Callie back. Wait for it to go out!', 2.6); } else toast('Splash! Callie hates baths.');
+  if (L.splashMsg) { toast(L.splashMsg, 2.6); L.splashMsg = null; } else if (L.tide && L.tide.swept) { L.tide.swept = false; toast('Whoosh! The tide washed Callie back. Wait for it to go out!', 2.6); } else toast('Splash! Callie hates baths.');
   placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
 }
 function placeCat(x, z, y = 0) {
@@ -6276,7 +6422,7 @@ function drawMap() {
   // buildings
   mapHits = [];
   def.buildings.forEach((b, bi) => {
-    if (b.cave) return;
+    if (b.cave || b.ship) return;
     const [c0, r0, c1, r1] = b.rect, x = c0 * ts, y = r0 * ts, w = (c1 - c0 + 1) * ts, h = (r1 - r0 + 1) * ts, st = placeStatus(b);
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x + 3, y + 4, w, h);
     c.fillStyle = MAP_STYLE[b.style] || '#cccccc'; c.fillRect(x, y, w, h);
@@ -6673,6 +6819,10 @@ const SCENES = {
     ['callie', 'The Night Market. Somebody here sold the Shadow Paw something important.', 'market'],
     ['pip', 'The rooftops are the quickest way round. Watch out for the searchlight!', 'market', 'pip'],
   ],
+  enter_ship:[
+    ['callie', 'A real tall ship! It\'s rocking... I hope I don\'t get seasick.', 'ship'],
+    ['pip', 'When the ship rolls, the barrels roll too. Wait till they\'ve gone past, then run!', 'ship', 'pip'],
+  ],
   enter_library:[
     ['callie', 'The Old Library. Shhh... it\'s so quiet you can hear the clock tick.', 'library'],
     ['pip', 'Mind the owl! She sees everything on the floor. Up on the gallery she can\'t see you, though.', 'library', 'pip'],
@@ -6719,6 +6869,7 @@ const MYSTERIES = [
       bakery:['Diamond-studded piping bag', 'A piping bag with real diamonds on it, still full of very expensive pink icing.', 'Only someone terribly rich would ice a cake with diamonds.'],
       toyshop:['Velvet doll\'s dress', 'A tiny purple velvet dress, made for a doll that looks exactly like a fluffy white cat in a tiara.', 'Somebody had a doll made of THEMSELVES. That\'s very vain.'],
       library:['Bookplate', 'Inside a stolen book: a gold bookplate that says "From the private collection of D.V."', 'D.V. again! Whoever they are, they collect EVERYTHING.'],
+      ship:['Ship\'s log', 'The captain\'s log: "Took on one passenger at Whiskerton. Very grand. Paid in gold. Initials D.V."', 'D.V. was on this ship! Where were they going?'],
     },
     unlock:['Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.'],
     ending:[
@@ -6747,6 +6898,7 @@ const MYSTERIES = [
       bakery:['Fishy pie order', '"One hundred sardine pies, extra crust, for Capt. G. Deliver to the Clock Tower."', 'Sardine pies? Someone REALLY loves fish.'],
       toyshop:['Toy ship in a bottle', 'A ship in a bottle with a little gull at the wheel, wearing a captain\'s hat. It says "Capt. G\'s fleet".', 'A gull captain again... and he wants a whole fleet?'],
       library:['Overdue sea charts', 'A pile of sea charts, three hundred years overdue. Borrowed by: Capt. G. Fine: one million sardines.', 'Capt. G owes the library a LOT of sardines.'],
+      ship:['Feathered hat', 'A huge feathered captain\'s hat, three sizes too big, stuffed with sardine tins.', 'Captain G\'s hat! Sardines... it HAS to be Captain G.'],
     },
     unlock:['A feather. Three-toed footprints. A sailor\'s knot. A map of a nest...', 'The Shadow Paw has built a NEST of treasures on top of the Clock Tower. Tonight, I\'m climbing up.'],
     ending:[
@@ -6777,6 +6929,7 @@ const MYSTERIES = [
       bakery:['Trick cake', 'A cake with a hidden spring inside. Cut it, and BOING! Out pops a paper dove.', 'A magic trick cake... who would bake one of those?'],
       toyshop:['Magic set receipt', '"One deluxe Disappearing Box, extra big. Paid in sparkles."', 'A disappearing box... that\'s how the treasures vanish!'],
       library:['Spell book', '"The Great Big Book of Vanishing Tricks", with page 13 torn out: How to Make a Treasure Disappear.', 'A magician\'s book... somebody here is planning a vanishing act.'],
+      ship:['Trunk of costumes', 'A trunk full of glittery costumes: a captain, a duchess, a mayor, a pirate... and a cat.', 'A cat costume?! Somebody has been dressing up as ME.'],
     },
     unlock:['Glitter. A playing card. A trick box. A poster for a vanishing show...', 'The Shadow Paw is putting on a show at the Clock Tower. Time to steal the spotlight.'],
     ending:[
@@ -6807,6 +6960,7 @@ const MYSTERIES = [
       bakery:['Victory cake', 'A giant cake iced: "THREE CHEERS FOR MAYOR WHISKERBOTTOM, WHO FOUND THE TREASURES!"', 'Found the treasures? But nobody has found them yet...'],
       toyshop:['Toy mayor puppet', 'A puppet of the Mayor, holding a tiny Moonstone. Its label says "Hero of Whiskerton".', 'The Mayor made a puppet of himself as a hero? Before anyone found anything?'],
       library:['Draft newspaper', 'A hand-written front page: "MAYOR SAVES THE DAY!" Dated next Tuesday.', 'Next Tuesday? Who writes the news before it happens?'],
+      ship:['Election poster', 'A poster rolled up in the hold: "VOTE FOR THE MAYOR: HE CAUGHT THE SHADOW PAW!"', 'But nobody has caught the Shadow Paw. Yet.'],
     },
     unlock:['A costume tag. A gold chain. Grey striped hairs. A speech about finding the treasures...', 'Somebody wants to "find" every treasure at a Clock Tower ceremony. Not if I find them first.'],
     ending:[
@@ -6830,12 +6984,13 @@ const NEWS = {
   lighthouse:['GHOSTLY GOINGS-ON AT OLD GULL', 'The lighthouse ghosts deny everything. "We were playing cards all night," they insist.'],
   petshop:['PARROTS SQUAWK, PUPPIES YIP, HAMSTER MISSING!', 'The Pawsome Pets hamster was later found "helping with enquiries", whatever that means.'],
   market:['SEARCHLIGHT SPOTS ROOFTOP RUNNER', 'Night Market stallholders say the culprit "moved just like a cat". Chief Barkley is taking notes.'],
+  ship:['ALL HANDS ON DECK! TALL SHIP RAIDED', 'The crew of the Silver Gull found their barrels lashed down and their parrot saying "meow". The captain is offering a reward.'],
   library:['SHHH! SECRET ROOM FOUND AT LIBRARY', 'Librarians were astonished to find a hidden room behind the poetry section. The owl claims she knew all along.'],
   toyshop:['TOY TRAIN TAKEN FOR A RIDE', 'The toymaker says his tin soldiers "saw nothing". They were winding down at the time.'],
   bakery:['FLOURY FOOTPRINTS FOUND AT BAKERY', 'The bakers followed a trail of tiny white paw prints all night, and ended up back where they started. "Very tiring," they said.'],
   cove:['TIDE TURNS ON SMUGGLERS', 'Smugglers in the sea caves say a masked cat "walked on water". Experts say she was probably standing on a crate.'],
 };
-const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12];
+const STORY_WORLDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13];
 const theName = wi => (['aquarium', 'play', 'market', 'museum'].includes(WORLDS[wi].id) ? 'the ' : '') + WORLDS[wi].name;   // the order the story suggests, after the museum
 const worldDone = wi => { const wl = worldLevels(wi); return wl.length ? beaten(wl[wl.length - 1]) : true; };
 const townBuilding = wi => LEVELS[TOWN_IDX].buildings.find(b => b.world === wi);
@@ -6862,6 +7017,7 @@ const LURK = {
   lighthouse:['The ferry is the only way to the island. Ghosts? Pfft. I\'m far scarier than any ghost.', 'The ferry, then. And I\'ll keep out of that lamp beam.'],
   petshop:['That nosy hamster saw my face. Well, she\'s locked in a cage now, isn\'t she? Heh heh.', 'A hamster in a cage? I\'d better get her out!'],
   market:['One more bottle from the Night Market, and my disguise will be PERFECT.', 'A disguise... so they\'re not who they seem!'],
+  ship:['The Silver Gull is in the harbour... the barrels roll with the ship. Wait for them, then run.', 'Watch the barrels, and bounce on a hammock!'],
   library:['The library owl only watches the floor. The gallery, then... and the book that opens the secret room is RED.', 'Stay on the gallery, and look for a red book!'],
   toyshop:['Whirligig Toys... the tin soldiers can\'t hear a thing. Only the old toymakers have ears. Heh heh.', 'The soldiers are deaf, but the toymakers aren\'t. Noted!'],
   bakery:['The Golden Whisk, at Butterpaw Bakery. Those bakers follow any footprint they see... so I won\'t leave any. Heh.', 'Footprints... I\'d better keep my paws out of the flour.'],
@@ -6871,7 +7027,7 @@ for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LUR
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
-  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10, toyshop:11, library:12 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
+  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10, toyshop:11, library:12, ship:13 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
   const el = $('chapter'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
 function cine(secs) { document.body.classList.add('cine'); clearTimeout(cine.t); cine.t = setTimeout(() => document.body.classList.remove('cine'), secs * 1000); }
@@ -6937,7 +7093,7 @@ const storyTally = () => (story.replays || story.solved.length || story.mystery)
 
 // ---------- drawing the scene panels ----------
 const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
-  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'] };
+  station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'], ship:['#060a14', '#2a4a7a'] };
 function drawBackdrop(c, w, h, key) {
   if (key.startsWith('gazette:')) return drawGazette(c, w, h, key.slice(8));
   const [a, b] = SB[key] || SB.town, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
