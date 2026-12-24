@@ -6759,6 +6759,25 @@ function drawMap() {
     c.fillStyle = '#2b2340'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.name, x + w / 2, y + h / 2);
     mapHits.push({ x, y, w, h, bi });
   });
+  // the ship in the harbour, and an arrow at the edge of the map for places beyond it (the cove, the fair)
+  def.buildings.forEach((b, bi) => {
+    const at = b.ship || b.fair || b.cave; if (!at) return;
+    const st = placeStatus(b), tx = px(at[0]), ty = py(at[1]);
+    c.font = `700 ${Math.max(10, Math.min(15, ts * .7))}px Fredoka, sans-serif`; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    if (b.ship) {
+      c.fillStyle = '#5a3a22'; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath(); c.ellipse(tx, ty, ts * 3, ts * 1.1, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#f4efe0'; for (const dx of [-1.4, .3, 1.8]) { c.beginPath(); c.ellipse(tx + dx * ts, ty, ts * .25, ts * .9, 0, 0, 7); c.fill(); }
+      const ly = ty - ts * 2; c.textAlign = 'center'; c.strokeStyle = 'rgba(20,16,40,.85)'; c.lineWidth = 4; c.strokeText(b.name, tx, ly); c.fillStyle = '#fff4d8'; c.fillText(b.name, tx, ly);
+      mapHits.push({ x:tx - ts * 3, y:ty - ts * 2.6, w:ts * 6, h:ts * 3.8, bi });
+      return;
+    }
+    const m = ts * 1.1, ex = Math.max(m, Math.min(cw - m, tx)), ey = Math.max(m, Math.min(chh - m, ty)), a = Math.atan2(ty - ey, tx - ex);
+    c.fillStyle = STATUS_COL[st]; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath();
+    c.moveTo(ex + Math.cos(a) * ts * .9, ey + Math.sin(a) * ts * .9); c.lineTo(ex + Math.cos(a + 2.4) * ts * .7, ey + Math.sin(a + 2.4) * ts * .7); c.lineTo(ex + Math.cos(a - 2.4) * ts * .7, ey + Math.sin(a - 2.4) * ts * .7); c.closePath(); c.fill(); c.stroke();
+    const label = b.name + (b.fair ? ' (up the west road)' : ''), right = ex < cw / 2, lx = ex + (right ? ts * 1.1 : -ts * 1.1), ly = ey + (ey < ts * 2 ? ts * .6 : 0), tw = c.measureText(label).width;
+    c.textAlign = right ? 'left' : 'right'; c.fillStyle = 'rgba(20,16,40,.8)'; c.fillRect(right ? lx - 4 : lx - tw - 4, ly - ts * .55, tw + 8, ts * 1.1); c.fillStyle = '#fff4d8'; c.fillText(label, lx, ly);
+    mapHits.push({ x:Math.min(ex - ts, right ? ex - ts : lx - tw - 4), y:Math.min(ey, ly) - ts, w:tw + ts * 2.2, h:ts * 2.2, bi });
+  });
   // doors / gates
   for (const e of (L && L.entrances) || []) {
     const st = placeStatus(e.b), x = px(e.x), y = py(e.z);
