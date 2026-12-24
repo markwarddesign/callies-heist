@@ -69,10 +69,37 @@
   .mapTabs button { font:600 16px Fredoka, sans-serif; border:0; border-radius:12px; padding:6px 16px; background:transparent; color:#5a4f70; cursor:pointer; }
   .mapTabs button.on { background:#7a4fc4; color:#fff; }
   #mapView.caseTab .mapWrap, #mapView.caseTab .mapLegend, #mapView:not(.caseTab) #caseFile { display:none; }
-  .card.mapCard { max-width:1040px; padding:18px 20px; }
+  .card.mapCard { max-width:1180px; padding:18px 20px; }
+  #mapCanvas { flex:1 1 auto; min-width:0; border-radius:18px; box-shadow:0 4px 0 #c9bba6, inset 0 0 0 2px rgba(43,35,64,.15); cursor:pointer; }
+  #mapPlaces { overflow-y:auto; padding:2px 6px 6px 2px; scrollbar-width:thin; }
+  #mapPlaces h4 { margin:6px 2px 0; font:700 12px Fredoka, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#9a90aa; position:sticky; top:0; background:#fff8ec; padding:4px 0; z-index:1; }
+  .placeBtn .chip { width:30px; height:30px; flex:none; border-radius:50%; color:#fff; font:700 14px Fredoka, sans-serif; display:flex; align-items:center; justify-content:center; border:2px solid rgba(43,35,64,.25); }
+  .placeBtn .info { flex:1; min-width:0; } .placeBtn .info b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .placeBtn .stars { font-size:13px; font-weight:700; color:#b8901e; white-space:nowrap; flex:none; } .placeBtn .stars.none { color:#b8aea0; font-weight:600; }
+  .placeBtn.locked { opacity:.62; } .placeBtn.hot, .placeBtn:hover { background:#f6e9c8; }
+  .placeBtn .here-tag { font-size:11px; font-weight:700; color:#fff; background:#7a4fc4; border-radius:8px; padding:1px 6px; margin-left:4px; vertical-align:2px; }
+  .card.briefCard { max-width:620px; padding:0 0 20px; overflow:hidden; text-align:left; }
+  .briefHead { padding:20px 28px 18px; color:#fff; text-align:center; position:relative; }
+  .briefHead::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 20% 0%, rgba(255,255,255,.28), transparent 60%); pointer-events:none; }
+  .briefHead .bNum { font:700 13px Fredoka, sans-serif; letter-spacing:.1em; text-transform:uppercase; opacity:.9; }
+  .briefHead h1 { margin:2px 0 2px; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.2); }
+  .briefHead .bBlurb { font-size:15px; opacity:.92; }
+  .briefStats { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:-14px 20px 4px; position:relative; z-index:1; }
+  .briefStats span { background:#fff8ec; border-radius:12px; padding:5px 11px; font:600 14px Fredoka, sans-serif; box-shadow:0 3px 10px rgba(0,0,0,.18); white-space:nowrap; }
+  .briefStats .star { font-size:16px; } .briefStats .lost { color:#c8503a; } .briefStats .safe { color:#3a8a4a; }
+  .briefCard .bMission { margin:12px 28px 6px; text-align:left; font-size:16px; line-height:1.45; }
+  .bTricks { margin:4px 28px 8px; padding:0; list-style:none; display:grid; gap:6px; }
+  .bTricks li { background:#f3ead9; border-radius:12px; padding:7px 12px 7px 34px; font-size:14.5px; line-height:1.38; position:relative; }
+  .bTricks li::before { content:'🐾'; position:absolute; left:10px; top:7px; font-size:14px; }
+  .bLootT { margin:10px 28px 4px; font:700 12px Fredoka, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#9a90aa; }
+  .bLoot { display:flex; flex-wrap:wrap; gap:6px; margin:0 28px 6px; }
+  .bLoot span { background:#fff; border:2px solid #ece3d4; border-radius:12px; padding:4px 10px 4px 6px; font-size:14px; white-space:nowrap; } .bLoot i { font-style:normal; font-size:18px; margin-right:4px; vertical-align:-2px; }
+  .briefCard .keys { text-align:center; margin:8px 24px 0; } .briefCard .btns { margin:12px 28px 0; }
+  #worlds .lv { display:grid; grid-template-columns:1fr 1fr; gap:10px; } #worlds .card { max-width:900px; }
+  @media (max-width:760px) { #worlds .lv { grid-template-columns:1fr; } .bMission, .bTricks, .bLoot, .bLootT { margin-left:18px; margin-right:18px; } }
   .mapWrap { display:flex; gap:16px; align-items:flex-start; margin-top:8px; }
   #mapCanvas { flex:1 1 auto; min-width:0; width:100%; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); cursor:pointer; background:#1e4a24; }
-  #mapPlaces { flex:0 0 250px; display:flex; flex-direction:column; gap:8px; text-align:left; }
+  #mapPlaces { flex:0 0 290px; display:flex; flex-direction:column; gap:8px; text-align:left; }
   .placeBtn { display:flex; align-items:center; gap:10px; border:none; border-radius:14px; padding:8px 12px; background:#ece3d4; color:#2b2340; font:600 15px Fredoka, sans-serif; box-shadow:0 3px 0 #c9bba6; cursor:pointer; text-align:left; }
   .placeBtn .dot { width:14px; height:14px; border-radius:50%; flex:none; border:2px solid rgba(0,0,0,.25); }
   .placeBtn small { display:block; color:#6e6385; font-weight:400; font-size:13px; }
@@ -264,10 +291,12 @@
 </div></div>
 
 <!-- level briefing -->
-<div class="overlay" id="brief"><div class="card">
-  <h2 id="briefNum">Level 1</h2>
-  <h1 id="briefName">The Lobby</h1>
-  <p id="briefText"></p>
+<div class="overlay" id="brief"><div class="card briefCard">
+  <div class="briefHead" id="briefHead"><div class="bNum" id="briefNum">Level 1</div><h1 id="briefName">The Lobby</h1><div class="bBlurb" id="briefBlurb"></div></div>
+  <div class="briefStats" id="briefStats"></div>
+  <p id="briefText" class="bMission"></p>
+  <ul id="briefTricks" class="bTricks"></ul>
+  <div class="bLootT" id="briefLootT">Treasures inside</div><div id="briefLoot" class="bLoot"></div>
   <p class="keys" id="briefKeys"></p>
   <div class="btns"><button class="big" id="goBtn">Let's sneak!</button><button class="big soft" id="briefBack">‹ Back</button></div>
 </div></div>
@@ -6709,7 +6738,7 @@ function drawMap() {
   const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
   const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cw = Math.max(280, cv.clientWidth || 600), ts = cw / cols, chh = ts * rows;
-  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.height = chh + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.height = chh + 'px'; $('mapPlaces').style.maxHeight = (window.innerWidth > 760 ? chh : 320) + 'px';
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cw, chh);
   const px = x => (x / TS + .5) * ts, py = z => (-z / TS + .5) * ts;
   // ground
@@ -6746,7 +6775,7 @@ function drawMap() {
   if (L && L.ferry) { const F = L.ferry, x = px(F.pos.x), y = py(F.pos.z); c.fillStyle = '#fbf6ee'; c.strokeStyle = '#1f4e8a'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, ts * .6, ts * 1.5, 0, 0, 7); c.fill(); c.stroke(); }
   { const isl = def.buildings.find(b => b.island); if (isl) { c.fillStyle = 'rgba(255,248,236,.9)'; c.font = `700 ${Math.max(11, ts * .8)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.fillText('Gull Island', (isl.rect[0] - 9) * ts, (isl.rect[3] + 1.6) * ts); } }
   // buildings
-  mapHits = [];
+  mapHits = []; const tags = [];
   def.buildings.forEach((b, bi) => {
     if (b.cave || b.ship || b.fair) return;
     const [c0, r0, c1, r1] = b.rect, x = c0 * ts, y = r0 * ts, w = (c1 - c0 + 1) * ts, h = (r1 - r0 + 1) * ts, st = placeStatus(b);
@@ -6754,9 +6783,8 @@ function drawMap() {
     c.fillStyle = MAP_STYLE[b.style] || '#cccccc'; c.fillRect(x, y, w, h);
     c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
     if (st === 'soon') { c.save(); c.globalAlpha = .25; c.fillStyle = '#000'; c.fillRect(x, y, w, h); c.restore(); }
-    let fs = Math.max(10, Math.min(16, ts * .75)); c.font = `700 ${fs}px Fredoka, sans-serif`;
-    while (c.measureText(b.name).width > w - 8 && fs > 8) { fs -= 1; c.font = `700 ${fs}px Fredoka, sans-serif`; }
-    c.fillStyle = '#2b2340'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.name, x + w / 2, y + h / 2);
+    if (bi === mapHover || bi === townSpot) { c.save(); c.strokeStyle = bi === mapHover ? '#ffe27a' : '#7a4fc4'; c.lineWidth = 4; c.shadowColor = c.strokeStyle; c.shadowBlur = 12; c.strokeRect(x - 2, y - 2, w + 4, h + 4); c.restore(); }
+    tags.push({ text:b.name, cx:x + w / 2, cy:y + h / 2, top:y, bot:y + h, st, hot:bi === mapHover });
     mapHits.push({ x, y, w, h, bi });
   });
   // the ship in the harbour, and an arrow at the edge of the map for places beyond it (the cove, the fair)
@@ -6765,7 +6793,7 @@ function drawMap() {
     const st = placeStatus(b), tx = px(at[0]), ty = py(at[1]);
     c.font = `700 ${Math.max(10, Math.min(15, ts * .7))}px Fredoka, sans-serif`; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (b.ship) {
-      c.fillStyle = '#5a3a22'; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath(); c.ellipse(tx, ty, ts * 3, ts * 1.1, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#5a3a22'; c.strokeStyle = bi === mapHover ? '#ffe27a' : '#2b2340'; c.lineWidth = bi === mapHover ? 4 : 2; c.beginPath(); c.ellipse(tx, ty, ts * 3, ts * 1.1, 0, 0, 7); c.fill(); c.stroke();
       c.fillStyle = '#f4efe0'; for (const dx of [-1.4, .3, 1.8]) { c.beginPath(); c.ellipse(tx + dx * ts, ty, ts * .25, ts * .9, 0, 0, 7); c.fill(); }
       const ly = ty - ts * 2; c.textAlign = 'center'; c.strokeStyle = 'rgba(20,16,40,.85)'; c.lineWidth = 4; c.strokeText(b.name, tx, ly); c.fillStyle = '#fff4d8'; c.fillText(b.name, tx, ly);
       mapHits.push({ x:tx - ts * 3, y:ty - ts * 2.6, w:ts * 6, h:ts * 3.8, bi });
@@ -6775,7 +6803,7 @@ function drawMap() {
     c.fillStyle = STATUS_COL[st]; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath();
     c.moveTo(ex + Math.cos(a) * ts * .9, ey + Math.sin(a) * ts * .9); c.lineTo(ex + Math.cos(a + 2.4) * ts * .7, ey + Math.sin(a + 2.4) * ts * .7); c.lineTo(ex + Math.cos(a - 2.4) * ts * .7, ey + Math.sin(a - 2.4) * ts * .7); c.closePath(); c.fill(); c.stroke();
     const label = b.name + (b.fair ? ' (up the west road)' : ''), right = ex < cw / 2, lx = ex + (right ? ts * 1.1 : -ts * 1.1), ly = ey + (ey < ts * 2 ? ts * .6 : 0), tw = c.measureText(label).width;
-    c.textAlign = right ? 'left' : 'right'; c.fillStyle = 'rgba(20,16,40,.8)'; c.fillRect(right ? lx - 4 : lx - tw - 4, ly - ts * .55, tw + 8, ts * 1.1); c.fillStyle = '#fff4d8'; c.fillText(label, lx, ly);
+    c.textAlign = right ? 'left' : 'right'; c.fillStyle = bi === mapHover ? '#ffe27a' : 'rgba(20,16,40,.8)'; c.fillRect(right ? lx - 4 : lx - tw - 4, ly - ts * .55, tw + 8, ts * 1.1); c.fillStyle = bi === mapHover ? '#2b2340' : '#fff4d8'; c.fillText(label, lx, ly);
     mapHits.push({ x:Math.min(ex - ts, right ? ex - ts : lx - tw - 4), y:Math.min(ey, ly) - ts, w:tw + ts * 2.2, h:ts * 2.2, bi });
   });
   // doors / gates
@@ -6785,6 +6813,17 @@ function drawMap() {
     c.beginPath(); c.arc(x, y, ts * .45, 0, 7); c.fill(); c.stroke();
     mapHits.push({ x:x - ts, y:y - ts, w:ts * 2, h:ts * 2, bi:e.bi });
   }
+  // name tags: little dark pills, nudged above or below a building if they would overlap another, and dropped if there's no room (the list has them all)
+  { const fs = Math.max(10, Math.min(14, ts * .62)), placed = []; c.font = `700 ${fs}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const hit = (a) => placed.some(p => a.x < p.x + p.w && a.x + a.w > p.x && a.y < p.y + p.h && a.y + a.h > p.y);
+    for (const tg of tags.sort((a, b) => b.hot - a.hot)) {
+      const tw = c.measureText(tg.text).width + 12, th = fs + 8;
+      const spot = [tg.cy, tg.top - th / 2 - 2, tg.bot + th / 2 + 2].map(cy => ({ x:Math.max(2, Math.min(cw - tw - 2, tg.cx - tw / 2)), y:cy - th / 2, w:tw, h:th })).find(r => !hit(r));
+      if (!spot) continue; placed.push(spot);
+      c.fillStyle = tg.hot ? '#ffe27a' : tg.st === 'locked' || tg.st === 'soon' ? 'rgba(43,35,64,.62)' : 'rgba(43,35,64,.86)';
+      c.beginPath(); c.roundRect(spot.x, spot.y, spot.w, spot.h, th / 2); c.fill();
+      c.fillStyle = tg.hot ? '#2b2340' : '#fff4d8'; c.fillText(tg.text, spot.x + spot.w / 2, spot.y + spot.h / 2 + .5);
+    } }
   // fish treats not found yet
   for (const t of (L && L.treats) || []) if (!t.got) {
     const x = px(t.x), y = py(t.z);
@@ -6804,16 +6843,25 @@ function drawMap() {
   // compass
   c.fillStyle = 'rgba(255,248,236,.85)'; c.font = `700 ${Math.max(11, ts * .7)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.fillText('N ▲', cw - ts * 2, ts * 1.4);
 }
+let mapHover = -1;
 function listPlaces() {
   const def = LEVELS[TOWN_IDX], box = $('mapPlaces'); box.innerHTML = '';
-  def.buildings.forEach((b, bi) => {
-    const st = placeStatus(b), btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '');
-    let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? (b.needClues ? `Sealed: find ${b.needClues} clues (${clueCount()} so far)` : `Locked: finish ${LEVELS[b.needs].name} first`) : '';
-    if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0); sub = `${wl.length} heist${wl.length > 1 ? 's' : ''} · ★ ${stars}/${wl.length * 3}`; }
-    btn.innerHTML = `<span class="dot" style="background:${STATUS_COL[st]}"></span><span><b>${b.name}</b><small>${sub}</small></span>`;
-    btn.onclick = () => travelTo(bi);
-    box.appendChild(btn);
-  });
+  const order = def.buildings.map((b, bi) => ({ b, bi, st:placeStatus(b), ch:b.world != null ? chapterOf(b.world) : 0 }));
+  const groups = [['Home', o => o.st === 'home'], ['Places to sneak into', o => o.st === 'open'], ['Locked', o => o.st === 'locked'], ['Coming soon', o => o.st === 'soon']];
+  for (const [title, fit] of groups) {
+    const items = order.filter(fit).sort((a, b) => a.ch - b.ch); if (!items.length) continue;
+    const h = document.createElement('h4'); h.textContent = title + (items.length > 1 ? ` · ${items.length}` : ''); box.appendChild(h);
+    for (const { b, bi, st } of items) {
+      const btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '') + (st === 'locked' || st === 'soon' ? ' locked' : ''); btn.dataset.bi = bi;
+      let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? (b.needClues ? `Sealed: find ${b.needClues} clues (${clueCount()} so far)` : `Finish ${LEVELS[b.needs].name} first`) : '', right = '';
+      if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0), kits = wl.filter(i => rescued(i)).length; sub = (b.fair ? 'Up the west road · ' : b.cave ? 'On the west beach · ' : '') + (kits ? `🐱 ${kits === wl.length ? 'kitten safe' : kits + ' safe'}` : `🐱 kitten to rescue`); right = `<span class="stars${stars ? '' : ' none'}">★ ${stars}/${wl.length * 3}</span>`; }
+      const col = b.home ? '#ff9ec8' : b.world != null ? WORLDS[b.world].color : '#999', num = b.home ? '🏠' : b.world != null ? (WORLDS[b.world].id === 'clock' ? '★' : chapterOf(b.world)) : '';
+      btn.innerHTML = `<span class="chip" style="background:${st === 'open' || st === 'home' ? col : '#b8aea0'}">${num}</span><span class="info"><b>${b.name}${bi === townSpot ? '<span class="here-tag">here</span>' : ''}</b><small>${sub}</small></span>${right}`;
+      btn.onclick = () => travelTo(bi);
+      btn.onmouseenter = () => { mapHover = bi; drawMap(); }; btn.onmouseleave = () => { mapHover = -1; drawMap(); };
+      box.appendChild(btn);
+    }
+  }
   const tot = save.stars.reduce((a, s) => a + (s || 0), 0);
   $('mapSub').textContent = `Fish treats ${fishGot}/${L.treats.length} · ★ ${tot} stars earned`;
   $('caseFile').innerHTML = caseFileHtml();
@@ -6841,6 +6889,14 @@ $('mapCanvas').addEventListener('click', e => {
   const h = mapHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
   if (h) travelTo(h.bi);
 });
+$('mapCanvas').addEventListener('mousemove', e => {
+  const r = $('mapCanvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const h = mapHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h), bi = h ? h.bi : -1;
+  if (bi === mapHover) return; mapHover = bi; drawMap();
+  document.querySelectorAll('#mapPlaces .placeBtn').forEach(b => b.classList.toggle('hot', +b.dataset.bi === bi));
+  const hot = document.querySelector('#mapPlaces .placeBtn.hot'); if (hot) hot.scrollIntoView({ block:'nearest', behavior:'smooth' });
+});
+$('mapCanvas').addEventListener('mouseleave', () => { if (mapHover < 0) return; mapHover = -1; drawMap(); document.querySelectorAll('#mapPlaces .placeBtn.hot').forEach(b => b.classList.remove('hot')); });
 $('mapBtn').onclick = () => { initAudio(); openMap(); };
 $('mapClose').onclick = closeMap;
 addEventListener('resize', () => { if (state === 'map' && mapTab === 'map') drawMap(); });
@@ -7390,9 +7446,12 @@ const LURK = {
 };
 for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LURK[id][0], 'town'], ['callie', '(whispering) ' + LURK[id][1], 'town'], ['paw', 'Hm? Who\'s there?!', 'town']];
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
+const CHAP_NO = { cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14, fair:15 };
+const chapterOf = wi => WORLDS[wi].id === 'clock' ? 99 : CHAP_NO[WORLDS[wi].id] || wi + 1;
+const chapterLabel = wi => WORLDS[wi].id === 'clock' ? 'The finale' : `Chapter ${chapterOf(wi)}`;
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
-  $('chapN').textContent = w.id === 'clock' ? 'The finale' : `Chapter ${({ cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14, fair:15 })[w.id] || wi + 1}`; $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
+  $('chapN').textContent = chapterLabel(wi); $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
   const el = $('chapter'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
 function cine(secs) { document.body.classList.add('cine'); clearTimeout(cine.t); cine.t = setTimeout(() => document.body.classList.remove('cine'), secs * 1000); }
@@ -8068,10 +8127,10 @@ let menuFromTitle = false;
 function showWorlds() {
   heistEnd('quit'); sfx.click(); menuFromTitle = state === 'title';
   const list = $('wList'); list.innerHTML = '';
-  WORLDS.forEach((w, i) => {
-    const b = document.createElement('button'); b.className = 'lvBtn';
+  WORLDS.map((w, i) => i).sort((a, b) => chapterOf(a) - chapterOf(b)).forEach(i => {
+    const w = WORLDS[i], b = document.createElement('button'); b.className = 'lvBtn';
     const n = worldLevels(i).length;
-    b.innerHTML = `<span class="n" style="background:${w.color}">${i + 1}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
+    b.innerHTML = `<span class="n" style="background:${w.color}">${w.id === 'clock' ? '★' : chapterOf(i)}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
     b.onclick = () => showLevels(i);
     list.appendChild(b);
   });
@@ -8117,8 +8176,23 @@ function startLevel(i) {
   if (!L || L.idx !== i) buildLevel(i);
   resetRunState();
   const wl = worldLevels(worldIdx);
-  $('briefNum').textContent = `${WORLDS[worldIdx].name} · heist ${wl.indexOf(i) + 1} of ${wl.length}`; $('briefName').textContent = LEVELS[i].name; $('briefText').innerHTML = LEVELS[i].brief;
+  fillBrief(i, wl);
   state = 'brief'; setPlaying(false); show('brief');
+}
+const LOOT_EMOJI = { compass:'🧭', coin:'🪙', bottle:'⛵', pearl:'⚪', ring:'💍', crown:'👑', trophy:'🏆', gem:'💎', crystal:'💎', book:'📖', feather:'🪶', globe:'🔮', bell:'🔔', marble:'🔮', goldfish:'🐟', koi:'🐟', starfish:'⭐', conch:'🐚', lens:'🔍', key:'🗝️', keycard:'💳', frostcard:'💳', necklace:'📿', collar:'📿', yoyo:'🪀', bone:'🦴', helmet:'⛑️', whisk:'🥄', fan:'🪭', luckycat:'🐱', dragon:'🐉', catnip:'🌿', mousetoy:'🐭', bowl:'🥣', train:'🚂', lantern:'🏮', teapot:'🫖', ticket:'🎟️', watch:'⌚', whistle:'📯' };
+function fillBrief(i, wl) {
+  const lv = LEVELS[i], w = WORLDS[worldIdx], k = wl.indexOf(i) + 1, dk = c => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.round(v * .62)).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
+  $('briefHead').style.background = `linear-gradient(135deg, ${w.color}, ${dk(w.color)})`;
+  $('briefNum').textContent = chapterLabel(worldIdx) + (wl.length > 1 ? ` · heist ${k} of ${wl.length}` : '');
+  $('briefName').textContent = lv.name; $('briefBlurb').textContent = lv.name === w.name ? w.blurb : w.name;
+  // the job, then the tricks and dangers as a list: a new point starts at each sentence with something in bold
+  const [mission, rest = ''] = lv.brief.split('<br>'), body = rest.replace(/^<b>Cat tricks:<\/b>\s*/, ''), pts = [];
+  for (const sn of body.split(/(?<=[.!?])\s+(?=<b>|[A-Z])/)) { if (!sn.trim()) continue; if (!pts.length || sn.includes('<b>')) pts.push(sn); else pts[pts.length - 1] += ' ' + sn; }
+  $('briefText').innerHTML = mission; $('briefTricks').innerHTML = pts.map(p => `<li>${p.replace(/^((?:<[^>]+>)*)([a-z])/, (m, t, ch) => t + ch.toUpperCase())}</li>`).join('');
+  const st = save.stars[i] || 0, kit = kittenFor(i), loot = lv.loot && lv.loot.length ? lv.loot : null;
+  $('briefStats').innerHTML = `<span>${starHtml(st)}</span><span>⏱ ${save.best[i] ? 'Best ' + fmt(save.best[i]) : 'No best time yet'}</span>` + (loot ? `<span>💰 Steal ${lv.need || loot.length} of ${loot.length}</span>` : '') + (kit ? (rescued(i) ? `<span class="safe">🐱 ${kit.name} is safe at home</span>` : `<span class="lost">🐱 ${kit.name} is lost in here!</span>`) : '');
+  $('briefLootT').style.display = $('briefLoot').style.display = loot ? '' : 'none';
+  $('briefLoot').innerHTML = (loot || []).map(l => `<span><i>${LOOT_EMOJI[l.type] || '✨'}</i>${l.name}</span>`).join('');
 }
 function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && worldLevels(LEVELS[levelIdx].world)[0] === levelIdx) chapterCard(LEVELS[levelIdx].world); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
 function restartLevel() { startLevel(levelIdx); beginPlay(); }
