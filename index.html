@@ -5812,9 +5812,10 @@ function stepElves(dt) {
     if (e.pts.length > 1) {
       if (e.wait > 0) e.wait -= dt;
       else { const [tx, tz] = e.pts[e.i], dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
-        if (d < .08) { e.i = (e.i + 1) % e.pts.length; e.wait = 1.2 + Math.random() * 1.5; }
-        else { e.face += angDiff(e.face, Math.atan2(dx, dz)) * Math.min(1, dt * 8); const st = Math.min(d, 1.5 * dt); e.x += dx / d * st; e.z += dz / d * st; e.walking = true; } }
+        if (d < .08) { e.i = (e.i + 1) % e.pts.length; e.wait = e.stroll ? (e.i === 0 || e.i === e.turn ? 2 + Math.random() * 4 : 0) : 1.2 + Math.random() * 1.5; }
+        else { e.face += angDiff(e.face, Math.atan2(dx, dz)) * Math.min(1, dt * (e.stroll ? 5 : 8)); const st = Math.min(d, (e.speed || 1.5) * dt); e.x += dx / d * st; e.z += dz / d * st; e.walking = true; } }
     }
+    if (e.stroll) e.y = vH(e.x, e.z);
     const near = Math.hypot(P.x - e.x, P.z - e.z) < 2.3 && Math.abs(P.y - e.y) < 1.5;
     e.wave = near;
     if (near && e.talkCd <= 0 && state === 'play') { e.talkCd = 10; const ln = typeof e.lines === 'function' ? e.lines() : e.lines[Math.floor(Math.random() * e.lines.length)]; if (ln) toast(ln, 3.4); tone(900, .06, 'triangle', .03, 1300); }
@@ -6380,7 +6381,7 @@ function buildVillage(def) {
   const cand = HS.filter(h => h.shed && h.onLane).concat(HS.filter(h => h.shed && !h.onLane)).slice(0, 26).sort((a, b) => (a.z - b.z) || (a.x - b.x));
   for (let i = 0; i < 10 && cand.length && !L.vilHub; i++) { const h = cand[Math.min(cand.length - 1, Math.floor((i + .5) * cand.length / 10))]; if (h.loot == null) h.loot = i; else { const alt = cand.find(c => c.loot == null); if (alt) alt.loot = i; } }
   HS.forEach(h => vHouse(h, def)); L.loot.sort((a, b) => a.name.localeCompare(b.name));
-  L.vilHouses = HS;
+  L.vilHouses = HS; L.vilLanes = LANES.map((p, li) => ({ pts:p, hw:laneHW(li) }));
   // lantern posts and low stone walls along the lanes
   const nearHouse = (x, z, m) => boxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m);
   const walls = [];
@@ -6485,6 +6486,7 @@ function buildRooftops(def) {
   addCol({ type:'box', x:ex.x - 1.9, z:ex.z, hw:1.3, hd:.75, top:ey + 1.2, bottom:ey - .5 });
   const fc = addElf('santa', [[ex.x / TS - .2, -ex.z / TS - 1.3]], ey, () => hasPrize ? `Ho ho ho! ${lootGot} houses done${lootGot < L.loot.length ? ', but there are more chimneys if you want them' : ''}! Hop in the sleigh when you're ready.` : `Ho ho ho! Down the chimneys with them, Callie. ${Math.max(0, L.need - lootGot)} more before we can go!`, 1.05);
   fc.face = Math.PI;
+  addVillagers();
   if (L.vilHub) {   // the open village: glowing spots lead to each adventure, and a path leads back to town
     ex.n.setEnabled(false); ex.x = ex.z = -999;
     const ring = mat('#ffd860', { emit:'#ffb020' }), mk = (x, z, kind, idx, label) => { const y = vH(x, z); const r = tor(root, { diameter:1.9, thickness:.14, tessellation:28 }, ring, x, y + .12, z);
@@ -6495,6 +6497,30 @@ function buildRooftops(def) {
     L.hubSpots[2].x = 44; L.hubSpots[2].z = -7.5;
     for (const sp of L.hubSpots) { sp.r.position.set(sp.x, vH(sp.x, sp.z) + .12, sp.z); sp.bm.position.set(sp.x, vH(sp.x, sp.z) + 4.5, sp.z); }
     fc.lines = () => 'Ho ho ho! Welcome to Snowpeak, Callie! My back is aching. Could you deliver the presents tonight? Step onto the glow beside my sleigh when you\'re ready.';
+  }
+}
+// villagers out for a stroll along the lanes, wrapped up warm in bobble hats; they say hello as Callie passes
+const VILLAGER_LINES = ['Merry Christmas, little cat!', 'Brr! Mind the ice on the stream, it\'s ever so slippery.', 'Have you seen the lights in the market? Gorgeous!', 'I hear Father Christmas has a bad back this year.',
+  'The elves have been banging away in that workshop all week!', 'Off to the market for some roast chestnuts.', 'Is that a Santa hat? Very festive!', 'Watch out for Frost the fox. He never loses a sleigh race... or so he says.',
+  'Hot cocoa by the fire tonight, I think.', 'Snow, snow and more snow. Isn\'t it lovely?'];
+function addVillagers() {
+  if (!L.vilLanes) return;
+  const R = rng(1226), styles = ['parka', 'baker', 'librarian', 'toymaker', 'dog', 'fishmonger', 'captain', 'keeper', 'parka', 'baker', 'sailor', 'librarian'], hats = ['#c81e28', '#2a6a3a', '#2a4a8a', '#e8c040', '#8a3a8a', '#e86a2a'];
+  // stretches of lane away from the stream (the bridges are for cats), long enough for a proper walk
+  const runs = [];
+  L.vilLanes.forEach(({ pts, hw }) => { const cv = roadCurve(pts, 4); let cur = [];
+    for (const p of cv) { if (Math.abs(p[1] - vStreamZ(p[0])) < 7.5) { if (cur.length > 4) runs.push({ cv:cur, hw }); cur = []; } else cur.push(p); }
+    if (cur.length > 4) runs.push({ cv:cur, hw }); });
+  if (!runs.length) return;
+  for (let k = 0; k < 12; k++) {
+    const run = runs[k % runs.length], side = k % 2 ? 1 : -1, off = Math.max(.5, run.hw - .7) * side, cv = run.cv;
+    const pts = cv.map((p, i) => { const a = cv[Math.max(0, i - 1)], b = cv[Math.min(cv.length - 1, i + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / dl * off, p[1] + (b[0] - a[0]) / dl * off]; });
+    const path = pts.concat(pts.slice(1, -1).reverse().map(([x, z]) => [x + .0001, z])), st = Math.floor(R() * path.length);
+    const m = makeGuard(L.root, styles[k % styles.length]); m.root.scaling.setAll(.62);
+    m.arms[1].getChildMeshes().forEach(c => { if (c.material === GM.torch || c.material === GM.lens) c.setEnabled(false); }); m.arms[1].rotation.x = 0;
+    const hm = mat(hats[k % hats.length]); if (!['baker', 'captain', 'sailor'].includes(styles[k % styles.length])) sph(m.head, .62, hm, 0, .2, -.02, 1, .7, 1, 12); if (!['baker', 'captain', 'sailor'].includes(styles[k % styles.length])) { sph(m.head, .64, mat('#f4f0e6'), 0, .12, -.02, 1, .22, 1, 12); sph(m.head, .2, mat('#f4f0e6'), 0, .48, -.02, 1, 1, 1, 8); }
+    const [x, z] = path[st], e = { m, pts:path, i:(st + 1) % path.length, x, z, y:vH(x, z), face:0, wait:R() * 3, talkCd:R() * 4, lines:VILLAGER_LINES, walking:false, stroll:true, turn:pts.length - 1, speed:.9 + R() * .4 };
+    (L.elves = L.elves || []).push(e); L.dynamic.push(m.root);
   }
 }
 function stepHub(dt) {
