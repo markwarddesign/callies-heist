@@ -5724,7 +5724,7 @@ function makePresent(parent, k, s = 1, x = 0, y = 0, z = 0) {
   return n;
 }
 function makeSnowman(parent, x = 0, y = 0, z = 0, s = 1) {
-  const X = xmasMats(), n = node(parent, x, y, z);
+  const X = xmasMats(), n = node(parent, x, y, z); n.metadata = { snowman:s };
   sph(n, .9 * s, X.snow, 0, .42 * s, 0, 1, .95, 1, 12); sph(n, .66 * s, X.snow, 0, 1.0 * s, 0, 1, 1, 1, 12); sph(n, .46 * s, X.snow, 0, 1.45 * s, 0, 1, 1, 1, 12);
   for (const sx of [-1, 1]) sph(n, .06 * s, X.coal, sx * .08 * s, 1.52 * s, .19 * s, 1, 1, 1, 6);
   const nose = cyl(n, { diameterTop:0, diameterBottom:.08 * s, height:.25 * s, tessellation:6 }, X.carrot, 0, 1.45 * s, .32 * s); nose.rotation.x = Math.PI / 2;
@@ -6693,7 +6693,7 @@ function buildRooftops(def) {
   addCol({ type:'box', x:ex.x - 1.9, z:ex.z, hw:1.3, hd:.75, top:ey + 1.2, bottom:ey - .5 });
   const fc = addElf('santa', [[ex.x / TS - .2, -ex.z / TS - 1.3]], ey, () => hasPrize ? `Ho ho ho! ${lootGot} houses done${lootGot < L.loot.length ? ', but there are more chimneys if you want them' : ''}! Hop in the sleigh when you're ready.` : `Ho ho ho! Down the chimneys with them, Callie. ${Math.max(0, L.need - lootGot)} more before we can go!`, 1.05);
   fc.face = Math.PI;
-  addVillagers(); vFun(); vMore(); vRaceBuild();
+  addVillagers(); vFun(); vMore(); vRaceBuild(); vSnowmenBuild(); vToppleSetup();
   if (L.vilHub) {   // the open village: glowing spots lead to each adventure, and a path leads back to town
     ex.n.setEnabled(false); ex.x = ex.z = -999;
     const ring = mat('#ffd860', { emit:'#ffb020' }), mk = (x, z, kind, idx, label) => { const y = vH(x, z); const r = tor(root, { diameter:1.9, thickness:.14, tessellation:28 }, ring, x, y + .12, z);
@@ -7001,6 +7001,74 @@ function xlistStep(dt) {
   if (!d.visit) { for (const v of VOUT_DEF.vil) if (!v.gate && Math.hypot(P.x - v.x, P.z - v.z) < v.r) { d['v_' + v.name] = true; }
     if (VOUT_DEF.vil.every(v => v.gate || d['v_' + v.name])) xlistTick('visit'); }
 }
+/* ----- build-a-snowman plots: run round and round a plot to roll one up, a ball at a time ----- */
+const SNOW_PLOTS = [[30, -30], [62, -42], [-6, -48], [118, -64], [150, -28], [84, -108], [20, 8], [176, -52], [-30, -80], [100, -20]];
+function vSnowmenBuild() {
+  const F = L.fun, root = L.root, X = xmasMats(); save.mini.xsnow = save.mini.xsnow || [];
+  const ok = (x, z) => { const g = vH(x, z); if (!L.walkOut(x, z)) return false; for (let a = 0; a < 6.3; a += .6) for (const r of [0, 1.5, 3]) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!L.walkOut(px, pz)) return false; const sp = support(px, pz, g + 4); if (sp && sp.top > g + .3) return false; if (Math.abs(vH(px, pz) - g) > .6) return false; } return true; };
+  F.plots = [];
+  for (const [cx, cz] of SNOW_PLOTS) { if (F.plots.length >= 5) break; let spot = null;
+    for (let r = 0; r < 10 && !spot; r += 1.5) for (let a = 0; a < 6.3 && !spot; a += .8) { const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (ok(x, z) && !L.vilLanePts.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 3.5)) spot = [x, z]; }
+    if (!spot) continue; const [x, z] = spot, y = vH(x, z), i = F.plots.length;
+    const sm = makeSnowman(root, x, y, z, 1.15); sm.rotation.y = Math.random() * 6.3; const kids = sm.getChildMeshes(true);
+    const stages = [[kids[0]], [kids[1]], [kids[2]], kids.slice(3)];
+    const ring = tor(root, { diameter:4.6, thickness:.08, tessellation:40 }, mat('#c8d4ea'), x, y + .04, z); ring.isPickable = false;
+    const post = cyl(root, { diameter:.08, height:1.2, tessellation:6 }, X.wood, x + 2.8, y + .6, z); const sg = MB.CreatePlane('xsmsign', { width:1.1, height:.5 }, scene); sg.parent = root; sg.position.set(x + 2.8, y + 1.25, z); sg.material = signMat('SNOWMAN SPOT', '#2a4a8a', '#fff8ec', 320, 140); sg.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y; sg.isPickable = false;
+    const done = save.mini.xsnow.includes(i), p = { i, x, z, y, sm, stages, stage:done ? 4 : 0, ang:0, last:null, pop:0, popN:null };
+    stages.forEach((g, k) => g.forEach(m => m.setEnabled(k < p.stage)));
+    L.dynamic.push(sm); sm.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); F.plots.push(p); sm.metadata.plot = p; }
+}
+function vSnowmenStep(dt) {
+  const F = L.fun; if (!F.plots) return;
+  for (const p of F.plots) {
+    if (p.pop > 0 && p.popN) { p.pop = Math.max(0, p.pop - dt * 3); const k = 1 - p.pop, sc = k < .8 ? k / .8 * 1.15 : 1.15 - (k - .8) / .2 * .15; p.popN.forEach(m => m.scaling.setAll(Math.max(.01, sc))); }
+    if (p.stage >= 4) continue;
+    const d = Math.hypot(P.x - p.x, P.z - p.z);
+    if (d < 9 && d > 3.8) hint('snowplot', '⛄ A snowman spot! Run round and round it to roll up a snowman, a ball at a time.');
+    if (d < 1.2 || d > 3.6 || P.sled || !P.grounded) { p.last = null; continue; }
+    const a = Math.atan2(P.x - p.x, P.z - p.z); if (p.last != null) p.ang += Math.abs(angDiff(p.last, a)); p.last = a;
+    if (Math.random() < dt * 8 && P.speed > 1) burst(P.x, P.y + .1, P.z, '#ffffff', 2, { up:1, max:.12 });
+    if (p.ang >= Math.PI * 2) { p.ang = 0; const g = p.stages[p.stage]; g.forEach(m => { m.setEnabled(true); m.scaling.setAll(.01); }); p.popN = g; p.pop = 1; p.stage++;
+      burst(p.x, p.y + .6 + p.stage * .4, p.z, '#eef3ff', 24, { up:2.5 }); tone(440 + p.stage * 110, .15, 'triangle', .04, 660 + p.stage * 110);
+      if (p.stage < 4) toast(['⛄ A big snowball for the bottom! Keep going round!', '⛄ The middle goes on top! Once more round!', '⛄ Now the head! One last lap for the hat and scarf!'][p.stage - 1], 2.2);
+      else { save.mini.xsnow.push(p.i); persist(); const n = F.plots.filter(q => q.stage >= 4).length; toast(n >= F.plots.length ? `⛄ That's every snowman spot in Snowpeak! ${n}/${n} snowmen. Brilliant!` : `⛄ Ta-da! A snowman with a hat and scarf! (${n}/${F.plots.length} snowmen built)`, 3);
+        [0, 4, 7, 12].forEach((s2, j) => setTimeout(() => tone(523 * Math.pow(2, s2 / 12), .18, 'sine', .04), j * 100)); for (let j = 0; j < 3; j++) setTimeout(() => burst(p.x, p.y + 2.4, p.z, ['#ffd84a', '#ff4a4a', '#4ad8ff'][j], 30, { up:4 }), j * 200); } }
+  }
+}
+/* ----- knock the snowmen over: run into one and it topples in a puff of snow, hat flying, then rolls itself back up ----- */
+function vToppleSetup() {
+  const F = L.fun; F.toppl = []; F.lastSpd = 0;
+  for (const n of L.root.getChildren(null, true)) { if (!n.metadata || !n.metadata.snowman) continue; const s = n.metadata.snowman;
+    n.getChildMeshes().forEach(m => m.unfreezeWorldMatrix && m.unfreezeWorldMatrix()); n.unfreezeWorldMatrix && n.unfreezeWorldMatrix();
+    const hat = n.getChildMeshes(true).filter(m => m.position.y > 1.6 * s);
+    F.toppl.push({ plot:n.metadata.plot || null, n, s, hat, hatHome:hat.map(m => m.position.clone()), ry:n.rotation.y, state:'up', t:0, ang:0, ax:null, hv:null }); }
+  F.toppl.forEach(q => { if (!L.dynamic.includes(q.n)) L.dynamic.push(q.n); });
+}
+function vToppleStep(dt) {
+  const F = L.fun; if (!F.toppl) return; const spd = P.sled ? (F.sled.v || 0) : Math.hypot(P.vx, P.vz), fast = Math.max(spd, F.lastSpd); F.lastSpd = spd;
+  for (const q of F.toppl) {
+    const n = q.n, x = n.position.x, z = n.position.z;
+    if (q.plot && q.plot.stage < 4) continue;
+    if (q.state === 'up') { const d = Math.hypot(P.x - x, P.z - z);
+      if (d < 1.15 + .25 * q.s && fast > 2.2 && Math.abs(P.y - n.position.y) < 2) { // bonk!
+        const dx = x - P.x, dz = z - P.z, dl = Math.hypot(dx, dz) || 1; q.ax = new V3(dz / dl, 0, -dx / dl); q.state = 'fall'; q.t = 0; q.ang = 0;
+        q.hv = q.hat.map(() => new V3(dx / dl * 3 + (Math.random() - .5), 4 + Math.random(), dz / dl * 3 + (Math.random() - .5)));
+        burst(x, n.position.y + 1, z, '#ffffff', 40, { up:3 }); sfx.boing(); tone(160, .25, 'triangle', .04, 90);
+        if (!F.toppleHint) { F.toppleHint = true; toast(['Bonk! Down goes the snowman! 😹', 'Whoops! Timberrr! ⛄', 'Bonk! Hat over heels! ⛄'][Math.random() * 3 | 0], 2.2); } else if (Math.random() < .4) toast(['Bonk! 😹', 'Timberrr! ⛄', 'Oops-a-daisy! ⛄', 'Splat!'][Math.random() * 4 | 0], 1.4);
+        F.knocked = (F.knocked || 0) + 1; }
+      continue; }
+    q.t += dt;
+    if (q.state === 'fall') { q.ang = Math.min(1.45, q.ang + dt * (1 + q.t * 9)); if (q.ang >= 1.45) { q.state = 'down'; q.t = 0; burst(x + q.ax.z * 1.6, n.position.y + .3, z - q.ax.x * 1.6, '#eef3ff', 30, { up:1.6 }); } }
+    else if (q.state === 'down' && q.t > 6 + Math.random() * .02) { q.state = 'rise'; q.t = 0; }
+    else if (q.state === 'rise') { const k = Math.min(1, q.t / 1.4); q.ang = 1.45 * (1 - k) + Math.sin(k * Math.PI) * -.12; if (k >= 1) { q.state = 'up'; q.ang = 0; tone(523, .1, 'sine', .03, 784); burst(x, n.position.y + 1.8, z, '#ffd84a', 12, { up:1.5 }); } }
+    n.rotationQuaternion = BABYLON.Quaternion.RotationAxis(q.ax, q.ang).multiply(BABYLON.Quaternion.RotationYawPitchRoll(q.ry, 0, 0));
+    // the hat (and the carrot, if it's up there) flies off, lands, then pops back on when he gets up
+    q.hat.forEach((m, i) => { if (q.state === 'fall' || q.state === 'down') { const v = q.hv[i]; if (!m.metadata) m.metadata = { flying:true, w:m.getAbsolutePosition().clone() };
+        const w = m.metadata.w; v.y -= 14 * dt; w.addInPlace(v.scale(dt)); const g = vH(w.x, w.z) + .1; if (w.y < g) { w.y = g; v.set(v.x * .3, Math.abs(v.y) * .25, v.z * .3); }
+        if (m.parent !== L.root) m.setParent(L.root); m.position.copyFrom(w); m.rotation.x += dt * 4 * (v.length() > .5 ? 1 : 0); }
+      else if (m.metadata && m.metadata.flying) { m.setParent(n); m.position.copyFrom(q.hatHome[i]); m.rotationQuaternion = null; m.rotation.set(0, 0, 0); m.metadata = null; } });
+  }
+}
 function baubleCount() { return (save.mini.xbaub || []).length; }
 function stepSled(dt, gp) {
   const F = L.fun, sd = F.sled, m = moveInput(gp);
@@ -7128,7 +7196,7 @@ function addVillagers() {
   }
 }
 function stepHub(dt) {
-  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt); xlistStep(dt);
+  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt); xlistStep(dt); vSnowmenStep(dt); vToppleStep(dt);
   if (!document.body.classList.contains('xhub')) { document.body.classList.add('xhub'); xlistDraw(); if (Object.keys(xlistDone()).length === 0) setTimeout(() => toast('📜 Snowpeak has a Christmas List for Callie! Tap the red 📜 badge at the top to see it.', 4), 2500); }
   const RC = L.fun.race, txt = RC && RC.state === 'go' ? `🏁 Gate ${Math.min(RC.gate + 1, 5)}/5 · ${(RC.time + RC.pen).toFixed(1)}s` : `🎄 Snowpeak village · ✨ ${baubleCount()}/${L.fun.baubles.length}`; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
   for (const sp of L.hubSpots) {
