@@ -6693,7 +6693,7 @@ function buildRooftops(def) {
   addCol({ type:'box', x:ex.x - 1.9, z:ex.z, hw:1.3, hd:.75, top:ey + 1.2, bottom:ey - .5 });
   const fc = addElf('santa', [[ex.x / TS - .2, -ex.z / TS - 1.3]], ey, () => hasPrize ? `Ho ho ho! ${lootGot} houses done${lootGot < L.loot.length ? ', but there are more chimneys if you want them' : ''}! Hop in the sleigh when you're ready.` : `Ho ho ho! Down the chimneys with them, Callie. ${Math.max(0, L.need - lootGot)} more before we can go!`, 1.05);
   fc.face = Math.PI;
-  addVillagers(); vFun(); vMore(); vRaceBuild(); vSnowmenBuild(); vToppleSetup();
+  addVillagers(); vFun(); vMore(); vRaceBuild(); vSnowmenBuild(); vToppleSetup(); vSkateBuild();
   if (L.vilHub) {   // the open village: glowing spots lead to each adventure, and a path leads back to town
     ex.n.setEnabled(false); ex.x = ex.z = -999;
     const ring = mat('#ffd860', { emit:'#ffb020' }), mk = (x, z, kind, idx, label) => { const y = vH(x, z); const r = tor(root, { diameter:1.9, thickness:.14, tessellation:28 }, ring, x, y + .12, z);
@@ -7069,6 +7069,33 @@ function vToppleStep(dt) {
       else if (m.metadata && m.metadata.flying) { m.setParent(n); m.position.copyFrom(q.hatHome[i]); m.rotationQuaternion = null; m.rotation.set(0, 0, 0); m.metadata = null; } });
   }
 }
+/* ----- the skating star challenge: grab eight golden stars on the frozen pond before the clock runs out ----- */
+function vSkateBuild() {
+  const F = L.fun, root = L.root, [px, pz] = VIL.pond, R0 = VIL.pondR; let gx = null, gz = null;
+  for (let a = Math.PI; a < Math.PI * 3 && gx == null; a += .3) { const x = px + Math.cos(a) * (R0 + 3.2), z = pz + Math.sin(a) * (R0 + 3.2), g = vH(x, z), sp = support(x, z, g + 3); if (L.walkOut(x, z) && !(sp && sp.top > g + .3)) { gx = x; gz = z; } }
+  if (gx == null) return;
+  const gold = mat('#ffd84a', { emit:'#a07010', spec:.8 }), stars = [];
+  for (let i = 0; i < 8; i++) { const t = i / 8 * Math.PI * 2, x = px + Math.sin(t) * R0 * .62, z = pz + Math.sin(t * 2) * R0 * .38, y = vH(x, z) + 1.1, n = node(root, x, y, z);
+    { const f = node(n, 0, 0, 0); f.rotation.x = Math.PI / 2; for (const r of [0, Math.PI / 3]) cyl(f, { diameter:1.1, height:.1, tessellation:3 }, gold, 0, 0, 0).rotation.y = r; }
+    n.setEnabled(false); L.dynamic.push(n); stars.push({ n, x, y, z, got:false, i }); }
+  F.skate = { ring:vRing(gx, gz, '#4ad8ff'), stars, state:'idle', t:0, got:0, limit:45 };
+}
+function vSkateStep(dt) {
+  const F = L.fun, S = F.skate; if (!S) return; const t = F.t;
+  S.ring.r.rotation.y = t; S.ring.r.setEnabled(S.state === 'idle'); S.ring.bm.setEnabled(S.state === 'idle');
+  for (const st of S.stars) if (!st.got && st.n.isEnabled()) { st.n.rotation.y = t * 2.2 + st.i; st.n.position.y = st.y + Math.sin(t * 3 + st.i) * .15; }
+  const dR = Math.hypot(P.x - S.ring.x, P.z - S.ring.z);
+  if (S.state === 'idle') {
+    if (dR < 8 && dR > 1.3) hint('skateHi', '⛸️ Skating stars! Step on the blue glow, then skate round the pond and grab all 8 golden stars before time runs out.');
+    if (dR < 1.2 && !P.sled && S.cd <= 0) { S.state = 'go'; S.t = 0; S.got = 0; S.stars.forEach(st => { st.got = false; st.n.setEnabled(true); st.n.scaling.setAll(1); }); toast(`⛸️ Go! Grab all 8 stars in ${S.limit} seconds!`, 2.2); tone(784, .2, 'square', .04); }
+    S.cd = Math.max(0, (S.cd || 0) - dt); return; }
+  S.t += dt;
+  for (const st of S.stars) { if (st.got) continue; if (Math.hypot(P.x - st.x, P.z - st.z) < 1.2 && Math.abs(P.y + .5 - st.n.position.y) < 1.6) { st.got = true; S.got++; st.n.setEnabled(false); burst(st.x, st.y, st.z, '#ffd84a', 26, { up:2.5 }); tone(660 + S.got * 60, .12, 'triangle', .04, 990 + S.got * 60); } }
+  if (S.got >= S.stars.length) { const tt = S.t, best = save.mini.skateBest, nb = !best || tt < best; if (nb) { save.mini.skateBest = tt; persist(); }
+    toast(`⛸️ All 8 stars in ${tt.toFixed(1)}s!${nb ? ' 🌟 New best!' : ` Best: ${best.toFixed(1)}s`}`, 3.5); [0, 4, 7, 12, 16].forEach((s2, j) => setTimeout(() => tone(659 * Math.pow(2, s2 / 12), .16, 'sine', .04), j * 90));
+    for (let j = 0; j < 4; j++) setTimeout(() => burst(P.x, P.y + 1.5, P.z, ['#ffd84a', '#ff4a4a', '#4ad8ff', '#7aff6a'][j], 36, { up:5 }), j * 200); S.state = 'idle'; S.cd = 3; }
+  else if (S.t >= S.limit) { toast(`⏰ Time's up! ${S.got} of 8 stars. Step on the blue glow to try again.`, 3); S.stars.forEach(st => st.n.setEnabled(false)); S.state = 'idle'; S.cd = 3; }
+}
 function baubleCount() { return (save.mini.xbaub || []).length; }
 function stepSled(dt, gp) {
   const F = L.fun, sd = F.sled, m = moveInput(gp);
@@ -7196,9 +7223,9 @@ function addVillagers() {
   }
 }
 function stepHub(dt) {
-  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt); xlistStep(dt); vSnowmenStep(dt); vToppleStep(dt);
+  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt); xlistStep(dt); vSnowmenStep(dt); vToppleStep(dt); vSkateStep(dt);
   if (!document.body.classList.contains('xhub')) { document.body.classList.add('xhub'); xlistDraw(); if (Object.keys(xlistDone()).length === 0) setTimeout(() => toast('📜 Snowpeak has a Christmas List for Callie! Tap the red 📜 badge at the top to see it.', 4), 2500); }
-  const RC = L.fun.race, txt = RC && RC.state === 'go' ? `🏁 Gate ${Math.min(RC.gate + 1, 5)}/5 · ${(RC.time + RC.pen).toFixed(1)}s` : `🎄 Snowpeak village · ✨ ${baubleCount()}/${L.fun.baubles.length}`; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
+  const RC = L.fun.race, SK = L.fun.skate, txt = SK && SK.state === 'go' ? `⛸️ ${SK.got}/8 stars · ${Math.max(0, SK.limit - SK.t).toFixed(0)}s left` : RC && RC.state === 'go' ? `🏁 Gate ${Math.min(RC.gate + 1, 5)}/5 · ${(RC.time + RC.pen).toFixed(1)}s` : `🎄 Snowpeak village · ✨ ${baubleCount()}/${L.fun.baubles.length}`; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
   for (const sp of L.hubSpots) {
     const d = Math.hypot(sp.x - P.x, sp.z - P.z);
     if (d < 6 && !sp.near) { sp.near = true; toast(sp.label, 3); } else if (d > 9) sp.near = false;
