@@ -34,6 +34,12 @@
   body.cine::before, body.cine::after { content:''; position:fixed; left:0; right:0; height:9vh; background:#000; z-index:5; pointer-events:none; animation:cineIn .4s ease-out; }
   body.cine::before { top:0; } body.cine::after { bottom:0; animation-name:cineUp; }
   @keyframes cineIn { from { transform:translateY(-100%); } } @keyframes cineUp { from { transform:translateY(100%); } }
+  #xlistBtn { display:none; pointer-events:auto; cursor:pointer; background:#c81e28; color:#fff8ec; padding:6px 14px; }
+  body.xhub #xlistBtn { display:flex; }
+  #xlist { position:fixed; left:calc(14px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top)); width:min(330px, 84vw); background:#fff8ec; color:#2b2340; border-radius:18px; padding:12px 16px 14px;
+           box-shadow:0 5px 0 rgba(0,0,0,.25); border:3px solid #c81e28; display:none; z-index:4; font:600 16px Fredoka, sans-serif; }
+  #xlist.on { display:block; } #xlist h3 { margin:0 0 6px; font-size:20px; color:#c81e28; } #xlist ul { list-style:none; margin:0; padding:0; } #xlist li { padding:3px 0; display:flex; gap:8px; align-items:baseline; }
+  #xlist li.done { color:#2a7a3e; text-decoration:line-through; text-decoration-color:rgba(42,122,62,.5); } #xlist li b { width:20px; flex:none; text-align:center; } #xlist p { margin:8px 0 0; font-size:14px; opacity:.8; }
   #toast { position:fixed; left:50%; top:calc(74px + env(safe-area-inset-top)); transform:translateX(-50%) scale(.9); opacity:0; transition:opacity .25s, transform .25s;
            background:#fff8ec; color:#2b2340; padding:10px 22px; border-radius:24px; font-weight:600; font-size:19px; box-shadow:0 5px 0 rgba(0,0,0,.25); pointer-events:none; text-align:center; max-width:90vw; }
   #toast.on { opacity:1; transform:translateX(-50%) scale(1); }
@@ -207,12 +213,14 @@
 <div id="flash"></div>
 <div id="fade"></div>
 
+<div id="xlist"></div>
 <div class="hud" id="hudL">
   <div class="chip name" id="hudName">The Lobby</div>
   <div class="chip goal" id="hudGoal"></div>
   <div class="chip" id="hudFishChip"><svg viewBox="0 0 32 32"><ellipse cx="14" cy="16" rx="10" ry="6.5" fill="#ff9a3c"/><path d="M23 16 L30 10 L30 22Z" fill="#ff9a3c"/><circle cx="9" cy="14.5" r="1.6" fill="#2b2340"/></svg><span id="hudFish">0 / 0</span></div>
   <div class="chip dim" id="hudPrize"><svg viewBox="0 0 32 32"><path d="M16 3 L27 13 L16 29 L5 13Z" fill="#9fd8ff" stroke="#3b6fae" stroke-width="2"/><path d="M5 13 H27 M16 3 L12 13 L16 29 L20 13Z" stroke="#3b6fae" stroke-width="1.5" fill="none"/></svg><span id="hudPrizeTxt">Keycard</span></div>
   <div class="chip time" id="hudTime">0:00</div>
+  <div class="chip xlbtn" id="xlistBtn">📜 <span id="xlistN">0/10</span></div>
   <div class="chip time door" id="hudDoor">Doors open: 8</div>
   <div class="chip time door" id="hudHide" style="background:#d9ccff">Hidden</div>
 </div>
@@ -6799,7 +6807,7 @@ function stepRide(dt) {
 }
 function stepChute(dt) {
   const S = L.fun.slide, ch = P.chute; const e = Math.max(0, S.start.y - P.y); ch.v = Math.min(16, Math.sqrt(16 + 2 * 9.8 * e * .75)); ch.s += ch.v * dt;
-  if (ch.s >= S.len) { const a = S.cur[S.cur.length - 2], b = S.cur[S.cur.length - 1], dl = V3.Distance(a, b) || 1; P.chute = null; P.vx = (b.x - a.x) / dl * ch.v * .8; P.vz = (b.z - a.z) / dl * ch.v * .8; P.vy = 2; P.grounded = false; sfx.boing(); burst(P.x, P.y, P.z, '#eef3ff', 30, { up:2 }); hint('chuteDone', 'WHEEEE! What a slide! Climb the steps to go again.'); return; }
+  if (ch.s >= S.len) { const a = S.cur[S.cur.length - 2], b = S.cur[S.cur.length - 1], dl = V3.Distance(a, b) || 1; P.chute = null; P.vx = (b.x - a.x) / dl * ch.v * .8; P.vz = (b.z - a.z) / dl * ch.v * .8; P.vy = 2; P.grounded = false; sfx.boing(); burst(P.x, P.y, P.z, '#eef3ff', 30, { up:2 }); hint('chuteDone', 'WHEEEE! What a slide! Climb the steps to go again.'); xlistTick('chute'); return; }
   let i = 1; while (i < S.cum.length - 1 && S.cum[i] < ch.s) i++; const f = (ch.s - S.cum[i - 1]) / (S.cum[i] - S.cum[i - 1] || 1), a = S.cur[i - 1], b = S.cur[i];
   P.x = a.x + (b.x - a.x) * f; P.z = a.z + (b.z - a.z) * f; P.y = a.y + (b.y - a.y) * f - .05; P.face = Math.atan2(b.x - a.x, b.z - a.z); P.vx = P.vz = P.vy = 0; P.grounded = true; P.speed = ch.v;
   if (Math.random() < dt * 18) burst(P.x, P.y + .1, P.z, '#dff4ff', 2, { up:1, grav:-4, max:.1 });
@@ -6813,12 +6821,12 @@ function vMoreStep(dt) {
     T.cars.forEach((c, k) => { const [x, z, ry] = T.at(T.s - k * 3.5); c.position.set(x, T.ty + .05, z); c.rotation.y = ry; });
     T.smoke -= dt; if (T.smoke <= 0 && T.v > .2) { T.smoke = Math.max(.15, .9 - T.v * .12); const c = T.cars[0]; burst(c.position.x + Math.sin(c.rotation.y) * 1.2, T.ty + 2.8, c.position.z + Math.cos(c.rotation.y) * 1.2, '#e8e8f0', 4, { up:2.5, grav:.8, max:.5, min:.25, life:1.6, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); }
     T.ring.r.rotation.y = t; const dR = Math.hypot(P.x - T.ring.x, P.z - T.ring.z);
-    if (!P.ride && !P.sled && dR < 1.3 && Math.abs(P.y - T.ring.r.position.y) < 1.2) { if (T.wait > .6) { P.ride = { car:1 }; tone(660, .1, 'triangle', .04, 990); toast('🚂 All aboard the Snowpeak Express! (Jump to hop off)', 3); } else hint('trainWait', '🚂 The Snowpeak Express is on its way round. Wait on the glow for it to stop!'); }
+    if (!P.ride && !P.sled && dR < 1.3 && Math.abs(P.y - T.ring.r.position.y) < 1.2) { if (T.wait > .6) { P.ride = { car:1 }; xlistTick('train'); tone(660, .1, 'triangle', .04, 990); toast('🚂 All aboard the Snowpeak Express! (Jump to hop off)', 3); } else hint('trainWait', '🚂 The Snowpeak Express is on its way round. Wait on the glow for it to stop!'); }
     if (!P.ride && dR < 9) hint('trainHi', '🚂 The Snowpeak Express! Stand on the orange glow on the platform when the train stops to hop aboard.'); }
   // reindeer: wander about the paddock and nuzzle Callie when she comes to say hello
   { const [tx, tz, rx, rz] = VIL.train, fx = rx - 12, fz = rz - 7;
     for (const r of F.deer) { const dC = Math.hypot(P.x - r.x, P.z - r.z); r.pet = Math.max(0, r.pet - dt); let moving = false;
-      if (dC < 2.4) { r.face += angDiff(r.face, Math.atan2(P.x - r.x, P.z - r.z)) * Math.min(1, dt * 3); if (r.pet <= 0) { r.pet = 7; burst(r.x, P.y + 1.6, r.z, '#ff6a9a', 14, { up:2, grav:-1, max:.35 }); tone(700, .12, 'sine', .04, 900); toast(['The reindeer nuzzles Callie. 💕', 'A big snuffly reindeer kiss! 💕', 'The reindeer bows its antlers to say hello. 🦌'][Math.random() * 3 | 0], 2.4); } }
+      if (dC < 2.4) { r.face += angDiff(r.face, Math.atan2(P.x - r.x, P.z - r.z)) * Math.min(1, dt * 3); if (r.pet <= 0) { r.pet = 7; burst(r.x, P.y + 1.6, r.z, '#ff6a9a', 14, { up:2, grav:-1, max:.35 }); tone(700, .12, 'sine', .04, 900); xlistTick('deer'); toast(['The reindeer nuzzles Callie. 💕', 'A big snuffly reindeer kiss! 💕', 'The reindeer bows its antlers to say hello. 🦌'][Math.random() * 3 | 0], 2.4); } }
       else if (r.wait > 0) r.wait -= dt;
       else { if (!r.tgt) { const a = Math.random() * 6.3, k = Math.sqrt(Math.random()); r.tgt = [tx + Math.cos(a) * fx * k, tz + Math.sin(a) * fz * k]; }
         const dx = r.tgt[0] - r.x, dz = r.tgt[1] - r.z, d = Math.hypot(dx, dz); if (d < .2) { r.tgt = null; r.wait = 3 + Math.random() * 5; } else { r.face += angDiff(r.face, Math.atan2(dx, dz)) * Math.min(1, dt * 3); const st = Math.min(d, 1 * dt); r.x += Math.sin(r.face) * st; r.z += Math.cos(r.face) * st; moving = true; } }
@@ -6833,11 +6841,12 @@ function vMoreStep(dt) {
     setTimeout(() => { if (!L || L.fun !== F) return; burst(x, y, z, col, 90, { up:-.5, spread:1, pmin:6, pmax:10, grav:-2.5, life:1.8, min:.35, max:.7 }); const d = Math.hypot(P.x - x, P.z - z); tone(90, .35, 'sawtooth', .05 * Math.max(.2, 1 - d / 90), 50); }, 700); }
   // cocoa
   F.cocoaCd = Math.max(0, F.cocoaCd - dt);
-  if (F.cocoaCd <= 0 && F.cocoa.some(([x, z]) => Math.hypot(P.x - x, P.z - z) < 2.6)) { F.cocoaCd = 30; burst(P.x, P.y + 1.2, P.z, '#ffffff', 12, { up:1.5, grav:1, max:.3, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); tone(330, .5, 'sine', .03, 300); toast(['☕ Callie laps up a saucer of warm cocoa. Mmm!', '☕ A little cup of hot cocoa with marshmallows. Purrfect!', '☕ Warm cocoa for a cold cat. Lovely!'][Math.random() * 3 | 0], 2.6); }
+  if (F.cocoaCd <= 0 && F.cocoa.some(([x, z]) => Math.hypot(P.x - x, P.z - z) < 2.6)) { F.cocoaCd = 30; burst(P.x, P.y + 1.2, P.z, '#ffffff', 12, { up:1.5, grav:1, max:.3, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); tone(330, .5, 'sine', .03, 300); xlistTick('cocoa'); toast(['☕ Callie laps up a saucer of warm cocoa. Mmm!', '☕ A little cup of hot cocoa with marshmallows. Purrfect!', '☕ Warm cocoa for a cold cat. Lovely!'][Math.random() * 3 | 0], 2.6); }
 }
 /* ----- sled races on Sledging Hill: zigzag through the gates against three rival kids ----- */
 const SLED_RACE = { start:[-56, -101], gates:[[-53, -93], [-58, -86], [-52, -79], [-57, -72], [-52, -66]], finish:[-55, -60], hw:3.4, ring:[-65, -103], rivals:[['Biscuit', 'hound', '#f0c020', .955], ['Juniper', 'librarian', '#e84a8a', .97], ['Sprocket', 'parka', '#3aa0e8', .98]] };
 function vRaceBuild() {
+  if (Object.keys(XLIST).length && XLIST.every(([k]) => xlistDone()[k])) setTimeout(goldSled, 0);
   const F = L.fun, root = L.root, X = xmasMats(), V = vMats(), SR = SLED_RACE, mkBanner = (name, text, bg, fg, checker) => { const m = mat('#ffffff', { tex:paintTex(name, 400, 80, (c) => { c.fillStyle = bg; c.fillRect(0, 0, 400, 80); if (checker) for (let i = 0; i < 40; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { c.fillStyle = '#111'; c.fillRect(i * 10, j * 10, 10, 10); c.fillRect(i * 10, 60 + j * 10, 10, 10); } c.fillStyle = fg; c.font = 'bold 40px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 200, 42); }) }); m.backFaceCulling = false; return m; };
   const arch = (x, z, ry, m, w) => { const y = vH(x, z); for (const o of [-w / 2, w / 2]) { const px = x + Math.cos(ry) * o, pz = z - Math.sin(ry) * o; cyl(root, { diameter:.18, height:3.4, tessellation:8 }, X.red, px, vH(px, pz) + 1.7, pz); }
     const b = MB.CreatePlane('vrban', { width:w, height:.9 }, scene); b.parent = root; b.position.set(x, y + 3.1, z); b.rotation.y = ry; b.material = m; };
@@ -6902,6 +6911,7 @@ function vRaceStep(dt) {
     if (R.mine != null && (R.time >= R.mine || R.rivals.every(r => r.done != null))) {
       const mine = R.mine, before = R.rivals.filter(r => r.done != null && r.done < mine).sort((p, q) => p.done - q.done), place = before.length + 1, best = save.mini.sledBest;
       if (place === 1 && (!best || mine < best)) { save.mini.sledBest = mine; persist(); }
+      if (place === 1) xlistTick('race');
       const medal = ['🥇 1st place!', '🥈 2nd place!', '🥉 3rd place!', '4th place.'][place - 1], tt = mine.toFixed(1) + 's' + (R.pen ? ` (incl. ${R.pen}s for missed gates)` : '');
       toast(`${medal} ${tt}${place === 1 ? ' You beat the village kids!' : ` ${before[0].name} won this time.`}${save.mini.sledBest ? ` Best win: ${save.mini.sledBest.toFixed(1)}s` : ''}`, 4.5);
       if (place === 1) { [0, 4, 7, 12].forEach((s2, j) => setTimeout(() => tone(523 * Math.pow(2, s2 / 12), .2, 'square', .04), j * 120)); for (let j = 0; j < 4; j++) setTimeout(() => burst(P.x, P.y + 1.5, P.z, ['#ffd84a', '#ff4a4a', '#4ad8ff', '#7aff6a'][j], 40, { up:5 }), j * 200); }
@@ -6911,6 +6921,33 @@ function vRaceStep(dt) {
     R.t -= dt; if (R.t <= 0 && !P.sled) vRaceReset(); }
 }
 function vRaceProgress(R) { let best = 0, bd = 1e9; for (let i = 0; i < R.cur.length; i += 2) { const p = R.cur[i], d = (p.x - P.x) * (p.x - P.x) + (p.z - P.z) * (p.z - P.z); if (d < bd) { bd = d; best = R.cum[i]; } } return best; }
+/* ----- Snowpeak's Christmas List: ten things to do in the village, with a golden toboggan for finishing it ----- */
+const XLIST = [['deer', '🦌', 'Say hello to a reindeer'], ['train', '🚂', 'Ride the Snowpeak Express'], ['chute', '🧊', 'Whizz down the giant ice slide'], ['race', '🏁', 'Win a sled race'], ['truce', '❄️', 'Win a snowball fight'],
+  ['cocoa', '☕', 'Drink a cup of hot cocoa'], ['skate', '⛸️', 'Slide across the frozen pond'], ['carol', '🎶', 'Listen to the carol singers'], ['baub', '✨', 'Find 10 golden baubles'], ['visit', '🏡', 'Visit Bramblebell and Glimmerdale']];
+function xlistDone() { return save.mini.xlist = save.mini.xlist || {}; }
+function xlistDraw() {
+  const d = xlistDone(), n = XLIST.filter(([k]) => d[k]).length; $('xlistN').textContent = `${n}/${XLIST.length}`;
+  $('xlist').innerHTML = `<h3>📜 Callie's Christmas List</h3><ul>${XLIST.map(([k, e, t]) => `<li class="${d[k] ? 'done' : ''}"><b>${d[k] ? '✅' : e}</b>${t}</li>`).join('')}</ul><p>${n >= XLIST.length ? '🌟 All done! Callie\'s toboggan is golden now.' : 'Tick off all ten for a special prize!'}</p>`;
+}
+function xlistTick(k) {
+  const d = xlistDone(); if (d[k] || !L || !L.fun) return; d[k] = true; persist(); xlistDraw();
+  const it = XLIST.find(q => q[0] === k), n = XLIST.filter(([q]) => d[q]).length;
+  setTimeout(() => { toast(`📜 Christmas List: ${it[2]} ✓ (${n}/${XLIST.length})`, 2.6); tone(784, .12, 'triangle', .04, 1046); }, 1400);
+  if (n >= XLIST.length) setTimeout(() => { toast('🌟 Christmas List complete! Callie\'s toboggan is now GOLDEN! Merry Christmas! 🎄', 4.5); goldSled(); [0, 4, 7, 12, 16, 19, 24].forEach((s2, j) => setTimeout(() => tone(523 * Math.pow(2, s2 / 12), .22, 'square', .035), j * 110));
+    for (let j = 0; j < 8; j++) setTimeout(() => burst(P.x + (Math.random() - .5) * 4, P.y + 2 + Math.random() * 2, P.z + (Math.random() - .5) * 4, ['#ffd84a', '#ff4a4a', '#4ad8ff', '#7aff6a'][j % 4], 40, { up:5 }), j * 220); }, 4400);
+}
+function goldSled() {   // the prize: a shiny golden toboggan
+  const F = L && L.fun; if (!F || !F.sled) return; const g = mat('#d8a020', { emit:'#2a1c00', spec:1 }), r = mat('#f4e090', { emit:'#302408', spec:1 });
+  F.sled.n.getChildMeshes().forEach(m => m.material = m.material && m.material.diffuseColor && m.material.diffuseColor.r > .7 && m.material.diffuseColor.g < .3 ? r : g);
+}
+function xlistStep(dt) {
+  const F = L.fun, d = xlistDone();
+  if (!d.skate && Math.hypot(P.x - VIL.pond[0], P.z - VIL.pond[1]) < VIL.pondR - 1 && P.speed > 2.5) xlistTick('skate');
+  if (!d.carol && F.carolers && Math.hypot(P.x - 39.5, P.z - -89) < 5) { F.carolT = (F.carolT || 0) + dt; if (F.carolT > 4) xlistTick('carol'); }
+  if (!d.baub && baubleCount() >= 10) xlistTick('baub');
+  if (!d.visit) { for (const v of VOUT_DEF.vil) if (!v.gate && Math.hypot(P.x - v.x, P.z - v.z) < v.r) { d['v_' + v.name] = true; }
+    if (VOUT_DEF.vil.every(v => v.gate || d['v_' + v.name])) xlistTick('visit'); }
+}
 function baubleCount() { return (save.mini.xbaub || []).length; }
 function stepSled(dt, gp) {
   const F = L.fun, sd = F.sled, m = moveInput(gp);
@@ -6963,7 +7000,7 @@ function vFunStep(dt) {
   for (const f of F.forts) {
     const d = Math.hypot(P.x - f.x, P.z - f.z); f.cd -= dt; f.peace = Math.max(0, f.peace - dt);
     for (const k of f.kids) { k.face += angDiff(k.face, Math.atan2(P.x - k.x, P.z - k.z)) * Math.min(1, dt * 4); }
-    if (d < 2.6 && f.peace <= 0 && !f.told) { f.peace = 25; f.told = true; toast('"OK, OK, you win! Truce!" The kids giggle and wave their mittens.', 3); tone(880, .1, 'triangle', .04, 1200); setTimeout(() => f.told = false, 25000); }
+    if (d < 2.6 && f.peace <= 0 && !f.told) { f.peace = 25; f.told = true; xlistTick('truce'); toast('"OK, OK, you win! Truce!" The kids giggle and wave their mittens.', 3); tone(880, .1, 'triangle', .04, 1200); setTimeout(() => f.told = false, 25000); }
     if (d < 13 && d > 3 && f.cd <= 0 && f.peace <= 0 && !P.sled) { f.cd = 1.6 + Math.random(); const k = f.kids[Math.random() < .5 ? 0 : 1];
       const T = .85, tx = P.x + P.vx * T * .8, tz = P.z + P.vz * T * .8, ty = P.y + .5, sx = k.x, sy = k.y + .9, sz = k.z, G = 12;
       const b = sph(L.root, .26, vMats().snow, sx, sy, sz, 1, 1, 1, 8); F.balls.push({ b, vx:(tx - sx) / T, vy:(ty - sy) / T + .5 * G * T, vz:(tz - sz) / T, G }); k.m.arms[1].rotation.x = -2.6; setTimeout(() => k.m.arms[1].rotation.x = 0, 300);
@@ -7038,7 +7075,8 @@ function addVillagers() {
   }
 }
 function stepHub(dt) {
-  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt);
+  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt); xlistStep(dt);
+  if (!document.body.classList.contains('xhub')) { document.body.classList.add('xhub'); xlistDraw(); if (Object.keys(xlistDone()).length === 0) setTimeout(() => toast('📜 Snowpeak has a Christmas List for Callie! Tap the red 📜 badge at the top to see it.', 4), 2500); }
   const RC = L.fun.race, txt = RC && RC.state === 'go' ? `🏁 Gate ${Math.min(RC.gate + 1, 5)}/5 · ${(RC.time + RC.pen).toFixed(1)}s` : `🎄 Snowpeak village · ✨ ${baubleCount()}/${L.fun.baubles.length}`; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
   for (const sp of L.hubSpots) {
     const d = Math.hypot(sp.x - P.x, sp.z - P.z);
@@ -8780,6 +8818,8 @@ function travelTo(bi) {
   sfx.click();
   fade(() => { townSpot = bi; save.spot = bi; persist(); setupTown(bi); show(null); state = 'play'; canvas.focus(); });
 }
+$('xlistBtn').addEventListener('click', e => { e.stopPropagation(); xlistDraw(); $('xlist').classList.toggle('on'); canvas.focus(); });
+$('xlist').addEventListener('click', () => $('xlist').classList.remove('on'));
 $('mapCanvas').addEventListener('click', e => {
   const r = $('mapCanvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const h = mapHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
@@ -10055,7 +10095,7 @@ function showLevels(w = worldIdx) {
   show('levels');
 }
 function resetRunState() {
-  gameT = 0; fishGot = 0; lootGot = 0; timesCaught = 0; hasPrize = false; alarm = false; doneT = 0; hinted = {}; P.belly = false; P.sled = false; P.ride = null; P.chute = null;
+  document.body.classList.remove('xhub'); $('xlist').classList.remove('on'); gameT = 0; fishGot = 0; lootGot = 0; timesCaught = 0; hasPrize = false; alarm = false; doneT = 0; hinted = {}; P.belly = false; P.sled = false; P.ride = null; P.chute = null;
   L.treats.forEach(t => { t.got = false; t.t = 0; });
   L.loot.forEach(p => { p.got = false; p.t = 0; p.beam.setEnabled(true); });
   L.knocks.forEach(k => { k.done = false; k.crashed = false; k.t = 0; k.item.position.set(0, 1, 0); k.item.rotation.set(0, 0, 0); k.item.scaling.setAll(1); });
