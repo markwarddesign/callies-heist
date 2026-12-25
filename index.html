@@ -4467,9 +4467,14 @@ function xmasRoofTrim(rn, rw, slopeLen, half, ang, yc, eaveY) {
   for (const sd of [1, -1]) {
     const sn = box(rn, rw + .06, .16, slopeLen + .06, X.snow, 0, yc + .17, sd * half / 2); sn.rotation.x = sd * ang; sn.isPickable = false; sn.receiveShadows = true;
     const lip = box(rn, rw + .06, .14, .22, X.snow, 0, eaveY + .06, sd * (half + .02)); lip.isPickable = false;
-    for (let x = -rw / 2 + .3, k = 0; x <= rw / 2 - .3; x += .62, k++) { const b = L.xbulbs[k % 5].createInstance('xb'); b.parent = rn; b.position.set(x, eaveY - .1, sd * (half - .05)); b.isPickable = false; }
+    rn.computeWorldMatrix(true); const wm = rn.getWorldMatrix();
+    for (let x = -rw / 2 + .3, k = 0; x <= rw / 2 - .3; x += .62, k++) xmasBulb(k, V3.TransformCoordinates(new V3(x, eaveY - .1, sd * (half - .05)), wm));
   }
 }
+function xmasBulb(k, p) {   // fairy lights hang off the town's root, not the buildings (whose meshes get merged, and instances can't be)
+  const b = L.xbulbs[k % 5].createInstance('xb'); b.parent = L.root; b.position.copyFrom(p); b.isPickable = false; return b;
+}
+function townSnowTex() { const t = paintTex('townsnow', 128, 128, (c, r, w, h) => { c.fillStyle = '#eef3fb'; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = r() < .5 ? 'rgba(170,190,225,.35)' : 'rgba(255,255,255,.9)'; c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); } }); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; t.uScale = t.vScale = 1.4; return t; }
 function snowyTex(tx) {   // the same paving under a dusting of snow, swept into drifts at the edges
   const sz = tx.getSize(), t = paintTex(tx.name + '_snow', sz.width, sz.height, (c, r, w, h) => { c.drawImage(tx.getContext().canvas, 0, 0);
     c.fillStyle = 'rgba(236,242,252,.45)'; c.fillRect(0, 0, w, h);
@@ -4480,14 +4485,16 @@ function decorateTownXmas() {
   const X = xmasMats(), root = L.root, R = rng(1225);
   // snow on the ground, the streets and the pavements, and a frosting on the beach
   // (materials are shared between levels, so each mesh gets a snowy copy rather than changing the original)
-  if (L.floorMat) { const t = X.snowTex.clone(); t.uScale = t.vScale = 1.4; L.floorMat.diffuseTexture = t; L.floorMat.specularColor = new C3(.12, .12, .16); }
+  if (L.floorMat) { L.floorMat.diffuseTexture = townSnowTex(); L.floorMat.specularColor = new C3(.12, .12, .16); }
   const GROUND = { '#3F7A3A':'#e4eaf4', '#4A8A42':'#eef2fa', '#356A34':'#dde4f0', '#4A8A40':'#e8eef8', '#3A6A32':'#d8e0ec', '#4A7E3C':'#e6ecf6', '#6A6A48':'#d4dae6' },
     LEAF = { '#3A7A3E':'#8eae9c', '#2A5E30':'#6e9080', '#3F7A3A':'#e4eaf4' }, swap = new Map(), made = [];
+  // copy a material by hand: Babylon's clone() also clones painted (dynamic) textures, which never become ready and hold up the loading screen
+  const cp = (mt) => { const o = new BABYLON.StandardMaterial(mt.name + '_x', scene); o.diffuseTexture = mt.diffuseTexture; o.diffuseColor = mt.diffuseColor.clone(); o.specularColor = mt.specularColor.clone(); o.emissiveColor = mt.emissiveColor.clone(); o.alpha = mt.alpha; o.backFaceCulling = mt.backFaceCulling; o.emissiveTexture = mt.emissiveTexture; o.opacityTexture = mt.opacityTexture; return o; };
   const snowy = mt => { if (swap.has(mt)) return swap.get(mt); let out = null; const tx = mt.diffuseTexture, hx = mt.diffuseColor && mt.diffuseColor.toHexString();
-    if (tx && tx.getContext && /^(cobble|flagstones)/.test(tx.name || '')) { out = mt.clone(mt.name + '_x'); out.diffuseTexture = snowyTex(tx); }
-    else if (tx && /^sand/.test(tx.name || '')) { out = mt.clone(mt.name + '_x'); out.diffuseColor = new C3(1.1, 1.12, 1.2); }
-    else if (!tx && GROUND[hx]) { out = mt.clone(mt.name + '_x'); out.diffuseColor = hex(GROUND[hx]); out.specularColor = new C3(.1, .1, .14); }
-    else if (!tx && LEAF[hx]) { out = mt.clone(mt.name + '_x'); out.diffuseColor = hex(LEAF[hx]); }
+    if (tx && tx.getContext && /^(cobble|flagstones)/.test(tx.name || '')) { out = cp(mt); out.diffuseTexture = snowyTex(tx); }
+    else if (tx && /^sand/.test(tx.name || '')) { out = cp(mt); out.diffuseColor = new C3(1.1, 1.12, 1.2); }
+    else if (!tx && GROUND[hx]) { out = cp(mt); out.diffuseColor = hex(GROUND[hx]); out.specularColor = new C3(.1, .1, .14); }
+    else if (!tx && LEAF[hx]) { out = cp(mt); out.diffuseColor = hex(LEAF[hx]); }
     if (out) made.push(out); swap.set(mt, out); return out; };
   for (const m of root.getChildMeshes(false)) { const mt = m.material; if (!mt || mt === L.floorMat || mt.subMaterials) continue; const sm = snowy(mt); if (sm) m.material = sm; }
   { const od = L.onDispose; L.onDispose = () => { if (od) od(); made.forEach(m => m.dispose(false, false)); }; }
@@ -5494,7 +5501,7 @@ function buildTown(idx) {
     } else {
       box(n, w + .3, .25, d + .3, XMAS_ROOFS ? xmasMats().snow : mat('#4a4650'), cx, h + .1, cz);
       for (const [bw, bd, bx, bz] of [[w + .3, .2, cx, ZN], [w + .3, .2, cx, ZS], [.2, d + .3, X0, cz], [.2, d + .3, X1, cz]]) box(n, bw, .35, bd, frameM, bx, h + .35, bz);
-      if (XMAS_ROOFS) { if (!L.xbulbs) xmasRoofTrim(null, 0, 0, 0, 0, 0, 0); for (const [ax, az, bx2, bz2] of [[X0, ZS, X1, ZS], [X0, ZN, X1, ZN]]) for (let t = 0, k = 0; t <= 1; t += .6 / Math.max(1, w), k++) { const b2 = L.xbulbs[k % 5].createInstance('xb'); b2.parent = n; b2.position.set(ax + (bx2 - ax) * t, h + .05, az + (az > cz ? .17 : -.17)); b2.isPickable = false; } }
+      if (XMAS_ROOFS) { if (!L.xbulbs) xmasRoofTrim(null, 0, 0, 0, 0, 0, 0); for (const [ax, az, bx2, bz2] of [[X0, ZS, X1, ZS], [X0, ZN, X1, ZN]]) { n.computeWorldMatrix(true); const wm = n.getWorldMatrix(); for (let t = 0, k = 0; t <= 1; t += .6 / Math.max(1, w), k++) xmasBulb(k, V3.TransformCoordinates(new V3(ax + (bx2 - ax) * t, h + .05, az + (az > cz ? .17 : -.17)), wm)); } }
     }
     if (b.style === 'museum') {
       // columns and a pediment across the front
