@@ -4620,6 +4620,110 @@ function townRoadDist(x, z) { let d = 1e9; for (const rd of [...(L.roads || []),
 // SALTWHISTLE QUAY: the harbour front east of town. A paved quay along the water with bollards and lamps, a wooden pier with a
 // little harbour light, the harbour master's office, the old pilchard works with its hoist, the Crab & Lantern, a fish & chip hut
 // and an ice-cream kiosk round the statue of a famous ship's cat, the lifeboat station with its slipway, net lofts and a chandler's
+// the market on the pier head at Saltwhistle Quay changes with the calendar: a Christmas market in December (or whenever the town
+// is in Christmas mode), a spring flower market, a summer fish festival and an autumn harvest market. ?market=spring etc. to try one
+const QUAY_MARKET = (() => { const q = new URLSearchParams(location.search).get('market'); if (['xmas', 'spring', 'summer', 'autumn'].includes(q)) return q;
+  if (XMAS_ROOFS) return 'xmas'; const m = new Date().getMonth(); return m <= 3 ? 'spring' : m <= 7 ? 'summer' : m <= 10 ? 'autumn' : 'xmas'; })();
+function buildQuayMarket(up, h, Y) {
+  const S = QUAY_MARKET, X = xmasMats(), CX = 222, CZ = -74;
+  const wood = mat('#8a6440'), dkWood = mat('#5a3c24'), iron = mat('#2a2a30', { spec:.4 }), warmBack = mat('#ffd88a', { emit:'#c88a3a' });
+  const ROOF = { xmas:'#5a3a22', spring:'#e8a8b8', summer:'#2a6aa8', autumn:'#a8502a' }[S], roofM = mat(ROOF), gableM = tintMat({ xmas:'#7a5636', spring:'#f6eee4', summer:'#f6f2e8', autumn:'#c89a5a' }[S]);
+  const STALLS = { xmas:[['HOT CHESTNUTS', 'chestnut'], ['MULLED CIDER', 'cider'], ['GINGERBREAD', 'ginger'], ['GIFTS & BAUBLES', 'gifts'], ['CANDLES & LANTERNS', 'candles'], ['FUDGE & TOFFEE', 'sweets']],
+    spring:[['FLOWERS', 'flowers'], ['PLANTS & SEEDS', 'plants'], ['LOCAL HONEY', 'honey'], ['CAKES', 'cakes'], ['DAFFODILS', 'flowers'], ['EGGS & BUTTER', 'eggs']],
+    summer:[['FRESH SEAFOOD', 'seafood'], ['SMOKED FISH', 'smoked'], ['LEMONADE', 'lemonade'], ['CRAB LINES', 'crablines'], ['OYSTERS', 'seafood'], ['ICE LOLLIES', 'lollies']],
+    autumn:[['PUMPKINS', 'pumpkins'], ['APPLES', 'apples'], ['FARM CIDER', 'barrels'], ['JAMS & CHUTNEY', 'jams'], ['SQUASH & GOURDS', 'pumpkins'], ['TOFFEE APPLES', 'toffee']] }[S];
+  const anchors = [];
+  // a wooden chalet stall: front (local -z) open over a counter, lit from inside, a painted board over the front
+  const stall = (cx, cz, face, [name, kind], k) => {
+    const n = node(up, cx, Y - .03, cz); n.rotation.y = face > 0 ? -Math.PI / 2 : Math.PI / 2;
+    box(n, 3.2, .15, 2.4, dkWood, 0, .07, 0); box(n, 3, 2.3, .1, wood, 0, 1.15, 1.05); for (const sx of [-1.45, 1.45]) box(n, .1, 2.3, 2.2, wood, sx, 1.15, 0);
+    for (let y = .3; y < 2.3; y += .32) box(n, 3.02, .03, .12, dkWood, 0, y, 1.07);
+    box(n, 2.8, 1.5, .04, warmBack, 0, 1.45, .98); box(n, 3, .95, .3, wood, 0, .48, -.95); box(n, 3.2, .08, .6, dkWood, 0, .97, -.9);
+    box(n, 2.8, .06, .3, dkWood, 0, 1.6, .85);   // a shelf at the back
+    pitchedRoof(n, 0, 0, 3.2, 2.4, 2.3, .9, roofM, whiteTex, false, gableM);
+    const sg = MB.CreatePlane('upsign', { width:2.6, height:.42 }, scene); sg.parent = n; sg.position.set(0, 2.36, -1.78); sg.material = signMat(name, '#2b1c12', '#ffe9a8', 512, 84);
+    if (S === 'xmas') { for (let x = -1.7; x <= 1.7; x += .15) sph(n, .11, X.dkGreen, x, 1.92 - Math.sin((x + 1.7) / 3.4 * Math.PI) * .2, -1.82, 1, 1, 1, 6);   // a garland along the eaves with bows
+      for (const x of [-1.7, 0, 1.7]) sph(n, .1, X.red, x, x ? 1.95 : 1.74, -1.9, 1.5, 1, .6, 6); }
+    goods(n, kind, k);
+    n.computeWorldMatrix(true); anchors.push(V3.TransformCoordinates(new V3(0, 2.75, -1.3), n.getWorldMatrix()));
+    h.rects.push([cx - 1.25, cx + 1.25, cz - 1.65, cz + 1.65]); addCol({ type:'box', x:cx, z:cz, hw:1.2, hd:1.6, top:Y + 2.6, bottom:Y - 1 }); };
+  // what's on the counter (y 1.01, z -.9) and the back shelf (y 1.63, z .85)
+  const goods = (n, kind, k) => {
+    const cy = 1.01, cz = -.9, row = (cnt, f) => { for (let i = 0; i < cnt; i++) f(-1.2 + (i + .5) * 2.4 / cnt, i); };
+    const jar = (x, y, z, fill, lid) => { cyl(n, { diameter:.16, height:.2, tessellation:10 }, mat(fill, { alpha:.9 }), x, y + .1, z); cyl(n, { diameter:.17, height:.05, tessellation:10 }, mat(lid), x, y + .22, z); };
+    if (kind === 'chestnut') { cyl(n, { diameter:.9, height:.12, tessellation:16 }, iron, -.5, cy + .06, cz); for (let i = 0; i < 14; i++) sph(n, .07, i % 3 ? mat('#6a3a1e') : mat('#ff7a2a', { emit:'#c83a10' }), -.5 + Math.cos(i * 2.4) * .3, cy + .14, cz + Math.sin(i * 2.4) * .3, 1, .8, 1, 6);
+      row(4, (x, i) => i > 1 && cyl(n, { diameterTop:.2, diameterBottom:.02, height:.3, tessellation:8 }, mat('#f2eee4'), x, cy + .15, cz)); row(6, x => jar(x, 1.63, .85, '#6a3a1e', '#2a2a30')); }
+    else if (kind === 'cider' || kind === 'lemonade') { const pot = kind === 'cider'; cyl(n, { diameter:.6, height:.5, tessellation:16 }, pot ? mat('#c87a3a', { spec:.8 }) : mat('#fff4a0', { alpha:.55 }), -.6, cy + .25, cz);
+      row(5, (x, i) => i > 1 && cyl(n, { diameter:.13, height:.16, tessellation:10 }, mat(pot ? ['#c8303a', '#2f8a5a', '#2a6aa8'][i % 3] : '#f6e66a', { alpha:pot ? 1 : .8 }), x, cy + .08, cz));
+      if (!pot) row(8, x => sph(n, .08, mat('#f2d23a'), x, 1.7, .85, 1.2, 1, 1, 6)); else row(5, x => cyl(n, { diameter:.22, height:.34, tessellation:10 }, mat('#3a5a2a', { alpha:.9 }), x, 1.8, .85)); }
+    else if (kind === 'ginger') { row(7, (x, i) => { const g = node(n, x, cy + .02, cz); cyl(g, { diameter:.2, height:.03, tessellation:10 }, mat('#b8743a'), 0, 0, 0); sph(g, .07, mat('#b8743a'), 0, .02, -.13, 1, .4, 1, 8); tor(g, { diameter:.16, thickness:.015, tessellation:10 }, mat('#fbfbf8'), 0, .02, 0); g.rotation.y = i; });
+      for (let i = 0; i < 6; i++) { const ht = cyl(n, { diameter:.22, height:.03, tessellation:12 }, mat('#a8642a'), -1.1 + i * .44, 1.95, .9); ht.rotation.x = Math.PI / 2; tor(n, { diameter:.18, thickness:.015, tessellation:10 }, mat('#ff6a8a'), -1.1 + i * .44, 1.95, .88).rotation.x = Math.PI / 2; } }
+    else if (kind === 'gifts') { row(5, (x, i) => makePresent(n, i + k, .5, x, cy, cz)); row(9, (x, i) => sph(n, .09, [X.red, X.green, mat('#e8c040', { spec:.9 }), mat('#6aa8e8', { spec:.9 })][i % 4], x, 1.95 - (i % 2) * .15, .9, 1, 1, 1, 8)); }
+    else if (kind === 'candles') { row(7, (x, i) => { cyl(n, { diameter:.1, height:.18 + (i % 3) * .08, tessellation:8 }, mat(['#f2eee4', '#c8303a', '#e8c040'][i % 3]), x, cy + .1 + (i % 3) * .04, cz); sph(n, .035, mat('#ffd060', { emit:'#ffa020' }), x, cy + .23 + (i % 3) * .08, cz, 1, 1.6, 1, 6); });
+      row(5, x => { box(n, .2, .28, .2, mat('#ffcf70', { emit:'#c87a20', alpha:.85 }), x, 1.8, .85); box(n, .24, .04, .24, iron, x, 1.96, .85); }); }
+    else if (kind === 'sweets' || kind === 'toffee') { if (kind === 'toffee') row(7, x => { sph(n, .1, mat('#a8301e', { spec:.9 }), x, cy + .1, cz, 1, 1, 1, 10); cyl(n, { diameter:.02, height:.25, tessellation:4 }, mat('#d8c090'), x, cy + .3, cz); });
+      else row(6, (x, i) => box(n, .32, .08, .24, mat(['#e8c898', '#8a5a3a', '#f2e0c0'][i % 3]), x, cy + .04, cz)); row(6, (x, i) => jar(x, 1.63, .85, ['#ff8ab0', '#ffe27a', '#8ad0ff'][i % 3], '#f2eee4')); }
+    else if (kind === 'flowers') { row(4, (x, i) => { cyl(n, { diameter:.4, height:.35, tessellation:12 }, mat('#9aa0a8', { spec:.6 }), x, cy + .17, cz); const c = kind === 'flowers' && k === 4 ? ['#ffe03a'] : ['#ff5a8a', '#ffe03a', '#c86af0', '#ff8a3a', '#fbfbf8'];
+        for (let f = 0; f < 7; f++) sph(n, .08, mat(c[(f + i) % c.length]), x + Math.cos(f * 2.3) * .13, cy + .48 + (f % 3) * .05, cz + Math.sin(f * 2.3) * .13, 1, .8, 1, 6); });
+      row(6, (x, i) => { cyl(n, { diameter:.18, height:.16, tessellation:8 }, mat('#c8603a'), x, 1.71, .85); sph(n, .12, mat(['#ff5a8a', '#c86af0', '#fbfbf8'][i % 3]), x, 1.86, .85, 1, .8, 1, 6); }); }
+    else if (kind === 'plants') { row(5, x => { cyl(n, { diameterTop:.26, diameterBottom:.2, height:.22, tessellation:10 }, mat('#c8603a'), x, cy + .11, cz); sph(n, .2, mat('#4a9a40'), x, cy + .32, cz, 1, 1.1, 1, 8); });
+      row(8, (x, i) => box(n, .18, .26, .02, mat(['#e8d8a8', '#f2c8d0', '#d8e8b8'][i % 3]), x, 1.76, .85)); }
+    else if (kind === 'honey' || kind === 'jams') { const fills = kind === 'honey' ? ['#e8a020', '#d88a10'] : ['#a01e3a', '#5a1e5a', '#e86a1a']; row(8, (x, i) => jar(x, cy, cz, fills[i % fills.length], kind === 'honey' ? '#f2d23a' : '#c8303a')); row(8, (x, i) => jar(x, 1.63, .85, fills[(i + 1) % fills.length], kind === 'honey' ? '#f2d23a' : '#fbfbf8')); }
+    else if (kind === 'cakes') { row(4, (x, i) => { cyl(n, { diameter:.4, height:.18, tessellation:14 }, mat(['#f2d8a8', '#8a5a3a', '#f8c8d8'][i % 3]), x, cy + .09, cz); cyl(n, { diameter:.41, height:.05, tessellation:14 }, mat('#fbf6ee'), x, cy + .2, cz); sph(n, .05, X.red, x, cy + .25, cz, 1, 1, 1, 6); }); }
+    else if (kind === 'eggs') { row(4, x => { box(n, .4, .08, .3, mat('#c8b898'), x, cy + .04, cz); for (let e = 0; e < 6; e++) sph(n, .045, mat(e % 2 ? '#e8d8c0' : '#c89a6a'), x - .13 + (e % 3) * .13, cy + .1, cz - .07 + Math.floor(e / 3) * .14, 1, 1.3, 1, 6); }); row(5, x => box(n, .24, .14, .14, mat('#f6e08a'), x, 1.7, .85)); }
+    else if (kind === 'seafood') { box(n, 2.6, .1, .5, mat('#e8f0f6', { spec:.6 }), 0, cy + .05, cz); row(5, (x, i) => { const cr = sph(n, .16, mat(k === 4 ? '#8a8e8a' : '#e0502a'), x, cy + .14, cz, 1.2, .5, 1, 8); if (k !== 4) for (const sd of [-1, 1]) sph(n, .06, mat('#e0502a'), x + sd * .19, cy + .14, cz - .14, 1, .8, 1.3, 6); else cr.scaling.set(1.3, .35, .9); });
+      row(4, x => { box(n, .4, .1, .3, mat('#4a7a9a'), x, 1.68, .85); }); }
+    else if (kind === 'smoked') { for (let i = 0; i < 8; i++) { const f = sph(n, .1, mat(i % 2 ? '#c8902a' : '#a87030', { spec:.5 }), -1.15 + i * .33, 1.85, .82, .7, 2.2, .35, 8); } box(n, 2.8, .03, .03, iron, 0, 2.1, .82); row(5, x => box(n, .36, .06, .22, mat('#c8902a'), x, cy + .03, cz)); }
+    else if (kind === 'crablines') { row(4, (x, i) => { cyl(n, { diameterTop:.32, diameterBottom:.26, height:.3, tessellation:10 }, mat(['#e8403a', '#2a8ad8', '#f2c233', '#3aa860'][i]), x, cy + .15, cz); tor(n, { diameter:.25, thickness:.02, tessellation:10 }, mat('#f2eee4'), x, cy + .32, cz); });
+      row(6, (x, i) => { cyl(n, { diameter:.02, height:.6, tessellation:4 }, mat('#d8c090'), x, 1.9, .85); tor(n, { diameter:.22, thickness:.02, tessellation:8 }, mat(['#ff7a3a', '#3a8ad8'][i % 2]), x, 1.6, .85); }); }
+    else if (kind === 'lollies') { row(8, (x, i) => { box(n, .1, .22, .05, mat(['#ff5a8a', '#ffe03a', '#5ac8ff', '#ff8a3a'][i % 4]), x, cy + .16, cz); cyl(n, { diameter:.02, height:.12, tessellation:4 }, mat('#e8d8a8'), x, cy + .03, cz); }); box(n, 1.2, .5, .5, mat('#fbfbf8'), .4, 1.85, .7); }
+    else if (kind === 'pumpkins') { row(4, (x, i) => { sph(n, .2 + (i % 2) * .05, mat(k === 4 ? ['#e8c040', '#6a8a3a', '#f2eee4', '#e86a1a'][i] : '#e8701a'), x, cy + .17, cz, 1.2, .8, 1.2, 10); cyl(n, { diameter:.04, height:.1, tessellation:4 }, mat('#4a5a2a'), x, cy + .36, cz); }); row(5, x => sph(n, .14, mat('#e8701a'), x, 1.75, .85, 1.2, .8, 1.2, 8)); }
+    else if (kind === 'apples') { row(3, (x, i) => { box(n, .6, .25, .45, wood, x, cy + .12, cz); for (let a = 0; a < 9; a++) sph(n, .075, mat(i === 1 ? '#7ab83a' : '#c8302a'), x - .2 + (a % 3) * .2, cy + .3, cz - .14 + Math.floor(a / 3) * .14, 1, 1, 1, 6); });
+      row(6, (x, i) => sph(n, .08, mat(i % 2 ? '#c8302a' : '#e8c040'), x, 1.71, .85, 1, 1, 1, 6)); }
+    else if (kind === 'barrels') { for (const x of [-.7, .7]) { const b = cyl(n, { diameter:.6, height:.75, tessellation:14 }, wood, x, cy + .2, cz + .05); b.rotation.z = Math.PI / 2; for (const o of [-.22, .22]) { const r = tor(n, { diameter:.62, thickness:.03, tessellation:14 }, iron, x + o, cy + .2, cz + .05); r.rotation.z = Math.PI / 2; } }
+      row(6, x => cyl(n, { diameter:.18, height:.32, tessellation:10 }, mat('#c87a2a', { alpha:.85 }), x, 1.79, .85)); }
+  };
+  // six stalls facing in round the middle, three each side, leaving the way open from the statue to the pier
+  [[214.6, -70.6], [214.6, -74.6], [214.6, -78.6]].forEach(([x, z], i) => stall(x, z, 1, STALLS[i], i));
+  [[229.4, -70.6], [229.4, -74.6], [229.4, -78.6]].forEach(([x, z], i) => stall(x, z, -1, STALLS[i + 3], i + 3));
+  // the middle of the market
+  let top;
+  if (S === 'xmas') { makeXTree(up, CX, Y, CZ, 2.8); addCol({ type:'cyl', x:CX, z:CZ, r:1.2, top:Y + 6, bottom:Y - 1 }); top = new V3(CX, Y + 6.6, CZ);
+    const gr = tor(up, { diameter:5, thickness:.42, tessellation:28 }, X.dkGreen, CX, Y + .32, CZ); gr.scaling.y = .7;   // a ring of garland round the tree, tied with red bows, presents underneath
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; sph(up, .16, X.red, CX + Math.sin(a) * 2.5, Y + .55, CZ + Math.cos(a) * 2.5, 1.6, 1, .7, 8); sph(up, .07, mat(['#ffd060', '#ff5a5a', '#7ac8ff'][i % 3], { emit:'#806020' }), CX + Math.sin(a + .4) * 2.5, Y + .6, CZ + Math.cos(a + .4) * 2.5, 1, 1, 1, 6); }
+    for (let i = 0; i < 7; i++) { const a = i * .9; makePresent(up, i, .9 + (i % 3) * .2, CX + Math.sin(a) * 1.6, Y, CZ + Math.cos(a) * 1.6).rotation.y = a; }
+    addCol({ type:'cyl', x:CX, z:CZ, r:2.7, top:Y + .55, bottom:Y - 1 }); }
+  else if (S === 'spring') { cyl(up, { diameter:.22, height:6.4, tessellation:10 }, mat('#fbf8f0'), CX, Y + 3.2, CZ); top = new V3(CX, Y + 6.3, CZ);   // a maypole, ribbons pegged out in a ring, a crown of flowers on top
+    const RIB = ['#ff5a8a', '#ffe03a', '#5ac8ff', '#7ae07a', '#c86af0', '#ff8a3a', '#fbfbf8', '#ff9ec8'];
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, gx = CX + Math.sin(a) * 2.6, gz = CZ + Math.cos(a) * 2.6, p0 = new V3(CX, Y + 6, CZ), p1 = new V3(gx, Y + .25, gz), L2 = V3.Distance(p0, p1), r = box(up, .07, .02, L2, mat(RIB[i]), (CX + gx) / 2, (Y + 6 + Y + .25) / 2, (CZ + gz) / 2);
+      r.lookAt(p1); cyl(up, { diameter:.08, height:.3, tessellation:4 }, dkWood, gx, Y + .15, gz); }
+    const cr = tor(up, { diameter:.7, thickness:.16, tessellation:18 }, mat('#4a9a40'), CX, Y + 6.1, CZ); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; sph(up, .1, mat(RIB[i % 8]), CX + Math.sin(a) * .35, Y + 6.2, CZ + Math.cos(a) * .35, 1, 1, 1, 6); }
+    addCol({ type:'cyl', x:CX, z:CZ, r:.2, top:Y + 6.4, bottom:Y - 1 });
+    for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + .4, x = CX + Math.sin(a) * 3.4, z = CZ + Math.cos(a) * 3.4; cyl(up, { diameterTop:.6, diameterBottom:.45, height:.45, tessellation:10 }, mat('#c8603a'), x, Y + .22, z); for (let f = 0; f < 6; f++) sph(up, .12, mat(RIB[(f + i) % 8]), x + Math.cos(f) * .18, Y + .55, z + Math.sin(f) * .18, 1, .8, 1, 6); addCol({ type:'cyl', x, z, r:.3, top:Y + .5, bottom:Y - 1 }); } }
+  else if (S === 'summer') { cyl(up, { diameterTop:.18, diameterBottom:.3, height:7.5, tessellation:10 }, dkWood, CX, Y + 3.75, CZ); top = new V3(CX, Y + 7, CZ);   // a ship's mast hung with flags, lobster pots and a crab-race board
+    box(up, 2.4, .12, .12, dkWood, CX, Y + 5.6, CZ); const fl = box(up, .03, .7, 1.1, mat('#c8303a'), CX, Y + 7.2, CZ - .55); fl.isPickable = false;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; box(up, .7, .45, .9, mat('#5a4a3a'), CX + Math.sin(a) * 1, Y + .22, CZ + Math.cos(a) * 1).rotation.y = a; }
+    addCol({ type:'cyl', x:CX, z:CZ, r:1.5, top:Y + .5, bottom:Y - 1 }); addCol({ type:'cyl', x:CX, z:CZ, r:.2, top:Y + 7.5, bottom:Y - 1 });
+    const bdm = signMat('FISH FESTIVAL · CRAB RACES 3PM', '#1e3a6a', '#ffffff', 512, 220); for (const ry of [0, Math.PI]) { const bd = MB.CreatePlane('upsign', { width:2.4, height:1.1 }, scene); bd.parent = up; bd.position.set(CX, Y + 3.3, CZ + (ry ? .2 : -.2)); bd.rotation.y = ry; bd.material = bdm; } }
+  else { for (const [x, z, y, r] of [[-1, 0, 0, 0], [1, 0, 0, 0], [0, -1.1, 0, 1.57], [0, 1.1, 0, 1.57], [0, 0, .55, 0]]) box(up, 1.8, .55, .9, mat('#d8b860'), CX + x, Y + y + .27, CZ + z).rotation.y = r;   // hay bales piled with pumpkins, a scarecrow keeping watch
+    for (let i = 0; i < 9; i++) { const a = i * 1.7, rr2 = i < 3 ? .3 : 1.6; sph(up, .28 + (i % 3) * .06, mat(['#e8701a', '#d8602a', '#e8c040'][i % 3]), CX + Math.sin(a) * rr2, Y + (i < 3 ? 1.35 : .3), CZ + Math.cos(a) * rr2 + (i < 3 ? 0 : 0), 1.25, .8, 1.25, 10); }
+    cyl(up, { diameter:.12, height:5.6, tessellation:6 }, dkWood, CX, Y + 2.8, CZ + .6); top = new V3(CX, Y + 5.5, CZ + .6);
+    const sc = node(up, CX, Y + 3.2, CZ + .6); box(sc, 1.8, .1, .1, dkWood, 0, .4, 0); box(sc, .8, 1, .4, mat('#6a7a9a'), 0, 0, 0); sph(sc, .3, mat('#e8d8a8'), 0, .8, 0, 1, 1, 1, 10); cyl(sc, { diameterTop:.3, diameterBottom:.8, height:.4, tessellation:12 }, mat('#8a5a2a'), 0, 1.15, 0);
+    addCol({ type:'box', x:CX, z:CZ, hw:1.6, hd:1.6, top:Y + 1.1, bottom:Y - 1 }); }
+  // strings from the middle out to every stall: lanterns and fairy lights at Christmas, bunting the rest of the year
+  const BUNT = { spring:['#ff9ec8', '#ffe27a', '#a8e0ff', '#c8f0a8', '#e0c8ff'], summer:['#ff5a5a', '#ffe27a', '#5ac8ff', '#7ae07a', '#ffffff', '#2a6aa8'], autumn:['#c8501a', '#e8a020', '#8a2a1e', '#6a8a3a', '#e8c890'] }[S];
+  const flagM = c => XC['bunt' + c] || (XC['bunt' + c] = (() => { const m2 = new BABYLON.StandardMaterial('bunt' + c, scene); m2.diffuseColor = C3.FromHexString(c); m2.emissiveColor = C3.FromHexString(c).scale(.25); m2.backFaceCulling = false; m2.specularColor = new C3(0, 0, 0); return m2; })());
+  const bulbMs = ['#ffd060', '#ff5a5a', '#7ac8ff', '#9aff8a'].map(c => mat(c, { emit:c }));
+  for (const an of anchors) { const len = V3.Distance(top, an), cnt = Math.round(len / .42);
+    for (let i = 1; i < cnt; i++) { const t = i / cnt, p = V3.Lerp(top, an, t); p.y -= Math.sin(t * Math.PI) * len * .07;
+      if (S === 'xmas') { if (i % 4 === 0) { cyl(up, { diameter:.2, height:.26, tessellation:8 }, mat('#ff9a3a', { emit:'#d0601a', alpha:.9 }), p.x, p.y - .18, p.z); cyl(up, { diameter:.12, height:.04, tessellation:8 }, iron, p.x, p.y - .03, p.z); }
+        else sph(up, .07, bulbMs[i % 4], p.x, p.y, p.z, 1, 1.2, 1, 6); }
+      else { const f = MB.CreateDisc('bunt', { radius:.2, tessellation:3 }, scene); f.parent = up; f.material = flagM(BUNT[i % BUNT.length]); f.position.set(p.x, p.y - .14, p.z); f.rotation.y = Math.atan2(an.x - top.x, an.z - top.z) + Math.PI / 2; f.rotation.z = -Math.PI / 2; f.isPickable = false; } } }
+  // a banner across the way in from Quay Street
+  { const bm = signMat({ xmas:'CHRISTMAS MARKET', spring:'SPRING FLOWER MARKET', summer:'SALTWHISTLE FISH FESTIVAL', autumn:'HARVEST MARKET' }[S], { xmas:'#8a1e22', spring:'#4a8a3a', summer:'#1e3a6a', autumn:'#8a4a1a' }[S], '#fff4d8', 768, 112);
+    for (const ry of [0, Math.PI]) { const bn = MB.CreatePlane('upsign', { width:5.4, height:.8 }, scene); bn.parent = up; bn.position.set(CX, Y + 4.3, -68.6 + (ry ? .02 : -.02)); bn.rotation.y = ry; bn.material = bm; }   // readable from both sides
+    for (const sx of [-2.9, 2.9]) { cyl(up, { diameter:.14, height:4.8, tessellation:8 }, dkWood, CX + sx, Y + 2.4, -68.6); addCol({ type:'cyl', x:CX + sx, z:-68.6, r:.1, top:Y + 4.8, bottom:Y - 1 }); } }
+}
 function buildQuay(up, R, h) {
   const Y = EQ.y + .03, X = XMAS_ROOFS ? xmasMats() : null, root = h.root;
   const flagM = mat('#ffffff', { tex:flagTex }), granite = tintMat('#a29e94', stoneTex), coping = mat('#c8c2b4'), wood = mat('#7a5a3a'), dkWood = mat('#4a3424'),
@@ -4700,10 +4804,18 @@ function buildQuay(up, R, h) {
       addCol({ type:'cyl', x, z, r:.5, top:Y + 1, bottom:Y - 1 }); } }
   // 4. the pier head: the bronze ship's cat on her plinth, a fish & chip hut, an ice-cream kiosk, benches, pots and a capstan
   { const sx = px, sz = -66.5; box(up, 1.8, 1.6, 1.8, granite, sx, Y + .8, sz); box(up, 2.1, .2, 2.1, coping, sx, Y + 1.7, sz);
-    const cat = node(up, sx, Y + 1.8, sz); cat.rotation.y = Math.PI;   // she gazes out to sea
-    sph(cat, .55, bronze, 0, .55, 0, 1, 1.2, 1.1, 14); sph(cat, .38, bronze, 0, 1.35, -.2, 1, .95, 1, 14); for (const ex of [-.2, .2]) { const er = cyl(cat, { diameterTop:0, diameterBottom:.22, height:.28, tessellation:4 }, bronze, ex, 1.66, -.2); er.rotation.z = -ex; }
-    sph(cat, .14, bronze, 0, 1.25, -.52, 1.2, .8, .8, 8); for (const fx of [-.22, .22]) sph(cat, .15, bronze, fx, .1, -.4, 1, .7, 1.4, 8);
-    const tp = []; for (let k = 0; k <= 10; k++) { const a = k / 10 * 2.4; tp.push(new V3(Math.sin(a) * .5, .08 + k * .012, .1 + Math.cos(a) * .5 * -1 + .45)); } const tl = MB.CreateTube('tl', { path:tp, radius:.09, tessellation:8 }, scene); tl.parent = cat; tl.material = bronze;
+    const cat = node(up, sx, Y + 1.8, sz); cat.rotation.y = Math.PI;   // she sits facing the street, over her plaque
+    // one sitting cat, each part sunk well into the next so she reads as a single bronze casting
+    sph(cat, .98, bronze, 0, .46, .16, .95, 1, 1.12, 16);                 // haunches and back
+    sph(cat, .76, bronze, 0, .8, -.16, .92, 1.2, .9, 16);                 // chest, rising out of them
+    for (const sd of [-1, 1]) { sph(cat, 0.6, bronze, sd * .3, .34, .14, .8, 1, 1.25, 12); sph(cat, 0.24, bronze, sd * .3, .05, -.12, 1, .7, 1.4, 10); }   // thighs and hind paws
+    for (const sd of [-1, 1]) { cyl(cat, { diameterTop:.17, diameterBottom:.15, height:.72, tessellation:10 }, bronze, sd * .13, .4, -.3); sph(cat, 0.24, bronze, sd * .13, .06, -.37, 1, .7, 1.35, 10); }   // straight front legs and paws
+    sph(cat, 0.4, bronze, 0, 1.12, -.22, 1, 1, 1, 12);                      // neck
+    sph(cat, 0.72, bronze, 0, 1.36, -.25, 1, .92, .95, 16);                 // head
+    sph(cat, 0.32, bronze, 0, 1.27, -.53, 1.25, .8, .85, 10);               // muzzle
+    for (const sd of [-1, 1]) { const er = cyl(cat, { diameterTop:0, diameterBottom:.24, height:.32, tessellation:4 }, bronze, sd * .17, 1.62, -.22); er.rotation.z = -sd * .28; er.rotation.y = Math.PI / 4; }   // ears growing out of the head
+    { const tp = [[0, .12, .64], [.32, .08, .6], [.55, .07, .3], [.56, .07, -.08], [.42, .07, -.38], [.2, .08, -.5], [.02, .09, -.5]].map(([x, y, z]) => new V3(x, y, z));
+      const tl = MB.CreateTube('tl', { path:tp, radiusFunction:(i, d) => .085 - i * .006, tessellation:10, cap:BABYLON.Mesh.CAP_ALL }, scene); tl.parent = cat; tl.material = bronze; }   // the tail curls round to her front paws
     const pl = MB.CreatePlane('upsign', { width:1.5, height:.5 }, scene); pl.parent = up; pl.position.set(sx, Y + .95, sz + .92); pl.rotation.y = Math.PI; pl.material = signMat('SALTY MEG · SHIP\'S CAT', '#3a3020', '#e8c870', 512, 140);
     addCol({ type:'box', x:sx, z:sz, hw:1.05, hd:1.05, top:Y + 1.8, bottom:Y - 1 });
     const hut = (x, z, w, dd, wallM, awn, txt) => { const n = node(up, x, Y, z); box(n, w, 2.4, dd, wallM, 0, 1.2, 0); box(n, w + .4, .15, dd + .4, h.slateM, 0, 2.5, 0); box(n, w * .7, .9, .08, warm, 0, 1.4, dd / 2 + .02); box(n, w * .75, .1, .5, wood, 0, .95, dd / 2 + .25);
@@ -4713,14 +4825,14 @@ function buildQuay(up, R, h) {
     hut(212.5, -66, 3.4, 2.6, tintMat('#2a6aa8'), '#2a6aa8', 'FISH & CHIPS');
     const ic = hut(231.5, -66, 3.2, 2.6, tintMat('#f4b8c8'), '#e86a8a', 'ICE CREAM');
     cyl(ic, { diameterTop:.9, diameterBottom:.06, height:1.4, tessellation:12 }, mat('#d8a860'), 0, 3.3, 0); sph(ic, .48, mat('#fff0f4'), 0, 4.1, 0, 1, .9, 1, 12); sph(ic, .34, mat('#f2a0b8'), .1, 4.45, .05, 1, .9, 1, 10);
-    for (const [x, z, yaw] of [[212, -80, 0], [218.5, -80.2, 0], [228, -80.2, 0], [233, -80, 0]]) { const b = node(up, x, Y, z); b.rotation.y = yaw; box(b, 1.6, .08, .45, wood, 0, .45, 0); box(b, 1.6, .45, .06, wood, 0, .72, .22); for (const s2 of [-.7, .7]) box(b, .08, .45, .4, iron, s2, .22, 0); addCol({ type:'box', x, z, hw:.8, hd:.25, top:Y + .5, bottom:Y - 1 }); }
+    for (const [x, z, yaw] of [[211.6, -80.4, 0], [233.4, -80.4, 0]]) { const b = node(up, x, Y, z); b.rotation.y = yaw; box(b, 1.6, .08, .45, wood, 0, .45, 0); box(b, 1.6, .45, .06, wood, 0, .72, .22); for (const s2 of [-.7, .7]) box(b, .08, .45, .4, iron, s2, .22, 0); addCol({ type:'box', x, z, hw:.8, hd:.25, top:Y + .5, bottom:Y - 1 }); }
     // a capstan, lobster pots stacked by the steps, a heap of nets and fish boxes
-    { const cx = 217, cz = -75; cyl(up, { diameterTop:.7, diameterBottom:.9, height:.9, tessellation:12 }, iron, cx, Y + .45, cz); cyl(up, { diameter:1.1, height:.15, tessellation:12 }, iron, cx, Y + .95, cz); addCol({ type:'cyl', x:cx, z:cz, r:.5, top:Y + 1, bottom:Y - 1 }); }
+    { const cx = 236.2, cz = -80.6; cyl(up, { diameterTop:.7, diameterBottom:.9, height:.9, tessellation:12 }, iron, cx, Y + .45, cz); cyl(up, { diameter:1.1, height:.15, tessellation:12 }, iron, cx, Y + .95, cz); addCol({ type:'cyl', x:cx, z:cz, r:.5, top:Y + 1, bottom:Y - 1 }); }
     const pot = (x, y, z) => { box(up, .7, .45, .9, mat('#5a4a3a'), x, y + .22, z); for (let k = 0; k < 3; k++) { const hp = tor(up, { diameter:.66, thickness:.03, tessellation:8 }, rope, x, y + .3, z - .3 + k * .3); hp.rotation.z = Math.PI / 2; } };
-    for (const [x, z] of [[226, -75.5], [226.8, -75.5], [227.6, -75.5], [226.4, -76.5], [227.2, -76.5]]) pot(x, Y, z); pot(226.4, Y + .45, -75.5); pot(227.2, Y + .45, -75.5);
-    addCol({ type:'box', x:227, z:-76, hw:1.1, hd:.9, top:Y + .9, bottom:Y - 1 });
+    for (const [x, z] of [[249, -79], [249.8, -79], [250.6, -79], [249.4, -80], [250.2, -80]]) pot(x, Y, z); pot(249.4, Y + .45, -79); pot(250.2, Y + .45, -79);
+    addCol({ type:'box', x:249.8, z:-79.5, hw:1.1, hd:.9, top:Y + .9, bottom:Y - 1 });
     for (const [x, z] of [[236, -77], [236.8, -77.2]]) { box(up, .8, .3, .5, mat('#4a7a9a'), x, Y + .15, z); box(up, .7, .1, .4, mat('#c8d0d8'), x, Y + .33, z); }
-    if (X) { makeXTree(up, 222, Y, -72.5, 2.1); addCol({ type:'cyl', x:222, z:-72.5, r:.9, top:Y + 5, bottom:Y - 1 }); } }
+    buildQuayMarket(up, h, Y); }
   // 5. the lifeboat station: white, with a blue lifeboat in its open sea doors and rails down a slipway into the water
   { const B = qb(SLIP, -76, -62, 10, 6.8, white, { along:true, rh:2.6 }); B.door(-2.8, 1, 2.1, '#1e3a6a'); B.wreath(-2.8, 1.7);
     for (const x of [1.5, 3.4]) B.win(x, 1.6, .9, 1.1); for (const x of [-3, 0, 3]) B.win(x, 4.6, .8, 1.1);
@@ -4751,7 +4863,7 @@ function buildQuay(up, R, h) {
     const ap = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12; ap.push(new V3(-Math.cos(a) * .6, .6 - Math.sin(a) * .5, 0)); } const ar = MB.CreateTube('anc', { path:ap, radius:.06, tessellation:8 }, scene); ar.parent = an; ar.material = iron; box(an, .9, .08, .08, iron, 0, 1.5, 0); an.rotation.x = -.15;
     addCol({ type:'cyl', x:278.2, z:-61.5, r:.35, top:Y + 2, bottom:Y - 1 }); }
   // fish treats round the quay: on the pier, by the lifeboat, behind the net lofts, on the pilchard store's crate and up the lanes
-  if (h.fish) for (const [x, z] of [[px, pz1 + 4], [SLIP + 3.4, -79], [262.8, -74.5], [174, -79.5], [228.5, -71], [216, -30], [264, -44], [287, -79]]) h.fish(x, z);
+  if (h.fish) for (const [x, z] of [[px, pz1 + 4], [SLIP + 3.4, -79], [262.8, -74.5], [174, -79.5], [222, -78.6], [216, -30], [264, -44], [287, -79]]) h.fish(x, z);
   // a sign where the road turns off the farm lane, pointing down to the quay
   for (const [x, z] of [[133, -46], [134, -48], [131, -45], [136, -50]]) if (townRoadDist(x, z) > 1) { const y = h.G(x, z), n = node(root, x, y, z); cyl(n, { diameter:.12, height:2.4, tessellation:6 }, iron, 0, 1.2, 0);
     const sg = MB.CreatePlane('upsign', { width:2.2, height:.5, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sg.parent = n; sg.position.y = 2.15; sg.rotation.y = -.6; sg.material = signMat('SALTWHISTLE QUAY ➜', '#1e3a6a', '#fff8e0', 640, 140);
@@ -7227,12 +7339,17 @@ function snowY(x, z) {
   if (!L) return null;
   if (L.terrain === vH) return vH(x, z);
   if (!L.xmasTown) return null;
-  if (L.inTown && L.inTown(x, z)) { const t = tileAt(x, z); return t && !'wvkq'.includes(t) ? L.terrain(x, z) : null; }
+  if (L.inTown && L.inTown(x, z)) { const t = tileAt(x, z); return t && !'wvkq_n'.includes(t) ? L.terrain(x, z) : null; }   // not on the harbour quay, the pier or the water
+  if (x > EQ.x0 - 2 && x < EQ.x1 + 2 && z < EQ.zFlat + .5) return null;   // nor on the paved quay and pier at Saltwhistle
+  if (L.gull && Math.abs(x - L.gull.jx) < 1.6 && z < L.gull.jz + .5 && z > ISLE.jz0 - .5) return null;   // nor the island jetty
+  if (L.ferry && Math.abs(x - L.ferry.pos.x) < 1.5 && Math.abs(z - L.ferry.pos.z) < 3.5) return null;   // nor the ferry's deck
   return L.outTop ? L.outTop(x, z) : null;
 }
+// paw prints go in snow only: not on boards, stones or anything else she's standing on, unless it's up on a snowy roof
+function snowPrintOK(gy) { if (!P.onC) return true; return P.onC.top > gy + 2.2; }
 function vSnowStep(dt) {
   const F = L.vfx; if (!F) return;
-  const gy = snowY(P.x, P.z), onSnow = gy != null && P.grounded && Math.abs(P.y - gy) < .15, spd = Math.hypot(P.vx || 0, P.vz || 0);
+  const gy = snowY(P.x, P.z), onSnow = gy != null && P.grounded && Math.abs(P.y - gy) < .15 && snowPrintOK(gy), spd = Math.hypot(P.vx || 0, P.vz || 0);
   if (onSnow) {
     if (Math.hypot(P.x - F.lx, P.z - F.lz) > .3) {
       F.side = -F.side; const a = P.face, ox = Math.cos(a) * .085 * F.side, oz = -Math.sin(a) * .085 * F.side, p = F.pool[F.k = (F.k + 1) % F.pool.length];
@@ -8761,7 +8878,7 @@ function loadSave() {
   for (const k of Object.keys(save)) delete save[k];
   Object.assign(save, d);
   if (st) { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, d.story || {}); save.story = st; } else save.story = d.story || {};
-  save.stars = save.stars || []; save.best = save.best || []; save.town = save.townV === 7 && save.town || []; save.townV = 7; save.mini = save.mini || {};
+  save.stars = save.stars || []; save.best = save.best || []; save.town = save.townV === 8 && save.town || []; save.townV = 8; save.mini = save.mini || {};
   const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {}; s.solved = s.solved || [];
   save.kittens = save.kittens || {}; save.boxKinds = save.boxKinds || {};
 }
@@ -9246,7 +9363,7 @@ function resetWatchers() {
 
 /* ---------------- town: walking around, doors, coming back ---------------- */
 save.town = save.town || [];
-if (save.townV !== 7) { save.town = []; save.townV = 7; }   // the bigger cove moved some fish
+if (save.townV !== 8) { save.town = []; save.townV = 8; }   // new fish on Gull Island and at Saltwhistle Quay
 let townSpot = save.spot != null ? save.spot : 1, lastEnt = null;
 const spotForWorld = w => Math.max(0, LEVELS[TOWN_IDX].buildings.findIndex(b => b.world === w));
 function fade(fn) { const f = $('fade'); f.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => f.classList.remove('on'), 80); }, 380); }
@@ -9388,13 +9505,50 @@ const MAP_STYLE = { fishmarket:'#7ab8c8', library:'#a8906a', toyshop:'#7ab8e8', 
 const STATUS_COL = { open:'#58e070', home:'#ff9ec8', locked:'#ff5a4a', soon:'#e9b23b' };
 let mapHits = [];
 function placeStatus(b) { return b.home ? 'home' : b.soon ? 'soon' : (!TEST_MODE && ((b.needs != null && !beaten(b.needs)) || (b.needClues && clueCount() < b.needClues))) ? 'locked' : 'open'; }
+// everything on the map outside the town's tile grid, in world coordinates (X, Z turn a world spot into map pixels)
+function drawMapWorld(c, cw, chh, X, Z, K) {
+  c.fillStyle = MAP_TILE.w; c.fillRect(0, 0, cw, chh);
+  const rect = (x0, z0, x1, z1, col) => { c.fillStyle = col; c.fillRect(X(Math.min(x0, x1)), Z(Math.max(z0, z1)), Math.abs(x1 - x0) * K, Math.abs(z1 - z0) * K); };
+  rect(-262, -83, 380, 200, '#2f5a32');                       // the hillside all round
+  rect(-141.5, -37.2, -14.5, -85, '#d8bf88');                 // the west beach under the chalk cliffs
+  c.fillStyle = '#f2efe6'; c.fillRect(X(-141.5), Z(-37.2) - 2, 127 * K, 3);
+  c.fillStyle = '#3f7a3a'; c.beginPath(); c.arc(X(-66), Z(42), 26 * K, 0, 7); c.fill();   // the fairground field
+  const line = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = Math.max(1.5, w * K); c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, z], i) => i ? c.lineTo(X(x), Z(z)) : c.moveTo(X(x), Z(z))); c.stroke(); };
+  for (const rd of (L && L.outRoads) || []) { line(rd.pts, rd.w + .8, '#6a6a48'); line(rd.pts, rd.w, '#5a5a62'); }
+  for (const [z, x0, x1] of UP_STREETS) { line([[x0, z], [x1, z]], 4.6, '#c8c0ae'); line([[x0, z], [x1, z]], 4, '#4a4a55'); }
+  for (const [x, z0, z1] of UP_LANES) { line([[x, z0], [x, z1]], 4.6, '#c8c0ae'); line([[x, z0], [x, z1]], 4, '#4a4a55'); }
+  // Saltwhistle Quay: the paved quay and the pier
+  rect(EQ.x0 + 1, EQ.zEdge, EQ.x1 - 1, EQ.zFlat, '#a8a090'); rect(EQ.pier[0] - 1.6, EQ.pier[1], EQ.pier[0] + 1.6, EQ.pier[2], '#a07a50');
+  // the houses of Upper Town, the lane cottages and the quay
+  ((L && L.upRects) || []).forEach(([x0, x1, z0, z1], i) => rect(x0, z0, x1, z1, x1 - x0 < 2.2 ? '#1e4a24' : TERRACE_PAL[(i * 5 + 3) % TERRACE_PAL.length]));
+  // Gull Island: its shore, the shell path and the lighthouse
+  { const pts = []; for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 2, rr = 1 + .13 * Math.sin(3 * a + 1.3) + .08 * Math.sin(5 * a + .4) + .04 * Math.sin(11 * a + 2); pts.push([ISLE.cx + Math.sin(a) * ISLE.rx * rr, ISLE.cz + Math.cos(a) * ISLE.rz * rr]); }
+    c.fillStyle = '#c8b890'; c.beginPath(); pts.forEach(([x, z], i) => i ? c.lineTo(X(x), Z(z)) : c.moveTo(X(x), Z(z))); c.fill();
+    c.fillStyle = '#3f6a34'; c.beginPath(); pts.forEach(([x, z], i) => { const dx = x - ISLE.cx, dz = z - ISLE.cz; i ? c.lineTo(X(ISLE.cx + dx * .9), Z(ISLE.cz + dz * .9)) : c.moveTo(X(ISLE.cx + dx * .9), Z(ISLE.cz + dz * .9)); }); c.fill();
+    line([[54, -139], [57, -146], [63, -154], [70, -163], [76, -173], [80, -184], [82, -195], [81, -204]], 1.6, '#d8d0bc');
+    rect(ISLE.jx - 1.3, ISLE.jz0, ISLE.jx + 1.3, ISLE.jz1, '#a07a50');
+    c.fillStyle = '#f2eee4'; c.beginPath(); c.arc(X(ISLE.lh[0]), Z(ISLE.lh[1]), Math.max(3, 2.6 * K), 0, 7); c.fill(); c.fillStyle = '#b8382e'; c.beginPath(); c.arc(X(ISLE.lh[0]), Z(ISLE.lh[1]), Math.max(1.5, 1.2 * K), 0, 7); c.fill(); }
+}
+// drawn over the top of the town: the ferry's route and the district names
+function drawMapWorldTop(c, X, Z, K) {
+  const line = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = Math.max(1.5, w * K); c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, z], i) => i ? c.lineTo(X(x), Z(z)) : c.moveTo(X(x), Z(z))); c.stroke(); };
+  // the ferry's route across
+  if (L && L.ferry) { const F = L.ferry; c.save(); c.setLineDash([5, 5]); line([[F.A.x, F.A.z], [F.A.x + 5, (F.A.z + F.B.z) / 2], [F.B.x, F.B.z]], .6, 'rgba(255,248,236,.75)'); c.restore(); }
+  // names of the districts
+  c.font = '700 12px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [t, x, z] of [['UPPER TOWN', 60, 46], ['SALTWHISTLE QUAY', 222, -42], ['GULL ISLAND', 34, -178], ['WEST BEACH', -78, -62], ['FERRY ⛴', 72, -100]]) { c.strokeStyle = 'rgba(20,16,40,.8)'; c.lineWidth = 4; c.strokeText(t, X(x), Z(z)); c.fillStyle = '#fff4d8'; c.fillText(t, X(x), Z(z)); }
+}
 function drawMap() {
   const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
   const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cw = Math.max(280, cv.clientWidth || 600), ts = cw / cols, chh = ts * rows;
+  // the map covers the whole world round the town: Upper Town behind, the fair and the west beach, Saltwhistle Quay in the east, Gull Island out at sea
+  const WX0 = -150, WX1 = 302, WZT = 72, WZB = -246;
+  const cw = Math.max(280, cv.clientWidth || 600), K = cw / (WX1 - WX0), ts = TS * K, chh = K * (WZT - WZB), ox = (-TS / 2 - WX0) * K, oy = (WZT - TS / 2) * K;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.height = chh + 'px'; $('mapPlaces').style.maxHeight = (window.innerWidth > 760 ? chh : 320) + 'px';
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cw, chh);
   const px = x => (x / TS + .5) * ts, py = z => (-z / TS + .5) * ts;
+  drawMapWorld(c, cw, chh, x => (x - WX0) * K, z => (WZT - z) * K, K);
+  c.translate(ox, oy);   // from here on, drawn in the town's own tile frame
   // ground
   const BASE = ',=-sYwkvt^_q';
   const groundOf = (r, k) => { const ch = map[r][k]; if (BASE.includes(ch)) return ch; for (const [dr, dk] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const n = (map[r + dr] || '')[k + dk]; if (n && BASE.includes(n)) return n; } return ','; };
@@ -9453,12 +9607,14 @@ function drawMap() {
       mapHits.push({ x:tx - ts * 3, y:ty - ts * 2.6, w:ts * 6, h:ts * 3.8, bi });
       return;
     }
-    const m = ts * 1.1, ex = Math.max(m, Math.min(cw - m, tx)), ey = Math.max(m, Math.min(chh - m, ty)), a = Math.atan2(ty - ey, tx - ex);
+    const m = 12, ex = Math.max(m - ox, Math.min(cw - ox - m, tx)), ey = Math.max(m - oy, Math.min(chh - oy - m, ty)), a = Math.atan2(ty - ey, tx - ex), inside = ex === tx && ey === ty;
     c.fillStyle = STATUS_COL[st]; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath();
-    c.moveTo(ex + Math.cos(a) * ts * .9, ey + Math.sin(a) * ts * .9); c.lineTo(ex + Math.cos(a + 2.4) * ts * .7, ey + Math.sin(a + 2.4) * ts * .7); c.lineTo(ex + Math.cos(a - 2.4) * ts * .7, ey + Math.sin(a - 2.4) * ts * .7); c.closePath(); c.fill(); c.stroke();
-    const label = (b.xmas ? '🎄 ' : '') + b.name + (b.fair ? ' (up the west road)' : b.isle ? ' (by ferry)' : ''), right = ex < cw / 2, lx = ex + (right ? ts * 1.1 : -ts * 1.1), ly = ey + (ey < ts * 2 ? ts * .6 : 0), tw = c.measureText(label).width;
-    c.textAlign = right ? 'left' : 'right'; c.fillStyle = bi === mapHover ? '#ffe27a' : 'rgba(20,16,40,.8)'; c.fillRect(right ? lx - 4 : lx - tw - 4, ly - ts * .55, tw + 8, ts * 1.1); c.fillStyle = bi === mapHover ? '#2b2340' : '#fff4d8'; c.fillText(label, lx, ly);
-    mapHits.push({ x:Math.min(ex - ts, right ? ex - ts : lx - tw - 4), y:Math.min(ey, ly) - ts, w:tw + ts * 2.2, h:ts * 2.2, bi });
+    if (inside) c.arc(ex, ey, 6, 0, 7);   // on the map: a dot; beyond it: an arrow at the edge
+    else { c.moveTo(ex + Math.cos(a) * 11, ey + Math.sin(a) * 11); c.lineTo(ex + Math.cos(a + 2.4) * 9, ey + Math.sin(a + 2.4) * 9); c.lineTo(ex + Math.cos(a - 2.4) * 9, ey + Math.sin(a - 2.4) * 9); c.closePath(); }
+    c.fill(); c.stroke();
+    const label = (b.xmas ? '🎄 ' : '') + b.name + (b.isle ? ' (by ferry)' : ''), right = ex + ox < cw / 2, lx = ex + (right ? 10 : -10), ly = ey, tw = c.measureText(label).width;
+    c.textAlign = right ? 'left' : 'right'; c.fillStyle = bi === mapHover ? '#ffe27a' : 'rgba(20,16,40,.8)'; c.fillRect(right ? lx - 4 : lx - tw - 4, ly - 9, tw + 8, 18); c.fillStyle = bi === mapHover ? '#2b2340' : '#fff4d8'; c.fillText(label, lx, ly);
+    mapHits.push({ x:right ? ex - 10 : lx - tw - 6, y:ey - 11, w:tw + 22, h:22, bi });
   });
   // doors / gates
   for (const e of (L && L.entrances) || []) {
@@ -9494,8 +9650,10 @@ function drawMap() {
     c.fillStyle = '#1d1b2e'; c.fillRect(x - R0 * .85, y - R0 * .3, R0 * 1.7, R0 * .45);
     c.fillStyle = '#58c86a'; c.beginPath(); c.arc(x - R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.arc(x + R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.fill();
   }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); for (const hh of mapHits) { hh.x += ox; hh.y += oy; }   // hits back in canvas pixels
+  drawMapWorldTop(c, x => (x - WX0) * K, z => (WZT - z) * K, K);
   // compass
-  c.fillStyle = 'rgba(255,248,236,.85)'; c.font = `700 ${Math.max(11, ts * .7)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.fillText('N ▲', cw - ts * 2, ts * 1.4);
+  c.fillStyle = 'rgba(255,248,236,.85)'; c.font = '700 13px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('N ▲', cw - 24, 20);
 }
 let mapHover = -1;
 function listPlaces() {
