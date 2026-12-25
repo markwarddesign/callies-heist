@@ -1588,7 +1588,8 @@ const LEVELS = [
     // the road carries on out of town both ways: over the hill to a country house in the west, and up over the eastern headland
     outRoads:[{ w:2.8, pts:[[1.2, 8.6], [-2, 8.5], [-8, 7.6], [-15, 5.2], [-22, 2], [-30, -2], [-38, -4.5], [-47, -5.6], [-53, -7], [-56.6, -8]] },
               { w:2.8, pts:[[-22, 2], [-23.4, -2], [-25.6, -5.2], [-29, -7.2], [-32.2, -8.2], [-33, -9.6], [-33, -13]] },   // the lane up to the fairground
-              { w:2.8, pts:[[59.6, 23], [63, 22.4], [68, 20.2], [73, 16.5], [79, 13], [87, 10.5], [97, 9], [105, 7.5], [110, 3], [113.4, -3.3]] }],
+              { w:2.8, pts:[[59.6, 23], [63, 22.4], [68, 20.2], [73, 16.5], [79, 13], [87, 10.5], [97, 9], [105, 7.5], [110, 3], [113.4, -3.3]] },
+              { w:2.8, pts:[[68, 20.2], [70.5, 22.4], [73.5, 25.2], [76.4, 27.6], [79, 29]] }],   // and down off it to Saltwhistle Quay
     countryHouse:[-59, -8, -Math.PI / 2],
     farm:[114, -5],
     // the cove: the harbour sits 1 above the sea, the beach shelves down into the water, and the headlands climb either side
@@ -4557,7 +4558,7 @@ function decorateTownXmas() {
     for (const b of L.bobs || []) { string(b.n, [new V3(0, .45, 2.2), new V3(0, 2.45, .5), new V3(0, .45, -1.5)], .32);
       const wr = tor(b.n, { diameter:.4, thickness:.1, tessellation:12 }, X.dkGreen, 0, .8, -.33); wr.rotation.x = Math.PI / 2; sph(b.n, .1, X.red, 0, .64, -.3, 1.4, .8, .6, 6); }
     if (L.shipN) string(L.shipN, [new V3(0, 3.6, -10.4), new V3(0, 12, -2.8), new V3(0, 14, .6), new V3(0, 10.5, 3.6), new V3(0, 3.6, 5)], .55);
-    if (L.ferry && L.ferry.n) { const wr = tor(L.ferry.n, { diameter:.7, thickness:.16, tessellation:14 }, X.dkGreen, 0, 2.2, 0); wr.rotation.x = Math.PI / 2; } }
+    if (L.ferry && L.ferry.n) { const wr = tor(L.ferry.n, { diameter:.6, thickness:.14, tessellation:14 }, X.dkGreen, 0, 1.3, .76); wr.rotation.x = Math.PI / 2; } }
   // a little Christmas market by the tree: striped stalls with goods, stallholders, lanterns and carol singers
   if (L.xtree) { const H = L.H || (() => 0), [tx, tz] = L.xtree, okLine = (cx, cz, ux, uz) => [-1.5, -.5, .5, 1.5].every(k => clearM(cx + ux * k * 3.4, cz + uz * k * 3.4)),
       clearM = (x, z) => { const g = H(x, z); if (Math.hypot(x - tx, z - tz) < 4.5 || townRoadDist(x, z) < 2.4) return false; for (let a = 0; a < 6.3; a += .7) for (const r of [0, 1, 1.9]) { const sp = support(x + Math.cos(a) * r, z + Math.sin(a) * r, g + 6); if (sp && sp.top > g + .3) return false; if (Math.abs(H(x + Math.cos(a) * r, z + Math.sin(a) * r) - g) > .25) return false; } return true; };
@@ -4605,6 +4606,10 @@ function decorateTownXmas() {
 const UP_STREETS = [   // [z, x0, x1]: the east-west streets (Middle Street stops either side of the churchyard)
   [14, 4, 156], [35, 4, 64], [35, 96, 156], [56, 4, 156]];   // (they start east of the fair and the road up to Snowpeak)
 const UP_LANES = [[30, 0, 56], [60, 0, 56], [94, 0, 56], [126, 14, 56]];   // [x, z0, z1]
+// SALTWHISTLE QUAY: a second harbour east of town, where the headland is dug down to a flat quay at the water's edge
+const EQ = { x0:152, x1:292, y:1.4, zEdge:-83, zFlat:-50, zHill:-18, fade:20, pier:[222, -82.6, -112] };
+UP_STREETS.push([-58, 156, 290, 'quay'], [-38, 170, 290]);   // Quay Street along the harbour front, and Rope Walk up the slope behind
+UP_LANES.push([178, -58, -22], [216, -58, -15], [264, -58, -38]);   // steep little lanes linking them, two up to the farm road
 // how far a spot is from the nearest Upper Town street or lane centre line (so nothing gets put in the road)
 function upStreetDist(x, z) { let d = 1e9;
   for (const [sz, x0, x1] of UP_STREETS) d = Math.min(d, Math.hypot(Math.max(x0 - x, 0, x - x1), z - sz));
@@ -4612,6 +4617,146 @@ function upStreetDist(x, z) { let d = 1e9;
   return d; }
 // and from the nearest road in town or lane out of it
 function townRoadDist(x, z) { let d = 1e9; for (const rd of [...(L.roads || []), ...(L.outRoads || [])]) for (let i = 0; i < rd.pts.length; i += 2) { const q = rd.pts[i], e = Math.hypot(q[0] - x, q[1] - z) - rd.w / 2; if (e < d) d = e; } return Math.min(d, upStreetDist(x, z) - 2); }
+// SALTWHISTLE QUAY: the harbour front east of town. A paved quay along the water with bollards and lamps, a wooden pier with a
+// little harbour light, the harbour master's office, the old pilchard works with its hoist, the Crab & Lantern, a fish & chip hut
+// and an ice-cream kiosk round the statue of a famous ship's cat, the lifeboat station with its slipway, net lofts and a chandler's
+function buildQuay(up, R, h) {
+  const Y = EQ.y + .03, X = XMAS_ROOFS ? xmasMats() : null, root = h.root;
+  const flagM = mat('#ffffff', { tex:flagTex }), granite = tintMat('#a29e94', stoneTex), coping = mat('#c8c2b4'), wood = mat('#7a5a3a'), dkWood = mat('#4a3424'),
+    white = tintMat('#f2eee4'), iron = h.ironM, rope = mat('#c8b890'), dark = mat('#1a1614'), bronze = mat('#7a5a2a', { spec:.6 }), warm = h.glassM;
+  // a flat surface from four corners, wound so it faces up
+  const flat = (pts, m, name, uvs) => { const pos = pts.flat(), ind = [0, 1, 2, 0, 2, 3]; let nr = []; BABYLON.VertexData.ComputeNormals(pos, ind, nr);
+    if (nr[1] < 0) { ind.splice(0, 6, 0, 2, 1, 0, 3, 2); nr = []; BABYLON.VertexData.ComputeNormals(pos, ind, nr); }
+    const me = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(); vd.positions = pos; vd.indices = ind; vd.normals = nr; vd.uvs = uvs || pts.map(p => [p[0] / 2, p[2] / 2]).flat(); vd.applyToMesh(me);
+    me.parent = up; me.material = m; me.receiveShadows = true; me.isPickable = false; return me; };
+  // the quay: flagstones right across, a granite wall and coping along the water's edge
+  flat([[EQ.x0 + 1, Y, EQ.zEdge], [EQ.x1 - 1, Y, EQ.zEdge], [EQ.x1 - 1, Y, EQ.zFlat - .5], [EQ.x0 + 1, Y, EQ.zFlat - .5]], flagM, 'quaypave');
+  for (let x = EQ.x0 - 1; x < EQ.x1 + 1; x += 4) { box(up, 4.02, EQ.y + 3, 1.4, granite, x + 2, (EQ.y - 3) / 2, EQ.zEdge - .7); box(up, 4.02, .16, 1.6, coping, x + 2, Y + .01, EQ.zEdge - .62); }
+  const [px, pz0, pz1] = EQ.pier, SLIP = 243;
+  // bollards and lamps along the edge, with a gap at the pier and the slipway
+  for (let x = EQ.x0 + 4; x < EQ.x1 - 2; x += 7) { if (Math.abs(x - px) < 3 || Math.abs(x - SLIP) < 3.5) continue; const z = EQ.zEdge + .8;
+    cyl(up, { diameterTop:.3, diameterBottom:.38, height:.55, tessellation:10 }, iron, x, Y + .27, z); sph(up, .2, iron, x, Y + .58, z, 1, .6, 1, 8);
+    addCol({ type:'cyl', x, z, r:.2, top:Y + .62, bottom:Y - 1 }); }
+  for (let x = EQ.x0 + 8, j = 0; x < EQ.x1 - 4; x += 18, j++) { if (Math.abs(x - px) < 4 || Math.abs(x - SLIP) < 5) continue; const z = EQ.zEdge + 2.2;
+    cyl(up, { diameter:.14, height:3.3, tessellation:8 }, iron, x, Y + 1.65, z); cyl(up, { diameter:.34, height:.2, tessellation:8 }, iron, x, Y + .1, z);
+    sph(up, .4, h.lampM, x, Y + 3.45, z, 1, 1.2, 1, 10); cyl(up, { diameterTop:.1, diameterBottom:.5, height:.2, tessellation:8 }, iron, x, Y + 3.75, z);
+    addCol({ type:'cyl', x, z, r:.15, top:Y + 3.4, bottom:Y - 1 }); }
+  // the pier: planks on stout piles, out to a little white harbour light with a green lamp
+  { const plen = pz0 - pz1, pzc = (pz0 + pz1) / 2;
+    box(up, 3.2, .3, plen, wood, px, Y - .13, pzc); for (let z = pz1 + .3; z < pz0; z += .55) box(up, 3.22, .03, .07, dkWood, px, Y + .03, z);
+    for (let z = pz1 + .6; z < pz0; z += 3) for (const sx of [-1.5, 1.5]) cyl(up, { diameter:.3, height:EQ.y + 3.3, tessellation:8 }, dkWood, px + sx, (EQ.y - 3.3) / 2 + .1, z);
+    for (let z = pz1 + 4; z < pz0 - 2; z += 9) for (const sx of [-1.35, 1.35]) { cyl(up, { diameter:.22, height:.4, tessellation:8 }, iron, px + sx, Y + .2, z); addCol({ type:'cyl', x:px + sx, z, r:.14, top:Y + .42, bottom:Y - 1 }); }
+    addCol({ type:'box', x:px, z:pzc, hw:1.6, hd:plen / 2, top:Y + .02, bottom:-3 });
+    const lz = pz1 + 1.4; cyl(up, { diameterTop:1.2, diameterBottom:1.5, height:3.4, tessellation:8 }, white, px, Y + 1.7, lz); cyl(up, { diameter:1.6, height:.14, tessellation:8 }, iron, px, Y + 3.45, lz);
+    cyl(up, { diameter:.8, height:.7, tessellation:8 }, mat('#7ae08a', { emit:'#2a9a4a', alpha:.9 }), px, Y + 3.85, lz); cyl(up, { diameterTop:.1, diameterBottom:1, height:.5, tessellation:8 }, mat('#2f6a4a'), px, Y + 4.45, lz);
+    box(up, .7, 1.3, .06, mat('#2a4a3a'), px, Y + .65, lz + .74);
+    addCol({ type:'cyl', x:px, z:lz, r:.8, top:Y + 4.7, bottom:Y - 1 });
+    // a lifebelt on a post halfway along, and a bench to sit and watch the boats
+    { const z = pzc + 3; cyl(up, { diameter:.12, height:1.4, tessellation:6 }, white, px + 1.35, Y + .7, z); const lb = tor(up, { diameter:.6, thickness:.12, tessellation:14 }, mat('#ff7a3a'), px + 1.4, Y + 1.0, z); lb.rotation.z = Math.PI / 2; }
+    { const z = pzc - 4, bx = px - 1.05; box(up, .45, .08, 1.6, wood, bx, Y + .45, z); box(up, .06, .45, 1.6, wood, bx - .22, Y + .72, z); for (const sz of [-.7, .7]) box(up, .4, .45, .08, dkWood, bx, Y + .22, z + sz); } }
+  // the fishing fleet, tied up along the pier and the quay
+  const BOATS = [[px - 3.4, -90, 0, '#c8403a'], [px - 3.4, -97.5, Math.PI, '#2a6aa8'], [px - 3.4, -105, 0, '#f2c440'], [px + 3.4, -92.5, Math.PI, '#2f8a5a'], [px + 3.4, -101, 0, '#e8e4d8'],
+    [170, EQ.zEdge - 3.2, Math.PI / 2, '#8a5aa8'], [188, EQ.zEdge - 3.2, -Math.PI / 2, '#3a5a8a'], [201, EQ.zEdge - 3.2, Math.PI / 2, '#7a2a2a'], [262, EQ.zEdge - 3.2, -Math.PI / 2, '#e86a5a'], [280, EQ.zEdge - 3.2, Math.PI / 2, '#2a4a3a']];
+  for (const [x, z, yaw, col] of BOATS) fishingBoat(root, x, z, yaw, col, R);
+  // a harbour building: front (+z) on Quay Street, back on the quay
+  const qb = (cx, zS, zN, w, hh, wallM, o = {}) => {
+    const d = zN - zS, cz = (zS + zN) / 2, by = Y - .03, n = node(up, cx, by, cz), rh = o.rh || 2;
+    box(n, w, hh + 3, d, wallM, 0, hh / 2 - 1.5, 0); box(n, w + .06, .45, d + .06, h.stoneM, 0, .22, 0);
+    if (o.along) pitchedRoof(n, 0, 0, d, w, hh, rh, o.roof || h.slateM, whiteTex, true, o.gable || h.gableM);
+    else pitchedRoof(n, 0, 0, w, d, hh, rh, o.roof || h.slateM, whiteTex, false, o.gable || h.gableM);
+    h.rects.push([cx - w / 2, cx + w / 2, zS, zN]);
+    addCol({ type:'box', x:cx, z:cz, hw:w / 2, hd:d / 2, top:by + hh + rh * .45, bottom:by - 3 });
+    const B = { n, fz:d / 2, bz:-d / 2, w, hh, by, cx, cz };
+    // windows and doors on either face: f = +1 front, -1 back
+    B.win = (x, y, ww, wh, f = 1, fr = h.frameM) => { const z = f * (d / 2 + .03); box(n, ww + .18, wh + .18, .06, fr, x, y, z); box(n, ww, wh, .08, warm, x, y, z + f * .02); box(n, ww + .3, .1, .22, h.stoneM, x, y - wh / 2 - .1, z + f * .08); };
+    B.door = (x, ww, wh, col, f = 1) => { const z = f * (d / 2 + .03); box(n, ww + .2, wh + .15, .07, h.frameM, x, wh / 2, z); box(n, ww, wh, .1, mat(col, { spec:.3 }), x, wh / 2, z + f * .03); box(n, ww + .5, .2, .7, h.stoneM, x, .1, z + f * .35); };
+    B.sign = (txt, y, sw, bg, fg, f = 1) => { const sg = MB.CreatePlane('upsign', { width:sw, height:.62 }, scene); sg.parent = n; sg.position.set(0, y, f * (d / 2 + .08)); if (f > 0) sg.rotation.y = Math.PI; sg.material = signMat(txt, bg, fg, 640, 110); return sg; };
+    if (X) B.wreath = (x, y, f = 1) => { const wr = tor(n, { diameter:.55, thickness:.12, tessellation:12 }, X.dkGreen, x, y, f * (d / 2 + .16)); wr.rotation.x = Math.PI / 2; };
+    else B.wreath = () => {};
+    return B; };
+  // 1. the harbour master's office: whitewashed, a flagpole flying a pennant, and a tide board by the door
+  { const B = qb(165, -74, -62, 9, 5.8, white); B.door(0, 1, 2.1, '#1e3a6a'); B.wreath(0, 1.7);
+    for (const x of [-2.8, 2.8]) B.win(x, 1.5, 1.1, 1.2); for (const x of [-2.8, 0, 2.8]) B.win(x, 4.3, .9, 1.1); for (const x of [-2.5, 0, 2.5]) B.win(x, 2.6, 1, 1.3, -1);
+    B.sign('HARBOUR MASTER', 2.95, 4.2, '#1e2a44', '#ffe9a8');
+    const fx = 165, fz = -77.5; cyl(up, { diameter:.16, height:8, tessellation:8 }, white, fx, Y + 4, fz); sph(up, .14, mat('#d8b050', { spec:.8 }), fx, Y + 8.05, fz, 1, 1, 1, 8);
+    const pn = node(root, fx, Y + 7.4, fz); box(pn, .02, .55, 1.6, mat('#c8303a'), 0, 0, -.8); (L.flags = L.flags || []).push(pn); (L.dynamic = L.dynamic || []).push(pn);
+    addCol({ type:'cyl', x:fx, z:fz, r:.12, top:Y + 8, bottom:Y - 1 });
+    const tb = MB.CreatePlane('upsign', { width:1.1, height:1.4 }, scene); tb.parent = B.n; tb.position.set(1.6, 1.4, B.fz + .06); tb.rotation.y = Math.PI; tb.material = signMat('TIDES', '#f6f2e8', '#1e2a44', 256, 320); }
+  // 2. the old pilchard works: a big granite store with cart doors, a loading door up top and a hoist beam with a crate on its rope
+  { const B = qb(184.5, -75, -62, 15, 6.6, granite, { rh:2.4 }); B.door(-3.2, 2.4, 3, '#2a4a3a'); B.door(3.2, 2.4, 3, '#2a4a3a');
+    B.door(0, 1.6, 2, '#2a4a3a', -1); for (const x of [-5.6, 5.6]) B.win(x, 1.7, .8, 1); for (const x of [-5.2, -2, 2, 5.2]) B.win(x, 4.9, .8, 1);
+    box(B.n, 1.6, 2, .1, mat('#2a4a3a'), 0, 4.6, B.fz + .05); box(B.n, .26, .26, 2.2, dkWood, 0, 6.2, B.fz + 1.1);
+    cyl(B.n, { diameter:.04, height:3.3, tessellation:4 }, rope, 0, 4.5, B.fz + 2.05); box(B.n, .9, .7, .9, wood, 0, 2.6, B.fz + 2.05);
+    B.sign('PILCHARD WORKS  ·  1887', 6.0, 7, '#3a3a3e', '#f2eee4', -1); B.sign('SALT  &  PILCHARD STORE', 3.75, 6.5, '#3a3a3e', '#f2eee4'); B.wreath(-3.2, 3.4); B.wreath(3.2, 3.4); }
+  // 3. the Crab & Lantern: a deep red pub with lit windows, lanterns by the door, a hanging sign, and barrel tables by the water
+  { const B = qb(203, -72, -62, 11, 5.6, tintMat('#8a2a2a')); B.door(0, 1.1, 2.15, '#1a1614'); B.wreath(0, 1.75);
+    for (const x of [-3.4, 3.4]) B.win(x, 1.5, 1.8, 1.3, 1, mat('#1a1614')); for (const x of [-3.4, 0, 3.4]) B.win(x, 4.1, 1, 1.1, 1, mat('#1a1614')); for (const x of [-3, 3]) B.win(x, 1.5, 1.6, 1.3, -1, mat('#1a1614'));
+    B.door(0, 1.1, 2.15, '#1a1614', -1);
+    B.sign('THE CRAB & LANTERN', 2.95, 5.2, '#1a1614', '#ffd98a');
+    for (const sx of [-.95, .95]) { box(B.n, .3, .42, .3, mat('#ffe2a0', { emit:'#e0a040' }), sx, 2.25, B.fz + .25); box(B.n, .36, .06, .36, dark, sx, 2.5, B.fz + .25); }
+    box(B.n, .08, .08, 1.3, dark, 4.9, 3.4, B.fz + .65); const hs = MB.CreatePlane('upsign', { width:1.1, height:.8, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); hs.parent = B.n; hs.position.set(4.9, 2.9, B.fz + 1.05); hs.rotation.y = Math.PI / 2; hs.material = signMat('🦀 🏮', '#1e2a44', '#ffd98a', 256, 180);
+    for (const [x, z] of [[199, -76.5], [204, -77.5], [209, -76]]) { cyl(up, { diameter:.9, height:1, tessellation:12 }, wood, x, Y + .5, z); for (const yy of [.2, .8]) tor(up, { diameter:.92, thickness:.05, tessellation:16 }, dark, x, Y + yy, z);
+      for (const a of [0, 2.1, 4.2]) cyl(up, { diameter:.4, height:.55, tessellation:10 }, wood, x + Math.sin(a) * 1, Y + .27, z + Math.cos(a) * 1);
+      addCol({ type:'cyl', x, z, r:.5, top:Y + 1, bottom:Y - 1 }); } }
+  // 4. the pier head: the bronze ship's cat on her plinth, a fish & chip hut, an ice-cream kiosk, benches, pots and a capstan
+  { const sx = px, sz = -66.5; box(up, 1.8, 1.6, 1.8, granite, sx, Y + .8, sz); box(up, 2.1, .2, 2.1, coping, sx, Y + 1.7, sz);
+    const cat = node(up, sx, Y + 1.8, sz); cat.rotation.y = Math.PI;   // she gazes out to sea
+    sph(cat, .55, bronze, 0, .55, 0, 1, 1.2, 1.1, 14); sph(cat, .38, bronze, 0, 1.35, -.2, 1, .95, 1, 14); for (const ex of [-.2, .2]) { const er = cyl(cat, { diameterTop:0, diameterBottom:.22, height:.28, tessellation:4 }, bronze, ex, 1.66, -.2); er.rotation.z = -ex; }
+    sph(cat, .14, bronze, 0, 1.25, -.52, 1.2, .8, .8, 8); for (const fx of [-.22, .22]) sph(cat, .15, bronze, fx, .1, -.4, 1, .7, 1.4, 8);
+    const tp = []; for (let k = 0; k <= 10; k++) { const a = k / 10 * 2.4; tp.push(new V3(Math.sin(a) * .5, .08 + k * .012, .1 + Math.cos(a) * .5 * -1 + .45)); } const tl = MB.CreateTube('tl', { path:tp, radius:.09, tessellation:8 }, scene); tl.parent = cat; tl.material = bronze;
+    const pl = MB.CreatePlane('upsign', { width:1.5, height:.5 }, scene); pl.parent = up; pl.position.set(sx, Y + .95, sz + .92); pl.rotation.y = Math.PI; pl.material = signMat('SALTY MEG · SHIP\'S CAT', '#3a3020', '#e8c870', 512, 140);
+    addCol({ type:'box', x:sx, z:sz, hw:1.05, hd:1.05, top:Y + 1.8, bottom:Y - 1 });
+    const hut = (x, z, w, dd, wallM, awn, txt) => { const n = node(up, x, Y, z); box(n, w, 2.4, dd, wallM, 0, 1.2, 0); box(n, w + .4, .15, dd + .4, h.slateM, 0, 2.5, 0); box(n, w * .7, .9, .08, warm, 0, 1.4, dd / 2 + .02); box(n, w * .75, .1, .5, wood, 0, .95, dd / 2 + .25);
+      for (let st = 0; st < 6; st++) { const a = box(n, w / 6 + .02, .05, 1, st % 2 ? mat('#f6f2e8') : mat(awn), -w / 2 + (st + .5) * w / 6, 2.15, dd / 2 + .45); a.rotation.x = .35; }
+      const sg = MB.CreatePlane('upsign', { width:w, height:.45 }, scene); sg.parent = n; sg.position.set(0, 2.85, dd / 2 + .1); sg.rotation.y = Math.PI; sg.material = signMat(txt, '#1e2a44', '#ffe9a8', 512, 90);
+      h.rects.push([x - w / 2, x + w / 2, z - dd / 2, z + dd / 2]); addCol({ type:'box', x, z, hw:w / 2, hd:dd / 2, top:Y + 2.6, bottom:Y - 1 }); return n; };
+    hut(212.5, -66, 3.4, 2.6, tintMat('#2a6aa8'), '#2a6aa8', 'FISH & CHIPS');
+    const ic = hut(231.5, -66, 3.2, 2.6, tintMat('#f4b8c8'), '#e86a8a', 'ICE CREAM');
+    cyl(ic, { diameterTop:.9, diameterBottom:.06, height:1.4, tessellation:12 }, mat('#d8a860'), 0, 3.3, 0); sph(ic, .48, mat('#fff0f4'), 0, 4.1, 0, 1, .9, 1, 12); sph(ic, .34, mat('#f2a0b8'), .1, 4.45, .05, 1, .9, 1, 10);
+    for (const [x, z, yaw] of [[212, -80, 0], [218.5, -80.2, 0], [228, -80.2, 0], [233, -80, 0]]) { const b = node(up, x, Y, z); b.rotation.y = yaw; box(b, 1.6, .08, .45, wood, 0, .45, 0); box(b, 1.6, .45, .06, wood, 0, .72, .22); for (const s2 of [-.7, .7]) box(b, .08, .45, .4, iron, s2, .22, 0); addCol({ type:'box', x, z, hw:.8, hd:.25, top:Y + .5, bottom:Y - 1 }); }
+    // a capstan, lobster pots stacked by the steps, a heap of nets and fish boxes
+    { const cx = 217, cz = -75; cyl(up, { diameterTop:.7, diameterBottom:.9, height:.9, tessellation:12 }, iron, cx, Y + .45, cz); cyl(up, { diameter:1.1, height:.15, tessellation:12 }, iron, cx, Y + .95, cz); addCol({ type:'cyl', x:cx, z:cz, r:.5, top:Y + 1, bottom:Y - 1 }); }
+    const pot = (x, y, z) => { box(up, .7, .45, .9, mat('#5a4a3a'), x, y + .22, z); for (let k = 0; k < 3; k++) { const hp = tor(up, { diameter:.66, thickness:.03, tessellation:8 }, rope, x, y + .3, z - .3 + k * .3); hp.rotation.z = Math.PI / 2; } };
+    for (const [x, z] of [[226, -75.5], [226.8, -75.5], [227.6, -75.5], [226.4, -76.5], [227.2, -76.5]]) pot(x, Y, z); pot(226.4, Y + .45, -75.5); pot(227.2, Y + .45, -75.5);
+    addCol({ type:'box', x:227, z:-76, hw:1.1, hd:.9, top:Y + .9, bottom:Y - 1 });
+    for (const [x, z] of [[236, -77], [236.8, -77.2]]) { box(up, .8, .3, .5, mat('#4a7a9a'), x, Y + .15, z); box(up, .7, .1, .4, mat('#c8d0d8'), x, Y + .33, z); }
+    if (X) { makeXTree(up, 222, Y, -72.5, 2.1); addCol({ type:'cyl', x:222, z:-72.5, r:.9, top:Y + 5, bottom:Y - 1 }); } }
+  // 5. the lifeboat station: white, with a blue lifeboat in its open sea doors and rails down a slipway into the water
+  { const B = qb(SLIP, -76, -62, 10, 6.8, white, { along:true, rh:2.6 }); B.door(-2.8, 1, 2.1, '#1e3a6a'); B.wreath(-2.8, 1.7);
+    for (const x of [1.5, 3.4]) B.win(x, 1.6, .9, 1.1); for (const x of [-3, 0, 3]) B.win(x, 4.6, .8, 1.1);
+    B.sign('LIFEBOAT STATION', 3.05, 5, '#1e3a6a', '#ffffff');
+    box(B.n, 5.2, 5, .1, dark, 0, 2.6, B.bz - .02); box(B.n, 5.6, .3, .2, mat('#1e3a6a'), 0, 5.2, B.bz - .05);
+    B.sign('LIFEBOAT', 5.85, 3, '#1e3a6a', '#ffffff', -1);
+    const lb = node(up, SLIP, Y + .55, B.cz + B.bz + 1.2); lb.rotation.y = Math.PI;   // her bow just out of the doors, ready to go
+    box(lb, 2.2, 1.2, 4.4, mat('#1e3a6a', { spec:.4 }), 0, .3, -1.2); const bw = cyl(lb, { diameter:2.2, height:1.2, tessellation:3 }, mat('#1e3a6a', { spec:.4 }), 0, .3, 1.4); bw.rotation.y = Math.PI / 2; bw.scaling.z = 1.1;
+    box(lb, 2.26, .14, 4.46, mat('#e86a2a'), 0, .95, -1.2); box(lb, 1.5, 1, 1.8, mat('#e86a2a'), 0, 1.5, -2); box(lb, 1.3, .3, .06, warm, 0, 1.8, -1.08); box(lb, .9, .12, .9, mat('#e8e4d8'), 0, 2.1, -2.2);
+    addCol({ type:'box', x:SLIP, z:B.cz + B.bz - .3, hw:1.15, hd:.8, top:Y + 1.6, bottom:Y - 1 });
+    // the slipway: granite sloping into the sea, with two steel rails right up into the boathouse
+    const sw = 1.9, zA = EQ.zEdge, zB = EQ.zEdge - 13, yA = Y, yB = -1.8;
+    flat([[SLIP - sw, yA - .02, zA], [SLIP + sw, yA - .02, zA], [SLIP + sw, yB, zB], [SLIP - sw, yB, zB]], granite, 'slipway');
+    for (const rx of [-.7, .7]) { box(up, .12, .06, B.cz + B.bz - zA, mat('#8a8a90', { spec:.6 }), SLIP + rx, Y + .02, (zA + B.cz + B.bz) / 2);
+      const L2 = Math.hypot(zA - zB, yA - yB), r = box(up, .12, .06, L2, mat('#8a8a90', { spec:.6 }), SLIP + rx, (yA + yB) / 2 + .03, (zA + zB) / 2); r.rotation.x = Math.atan2(yA - yB, zA - zB); }
+    for (const sx of [-1, 1]) box(up, .5, EQ.y + 3, 13, granite, SLIP + sx * (sw + .25), (EQ.y - 3) / 2, zA - 6.5); }
+  // 6. two net lofts in granite, with nets hung out to dry on poles behind
+  for (const cx of [257.5, 268.5]) { const B = qb(cx, -72, -62, 6.6, 4.8, granite, { rh:1.8 }); B.door(-1.4, 1, 2, '#5a3a2a'); B.win(1.5, 1.5, .8, .9); B.win(0, 3.7, 1.2, .9, 1, mat('#5a3a2a')); B.door(1.2, 1.2, 2.1, '#5a3a2a', -1); B.wreath(-1.4, 1.6); }
+  for (const [x0, x1] of [[254, 260], [265, 271]]) { const z = -76.5; for (const x of [x0, x1]) { cyl(up, { diameter:.12, height:2.4, tessellation:6 }, dkWood, x, Y + 1.2, z); addCol({ type:'cyl', x, z, r:.1, top:Y + 2.4, bottom:Y - 1 }); }
+    box(up, x1 - x0, .04, .04, rope, (x0 + x1) / 2, Y + 2.3, z); const net = box(up, x1 - x0 - .3, 1.6, .03, mat('#3a5a6a', { alpha:.75 }), (x0 + x1) / 2, Y + 1.45, z); net.isPickable = false;
+    for (let k = 0; k < 4; k++) sph(up, .1, mat('#e8b030'), x0 + .8 + k * (x1 - x0 - 1.6) / 3, Y + .7, z + .02, 1, 1, 1, 6); }
+  // 7. the chandler's: blue weatherboard, ropes, lamps and an anchor leaning by the door
+  { const B = qb(281, -73, -62, 10, 5.2, tintMat('#3a6a9a'), { gable:tintMat('#3a6a9a') }); B.door(-2.6, 1, 2.1, '#f2eee4'); B.wreath(-2.6, 1.7);
+    B.win(1.6, 1.5, 2.6, 1.3); for (const x of [-2.6, 2.6]) B.win(x, 3.9, .9, 1); B.win(0, 2, 1.2, 1.2, -1);
+    for (let y = .5; y < 5.1; y += .4) box(B.n, 10.06, .05, B.fz * 2 + .06, mat('#2e5a86'), 0, y, 0);
+    B.sign('CHANDLER  ·  ROPES  ·  LAMPS', 2.9, 6.2, '#f2eee4', '#1e2a44');
+    const an = node(up, 278.2, Y, -61.5); cyl(an, { diameter:.16, height:1.8, tessellation:6 }, iron, 0, .9, 0); tor(an, { diameter:.4, thickness:.07, tessellation:10 }, iron, 0, 1.9, 0);
+    const ap = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12; ap.push(new V3(-Math.cos(a) * .6, .6 - Math.sin(a) * .5, 0)); } const ar = MB.CreateTube('anc', { path:ap, radius:.06, tessellation:8 }, scene); ar.parent = an; ar.material = iron; box(an, .9, .08, .08, iron, 0, 1.5, 0); an.rotation.x = -.15;
+    addCol({ type:'cyl', x:278.2, z:-61.5, r:.35, top:Y + 2, bottom:Y - 1 }); }
+  // fish treats round the quay: on the pier, by the lifeboat, behind the net lofts, on the pilchard store's crate and up the lanes
+  if (h.fish) for (const [x, z] of [[px, pz1 + 4], [SLIP + 3.4, -79], [262.8, -74.5], [174, -79.5], [228.5, -71], [216, -30], [264, -44], [287, -79]]) h.fish(x, z);
+  // a sign where the road turns off the farm lane, pointing down to the quay
+  for (const [x, z] of [[133, -46], [134, -48], [131, -45], [136, -50]]) if (townRoadDist(x, z) > 1) { const y = h.G(x, z), n = node(root, x, y, z); cyl(n, { diameter:.12, height:2.4, tessellation:6 }, iron, 0, 1.2, 0);
+    const sg = MB.CreatePlane('upsign', { width:2.2, height:.5, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sg.parent = n; sg.position.y = 2.15; sg.rotation.y = -.6; sg.material = signMat('SALTWHISTLE QUAY ➜', '#1e3a6a', '#fff8e0', 640, 140);
+    addCol({ type:'cyl', x, z, r:.1, top:y + 2.4, bottom:y - 1 }); break; }
+}
 function buildUpperTown(root, R, h) {
   const G = h.G, up = node(root), rects = [], lanePts = [], ST_W = 4;
   const wallMs = TERRACE_PAL.map(c => tintMat(c)), slateM = mat('#ffffff', { tex:roofTex }), gableM = tintMat('#f4f1ea'), frameM = mat('#fbf8f0'), glassM = mat('#ffd98a', { emit:'#b08838' }),
@@ -4637,12 +4782,12 @@ function buildUpperTown(root, R, h) {
     && !(h.outRoads || []).some(rd => rd.pts.some(([px, pz]) => px > x0 - rd.w / 2 - .6 && px < x1 + rd.w / 2 + .6 && pz > z0 - rd.w / 2 - .6 && pz < z1 + rd.w / 2 + .6));   // nor on a lane
   // a painted house: its front (local -z) faces the street; face is a quarter turn so collisions stay square
   let k = 0;
-  const house = (x, z, w, d, face) => {
+  const house = (x, z, w, d, face, opt) => {
     const ca = Math.round(Math.cos(face)), sa = Math.round(Math.sin(face)), hw = Math.abs(ca) ? w / 2 : d / 2, hd = Math.abs(ca) ? d / 2 : w / 2;
     if (!free(x - hw, x + hw, z - hd, z + hd)) return false;
     const gs = [G(x - hw, z - hd), G(x + hw, z - hd), G(x - hw, z + hd), G(x + hw, z + hd)], fy = G(x - sa * d / 2 * -1 * 0 - sa * (d / 2 + 1), z - ca * (d / 2 + 1)), by = Math.min(fy, ...gs) + .05;
     const n = node(up, x, by, z); n.rotation.y = face; k++;
-    const hh = 4.4 + ((k * 7) % 5) * .36, wm = wallMs[(k * 5 + 3) % wallMs.length], fz = -d / 2;
+    const tall = opt && opt.tall, hh = (tall ? 6.4 : 4.4) + ((k * 7) % 5) * .36, wm = wallMs[(k * 5 + 3) % wallMs.length], fz = -d / 2;
     box(n, w, hh + 4, d, wm, 0, hh / 2 - 2, 0); box(n, w + .06, .5, d + .06, stoneM, 0, .25, 0);
     const rh = 1.4 + (k % 3) * .25; pitchedRoof(n, 0, 0, w, d, hh, rh, slateM, whiteTex, false, gableM);
     // a chimney with pots, smoking in every other house
@@ -4653,7 +4798,13 @@ function buildUpperTown(root, R, h) {
     box(n, 1.25, .22, .7, stoopM, dx, .11, fz - .35); box(n, 1.15, 2.35, .08, frameM, dx, 1.2, fz - .03); box(n, .9, 1.95, .1, doorMs[k % doorMs.length], dx, 1.0, fz - .06);
     box(n, .78, .24, .09, glassM, dx, 2.1, fz - .05); sph(n, .08, brassM, dx - dsd * .3, 1.0, fz - .12, 1, 1, 1, 6);
     const win = (x2, y2, ww, wh) => { box(n, ww + .18, wh + .18, .06, frameM, x2, y2, fz - .03); box(n, ww, wh, .08, glassM, x2, y2, fz - .05); box(n, ww + .3, .1, .22, stoopM, x2, y2 - wh / 2 - .1, fz - .1); };
-    win(wx, 1.4, 1.0, 1.1); for (const sx of [-1, 1]) win(sx * w * .24, hh - 1.15, .8, 1.0);
+    if (opt && opt.shop) {   // a shopfront: a wide window under a striped awning, and the name painted on a fascia board
+      const sx0 = wx, sw = w * .42; box(n, sw + .3, 1.7, .08, frameM, sx0, 1.25, fz - .03); box(n, sw, 1.4, .1, glassM, sx0, 1.3, fz - .05); box(n, sw + .4, .3, .14, stoneM, sx0, .2, fz - .07);
+      const awn = box(n, sw + .5, .06, 1.1, mat(['#c8403a', '#2a6aa8', '#2f8a5a', '#d88a2a'][k % 4]), sx0, 2.45, fz - .5); awn.rotation.x = -.35;
+      for (let st = 0; st < 4; st++) box(n, (sw + .5) / 8, .07, 1.12, mat('#f6f2e8'), sx0 - (sw + .5) / 2 + (st * 2 + 1.5) * (sw + .5) / 8, 2.46, fz - .5).rotation.x = -.35;
+      const fs = MB.CreatePlane('upsign', { width:w * .9, height:.5 }, scene); fs.parent = n; fs.position.set(0, 3.05, fz - .07); fs.material = signMat(opt.shop, '#1e2a44', '#ffe9a8', 512, 96);
+    } else win(wx, 1.4, 1.0, 1.1);
+    for (const sx of [-1, 1]) { win(sx * w * .24, hh - 1.15, .8, 1.0); if (tall) win(sx * w * .24, hh - 3.1, .8, 1.0); }
     if (k % 3 === 0) { const bx = box(n, 1.05, .32, .3, potM, wx, .78, fz - .25); for (let f = 0; f < 3; f++) sph(n, .14, mat(['#ff5a8a', '#ffe27a', '#c86af0'][f]), wx - .3 + f * .3, 1.02, fz - .25, 1, 1, 1, 6); }
     // and a wreath on every door at Christmas
     if (XMAS_ROOFS) { const X = xmasMats(), wr = tor(n, { diameter:.55, thickness:.12, tessellation:12 }, X.dkGreen, dx, 1.55, fz - .16); wr.rotation.x = Math.PI / 2; sph(n, .1, X.red, dx, 1.33, fz - .2, 1.4, .8, .6, 6); }
@@ -4662,10 +4813,15 @@ function buildUpperTown(root, R, h) {
     // the step and the front door make a little ledge to hop up on
     return true; };
   // rows of houses either side of the three streets
-  for (const [z, x0, x1] of UP_STREETS) for (const sd of [-1, 1]) {
-    for (let x = x0 + 3; x < x1 - 3;) { const w = 4.4 + R() * 1.4, d = 5.2 + R() * .8, cx = x + w / 2;
+  const SHOPS = ['FISH & CHIPS', 'ICE CREAM', 'TEA ROOM', 'BOOKS', 'SWEET SHOP', 'GIFTS', 'ART GALLERY', 'PASTIES', 'BAIT & TACKLE', 'POST OFFICE'];
+  let shopK = 0;
+  for (const [z, x0, x1, kind] of UP_STREETS) for (const sd of [-1, 1]) {
+    if (kind === 'quay' && sd < 0) continue;   // the harbour side of Quay Street has its own buildings
+    for (let x = x0 + 3; x < x1 - 3;) { const w = (kind === 'quay' ? 5.2 : 4.4) + R() * 1.4, d = 5.2 + R() * .8, cx = x + w / 2;
       if (UP_LANES.some(([lx, lz0, lz1]) => Math.abs(cx - lx) < w / 2 + ST_W / 2 + .9 && z + sd * 6 > lz0 - 4 && z + sd * 6 < lz1 + 4)) { x += 1.2; continue; }
-      const cz = z + sd * (ST_W / 2 + 1.6 + d / 2); if (house(cx, cz, w, d, sd > 0 ? 0 : Math.PI)) x += w + (R() < .2 ? 2.2 + R() * 2 : .05); else x += 1.2; } }
+      const cz = z + sd * (ST_W / 2 + 1.6 + d / 2), q = kind === 'quay', op = q ? { tall:true, shop:shopK % 3 !== 2 ? SHOPS[shopK % SHOPS.length] : null } : null;
+      if (house(cx, cz, w, d, sd > 0 ? 0 : Math.PI, op)) { x += w + (!q && R() < .2 ? 2.2 + R() * 2 : .05); if (q) shopK++; } else x += 1.2; } }
+  buildQuay(up, R, { G, root, house, rects, free, slateM, gableM, frameM, glassM, stoneM, ironM, lampM, potM, wallMs, doorMs, brassM, fish:h.fish });
   // cottages along the country lanes, set back from the road and squared to it
   for (const rd of h.outRoads || []) { let acc = 0;
     for (let i = 4; i < rd.pts.length - 4; i++) { acc += Math.hypot(rd.pts[i][0] - rd.pts[i - 1][0], rd.pts[i][1] - rd.pts[i - 1][1]); if (acc < 11) continue;
@@ -4896,19 +5052,22 @@ function thatchCottage(root, x, z, w, dep, rotY, doorCol = '#c8403a', y = 0) {
   for (const s of [-1, 1]) if (s > 0) { box(n, .9, .8, .08, mat('#fbf8f0'), w * .22, 1.5, -dep / 2 - .03); box(n, .7, .6, .1, mat('#ffd98a', { emit:'#b08838' }), w * .22, 1.5, -dep / 2 - .05); }
   return n;
 }
+// a little fishing boat with a wheelhouse, bobbing at her mooring
+function fishingBoat(root, x, z, yaw, col, R) {
+  const n = node(root, x, 0, z); n.rotation.y = yaw;
+  const hm = mat(col, { spec:.3 });
+  box(n, 1.5, .6, 3.0, hm, 0, .05, 0); const bow = cyl(n, { diameter:1.5, height:.6, tessellation:3 }, hm, 0, .05, 1.5); bow.rotation.y = Math.PI / 2; bow.scaling.set(1, 1, .9);
+  box(n, 1.56, .1, 3.06, mat('#f6f2e8'), 0, .3, 0); box(n, 1.3, .06, 2.8, mat('#b98a5a'), 0, .3, 0);
+  box(n, .9, .8, .9, mat('#f6f2e8'), 0, .75, -.8); box(n, 1.0, .1, 1.0, hm, 0, 1.2, -.8);
+  cyl(n, { diameter:.08, height:2.2, tessellation:6 }, LM.woodDk, 0, 1.4, .5);
+  const fl = box(n, .02, .3, .5, mat('#ffe27a'), 0, 2.35, .75); fl.rotation.y = .1;
+  (L.bobs = L.bobs || []).push({ n, ph:R() * 6 }); (L.dynamic = L.dynamic || []).push(n);
+  return n;
+}
 function buildHarbourExtras(root, def, R, fw, fh) {
   // moored fishing boats bobbing in the harbour
-  L.bobs = [];
-  for (const [c, r, yaw, col] of def.boats || []) {
-    const n = node(root, c * TS, 0, -r * TS); n.rotation.y = yaw;
-    const hm = mat(col, { spec:.3 });
-    box(n, 1.5, .6, 3.0, hm, 0, .05, 0); const bow = cyl(n, { diameter:1.5, height:.6, tessellation:3 }, hm, 0, .05, 1.5); bow.rotation.y = Math.PI / 2; bow.scaling.set(1, 1, .9);
-    box(n, 1.56, .1, 3.06, mat('#f6f2e8'), 0, .3, 0); box(n, 1.3, .06, 2.8, mat('#b98a5a'), 0, .3, 0);
-    box(n, .9, .8, .9, mat('#f6f2e8'), 0, .75, -.8); box(n, 1.0, .1, 1.0, hm, 0, 1.2, -.8);
-    cyl(n, { diameter:.08, height:2.2, tessellation:6 }, LM.woodDk, 0, 1.4, .5);
-    const fl = box(n, .02, .3, .5, mat('#ffe27a'), 0, 2.35, .75); fl.rotation.y = .1;
-    L.bobs.push({ n, ph:R() * 6 }); (L.dynamic = L.dynamic || []).push(n);
-  }
+  L.bobs = L.bobs || [];
+  for (const [c, r, yaw, col] of def.boats || []) fishingBoat(root, c * TS, -r * TS, yaw, col, R);
   // bunting strung between the quay lamps
   const flagSrc = [], cols = ['#ff5a5a', '#ffe27a', '#5ac8ff', '#7ae07a', '#ff9ec8', '#ffffff'];
   for (const c of cols) { const f = MB.CreateDisc('flag', { radius:.26, tessellation:3 }, scene); f.material = mat(c, { emit:'#202020' }); f.material.backFaceCulling = false; f.parent = root; f.position.y = -60; flagSrc.push(f); }
@@ -5053,13 +5212,14 @@ function buildGullIsland(root, R, h) {
   for (const [x, z] of [[ISLE.jx - 1, ISLE.jz0 - 3], [70, -163], [ISLE.cx - 30, ISLE.cz + 6], [24, -184], [ISLE.lh[0] - 13, ISLE.lh[1] - 2], [44, -160], [92, -196]]) if (L.isleTop(x, z) != null) h.fish(x, z);
   // gulls: wheeling round the lighthouse, and over the harbour back in town
   L.gulls = []; const gw = mat('#f4f4f0'), gg = mat('#8a8e96');
-  for (let k = 0; k < 16; k++) { const n = node(root), bd = sph(n, .22, gw, 0, 0, 0, .8, .7, 2, 8); sph(n, .12, gw, 0, .08, .38, 1, 1, 1, 6); cyl(n, { diameterTop:0, diameterBottom:.08, height:.18, tessellation:4 }, mat('#e8b030'), 0, .06, .55).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 19; k++) { const n = node(root), bd = sph(n, .22, gw, 0, 0, 0, .8, .7, 2, 8); sph(n, .12, gw, 0, .08, .38, 1, 1, 1, 6); cyl(n, { diameterTop:0, diameterBottom:.08, height:.18, tessellation:4 }, mat('#e8b030'), 0, .06, .55).rotation.x = Math.PI / 2;
     const wl = node(n, -.15, .05, 0), wr = node(n, .15, .05, 0); box(wl, .9, .03, .32, gg, -.45, 0, 0); box(wr, .9, .03, .32, gg, .45, 0, 0);
-    const harb = k >= 9; L.gulls.push({ n, wl, wr, cx:harb ? 55 : ISLE.lh[0], cz:harb ? -62 : ISLE.lh[1], y:harb ? 9 + R() * 6 : isleH(ISLE.lh[0], ISLE.lh[1]) + 14 + R() * 10, r:6 + R() * (harb ? 22 : 14), a:R() * 6.3, sp:(R() < .5 ? -1 : 1) * (.25 + R() * .25), ph:R() * 6 }); (L.dynamic = L.dynamic || []).push(n); }
+    const harb = k >= 9, q2 = k >= 13; L.gulls.push({ n, wl, wr, cx:q2 ? 222 : harb ? 55 : ISLE.lh[0], cz:q2 ? -78 : harb ? -62 : ISLE.lh[1], y:harb ? 9 + R() * 6 : isleH(ISLE.lh[0], ISLE.lh[1]) + 14 + R() * 10, r:6 + R() * (harb ? 22 : 14), a:R() * 6.3, sp:(R() < .5 ? -1 : 1) * (.25 + R() * .25), ph:R() * 6 }); (L.dynamic = L.dynamic || []).push(n); }
   isle.getChildMeshes().forEach(m => { if (m !== g && m.getTotalVertices() < 3000) shadows.addShadowCaster(m); });
 }
 function stepGulls(dt) {
   const t = performance.now() / 1000;
+  for (const f of L.flags || []) f.rotation.y = Math.sin(t * 1.7 + f.position.x) * .3;
   for (const q of L.gulls || []) { q.a += q.sp * dt; const x = q.cx + Math.sin(q.a) * q.r, z = q.cz + Math.cos(q.a) * q.r; q.n.position.set(x, q.y + Math.sin(t * .7 + q.ph) * 1.2, z); q.n.rotation.y = q.a + (q.sp > 0 ? Math.PI / 2 : -Math.PI / 2); q.n.rotation.z = -q.sp * .5;
     const fl = Math.sin(t * 7 + q.ph) * (Math.sin(t * .4 + q.ph) > .2 ? .5 : .08); q.wl.rotation.z = fl; q.wr.rotation.z = -fl; }
 }
@@ -5277,7 +5437,9 @@ function buildTown(idx) {
   const H = (c, r) => T(c * TS, -r * TS);
   L.H = T; L.terrain = T; L.roads = ROADS;
   // outside town the hill carries on, rising away to the sides and behind
-  L.extH = (x, z) => T(Math.min(FW - TS, Math.max(0, x)), Math.min(0, Math.max(-82, z))) + Math.min(7, Math.max(0, -x) * .12) + Math.min(7, Math.max(0, x - FW + TS) * .12) + Math.min(10, Math.max(0, z) * .12);
+  const sstep = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const extH0 = (x, z) => T(Math.min(FW - TS, Math.max(0, x)), Math.min(0, Math.max(-82, z))) + Math.min(7, Math.max(0, -x) * .12) + Math.min(7, Math.max(0, x - FW + TS) * .12) + Math.min(10, Math.max(0, z) * .12);
+  L.extH = (x, z) => { const h = extH0(x, z), w = sstep(EQ.x0 - EQ.fade, EQ.x0, x) * (1 - sstep(EQ.x1, EQ.x1 + EQ.fade, x)) * (1 - sstep(EQ.zFlat, EQ.zHill, z)); return h + (EQ.y - h) * w; };   // (dug down to the new quay in the east)
   L.hillY = L.extH(FW / 2, 20);
   const drape = (pred, yOff, m, name, sub = 2) => {
     const pos = [], ind = [], uv = [];
@@ -5584,6 +5746,7 @@ function buildTown(idx) {
       const pn = pathNear(x, z); if (pn.d < 1.05) up(pn.y);
       if (L.isleTop) up(L.isleTop(x, z));   // Gull Island, out at sea
       if (L.gull && Math.abs(x - L.gull.jx) < 1.3 && z < L.gull.jz + .05 && z > ISLE.jz0) up(.78);   // the island jetty
+      if (Math.abs(x - EQ.pier[0]) < 1.6 && z < EQ.pier[1] + .5 && z > EQ.pier[2]) up(EQ.y + .05);   // the pier at Saltwhistle Quay
       if (L.ferry && Math.abs(x - L.ferry.pos.x) < 1.2 && Math.abs(z - L.ferry.pos.z) < 3.2) up(.6);   // and the ferry's deck, wherever she is
       if (x > BEACH.x0 && x < BEACH.x1 && z > BEACH.z0 && z < BEACH.z1 && !(x > -20.8 && z < -46)) up(bh(x, z));   // not down the gap between the cliff path and the cliffs
       if (x > -WX + 1 && x < FW + WX - 1 && z > zS + .5 && z < WZ - 1 && !(x < xW - .3 && x > xHead && z < zTop - .6)) {
@@ -5607,7 +5770,7 @@ function buildTown(idx) {
       const uv = ext.getVerticesData('uv'); for (let i = 0; i < uv.length; i += 2) { uv[i] *= (X1 - X0) / TS; uv[i + 1] *= (Z1 - Z0) / TS; } ext.setVerticesData('uv', uv);
       ext.material = floor.material; ext.receiveShadows = true; ext.isPickable = false; }
     L.humps = [];
-    for (const sd of [0, 1]) for (let k = 0; k < 16; k++) { const hx = sd ? FW + 6 + R() * 110 : -6 - R() * 110, hz = -30 + R() * 110, sc = 3 + R() * 6; if (L.yards.some(p => Math.hypot(hx - p.x, hz - p.z) < Math.max(24, (p.r1 || 0) + sc))) continue; if (hz < zTop + 8 && hx < 0) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - hx, q[1] - hz) < sc * 1.7 + 3))) continue; sph(root, 1, humpM[k % 2], hx, L.extG(hx, hz) - sc * .2, hz, sc * 1.6, sc * .45, sc); L.humps.push({ x:hx, z:hz, y:L.extG(hx, hz) - sc * .2, rx:sc * .8, ry:sc * .225, rz:sc * .5 }); }
+    for (const sd of [0, 1]) for (let k = 0; k < 16; k++) { const hx = sd ? FW + 6 + R() * 110 : -6 - R() * 110, hz = -30 + R() * 110, sc = 3 + R() * 6; if (L.yards.some(p => Math.hypot(hx - p.x, hz - p.z) < Math.max(24, (p.r1 || 0) + sc))) continue; if (hz < zTop + 8 && hx < 0) continue; if (hx > EQ.x0 - 30 && hz < EQ.zHill + 10 + sc) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - hx, q[1] - hz) < sc * 1.7 + 3))) continue; sph(root, 1, humpM[k % 2], hx, L.extG(hx, hz) - sc * .2, hz, sc * 1.6, sc * .45, sc); L.humps.push({ x:hx, z:hz, y:L.extG(hx, hz) - sc * .2, rx:sc * .8, ry:sc * .225, rz:sc * .5 }); }
     const topH = L.hillY;
     L.hillY = topH;
     const chalkM = mat('#ffffff', { tex:chalkTex }), sandM = mat('#d8bf88'), wetM = mat('#a89068'), rockM = mat('#ffffff', { tex:cliffTex }), capM = mat('#4f8a3e'), pathStoneM = mat('#ffffff', { tex:stoneTex });
@@ -5632,9 +5795,9 @@ function buildTown(idx) {
     }
     for (let z = zTop + .5; z > zS; z -= 4.4) chalk(xHead - 1.2, z - 2.2, 4.6, 3.4, L.extG(xHead - 4, z) + .3, false);
     // where the land outside town drops into the sea to the south: dark rock faces, and boulders below
-    for (const [x0, x1] of [[-WX - 10, xHead - 2], [xW, -1], [FW - 1, FW + WX + 10]]) for (let x = x0; x < x1; x += 6) { const hh = L.extG(x + 3, zS + 1) + 2; box(root, 6.4, hh, 1.6, rockM, x + 3, hh / 2 - 2, zS - .7); }
+    for (const [x0, x1] of [[-WX - 10, xHead - 2], [xW, -1], [FW - 1, FW + WX + 10]]) for (let x = x0; x < x1; x += 6) { if (x + 6 > EQ.x0 - 1 && x < EQ.x1 + 1) continue; const hh = L.extG(x + 3, zS + 1) + 2; box(root, 6.4, hh, 1.6, rockM, x + 3, hh / 2 - 2, zS - .7); }
     for (let i = 0; i < 160; i++) {
-      const q = R(), x = q < .15 ? xW + R() * 14 : q < .5 ? -WX + R() * (WX - 145) : FW + R() * WX, z = zS - 1.5 - R() * 6, sc = 1.2 + R() * 3;
+      const q = R(), x = q < .15 ? xW + R() * 14 : q < .5 ? -WX + R() * (WX - 145) : FW + R() * WX, z = zS - 1.5 - R() * 6, sc = 1.2 + R() * 3; if (x > EQ.x0 - 4 && x < EQ.x1 + 4) continue;
       const rk = sph(root, 1, rockM, x, sc * .2 - .3, z, sc * (1 + R()), sc * (.6 + R() * .5), sc * (1 + R()), 7); rk.rotation.y = R() * 6;
     }
     { const hm = mat('#3a6a32'), hl = mat('#4a7e3c');
@@ -5643,8 +5806,8 @@ function buildTown(idx) {
       run(-WX, zS, -WX, WZ); run(FW + WX, zS, FW + WX, WZ); run(-WX, WZ, FW + WX, WZ); }
     // UPPER WHISKERTON: three cobbled streets of painted houses on the hill behind the town, joined by lanes
     // that come down through gaps in the hedge, and more cottages strung along both country lanes
-    L.upRects = buildUpperTown(root, R, { G:L.extG, road:S_ROAD.material, meshOf, caster, church:[[71, 89, 27, 49], [77, 83, 22.5, 28.5]], humps:L.humps, yards:L.yards, outRoads:L.outRoads, FW });
-    for (let i = 0; i < 70; i++) { const tx = -WX + 10 + R() * (FW + 2 * WX - 20), tz = zS + 10 + R() * (WZ - zS - 20); if (L.inTown(tx, tz) || Math.abs(tx - FW / 2) < FW / 2 + 12 && tz < 40) continue;
+    L.upRects = buildUpperTown(root, R, { G:L.extG, road:S_ROAD.material, meshOf, caster, church:[[71, 89, 27, 49], [77, 83, 22.5, 28.5]], humps:L.humps, yards:L.yards, outRoads:L.outRoads, FW, fish:addTownFish });
+    for (let i = 0; i < 70; i++) { const tx = -WX + 10 + R() * (FW + 2 * WX - 20), tz = zS + 10 + R() * (WZ - zS - 20); if (L.inTown(tx, tz) || Math.abs(tx - FW / 2) < FW / 2 + 12 && tz < 40) continue; if (tx > EQ.x0 - 24 && tz < EQ.zHill + 6) continue;
       if (tx < xW && tz < zTop + 4 && tx > xHead - 6) continue; if (L.yards.some(p => Math.hypot(tx - p.x, tz - p.z) < Math.max(18, (p.r0 || 0) + 3))) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 4))) continue;
       if ((L.upRects || []).some(([x0, x1, z0, z1]) => tx > x0 - 2 && tx < x1 + 2 && tz > z0 - 2 && tz < z1 + 2) || upStreetDist(tx, tz) < 4.5) continue;
       const y = L.extG(tx, tz), n = node(root, tx, y, tz); townTree(n, R); n.scaling.setAll(.8 + R() * .6); addCol({ type:'cyl', x:tx, z:tz, r:.4, top:y + 4, bottom:y - 2 }); }
@@ -6025,7 +6188,7 @@ function buildTown(idx) {
   buildFerry(root);
   for (const [c, r] of def.roofFish || []) { const [x, z] = Wt(c, r); addTownFish(x, z); }
   bakeTownStatics(root);
-  for (const t of L.treats) { const sp = support(t.x, t.z, 9); t.y = (sp ? sp.top : 0) + .7; t.n.position.y = t.y; }
+  for (const t of L.treats) { const inT = L.inTown(t.x, t.z), gy = inT ? 0 : (L.outTop(t.x, t.z) ?? 0), sp = support(t.x, t.z, inT ? 9 : gy + 2.5); t.y = Math.max(gy, sp ? sp.top : 0) + .7; t.n.position.y = t.y; }   // (out of town, sit on the hillside, the island or the quay)
   // a big moon and some stars
   const moonP = MB.CreatePlane('moon', { size:16 }, scene); moonP.parent = root; moonP.position.set(cols * TS * .8, 70, 120); moonP.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; moonP.material = mat('#fff6d0', { unlit:true });
   const starSrc = MB.CreateSphere('star', { diameter:.7, segments:4 }, scene); starSrc.material = mat('#ffffff', { unlit:true }); starSrc.parent = root; starSrc.position.y = -80; glow.addExcludedMesh(starSrc);
