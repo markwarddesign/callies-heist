@@ -6095,13 +6095,21 @@ function buildRace(def) {
 // the feel of speed: snow spraying off the runners, speed lines, and a little race map at the top of the screen
 function raceFx(R) {
   const tex = XC.flake || (XC.flake = paintTex('flake', 32, 32, (c, r, w, h) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#9aa4b8'); g.addColorStop(1, '#000000'); c.fillStyle = g; c.fillRect(0, 0, w, h); }));
-  const em = MB.CreateBox('sprayEm', { size:.05 }, scene); em.parent = R.me.n; em.position.set(0, .12, -1.25); em.isVisible = false; em.isPickable = false;
   const puff = XC.puff || (XC.puff = paintTex('snowpuff', 32, 32, (c) => { c.clearRect(0, 0, 32, 32); const g = c.createRadialGradient(16, 16, 0, 16, 16, 15); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.6, 'rgba(240,246,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); })); puff.hasAlpha = true;
-  const sp = new BABYLON.ParticleSystem('spray', 700, scene); sp.particleTexture = puff; sp.emitter = em;
+  const mkSpray = (team) => { const em = MB.CreateBox('sprayEm', { size:.05 }, scene); em.parent = team.n; em.position.set(0, .12, -1.25); em.isVisible = false; em.isPickable = false;
+  const sp = new BABYLON.ParticleSystem('spray', 900, scene); sp.particleTexture = puff; sp.emitter = em;
   sp.minEmitBox = new V3(-.7, 0, 0); sp.maxEmitBox = new V3(.7, 0, 0);
   sp.direction1 = new V3(-1.6, 1.4, -2.5); sp.direction2 = new V3(1.6, 3.2, -5); sp.minEmitPower = .8; sp.maxEmitPower = 1.6; sp.gravity = new V3(0, -6, 0);
   sp.color1 = new BABYLON.Color4(1, 1, 1, .9); sp.color2 = new BABYLON.Color4(.85, .92, 1, .8); sp.colorDead = new BABYLON.Color4(.8, .85, 1, 0);
-  sp.minSize = .12; sp.maxSize = .34; sp.minLifeTime = .2; sp.maxLifeTime = .45; sp.emitRate = 0; sp.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD; sp.start();
+  sp.minSize = .14; sp.maxSize = .4; sp.minLifeTime = .25; sp.maxLifeTime = .55; sp.emitRate = 0; sp.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD; sp.start();
+  sp.disposeOnStop = false; const od0 = L.onDispose; L.onDispose = () => { if (od0) od0(); sp.dispose(); em.dispose(); }; return sp; };
+  const sp = mkSpray(R.me), sp2 = mkSpray(R.fx);
+  // runner tracks: two grooves pressed into the snow behind each sleigh, thinning out as they get older
+  const tm = new BABYLON.StandardMaterial('trackm', scene); tm.diffuseColor = new C3(.5, .57, .72); tm.specularColor = new C3(0, 0, 0); tm.alpha = .75;
+  const tb = MB.CreateBox('track', { width:.11, height:.02, depth:1 }, scene); tb.material = tm; tb.isVisible = false; tb.isPickable = false; glow.addExcludedMesh(tb);
+  const mkTrail = () => { const segs = []; for (let i = 0; i < 260; i++) { const m = tb.createInstance('trk'); m.isPickable = false; glow.addExcludedMesh(m); m.setEnabled(false); segs.push(m); } return { segs, head:0, lastS:null, lastLat:0 }; };
+  R.trails = [mkTrail(), mkTrail()];
+  const od1 = L.onDispose; L.onDispose = () => { if (od1) od1(); tb.dispose(); tm.dispose(); };
   const ln = new BABYLON.ParticleSystem('speedlines', 500, scene); ln.particleTexture = tex; ln.emitter = new V3(0, 0, 0);
   ln.billboardMode = BABYLON.ParticleSystem.BILLBOARDMODE_STRETCHED; ln.minScaleX = .04; ln.maxScaleX = .07; ln.minScaleY = 1; ln.maxScaleY = 1.6;
   ln.minEmitBox = new V3(-6, -3, -1); ln.maxEmitBox = new V3(6, 4, 1); ln.minEmitPower = 1; ln.maxEmitPower = 1;
@@ -6111,12 +6119,26 @@ function raceFx(R) {
   bar.style.cssText = 'position:fixed;left:50%;top:62px;transform:translateX(-50%);width:min(340px,60vw);height:10px;border-radius:6px;background:rgba(20,24,48,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);z-index:5;pointer-events:none';
   bar.innerHTML = '<div style="position:absolute;right:-6px;top:-9px;font-size:18px">🏁</div><div id="rbFx" style="position:absolute;top:-10px;font-size:20px;transform:translateX(-50%)">🦊</div><div id="rbMe" style="position:absolute;top:-10px;font-size:20px;transform:translateX(-50%)">🐱</div>';
   document.body.appendChild(bar);
-  R.spray = sp; R.lines = ln; R.bar = bar; R.bellT = 0; R.dip = 0;
-  const od = L.onDispose; L.onDispose = () => { if (od) od(); sp.dispose(); ln.dispose(); em.dispose(); bar.remove(); camera.fov = .85; };
+  R.spray = sp; R.spray2 = sp2; R.lines = ln; R.bar = bar; R.bellT = 0; R.dip = 0;
+  const od = L.onDispose; L.onDispose = () => { if (od) od(); ln.dispose(); bar.remove(); camera.fov = .85; };
+}
+function raceTrail(tr, st, go) {
+  if (!go || st.h > .02) { tr.lastS = null; return; }
+  if (tr.lastS === null) { tr.lastS = st.s; tr.lastLat = st.lat; return; }
+  if (st.s - tr.lastS < .8) return;
+  for (const off of [-.55, .55]) {
+    const a = racePt(tr.lastS - 1.2, tr.lastLat + off), b = racePt(st.s - 1.2, st.lat + off), m = tr.segs[tr.head]; tr.head = (tr.head + 1) % tr.segs.length;
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, hz = Math.hypot(dx, dz);
+    m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + .012, (a.z + b.z) / 2); m.rotation.set(-Math.atan2(dy, hz), Math.atan2(dx, dz), 0); m.scaling.set(1, 1, Math.hypot(hz, dy) + .04); m.setEnabled(true);
+  }
+  tr.lastS = st.s; tr.lastLat = st.lat;
+  const n = tr.segs.length; for (let i = 0; i < n; i++) { const age = (tr.head - 1 - i + n * 2) % n; tr.segs[i].scaling.x = 1 - age / n * .8; }
 }
 function raceFxStep(dt) {
   const R = L.race, Pp = R.p, go = gameT >= RACE.CD, fast = clamp((Pp.v - 16) / 14, 0, 1);
-  R.spray.emitRate = go && Pp.h <= .02 ? Pp.v * 13 + Math.abs(Pp.latV) * 20 : 0;
+  R.spray.emitRate = go && Pp.h <= .02 ? Pp.v * 17 + Math.abs(Pp.latV) * 34 : 0;
+  R.spray2.emitRate = go && R.r.h <= .02 ? R.r.v * 12 : 0;
+  [Pp, R.r].forEach((st, k) => raceTrail(R.trails[k], st, go));
   // speed lines stream past the camera when you're really flying
   const f = camera.getForwardRay(1).direction, lnRate = Pp.boost > 0 ? 260 : fast > .55 ? (fast - .55) * 300 : 0;
   R.lines.emitRate = R.done ? 0 : lnRate; R.lines.emitter.set(camera.position.x + f.x * 11, camera.position.y + f.y * 11, camera.position.z + f.z * 11);
@@ -6130,6 +6152,7 @@ function resetRace() {
   R.got = 0; R.done = false; R.won = false; R.rivalFirst = false; R.cdN = 0; R.goSaid = false; R.camInit = false; R.doneT = 0; R.finished = false; R.hits = 0;
   for (const g of R.presents) { g.got = false; g.t = 0; g.n.setEnabled(true); g.n.scaling.setAll(1); }
   for (const o of R.obs) if (o.kind === 'snowman') { o.hit = false; o.n.setEnabled(true); o.n.scaling.setAll(1); }
+  for (const tr of R.trails || []) { tr.lastS = null; tr.head = 0; for (const m of tr.segs) m.setEnabled(false); }
   placeRace(0);
 }
 function placeRace(dt) {
