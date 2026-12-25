@@ -6649,7 +6649,7 @@ function buildRooftops(def) {
   addCol({ type:'box', x:ex.x - 1.9, z:ex.z, hw:1.3, hd:.75, top:ey + 1.2, bottom:ey - .5 });
   const fc = addElf('santa', [[ex.x / TS - .2, -ex.z / TS - 1.3]], ey, () => hasPrize ? `Ho ho ho! ${lootGot} houses done${lootGot < L.loot.length ? ', but there are more chimneys if you want them' : ''}! Hop in the sleigh when you're ready.` : `Ho ho ho! Down the chimneys with them, Callie. ${Math.max(0, L.need - lootGot)} more before we can go!`, 1.05);
   fc.face = Math.PI;
-  addVillagers(); vFun(); vMore();
+  addVillagers(); vFun(); vMore(); vRaceBuild();
   if (L.vilHub) {   // the open village: glowing spots lead to each adventure, and a path leads back to town
     ex.n.setEnabled(false); ex.x = ex.z = -999;
     const ring = mat('#ffd860', { emit:'#ffb020' }), mk = (x, z, kind, idx, label) => { const y = vH(x, z); const r = tor(root, { diameter:1.9, thickness:.14, tessellation:28 }, ring, x, y + .12, z);
@@ -6683,8 +6683,6 @@ function vFun() {
   { const [tx, tz] = SLED.top, [bx, bz] = SLED.bottom, ry = Math.atan2(bx - tx, bz - tz), sl = makeToboggan(root); sl.position.set(tx, vH(tx, tz), tz); sl.rotation.y = ry; L.dynamic.push(sl);
     sl.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); F.sled = { n:sl, home:[tx, tz, ry], v:0, cd:0, slowT:0 };
     const dx = bx - tx, dz = bz - tz, dl = Math.hypot(dx, dz), nx = -dz / dl, nz = dx / dl;
-    for (let k = 1; k < 8; k++) for (const sd of [-1, 1]) { const f = k / 8, x = tx + dx * f + nx * sd * 7, z = tz + dz * f + nz * sd * 7, y = vH(x, z);
-      cyl(root, { diameter:.08, height:1.6, tessellation:6 }, X.wood, x, y + .8, z); const fl = box(root, .02, .4, .6, k % 2 ? X.red : X.green, x, y + 1.4, z + .3); fl.rotation.y = ry; }
     const sx = bx + 2, sz = bz - 3, sy = vH(sx, sz), sg = MB.CreatePlane('vsledSign', { width:3.4, height:1 }, scene); sg.parent = root; sg.position.set(sx, sy + 2, sz); sg.rotation.y = Math.PI + ry;
     sg.material = mat('#ffffff', { tex:paintTex('vsledT', 340, 100, (c) => { c.fillStyle = '#2a4a8a'; c.fillRect(0, 0, 340, 100); c.strokeStyle = '#fff'; c.lineWidth = 6; c.strokeRect(5, 5, 330, 90); c.fillStyle = '#fff'; c.font = 'bold 40px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SLEDGING HILL', 170, 52); }) });
     sg.material.backFaceCulling = false; for (const o of [-1.5, 1.5]) cyl(root, { diameter:.12, height:2.4, tessellation:6 }, X.wood, sx + Math.cos(ry) * o, sy + 1.2, sz - Math.sin(ry) * o);
@@ -6837,14 +6835,93 @@ function vMoreStep(dt) {
   F.cocoaCd = Math.max(0, F.cocoaCd - dt);
   if (F.cocoaCd <= 0 && F.cocoa.some(([x, z]) => Math.hypot(P.x - x, P.z - z) < 2.6)) { F.cocoaCd = 30; burst(P.x, P.y + 1.2, P.z, '#ffffff', 12, { up:1.5, grav:1, max:.3, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); tone(330, .5, 'sine', .03, 300); toast(['☕ Callie laps up a saucer of warm cocoa. Mmm!', '☕ A little cup of hot cocoa with marshmallows. Purrfect!', '☕ Warm cocoa for a cold cat. Lovely!'][Math.random() * 3 | 0], 2.6); }
 }
+/* ----- sled races on Sledging Hill: zigzag through the gates against three rival kids ----- */
+const SLED_RACE = { start:[-56, -101], gates:[[-53, -93], [-58, -86], [-52, -79], [-57, -72], [-52, -66]], finish:[-55, -60], hw:3.4, ring:[-65, -103], rivals:[['Biscuit', 'hound', '#f0c020', .955], ['Juniper', 'librarian', '#e84a8a', .97], ['Sprocket', 'parka', '#3aa0e8', .98]] };
+function vRaceBuild() {
+  const F = L.fun, root = L.root, X = xmasMats(), V = vMats(), SR = SLED_RACE, mkBanner = (name, text, bg, fg, checker) => { const m = mat('#ffffff', { tex:paintTex(name, 400, 80, (c) => { c.fillStyle = bg; c.fillRect(0, 0, 400, 80); if (checker) for (let i = 0; i < 40; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { c.fillStyle = '#111'; c.fillRect(i * 10, j * 10, 10, 10); c.fillRect(i * 10, 60 + j * 10, 10, 10); } c.fillStyle = fg; c.font = 'bold 40px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 200, 42); }) }); m.backFaceCulling = false; return m; };
+  const arch = (x, z, ry, m, w) => { const y = vH(x, z); for (const o of [-w / 2, w / 2]) { const px = x + Math.cos(ry) * o, pz = z - Math.sin(ry) * o; cyl(root, { diameter:.18, height:3.4, tessellation:8 }, X.red, px, vH(px, pz) + 1.7, pz); }
+    const b = MB.CreatePlane('vrban', { width:w, height:.9 }, scene); b.parent = root; b.position.set(x, y + 3.1, z); b.rotation.y = ry; b.material = m; };
+  const dir = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
+  arch(SR.start[0] - 1.3, SR.start[1] + 1, 0, mkBanner('vrStart', 'START', '#2a6a3a', '#fff'), 12);
+  arch(SR.finish[0], SR.finish[1], 0, mkBanner('vrFin', 'FINISH', '#ffffff', '#c81e28', true), 9);
+  SR.gates.forEach(([x, z], i) => { const ry = 0, col = i % 2 ? '#2a4ab8' : '#c81e28', cm = mat(col);
+    for (const o of [-SR.hw, SR.hw]) { const px = x + Math.cos(ry) * o, pz = z - Math.sin(ry) * o, py = vH(px, pz); cyl(root, { diameter:.12, height:2, tessellation:6 }, cm, px, py + 1, pz); const fl = box(root, .03, .6, .9, cm, px, py + 1.65, pz); fl.rotation.y = ry + Math.PI / 2; } });
+  // the racing line every racer follows: start, through the middle of each gate, over the finish and on a little
+  const ctrl = [SR.start, ...SR.gates, SR.finish, [SR.finish[0] + 1, SR.finish[1] + 7]].map(([x, z]) => new V3(x, 0, z));
+  const cur = BABYLON.Curve3.CreateCatmullRomSpline(ctrl, 20, false).getPoints(), cum = [0]; for (let i = 1; i < cur.length; i++) cum.push(cum[i - 1] + V3.Distance(cur[i], cur[i - 1]));
+  // a trodden sled track down the course
+  { const l = [], r = []; cur.forEach((p, i) => { const q = cur[Math.min(cur.length - 1, i + 1)], o = cur[Math.max(0, i - 1)], dx = q.x - o.x, dz = q.z - o.z, dl = Math.hypot(dx, dz) || 1, nx = -dz / dl * 2.4, nz = dx / dl * 2.4;
+      l.push(new V3(p.x + nx, vH(p.x + nx, p.z + nz) + .06, p.z + nz)); r.push(new V3(p.x - nx, vH(p.x - nx, p.z - nz) + .06, p.z - nz)); });
+    const rb = MB.CreateRibbon('vrtrack', { pathArray:[l, r] }, scene); rb.parent = root; rb.material = V.lane; rb.receiveShadows = true; rb.isPickable = false;
+    const uvs = rb.getVerticesData(BABYLON.VertexBuffer.UVKind); for (let j = 0; j < uvs.length; j += 2) { const u = uvs[j]; uvs[j] = uvs[j + 1]; uvs[j + 1] = u * cum[cum.length - 1] / 4.8; } rb.setVerticesData(BABYLON.VertexBuffer.UVKind, uvs); }
+  const rivals = SR.rivals.map(([name, st, hat, skill], k) => { const n = makeToboggan(root), m = villagerModel(st, .4, hat); m.root.parent = n; m.root.position.set(0, .2, -.1); m.root.scaling.setAll(.4); m.legs.forEach(l => l.rotation.x = -1.4);
+    n.getChildMeshes().forEach(c => shadows.addShadowCaster(c)); L.dynamic.push(n); return { name, n, m, skill, lane:[-2.6, 2.6, 5.2][k], s:0, v:0, done:null }; });
+  F.race = { cur, cum, len:cum[cum.length - 1], rivals, ring:vRing(SR.ring[0], SR.ring[1], '#ff4a6a'), state:'idle', t:0 };
+  vRaceReset();
+}
+function vRaceAt(R, sv, lane) {   // a point on the racing line, pushed sideways into a racer's own lane (narrowing to the gates)
+  const { cur, cum } = R; sv = clamp(sv, 0, R.len - .01); let i = 1; while (i < cum.length - 1 && cum[i] < sv) i++;
+  const f = (sv - cum[i - 1]) / (cum[i] - cum[i - 1] || 1), a = cur[i - 1], b = cur[i], dx = b.x - a.x, dz = b.z - a.z, dl = Math.hypot(dx, dz) || 1, k = Math.max(.25, 1 - sv / 12);
+  const x = a.x + dx * f - dz / dl * lane * k, z = a.z + dz * f + dx / dl * lane * k; return [x, z, Math.atan2(dx, dz)];
+}
+function vRaceReset() {
+  const R = L.fun.race; R.state = 'idle'; R.t = 0; R.finishing = false; R.mine = null;
+  R.rivals.forEach(r => { r.s = 0; r.v = 0; r.done = null; const [x, z, ry] = vRaceAt(R, 0, r.lane); r.n.position.set(x, vH(x, z), z); r.n.rotation.set(0, ry, 0); r.m.arms.forEach(a => a.rotation.x = 0); });
+}
+function vRaceStart() {
+  const F = L.fun, R = F.race, sd = F.sled, [x, z, ry] = vRaceAt(R, 0, 0);
+  vRaceReset(); R.state = 'count'; R.t = 3.2; R.gate = 0; R.pen = 0; R.time = 0; R.told = 3; R.mine = null; R.finishing = false;
+  sd.n.position.set(x, vH(x, z), z); sd.n.rotation.set(0, ry, 0); placeCat(x, z, vH(x, z) + .16); P.sled = true; P.belly = false; sd.v = 0; sd.slowT = 0; P.face = ry; yaw = ry;
+  toast('🏁 Sled race! Steer through all five gates and beat Biscuit, Juniper and Sprocket to the finish. 3...', 2.4); tone(523, .2, 'square', .04);
+}
+function vRaceStep(dt) {
+  const F = L.fun, R = F.race; if (!R) return; const SR = SLED_RACE;
+  R.ring.r.rotation.y = F.t; R.ring.r.setEnabled(R.state === 'idle'); R.ring.bm.setEnabled(R.state === 'idle');
+  if (F.sledKids) F.sledKids.forEach(k => { const n = k.n || k.root; if (n && n.setEnabled) n.setEnabled(R.state === 'idle'); });
+  if (R.state === 'idle') {
+    if (!P.sled && Math.hypot(P.x - R.ring.x, P.z - R.ring.z) < 1.2) vRaceStart();
+    else if (Math.hypot(P.x - R.ring.x, P.z - R.ring.z) < 8) hint('raceHi', '🏁 Sled races! Step on the red glow to race the village kids down the hill.');
+    return; }
+  if (R.state === 'count') { R.t -= dt; const n = Math.ceil(R.t); if (n < R.told && n > 0) { R.told = n; toast(n + '...', .9); tone(523, .2, 'square', .04); }
+    if (R.t <= 0) { R.state = 'go'; toast('GO!', 1); tone(1046, .35, 'square', .05); F.sled.v = 3; } return; }
+  if (R.state === 'go') {
+    R.time += dt;
+    // rivals: they pick up speed on the steep bits like Callie does, a little rubber band keeps it close
+    const pp = vRaceProgress(R);
+    for (const r of R.rivals) { if (r.done != null && r.s >= R.len - .05) continue;
+      const [x0, z0] = vRaceAt(R, r.s, r.lane), [x1, z1] = vRaceAt(R, r.s + 1, r.lane), slope = vH(x1, z1) - vH(x0, z0), band = clamp(1 + (pp - r.s) * .02, .85, 1.15);
+      r.v += (-slope * 15 * r.skill * band - r.v * .1 - .5) * dt; r.v = clamp(r.v, 1.5, 15 * r.skill * band); r.s += r.v * dt;
+      if (r.done == null && r.s >= R.cum[R.cum.length - 1] - V3.Distance(R.cur[R.cur.length - 1], new V3(SR.finish[0], 0, SR.finish[1]))) r.done = R.time;
+      const [x, z, ry] = vRaceAt(R, r.s, r.lane); r.n.position.set(x, vH(x, z), z); r.n.rotation.y = ry; r.n.rotation.x = Math.atan(-slope) * .8;
+      r.m.arms.forEach((a, i) => a.rotation.x = -.6 + Math.sin(F.t * 7 + i + r.lane) * .25);
+      if (r.v > 4 && Math.random() < dt * 12) burst(x - Math.sin(ry) * .7, vH(x, z) + .1, z - Math.cos(ry) * .7, '#eef3ff', 2, { up:1.4, grav:-6, max:.1 }); }
+    // Callie through the gates (passing a gate's line outside its flags costs 3 seconds)
+    if (R.gate < SR.gates.length) { const [gx, gz] = SR.gates[R.gate]; if (P.z > gz) { if (Math.abs(P.x - gx) <= SR.hw + .3) { tone(880, .1, 'triangle', .04, 1200); } else { R.pen += 3; toast('Missed a gate! +3 seconds', 1.4); tone(220, .25, 'square', .04); } R.gate++; } }
+    if (!P.sled && R.mine == null) { R.state = 'over'; R.t = 3; toast('Oops, Callie fell off her sled! Step on the red glow at the top to race again.', 3); return; }
+    if (P.z > SR.finish[1] && R.mine == null) { R.mine = R.time + R.pen; R.finishing = true; tone(1046, .25, 'triangle', .05); }
+    if (R.mine != null && (R.time >= R.mine || R.rivals.every(r => r.done != null))) {
+      const mine = R.mine, before = R.rivals.filter(r => r.done != null && r.done < mine).sort((p, q) => p.done - q.done), place = before.length + 1, best = save.mini.sledBest;
+      if (place === 1 && (!best || mine < best)) { save.mini.sledBest = mine; persist(); }
+      const medal = ['🥇 1st place!', '🥈 2nd place!', '🥉 3rd place!', '4th place.'][place - 1], tt = mine.toFixed(1) + 's' + (R.pen ? ` (incl. ${R.pen}s for missed gates)` : '');
+      toast(`${medal} ${tt}${place === 1 ? ' You beat the village kids!' : ` ${before[0].name} won this time.`}${save.mini.sledBest ? ` Best win: ${save.mini.sledBest.toFixed(1)}s` : ''}`, 4.5);
+      if (place === 1) { [0, 4, 7, 12].forEach((s2, j) => setTimeout(() => tone(523 * Math.pow(2, s2 / 12), .2, 'square', .04), j * 120)); for (let j = 0; j < 4; j++) setTimeout(() => burst(P.x, P.y + 1.5, P.z, ['#ffd84a', '#ff4a4a', '#4ad8ff', '#7aff6a'][j], 40, { up:5 }), j * 200); }
+      R.state = 'over'; R.t = 6; } return; }
+  if (R.state === 'over') { // let everyone run out, then line back up at the start
+    for (const r of R.rivals) if (r.s < R.len - .05) { r.v = Math.max(1.5, r.v * (1 - dt * .3)); r.s += r.v * dt; const [x, z, ry] = vRaceAt(R, r.s, r.lane); r.n.position.set(x, vH(x, z), z); r.n.rotation.y = ry; }
+    R.t -= dt; if (R.t <= 0 && !P.sled) vRaceReset(); }
+}
+function vRaceProgress(R) { let best = 0, bd = 1e9; for (let i = 0; i < R.cur.length; i += 2) { const p = R.cur[i], d = (p.x - P.x) * (p.x - P.x) + (p.z - P.z) * (p.z - P.z); if (d < bd) { bd = d; best = R.cum[i]; } } return best; }
 function baubleCount() { return (save.mini.xbaub || []).length; }
 function stepSled(dt, gp) {
   const F = L.fun, sd = F.sled, m = moveInput(gp);
+  if (F.race && F.race.state === 'count') { P.vx = P.vz = 0; P.speed = 0; sd.slowT = 0; return; }
   if (Math.hypot(P.x - sd.n.position.x, P.z - sd.n.position.z) > 3) { P.sled = false; sd.cd = 2; const [x, z, ry] = sd.home; sd.n.position.set(x, vH(x, z), z); sd.n.rotation.set(0, ry, 0); return; }   // she was moved (a respawn or the tow): leave the sled behind
   if (m.mag > .1 && !m.turn) P.face += clamp(angDiff(P.face, Math.atan2(m.x, m.z)), -1, 1) * 2.4 * dt;
   if (m.turn) P.face += m.turn * 2.4 * dt;
   const e = .7, gx = (vH(P.x + e, P.z) - vH(P.x - e, P.z)) / (2 * e), gz = (vH(P.x, P.z + e) - vH(P.x, P.z - e)) / (2 * e), hx = Math.sin(P.face), hz = Math.cos(P.face), slope = gx * hx + gz * hz;
   sd.v += -slope * 15 * dt - sd.v * .1 * dt - .5 * dt; sd.v = clamp(sd.v, 0, 18);
+  const racing = F.race && F.race.state === 'go' && !F.race.finishing; if (racing) sd.v = Math.max(sd.v, 3.2);
+  if (F.race && F.race.finishing) sd.v = Math.max(0, sd.v - 24 * dt);   // over the line: dig the heels in   // racers keep their momentum through the turns
   const nx = P.x + hx * sd.v * dt, nz = P.z + hz * sd.v * dt, g = vH(nx, nz), sp = support(nx, nz, g + .7);
   let bail = false;
   if (!L.walkOut(nx, nz) || (sp && sp.top > g + .4)) { bail = true; burst(P.x, P.y + .4, P.z, '#ffffff', 26, { up:3 }); sfx.boing(); toast('Bump! Callie tumbles into the snow.', 2); }
@@ -6855,7 +6932,7 @@ function stepSled(dt, gp) {
   if (sd.v > 6 && Math.random() < dt * 1.5) tone(300 + sd.v * 30, .2, 'triangle', .015, 200);
   sd.slowT = sd.v < .4 ? sd.slowT + dt : 0;
   if (input.jumpPressed) { input.jumpPressed = false; bail = true; }
-  if (bail || sd.slowT > .8) endSled(bail);
+  if (bail || (sd.slowT > .8 && !racing)) endSled(bail);
 }
 function endSled(bail) {
   const sd = L.fun.sled; P.sled = false; sd.cd = 3; P.grounded = false; P.vy = bail ? 4 : 2; P.vx *= .3; P.vz *= .3;
@@ -6961,8 +7038,8 @@ function addVillagers() {
   }
 }
 function stepHub(dt) {
-  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt);
-  const txt = `🎄 Snowpeak village · ✨ ${baubleCount()}/${L.fun.baubles.length}`; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
+  stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt);
+  const RC = L.fun.race, txt = RC && RC.state === 'go' ? `🏁 Gate ${Math.min(RC.gate + 1, 5)}/5 · ${(RC.time + RC.pen).toFixed(1)}s` : `🎄 Snowpeak village · ✨ ${baubleCount()}/${L.fun.baubles.length}`; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
   for (const sp of L.hubSpots) {
     const d = Math.hypot(sp.x - P.x, sp.z - P.z);
     if (d < 6 && !sp.near) { sp.near = true; toast(sp.label, 3); } else if (d > 9) sp.near = false;
@@ -6977,7 +7054,7 @@ function stepHub(dt) {
 }
 function stepRooftops(dt) {
   if (L.vilHub) return stepHub(dt);
-  const rt = L.rt; stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt);
+  const rt = L.rt; stepElves(dt); vSnowStep(dt); vFunStep(dt); vMoreStep(dt); vRaceStep(dt);
   const rem = rt.limit - gameT, m = Math.max(0, Math.ceil(rem));
   const txt = `${L.def.prizeName} ${lootGot}/${L.loot.length} · 🌅 ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
   if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
