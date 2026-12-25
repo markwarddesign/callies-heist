@@ -5751,8 +5751,74 @@ function animXmas(dt, t) {
   }
 }
 // friendly folk who wander about and chat: elves in the workshop, Father Christmas by the sleigh
-function addElf(style, pts, y, lines, scale = .8) {
-  const m = makeGuard(L.root, style); m.root.scaling.setAll(scale); m.phase = m.phase || 0;
+// real elves and a real Father Christmas (people, not the dog guards, and nobody carries a torch)
+let FOLK = null;
+function folkMats() {
+  if (FOLK) return FOLK;
+  return FOLK = { skin:mat('#f3c9a6'), cheek:mat('#f08f8a'), nose:mat('#e9a08c'), eye:mat('#1e1a22', { spec:.6 }), mouth:mat('#9a3a3a'),
+    green:mat('#2f9a44'), dkGreen:mat('#1f6e30'), red:mat('#d02a30'), dkRed:mat('#a31c22'), white:mat('#fbfbf8'), black:mat('#1a1a1e', { spec:.5 }),
+    gold:mat('#f0c040', { spec:.8 }), ginger:mat('#c8642a'), brown:mat('#6a3c1e'), blond:mat('#e8c060'), beard:mat('#ffffff') };
+}
+function folkFace(head, F, r, opts = {}) {   // eyes with a twinkle, rosy cheeks, a button nose and a smile, on a head of radius r
+  for (const sx of [-1, 1]) {
+    sph(head, r * .26, F.eye, sx * r * .36, r * .22, r * .84, 1, 1.2, .6, 8); sph(head, r * .09, CM.shine, sx * r * .36 + r * .06, r * .3, r * .95, 1, 1, .5, 6);
+    sph(head, r * .4, F.cheek, sx * r * .55, -r * .12, r * .74, 1, .75, .5, 8);
+  }
+  sph(head, r * (opts.nose || .3), F.nose, 0, r * .02, r * 1.0, 1, .9, .9, 8);
+  if (!opts.noMouth) sph(head, r * .32, F.mouth, 0, -r * .36, r * .86, 1, .38, .4, 8);
+}
+function makeElfModel(parent, variant = 0) {
+  const F = folkMats(), coat = variant % 3 === 1 ? F.red : F.green, trim = variant % 3 === 1 ? F.green : F.red, hairM = [F.ginger, F.brown, F.blond][variant % 3];
+  const root = node(parent), body = node(root);
+  const legs = [-1, 1].map(sx => { const hip = node(body, sx * .1, .5, 0);
+    for (let k = 0; k < 4; k++) cyl(hip, { diameter:.13, height:.105, tessellation:8 }, k % 2 ? F.white : F.red, 0, -.05 - k * .105, 0);   // stripy tights
+    sph(hip, .2, coat, 0, -.47, .07, .75, .5, 1.6, 8); const toe = cyl(hip, { diameterTop:0, diameterBottom:.1, height:.16, tessellation:6 }, coat, 0, -.4, .25); toe.rotation.x = .6;   // curly pointed shoes
+    sph(hip, .05, F.gold, 0, -.34, .3, 1, 1, 1, 6); return hip; });
+  cyl(body, { diameterTop:.34, diameterBottom:.6, height:.52, tessellation:10 }, coat, 0, .74, 0);   // tunic
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, pt = cyl(body, { diameterTop:.15, diameterBottom:0, height:.15, tessellation:4 }, k % 2 ? trim : coat, Math.sin(a) * .26, .44, Math.cos(a) * .26); pt.rotation.y = a; }   // zigzag hem
+  cyl(body, { diameter:.5, height:.07, tessellation:14 }, F.black, 0, .66, 0); box(body, .12, .09, .04, F.gold, 0, .66, .25);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, c = cyl(body, { diameterTop:0, diameterBottom:.12, height:.14, tessellation:4 }, k % 2 ? F.white : trim, Math.sin(a) * .17, 1.0, Math.cos(a) * .17); c.rotation.x = Math.cos(a) * 1.3; c.rotation.z = -Math.sin(a) * 1.3; }   // pointy collar
+  const arms = [-1, 1].map(sx => { const sh = node(body, sx * .2, .94, 0); cyl(sh, { diameter:.1, height:.32, tessellation:8 }, coat, 0, -.16, 0); tor(sh, { diameter:.11, thickness:.04, tessellation:10 }, trim, 0, -.32, 0); sph(sh, .11, F.skin, 0, -.38, 0, 1, 1, 1, 8); sh.rotation.z = sx * .25; return sh; });
+  const head = node(body, 0, 1.24, 0);
+  sph(head, .46, F.skin, 0, 0, 0, 1, .96, .94, 14); folkFace(head, F, .23);
+  for (const sx of [-1, 1]) { const ear = cyl(head, { diameterTop:0, diameterBottom:.11, height:.24, tessellation:6 }, F.skin, sx * .27, .04, -.02); ear.rotation.z = -sx * 1.15; ear.rotation.y = sx * .3; }   // pointy elf ears
+  sph(head, .49, hairM, 0, .03, -.08, 1, .82, .96, 12);
+  for (const sx of [-1, 0, 1]) sph(head, .12, hairM, sx * .1, .14, .15, 1, .6, .7, 6);   // a little fringe under the hat
+  cyl(head, { diameter:.5, height:.08, tessellation:16 }, F.white, 0, .17, -.01);
+  const hat = cyl(head, { diameterTop:.03, diameterBottom:.46, height:.58, tessellation:14 }, coat, 0, .44, -.06); hat.rotation.x = -.55;
+  sph(head, .11, F.gold, 0, .66, -.27, 1, 1, 1, 8);
+  const casters = body.getChildMeshes(); casters.forEach(m => shadows.addShadowCaster(m));
+  return { root, body, legs, arms, head, casters, phase:Math.random() * 6 };
+}
+function makeSantaModel(parent) {
+  const F = folkMats(), root = node(parent), body = node(root);
+  const legs = [-1, 1].map(sx => { const hip = node(body, sx * .2, .66, 0);
+    cyl(hip, { diameter:.3, height:.36, tessellation:10 }, F.red, 0, -.16, 0); tor(hip, { diameter:.34, thickness:.1, tessellation:12 }, F.white, 0, -.33, 0);
+    cyl(hip, { diameter:.32, height:.28, tessellation:10 }, F.black, 0, -.48, 0); sph(hip, .36, F.black, 0, -.6, .1, .95, .5, 1.4, 10); return hip; });
+  sph(body, 1.24, F.red, 0, 1.12, .04, 1, 1.0, .95, 16);   // a big round belly
+  sph(body, .98, F.red, 0, 1.6, 0, 1, .9, .9, 14);
+  tor(body, { diameter:1.06, thickness:.2, tessellation:20 }, F.white, 0, .66, .02);
+  for (const [y, z] of [[.82, .55], [1.0, .6], [1.36, .56], [1.58, .45]]) sph(body, .2, F.white, 0, y, z, 1, 1.2, .55, 8);   // fur down the front
+  cyl(body, { diameter:1.2, height:.18, tessellation:20 }, F.black, 0, 1.18, .04);
+  box(body, .3, .26, .06, F.gold, 0, 1.18, .63); box(body, .16, .12, .07, F.black, 0, 1.18, .645);
+  const arms = [-1, 1].map(sx => { const sh = node(body, sx * .52, 1.72, 0); cyl(sh, { diameter:.26, height:.56, tessellation:10 }, F.red, 0, -.26, 0); tor(sh, { diameter:.27, thickness:.11, tessellation:12 }, F.white, 0, -.54, 0); sph(sh, .24, F.black, 0, -.66, 0, 1, 1.1, 1, 8); sh.rotation.z = sx * .35; return sh; });
+  const head = node(body, 0, 2.12, .02);
+  sph(head, .56, F.skin, 0, 0, 0, 1, .98, .95, 16); folkFace(head, F, .28, { nose:.36, noMouth:true });
+  sph(head, .62, F.beard, 0, .02, -.08, 1, .82, .95, 12);   // white hair at the sides
+  sph(head, .66, F.beard, 0, -.34, .1, 1.0, 1.05, .72, 14);   // a big white beard
+  sph(head, .36, F.beard, 0, -.66, .18, 1, 1, .7, 10);
+  for (const sx of [-1, 1]) { const ms = sph(head, .2, F.beard, sx * .1, -.08, .27, 1.5, .62, .7, 8); ms.rotation.z = sx * .25; sph(head, .12, F.beard, sx * .11, .2, .25, 1.5, .55, .6, 6);
+    const g = tor(head, { diameter:.15, thickness:.016, tessellation:14 }, F.gold, sx * .1, .06, .28); g.rotation.x = Math.PI / 2; }   // moustache, bushy eyebrows and little gold spectacles
+  box(head, .06, .015, .015, F.gold, 0, .06, .29);
+  cyl(head, { diameter:.64, height:.13, tessellation:18 }, F.white, 0, .22, -.02);
+  const hat = cyl(head, { diameterTop:.06, diameterBottom:.56, height:.62, tessellation:16 }, F.red, 0, .5, -.08); hat.rotation.x = -.7;
+  sph(head, .22, F.white, 0, .68, -.36, 1, 1, 1, 10);
+  const casters = body.getChildMeshes(); casters.forEach(m => shadows.addShadowCaster(m));
+  return { root, body, legs, arms, head, casters, phase:Math.random() * 6 };
+}
+let elfN = 0;
+function addElf(style, pts, y, lines, scale = 1) {
+  const m = style === 'santa' ? makeSantaModel(L.root) : makeElfModel(L.root, elfN++); m.root.scaling.setAll(scale);
   const e = { m, pts:pts.map(([c, r]) => [c * TS, -r * TS]), i:0, x:pts[0][0] * TS, z:-pts[0][1] * TS, y, face:0, wait:Math.random() * 2, talkCd:0, lines, walking:false };
   (L.elves = L.elves || []).push(e); L.dynamic.push(m.root);
   return e;
@@ -6023,7 +6089,41 @@ function buildRace(def) {
   const me = mkTeam('#c8202a', null, false), fx = mkTeam('#2a5ab8', mat('#2a5ab8'), true); makeFox(fx.sl, 0, .85, -.15);
   L.dynamic.push(me.n, fx.n);
   L.race = { obs, presents, me, fx, tot:presents.length, need:Math.ceil(presents.length * .75) };
+  raceFx(L.race);
   resetRace();
+}
+// the feel of speed: snow spraying off the runners, speed lines, and a little race map at the top of the screen
+function raceFx(R) {
+  const tex = XC.flake || (XC.flake = paintTex('flake', 32, 32, (c, r, w, h) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#9aa4b8'); g.addColorStop(1, '#000000'); c.fillStyle = g; c.fillRect(0, 0, w, h); }));
+  const em = MB.CreateBox('sprayEm', { size:.05 }, scene); em.parent = R.me.n; em.position.set(0, .12, -1.25); em.isVisible = false; em.isPickable = false;
+  const puff = XC.puff || (XC.puff = paintTex('snowpuff', 32, 32, (c) => { c.clearRect(0, 0, 32, 32); const g = c.createRadialGradient(16, 16, 0, 16, 16, 15); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.6, 'rgba(240,246,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); })); puff.hasAlpha = true;
+  const sp = new BABYLON.ParticleSystem('spray', 700, scene); sp.particleTexture = puff; sp.emitter = em;
+  sp.minEmitBox = new V3(-.7, 0, 0); sp.maxEmitBox = new V3(.7, 0, 0);
+  sp.direction1 = new V3(-1.6, 1.4, -2.5); sp.direction2 = new V3(1.6, 3.2, -5); sp.minEmitPower = .8; sp.maxEmitPower = 1.6; sp.gravity = new V3(0, -6, 0);
+  sp.color1 = new BABYLON.Color4(1, 1, 1, .9); sp.color2 = new BABYLON.Color4(.85, .92, 1, .8); sp.colorDead = new BABYLON.Color4(.8, .85, 1, 0);
+  sp.minSize = .12; sp.maxSize = .34; sp.minLifeTime = .2; sp.maxLifeTime = .45; sp.emitRate = 0; sp.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD; sp.start();
+  const ln = new BABYLON.ParticleSystem('speedlines', 500, scene); ln.particleTexture = tex; ln.emitter = new V3(0, 0, 0);
+  ln.billboardMode = BABYLON.ParticleSystem.BILLBOARDMODE_STRETCHED; ln.minScaleX = .04; ln.maxScaleX = .07; ln.minScaleY = 1; ln.maxScaleY = 1.6;
+  ln.minEmitBox = new V3(-6, -3, -1); ln.maxEmitBox = new V3(6, 4, 1); ln.minEmitPower = 1; ln.maxEmitPower = 1;
+  ln.color1 = new BABYLON.Color4(1, 1, 1, .55); ln.color2 = new BABYLON.Color4(.8, .9, 1, .4); ln.colorDead = new BABYLON.Color4(0, 0, 0, 0);
+  ln.minSize = .9; ln.maxSize = 1.6; ln.minLifeTime = .22; ln.maxLifeTime = .34; ln.emitRate = 0; ln.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD; ln.start();
+  const bar = document.createElement('div'); bar.id = 'raceBar';
+  bar.style.cssText = 'position:fixed;left:50%;top:62px;transform:translateX(-50%);width:min(340px,60vw);height:10px;border-radius:6px;background:rgba(20,24,48,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);z-index:5;pointer-events:none';
+  bar.innerHTML = '<div style="position:absolute;right:-6px;top:-9px;font-size:18px">🏁</div><div id="rbFx" style="position:absolute;top:-10px;font-size:20px;transform:translateX(-50%)">🦊</div><div id="rbMe" style="position:absolute;top:-10px;font-size:20px;transform:translateX(-50%)">🐱</div>';
+  document.body.appendChild(bar);
+  R.spray = sp; R.lines = ln; R.bar = bar; R.bellT = 0; R.dip = 0;
+  const od = L.onDispose; L.onDispose = () => { if (od) od(); sp.dispose(); ln.dispose(); em.dispose(); bar.remove(); camera.fov = .85; };
+}
+function raceFxStep(dt) {
+  const R = L.race, Pp = R.p, go = gameT >= RACE.CD, fast = clamp((Pp.v - 16) / 14, 0, 1);
+  R.spray.emitRate = go && Pp.h <= .02 ? Pp.v * 13 + Math.abs(Pp.latV) * 20 : 0;
+  // speed lines stream past the camera when you're really flying
+  const f = camera.getForwardRay(1).direction, lnRate = Pp.boost > 0 ? 260 : fast > .55 ? (fast - .55) * 300 : 0;
+  R.lines.emitRate = R.done ? 0 : lnRate; R.lines.emitter.set(camera.position.x + f.x * 11, camera.position.y + f.y * 11, camera.position.z + f.z * 11);
+  R.lines.direction1 = R.lines.direction2 = new V3(-f.x * 45, -f.y * 45, -f.z * 45);
+  // sleigh bells jingle faster the faster you go
+  if (go && Pp.v > 2 && (R.bellT -= dt) <= 0 && !R.done) { R.bellT = Math.max(.16, .62 - Pp.v * .015); const b = 2300 + Math.random() * 500; tone(b, .06, 'triangle', .014); tone(b * 1.26, .05, 'triangle', .01, 0, .045); }
+  const el = R.bar; if (el && el.isConnected) { el.style.display = state === 'play' ? '' : 'none'; $('rbMe').style.left = clamp(Pp.s / RACE.LEN, 0, 1) * 100 + '%'; $('rbFx').style.left = clamp(R.r.s / RACE.LEN, 0, 1) * 100 + '%'; }
 }
 function resetRace() {
   const R = L.race; R.p = { s:2, lat:-2.4, v:0, h:0, vh:0, stun:0, boost:0, latV:0 }; R.r = { s:2, lat:2.4, v:0, h:0, vh:0, tl:2.4, think:0, wob:0 };
@@ -6051,21 +6151,21 @@ function stepRace(dt, gp) {
   else if (!R.goSaid) { R.goSaid = true; toast('GO! Steer left and right, Space to jump. Catch the presents!', 2.6); tone(880, .35, 'triangle', .07, 1320); }
   // you
   if (go && !R.done) {
-    const want = 15.5 + (my > 0 ? 4 * my : 0) - (my < 0 ? 7 * -my : 0) + (Pp.boost > 0 ? 9 : 0);
-    Pp.v += clamp(want - Pp.v, -12 * dt, (Pp.boost > 0 ? 20 : 4.5) * dt);
-    if (Pp.stun > 0) { Pp.stun -= dt; Pp.v = Math.min(Pp.v, 6); }
+    const want = 22 + (my > 0 ? 6 * my : 0) - (my < 0 ? 10 * -my : 0) + (Pp.boost > 0 ? 11 : 0);
+    Pp.v += clamp(want - Pp.v, -14 * dt, (Pp.boost > 0 ? 26 : Pp.v < 12 ? 9 : 5) * dt);
+    if (Pp.stun > 0) { Pp.stun -= dt; Pp.v = Math.min(Pp.v, 8); }
     Pp.boost = Math.max(0, Pp.boost - dt);
-    Pp.latV += clamp(mx * 9.5 - Pp.latV, -32 * dt, 32 * dt);
+    Pp.latV += clamp(mx * 12.5 - Pp.latV, -30 * dt, 30 * dt);
   } else if (R.done) { Pp.v = Math.max(0, Pp.v - 9 * dt); Pp.latV *= .9; } else { Pp.v = 0; Pp.latV = 0; }
   const s0 = Pp.s; Pp.s += Pp.v * dt / raceFrame(Pp.s).k; Pp.lat += Pp.latV * dt;
-  const lim = HW - .9; if (Math.abs(Pp.lat) > lim) { Pp.lat = Math.sign(Pp.lat) * lim; Pp.latV = 0; if (Pp.v > 11) Pp.v -= 5 * dt; hint('bank', 'Bumping the snowbank slows you down. Keep to the track!'); }
-  if (input.jumpPressed) { input.jumpPressed = false; if (go && !R.done && Pp.h <= .01) { Pp.vh = 6.2; sfx.jump(); } }
-  if (Pp.h > 0 || Pp.vh > 0) { Pp.vh -= 17 * dt; Pp.h += Pp.vh * dt; if (Pp.h <= 0) { Pp.h = 0; if (Pp.vh < -7) { callie.squash = .75; tone(150, .12, 'triangle', .05); burst(P.x, P.y - .8, P.z, '#ffffff', 14, { up:2 }); } Pp.vh = 0; } }
+  const lim = HW - .9; if (Math.abs(Pp.lat) > lim) { Pp.lat = Math.sign(Pp.lat) * lim; Pp.latV = 0; if (Pp.v > 15) Pp.v -= 7 * dt; hint('bank', 'Bumping the snowbank slows you down. Keep to the track!'); }
+  if (input.jumpPressed) { input.jumpPressed = false; if (go && !R.done && Pp.h <= .01) { Pp.vh = 7; sfx.jump(); } }
+  if (Pp.h > 0 || Pp.vh > 0) { Pp.vh -= 17 * dt; Pp.h += Pp.vh * dt; if (Pp.h <= 0) { Pp.h = 0; if (Pp.vh < -7) { R.dip = Math.min(.6, -Pp.vh * .05); callie.squash = .75; tone(150, .12, 'triangle', .05); burst(P.x, P.y - .8, P.z, '#ffffff', 14, { up:2 }); } Pp.vh = 0; } }
   for (const o of R.obs) if (s0 < o.s && Pp.s >= o.s && Math.abs(Pp.lat - o.lat) < o.hw + .6) {
     if (o.kind === 'ramp') { if (Pp.h < .4) { Pp.vh = 9.6; Pp.h = .05; sfx.boing(); hint('ramp', 'Wheee! Big air! Catch the present up high!'); } }
     else if (o.kind === 'gate') { Pp.boost = 2.3; tone(660, .25, 'triangle', .06, 1320); burst(P.x, P.y + .5, P.z, '#5affa0', 24, { col2:'#ffe27a', pmax:5 }); hint('gate', 'Through the candy cane gate: whoosh, a speed boost!'); }
     else if (Pp.h < o.h && !o.hit) {
-      Pp.v = 4; Pp.stun = .9; R.hits++; sfx.crash(); callie.squash = .6;
+      Pp.v = 6; Pp.stun = .9; R.hits++; R.dip = .5; sfx.crash(); callie.squash = .6;
       toast(o.kind === 'snowman' ? 'Oof! Straight through a snowman!' : o.kind === 'tree' ? 'Bonk! Steer round the trees!' : 'Bump! Press Space to jump the logs!', 1.8);
       if (o.kind === 'snowman') { o.hit = true; o.n.setEnabled(false); burst(P.x, P.y + .6, P.z, '#ffffff', 36, { up:4, pmax:6 }); }
     }
@@ -6074,15 +6174,15 @@ function stepRace(dt, gp) {
   for (const g of R.presents) { if (!g.got) g.n.rotation.y = t * 2 + g.s; else if (g.t < 1) { g.t += dt * 3; g.n.scaling.setAll(Math.max(.01, 1 - g.t)); if (g.t >= 1) g.n.setEnabled(false); } }
   // Frost the fox: fast, steers round the snowmen and trees, hops the logs, and never quite gets too far ahead or behind
   if (go) {
-    const gap = Rv.s - Pp.s, want = R.done && !Rv.done ? 17 : Rv.done ? 0 : gap > 34 ? 13.5 : gap > 14 ? 15.2 : gap < -34 ? 21 : gap < -14 ? 19 : 16.8;
-    Rv.v += clamp(want - Rv.v, -8 * dt, 5 * dt); if (Rv.done) Rv.v = Math.max(0, Rv.v - 6 * dt);
+    const gap = Rv.s - Pp.s, want = R.done && !Rv.done ? 23 : Rv.done ? 0 : gap > 34 ? 19 : gap > 14 ? 21.4 : gap < -34 ? 29 : gap < -14 ? 26.5 : 23.6;
+    Rv.v += clamp(want - Rv.v, -9 * dt, (Rv.v < 12 ? 9 : 5) * dt); if (Rv.done) Rv.v = Math.max(0, Rv.v - 6 * dt);
     if ((Rv.think -= dt) <= 0) { Rv.think = .35; let best = Rv.tl, bc = 1e9;
-      for (const ln of [-6, -3, 0, 3, 6]) { let c = Math.abs(ln - Rv.lat) * .25; for (const o of R.obs) if (o.s > Rv.s && o.s < Rv.s + 40) { if (o.h > 1 && Math.abs(ln - o.lat) < o.hw + 1) c += 10; if (o.kind === 'gate' && Math.abs(ln - o.lat) < o.hw - .4) c -= 3; } if (c < bc) { bc = c; best = ln; } }
+      for (const ln of [-6, -3, 0, 3, 6]) { let c = Math.abs(ln - Rv.lat) * .25; for (const o of R.obs) if (o.s > Rv.s && o.s < Rv.s + 55) { if (o.h > 1 && Math.abs(ln - o.lat) < o.hw + 1) c += 10; if (o.kind === 'gate' && Math.abs(ln - o.lat) < o.hw - .4) c -= 3; } if (c < bc) { bc = c; best = ln; } }
       Rv.tl = best; }
-    Rv.lat += clamp(Rv.tl - Rv.lat, -6 * dt, 6 * dt);
+    Rv.lat += clamp(Rv.tl - Rv.lat, -8 * dt, 8 * dt);
     const rs0 = Rv.s; Rv.s += Rv.v * dt / raceFrame(Rv.s).k;
-    for (const o of R.obs) if (o.kind === 'log' && rs0 < o.s - 3 && Rv.s >= o.s - 3 && Math.abs(Rv.lat - o.lat) < o.hw + .6 && Rv.h <= 0) Rv.vh = 6.2;
-    for (const o of R.obs) if (o.kind === 'gate' && rs0 < o.s && Rv.s >= o.s && Math.abs(Rv.lat - o.lat) < o.hw) Rv.v += 2.5;
+    for (const o of R.obs) if (o.kind === 'log' && rs0 < o.s - 4 && Rv.s >= o.s - 4 && Math.abs(Rv.lat - o.lat) < o.hw + .6 && Rv.h <= 0) Rv.vh = 7;
+    for (const o of R.obs) if (o.kind === 'gate' && rs0 < o.s && Rv.s >= o.s && Math.abs(Rv.lat - o.lat) < o.hw) Rv.v += 3.5;
     if (Rv.h > 0 || Rv.vh > 0) { Rv.vh -= 17 * dt; Rv.h += Rv.vh * dt; if (Rv.h <= 0) { Rv.h = 0; Rv.vh = 0; } }
     if (!Rv.done && Rv.s >= LEN) { Rv.done = true; if (!R.done) { R.rivalFirst = true; toast('Frost crosses the finish line first! Keep going!', 2.2); } }
   }
@@ -6095,12 +6195,14 @@ function stepRace(dt, gp) {
     R.done = true; R.won = !R.rivalFirst; sfx.prize(); burst(P.x, P.y + 1, P.z, '#ffe27a', 60, { col2:'#ff5a7a', pmax:7 });
     toast(R.won ? 'You WON the Snowpeak Sleigh Race!' : 'Over the line! Frost won this time.', 3);
   }
-  if (R.done) { R.doneT += dt; if (R.doneT > 2.4 && !R.finished) { R.finished = true; placeRace(dt); return finishLevel(); } }
-  placeRace(dt);
+  if (R.done) { R.doneT += dt; if (R.doneT > 2.4 && !R.finished) { R.finished = true; placeRace(dt); if (R.bar) R.bar.style.display = 'none'; return finishLevel(); } }
+  placeRace(dt); if (R.spray) raceFxStep(dt);
 }
 function raceCam(dt) {
-  const R = L.race, Pp = R.p, back = racePt(Pp.s - 8.5, Pp.lat * .5), ahead = racePt(Pp.s + 10, Pp.lat * .55);
-  const want = new V3(back.x, Math.max(back.y + 3.3, racePt(Pp.s, Pp.lat).y + 2.6) + Pp.h * .45, back.z), tgt = new V3(ahead.x, ahead.y + 1.1 + Pp.h * .35, ahead.z);
+  const R = L.race, Pp = R.p, fast = clamp((Pp.v - 14) / 16, 0, 1), back = racePt(Pp.s - 8.5 + fast * 1.6, Pp.lat * .6), ahead = racePt(Pp.s + 12, Pp.lat * .6);
+  R.dip = Math.max(0, (R.dip || 0) - dt * 2.2); const sh = fast > .6 ? (fast - .6) * .12 : 0, dip = Math.sin(R.dip * 5) * R.dip * .6;
+  const want = new V3(back.x + (Math.random() - .5) * sh, Math.max(back.y + 3.1 - fast * .5, racePt(Pp.s, Pp.lat).y + 2.4) + Pp.h * .45 - dip, back.z), tgt = new V3(ahead.x, ahead.y + 1.1 + Pp.h * .35 - dip * .5, ahead.z);
+  const fov = .85 + fast * .2 + (Pp.boost > 0 ? .1 : 0); camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
   if (!R.camInit) { R.camInit = true; R.cp = want.clone(); R.ct = tgt.clone(); }
   const k = Math.min(1, dt * 6); R.cp = V3.Lerp(R.cp, want, k); R.ct = V3.Lerp(R.ct, tgt, k);
   camera.position.copyFrom(R.cp); camera.setTarget(R.ct);
