@@ -1573,7 +1573,7 @@ const LEVELS = [
       { name:'The Clock Tower', rect:[26, 11, 29, 14], h:15, style:'clock', door:['s', 27.5], world:8, needClues:5 },
       { name:'Old Gull Lighthouse', rect:[38, 51, 41, 54], h:15, style:'lighthouse', door:['n', 39.5], world:5, needs:3, island:true },
       { name:'Smugglers\' Cove', cave:[-80, -40.2], style:'cove', world:9, needs:3 },
-      { name:'The Fair on the Green', fair:[-30, 14], style:'fair', world:15, needs:3 },
+      { name:'The Fair on the Green', fair:[-66, 42], style:'fair', world:15, needs:3 },
       { name:'Gullpoint Fish Market', rect:[45, 38, 48, 40], h:4.0, style:'fishmarket', door:['n', 46.5], world:14, needs:3 },
       { name:'The Silver Gull', ship:[69, -73.6], style:'ship', world:13, needs:3 },
       { name:'The Old Library', rect:[39, 2, 43, 4], h:5.4, style:'library', door:['s', 41], world:12, needs:3 },
@@ -1587,6 +1587,7 @@ const LEVELS = [
     roads:[{ w:3.6, pts:[[1.2, 8.6], [6, 8.4], [12, 8.8], [18, 8.6], [24, 8.6], [30, 8.8], [36, 8.5], [40, 8.7], [43.3, 9.7], [45.2, 11.6], [45.2, 13.8], [43.6, 16], [40, 17.2], [33, 17.3], [26, 17.1], [19, 17.4], [13, 17.2], [10, 18.4], [9.3, 20.2], [10.2, 22.2], [13, 23.3], [19, 23.6], [24, 23.1], [28, 22.9], [33, 23.1], [38, 23.6], [43, 23.9], [50, 23.6], [56, 23.2], [59.6, 23]] }],
     // the road carries on out of town both ways: over the hill to a country house in the west, and up over the eastern headland
     outRoads:[{ w:2.8, pts:[[1.2, 8.6], [-2, 8.5], [-8, 7.6], [-15, 5.2], [-22, 2], [-30, -2], [-38, -4.5], [-47, -5.6], [-53, -7], [-56.6, -8]] },
+              { w:2.8, pts:[[-22, 2], [-23.4, -2], [-25.6, -5.2], [-29, -7.2], [-32.2, -8.2], [-33, -9.6], [-33, -13]] },   // the lane up to the fairground
               { w:2.8, pts:[[59.6, 23], [63, 22.4], [68, 20.2], [73, 16.5], [79, 13], [87, 10.5], [97, 9], [105, 7.5], [110, 3], [113.4, -3.3]] }],
     countryHouse:[-59, -8, -Math.PI / 2],
     farm:[114, -5],
@@ -4629,7 +4630,7 @@ function buildUpperTown(root, R, h) {
   const nearStreet = (x, z, d) => lanePts.some(([px, pz]) => Math.abs(px - x) < d && Math.abs(pz - z) < d && Math.hypot(px - x, pz - z) < d);
   const free = (x0, x1, z0, z1) => !rects.some(r => x0 < r[1] + .4 && x1 > r[0] - .4 && z0 < r[3] + .4 && z1 > r[2] - .4) && !h.church.some(r => x0 < r[1] + 2 && x1 > r[0] - 2 && z0 < r[3] + 2 && z1 > r[2] - 2)
     && !(h.humps || []).some(hp => Math.hypot(Math.max(x0, Math.min(hp.x, x1)) - hp.x, Math.max(z0, Math.min(hp.z, z1)) - hp.z) < Math.max(hp.rx, hp.rz) + 1)
-    && !(h.yards || []).some(p => Math.hypot(Math.max(x0, Math.min(p.x, x1)) - p.x, Math.max(z0, Math.min(p.z, z1)) - p.z) < 16)
+    && !(h.yards || []).some(p => Math.hypot(Math.max(x0, Math.min(p.x, x1)) - p.x, Math.max(z0, Math.min(p.z, z1)) - p.z) < Math.max(16, (p.r0 || 0) + 2))
     && !(x1 > -3 && x0 < h.FW + 1 && z0 < 3)   // not on top of the town
     && !lanePts.some(([px, pz]) => px > x0 - ST_W / 2 - .4 && px < x1 + ST_W / 2 + .4 && pz > z0 - ST_W / 2 - .4 && pz < z1 + ST_W / 2 + .4)   // nor on a street
     && !(h.outRoads || []).some(rd => rd.pts.some(([px, pz]) => px > x0 - rd.w / 2 - .6 && px < x1 + rd.w / 2 + .6 && pz > z0 - rd.w / 2 - .6 && pz < z1 + rd.w / 2 + .6));   // nor on a lane
@@ -4995,7 +4996,8 @@ function departFerry(withRider) {
   } else toast('Toot toot! The ferry is coming to fetch you.', 2.6);
 }
 function stepFerry(dt) {
-  for (const wh of L.townSpin || []) wh.rotation.z += dt * .25;   // the little ferris wheel at the fair
+  for (const wh of L.townSpin || []) wh.rotation.z += dt * .25;   // the ferris wheel at the fair
+  for (const c of L.townCarousel || []) c.rotation.y += dt * .6;   // and the carousel
   const F = L.ferry; if (!F) return;
   if (F.sail) {
     F.t = Math.min(1, F.t + dt / F.dur);
@@ -5352,8 +5354,8 @@ function buildTown(idx) {
   // THE ROAD: a cobbled ribbon that follows its curve and its own gentle slope, with kerbs, double yellow lines and lamps
   { const kerbM = mat('#c8c0ae'), lampM2 = mat('#ffe2a0', { emit:'#e0a040' }), laneM = mat('#4e4e54'), vergeM = mat('#6a6a48');
     const YARDS = L.yards = [def.countryHouse, def.farm].filter(Boolean).map(([c, r]) => ({ x:c * TS, z:-r * TS, y:L.extH(c * TS, -r * TS) }));
-    for (const b of def.buildings) { const yd = b.fair || b.xmas; if (yd) YARDS.push({ x:yd[0], z:yd[1], y:L.extH(yd[0], yd[1]) }); }
-    L.padH = (x, z) => { let h = L.extH(x, z); for (const p of YARDS) { const w = 1 - ss(10, 18, Math.hypot(x - p.x, z - p.z)); h += (p.y - h) * w; } return h; };
+    for (const b of def.buildings) { const yd = b.fair || b.xmas; if (yd) YARDS.push({ x:yd[0], z:yd[1], y:L.extH(yd[0], yd[1]), r0:b.fair ? 24 : 10, r1:b.fair ? 34 : 18 }); }   // the fairground gets a big level field
+    L.padH = (x, z) => { let h = L.extH(x, z); for (const p of YARDS) { const w = 1 - ss(p.r0 || 10, p.r1 || 18, Math.hypot(x - p.x, z - p.z)); h += (p.y - h) * w; } return h; };
     const OUT = (def.outRoads || []).map(rd => {
       const pts = roadCurve(rd.pts, .25).map(([c, r]) => [c * TS, -r * TS]), raw = pts.map(([x, z]) => L.padH(x, z));
       const prof = raw.map((_, i) => { let s2 = 0, n = 0; for (let j = Math.max(0, i - 24); j <= Math.min(raw.length - 1, i + 24); j++) { s2 += raw[j]; n++; } return s2 / n; });
@@ -5453,7 +5455,7 @@ function buildTown(idx) {
       const uv = ext.getVerticesData('uv'); for (let i = 0; i < uv.length; i += 2) { uv[i] *= (X1 - X0) / TS; uv[i + 1] *= (Z1 - Z0) / TS; } ext.setVerticesData('uv', uv);
       ext.material = floor.material; ext.receiveShadows = true; ext.isPickable = false; }
     L.humps = [];
-    for (const sd of [0, 1]) for (let k = 0; k < 16; k++) { const hx = sd ? FW + 6 + R() * 110 : -6 - R() * 110, hz = -30 + R() * 110, sc = 3 + R() * 6; if (L.yards.some(p => Math.hypot(hx - p.x, hz - p.z) < 24)) continue; if (hz < zTop + 8 && hx < 0) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - hx, q[1] - hz) < sc * 1.7 + 3))) continue; sph(root, 1, humpM[k % 2], hx, L.extG(hx, hz) - sc * .2, hz, sc * 1.6, sc * .45, sc); L.humps.push({ x:hx, z:hz, y:L.extG(hx, hz) - sc * .2, rx:sc * .8, ry:sc * .225, rz:sc * .5 }); }
+    for (const sd of [0, 1]) for (let k = 0; k < 16; k++) { const hx = sd ? FW + 6 + R() * 110 : -6 - R() * 110, hz = -30 + R() * 110, sc = 3 + R() * 6; if (L.yards.some(p => Math.hypot(hx - p.x, hz - p.z) < Math.max(24, (p.r1 || 0) + sc))) continue; if (hz < zTop + 8 && hx < 0) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - hx, q[1] - hz) < sc * 1.7 + 3))) continue; sph(root, 1, humpM[k % 2], hx, L.extG(hx, hz) - sc * .2, hz, sc * 1.6, sc * .45, sc); L.humps.push({ x:hx, z:hz, y:L.extG(hx, hz) - sc * .2, rx:sc * .8, ry:sc * .225, rz:sc * .5 }); }
     const topH = L.hillY;
     L.hillY = topH;
     const chalkM = mat('#ffffff', { tex:chalkTex }), sandM = mat('#d8bf88'), wetM = mat('#a89068'), rockM = mat('#ffffff', { tex:cliffTex }), capM = mat('#4f8a3e'), pathStoneM = mat('#ffffff', { tex:stoneTex });
@@ -5491,7 +5493,7 @@ function buildTown(idx) {
     // that come down through gaps in the hedge, and more cottages strung along both country lanes
     L.upRects = buildUpperTown(root, R, { G:L.extG, road:S_ROAD.material, meshOf, caster, church:[[71, 89, 27, 49], [77, 83, 22.5, 28.5]], humps:L.humps, yards:L.yards, outRoads:L.outRoads, FW });
     for (let i = 0; i < 70; i++) { const tx = -WX + 10 + R() * (FW + 2 * WX - 20), tz = zS + 10 + R() * (WZ - zS - 20); if (L.inTown(tx, tz) || Math.abs(tx - FW / 2) < FW / 2 + 12 && tz < 40) continue;
-      if (tx < xW && tz < zTop + 4 && tx > xHead - 6) continue; if (L.yards.some(p => Math.hypot(tx - p.x, tz - p.z) < 18)) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 4))) continue;
+      if (tx < xW && tz < zTop + 4 && tx > xHead - 6) continue; if (L.yards.some(p => Math.hypot(tx - p.x, tz - p.z) < Math.max(18, (p.r0 || 0) + 3))) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 4))) continue;
       if ((L.upRects || []).some(([x0, x1, z0, z1]) => tx > x0 - 2 && tx < x1 + 2 && tz > z0 - 2 && tz < z1 + 2) || upStreetDist(tx, tz) < 4.5) continue;
       const y = L.extG(tx, tz), n = node(root, tx, y, tz); townTree(n, R); n.scaling.setAll(.8 + R() * .6); addCol({ type:'cyl', x:tx, z:tz, r:.4, top:y + 4, bottom:y - 2 }); }
     // the country house at the end of the western lane, and a farm at the end of the eastern one
@@ -5539,23 +5541,57 @@ function buildTown(idx) {
       L.entrances.push({ b, bi, x:ex, z:ez, y:by, nx:0, nz:-1, ring, beam, status:'open' });
       return;
     }
-    if (b.fair) {   // the fair on the hill: a striped big top, a little ferris wheel, bunting and an entrance arch
+    if (b.fair) {   // the fairground out in the fields: a big top, a ferris wheel, a carousel, a helter-skelter, tents, food huts and bunting
       const [fx, fz] = b.fair, gy = L.padH ? L.padH(fx, fz) : L.extH(fx, fz), n = node(root, fx, gy, fz), sA = mat('#e8303a'), sB = mat('#f8f4ec'), gold = GM.gold, bulbM = mat('#fff2b0', { emit:'#ffd060' });
-      const top = node(n, -5, 0, 2); cyl(top, { diameter:9, height:3, tessellation:16 }, sB, 0, 1.5, 0);
-      for (let k = 0; k < 16; k++) { const seg = cyl(top, { diameterTop:0, diameterBottom:9.4, height:3.4, tessellation:16, arc:1 / 16 }, k % 2 ? sA : sB, 0, 4.7, 0); seg.rotation.y = k / 16 * Math.PI * 2; if (k % 2 === 0) box(top, .5, 3, .05, sA, Math.sin(k / 16 * Math.PI * 2 + .2) * 4.5, 1.5, Math.cos(k / 16 * Math.PI * 2 + .2) * 4.5).rotation.y = k / 16 * Math.PI * 2 + .2; }
-      const fl = MB.CreatePlane('fflag', { width:1, height:.6 }, scene); fl.parent = top; fl.position.set(.5, 7, 0); fl.material = mat('#f2b62b', { emit:'#5a4000' }); fl.material.backFaceCulling = false; cyl(top, { diameter:.08, height:1.4, tessellation:6 }, gold, 0, 6.8, 0);
-      addColAt(gy, { type:'cyl', x:fx - 5, z:fz + 2, r:4.5, top:3, bottom:-1 });
-      const fw = node(n, 5, 0, 3), frame = mat('#f4f0e8'), wr = 3.4;
-      for (const sz of [-.8, .8]) for (const sx of [-1, 1]) { const lg = cyl(fw, { diameter:.16, height:Math.hypot(2.2, wr + 1), tessellation:6 }, frame, sx * 1.1, (wr + 1) / 2, sz); lg.rotation.z = sx * Math.atan2(2.2, wr + 1); }
-      const wh = node(fw, 0, wr + 1, 0); for (const sz of [-.4, .4]) { const rim = tor(wh, { diameter:wr * 2, thickness:.1, tessellation:32 }, frame, 0, 0, sz); rim.rotation.x = Math.PI / 2; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, sp = cyl(wh, { diameter:.06, height:wr, tessellation:4 }, frame, Math.cos(a) * wr / 2, Math.sin(a) * wr / 2, sz); sp.rotation.z = a - Math.PI / 2; } for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; sph(wh, .16, bulbM, Math.cos(a) * wr, Math.sin(a) * wr, sz * 1.2, 1, 1, 1, 6); } }
-      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; box(wh, .8, .5, .7, mat(['#e8303a', '#3aa8e8', '#f2b62b', '#58c86a', '#e8508a', '#9a6ad8'][k]), Math.cos(a) * wr, Math.sin(a) * wr - .4, 0); }
-      (L.townSpin = L.townSpin || []).push(wh); addColAt(gy, { type:'box', x:fx + 5, z:fz + 3, hw:2.4, hd:1.0, top:wr + 1, bottom:-1 });
-      const arch = node(n, 0, 0, -6); for (const sx of [-1, 1]) { cyl(arch, { diameter:.4, height:4, tessellation:12 }, sA, sx * 2.2, 2, 0); sph(arch, .5, gold, sx * 2.2, 4.2, 0, 1, 1, 1, 10); addColAt(gy, { type:'cyl', x:fx + sx * 2.2, z:fz - 6, r:.25, top:4, bottom:-1 }); }
-      box(arch, 4.8, .9, .2, mat('#2a1a4a'), 0, 3.6, 0); for (let k = 0; k < 10; k++) sph(arch, .12, bulbM, -2.1 + k * .47, 4.1, -.12, 1, 1, 1, 6);
-      const sign = MB.CreatePlane('sign', { width:4.4, height:.7 }, scene); sign.parent = arch; sign.position.set(0, 3.6, -.12); sign.material = signMat(b.name, '#2a1a4a', '#ffe27a'); glow.addExcludedMesh(sign);
-      for (const [a0, a1] of [[[-2.2, 4], [-5, 5.5]], [[2.2, 4], [5, 6]]]) for (let k = 0; k < 7; k++) { const u = k / 6, bx = a0[0] + (a1[0] - a0[0]) * u, by = a0[1] + (a1[1] - a0[1]) * u - Math.sin(u * Math.PI) * .6; const fl2 = cyl(arch, { diameterTop:0, diameterBottom:.35, height:.35, tessellation:3 }, mat(TOY_COLS ? ['#e8303a', '#f2b62b', '#3aa8e8'][k % 3] : '#e8303a'), bx, by, 0); fl2.rotation.x = Math.PI; fl2.scaling.z = .2; }
+      const colAt = o => addColAt(gy, Object.assign(o, { x:fx + o.x, z:fz + o.z }));
+      const stripes = ['#e8303a', '#3aa8e8', '#f2b62b', '#58c86a', '#e8508a', '#9a6ad8'].map(c => mat(c)), flagM = mat('#f2b62b', { emit:'#5a4000' });
+      const tent = (x, z, d, h, cA, cB, flag) => { const t = node(n, x, 0, z); cyl(t, { diameter:d, height:h, tessellation:16 }, cB, 0, h / 2, 0);
+        for (let k = 0; k < 16; k++) { const seg = cyl(t, { diameterTop:0, diameterBottom:d * 1.05, height:d * .38, tessellation:16, arc:1 / 16 }, k % 2 ? cA : cB, 0, h + d * .19, 0); seg.rotation.y = k / 16 * Math.PI * 2;
+          if (k % 2 === 0) box(t, d * .055, h, .05, cA, Math.sin(k / 16 * Math.PI * 2 + .2) * d / 2, h / 2, Math.cos(k / 16 * Math.PI * 2 + .2) * d / 2); }
+        if (flag) { cyl(t, { diameter:.08, height:1.4, tessellation:6 }, gold, 0, h + d * .38 + .6, 0); const fl = MB.CreatePlane('fflag', { width:1, height:.6 }, scene); fl.parent = t; fl.position.set(.5, h + d * .38 + 1, 0); fl.material = flagM; flagM.backFaceCulling = false; }
+        box(t, d * .22, h * .8, .1, mat('#2a1a10'), 0, h * .4, -d / 2 - .02);   // the way in
+        colAt({ type:'cyl', x, z, r:d / 2, top:h + d * .3, bottom:-1 }); return t; };
+      // the big top, and three smaller tents round the field
+      tent(-9, 5, 13, 4, sA, sB, true); tent(13, -6, 5, 2.4, stripes[1], sB, true); tent(-15, -7, 4.6, 2.2, stripes[3], sB, false); tent(4, 15, 5.4, 2.4, stripes[5], sB, true);
+      // the ferris wheel, bigger now
+      { const fw = node(n, 10, 0, 7), frame = mat('#f4f0e8'), wr = 5.2;
+        for (const sz of [-1, 1]) for (const sx of [-1, 1]) { const lg = cyl(fw, { diameter:.2, height:Math.hypot(3, wr + 1.2), tessellation:6 }, frame, sx * 1.5, (wr + 1.2) / 2, sz); lg.rotation.z = sx * Math.atan2(3, wr + 1.2); }
+        const wh = node(fw, 0, wr + 1.2, 0); for (const sz of [-.5, .5]) { const rim = tor(wh, { diameter:wr * 2, thickness:.12, tessellation:40 }, frame, 0, 0, sz); rim.rotation.x = Math.PI / 2;
+          for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, sp = cyl(wh, { diameter:.07, height:wr, tessellation:4 }, frame, Math.cos(a) * wr / 2, Math.sin(a) * wr / 2, sz); sp.rotation.z = a + Math.PI / 2; } }
+        for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; sph(wh, .11, bulbM, Math.cos(a) * wr, Math.sin(a) * wr, -.6, 1, 1, 1, 6); }
+        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; box(wh, 1, .7, .9, stripes[k % 6], Math.cos(a) * wr, Math.sin(a) * wr - .5, 0); }
+        (L.townSpin = L.townSpin || []).push(wh); colAt({ type:'box', x:10, z:7, hw:3.2, hd:1.3, top:wr + 1.2, bottom:-1 }); }
+      // a carousel that goes round, with horses on poles under a striped canopy
+      { const cr = node(n, 1, 0, -2), plat = node(cr, 0, 0, 0); cyl(cr, { diameter:7.4, height:.4, tessellation:24 }, mat('#c8a060'), 0, .2, 0); cyl(cr, { diameter:.6, height:4.4, tessellation:12 }, gold, 0, 2.2, 0);
+        cyl(plat, { diameter:7, height:.15, tessellation:24 }, mat('#7a3a8a'), 0, .45, 0);
+        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, x = Math.sin(a) * 2.7, z = Math.cos(a) * 2.7; cyl(plat, { diameter:.08, height:3.4, tessellation:6 }, gold, x, 2.1, z);
+          const hs = node(plat, x, 1.4 + (k % 2) * .3, z); hs.rotation.y = a + Math.PI / 2; const hm = mat(['#f8f4ec', '#2a1a10', '#c8803a', '#f8f4ec'][k % 4]); box(hs, .3, .35, .9, hm, 0, 0, 0); box(hs, .22, .45, .25, hm, 0, .3, .45); box(hs, .5, .08, .3, stripes[k % 6], 0, .2, 0); }
+        for (let k = 0; k < 16; k++) { const seg = cyl(plat, { diameterTop:0, diameterBottom:7.8, height:1.5, tessellation:16, arc:1 / 16 }, k % 2 ? sA : mat('#ffe27a'), 0, 4.55, 0); seg.rotation.y = k / 16 * Math.PI * 2; }
+        for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; sph(plat, .1, bulbM, Math.sin(a) * 3.85, 3.8, Math.cos(a) * 3.85, 1, 1, 1, 6); }
+        (L.townCarousel = L.townCarousel || []).push(plat); colAt({ type:'cyl', x:1, z:-2, r:3.6, top:.5, bottom:-1 }); colAt({ type:'cyl', x:1, z:-2, r:.4, top:4.4, bottom:-1 }); }
+      // a helter-skelter: a tall striped tower with a slide wound round it
+      { const hs = node(n, -11, 0, -15 + 6); for (let k = 0; k < 7; k++) cyl(hs, { diameterTop:2.2 - k * .08, diameterBottom:2.3 - k * .08, height:1.2, tessellation:16 }, k % 2 ? sA : sB, 0, .6 + k * 1.2, 0);
+        cyl(hs, { diameterTop:0, diameterBottom:2.8, height:1.6, tessellation:16 }, stripes[4], 0, 9.2, 0);
+        const path = []; for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 6, y = 8.2 - k / 60 * 7.6; path.push(new V3(Math.cos(a) * 1.75, y, Math.sin(a) * 1.75)); }
+        const sl = MB.CreateTube('hslide', { path, radius:.32, tessellation:10, arc:.5, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sl.parent = hs; sl.material = mat('#ffe27a');
+        colAt({ type:'cyl', x:-11, z:-9, r:2.1, top:9, bottom:-1 }); }
+      // food huts in a row, with lanterns
+      ['TOFFEE APPLES', 'CANDYFLOSS', 'HOOK-A-DUCK'].forEach((t, k) => { const x = -6 + k * 6, z = 13.5, st = node(n, x, 0, z); st.rotation.y = Math.PI;
+        box(st, 3.2, 2, 1.8, sB, 0, 1, 0); for (let j = 0; j < 6; j++) box(st, .53, .5, 2.1, j % 2 ? stripes[k * 2] : sB, -1.33 + j * .53, 2.6, -.15).rotation.x = -.25;
+        box(st, 3.2, .1, .7, mat('#c8a060'), 0, 1, -1.2); const sg = MB.CreatePlane('fsign', { width:2.8, height:.45 }, scene); sg.parent = st; sg.position.set(0, 2.15, -.92); sg.rotation.y = Math.PI; sg.material = signMat(t, '#2a1a4a', '#ffe27a', 512, 96);
+        sph(st, .18, bulbM, -1.4, 2.2, -1.1, 1, 1.2, 1, 8); sph(st, .18, bulbM, 1.4, 2.2, -1.1, 1, 1.2, 1, 8);
+        colAt({ type:'box', x, z, hw:1.6, hd:1, top:2.2, bottom:-1 }); });
+      // bunting on poles all round the field, with a gap for the way in
+      { const poles = []; for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2; if (Math.abs(angDiff(a, Math.PI)) < .3) continue; poles.push([Math.sin(a) * 21, Math.cos(a) * 21]); }
+        for (const [x, z] of poles) { cyl(n, { diameter:.14, height:4, tessellation:6 }, sB, x, 2, z); sph(n, .14, gold, x, 4.05, z, 1, 1, 1, 6); colAt({ type:'cyl', x, z, r:.12, top:4, bottom:-1 }); }
+        for (let i = 0; i + 1 < poles.length; i++) { const [x0, z0] = poles[i], [x1, z1] = poles[i + 1]; if (Math.hypot(x1 - x0, z1 - z0) > 9) continue;
+          for (let k = 1; k < 8; k++) { const u = k / 8, fl2 = cyl(n, { diameterTop:0, diameterBottom:.4, height:.4, tessellation:3 }, stripes[(i + k) % 6], x0 + (x1 - x0) * u, 3.8 - Math.sin(u * Math.PI) * .7, z0 + (z1 - z0) * u); fl2.rotation.x = Math.PI; } } }
+      // the entrance arch at the end of the lane
+      const arch = node(n, 0, 0, -18); for (const sx of [-1, 1]) { cyl(arch, { diameter:.45, height:4.6, tessellation:12 }, sA, sx * 2.6, 2.3, 0); sph(arch, .55, gold, sx * 2.6, 4.8, 0, 1, 1, 1, 10); colAt({ type:'cyl', x:sx * 2.6, z:-18, r:.28, top:4.6, bottom:-1 }); }
+      box(arch, 5.6, 1, .2, mat('#2a1a4a'), 0, 4.1, 0); for (let k = 0; k < 12; k++) sph(arch, .12, bulbM, -2.5 + k * .45, 4.66, -.12, 1, 1, 1, 6);
+      const sign = MB.CreatePlane('sign', { width:5.2, height:.8 }, scene); sign.parent = arch; sign.position.set(0, 4.1, -.12); sign.material = signMat(b.name, '#2a1a4a', '#ffe27a'); glow.addExcludedMesh(sign);
       n.getChildMeshes().forEach(m => { if (m !== sign) shadows.addShadowCaster(m); });
-      const ex = fx, ez = fz - 8, by = L.padH ? L.padH(ex, ez) : gy;
+      const ex = fx, ez = fz - 20, by = L.padH ? L.padH(ex, ez) : gy;
       const ring = tor(root, { diameter:1.9, thickness:.12, tessellation:32 }, LM.ventOn, ex, by + .07, ez);
       const beam = cyl(root, { diameter:1.5, height:14, tessellation:14 }, LM.beamExit, ex, by + 7, ez); glow.addExcludedMesh(beam);
       L.entrances.push({ b, bi, x:ex, z:ez, y:by, nx:0, nz:-1, ring, beam, status:'open' });

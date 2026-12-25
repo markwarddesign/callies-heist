@@ -73,3 +73,5 @@ One static `index.html`, no build step. 3D with [Babylon.js](https://www.babylon
 Run locally with any static server, e.g. `python3 -m http.server`.
 
 **Upper Whiskerton.** Behind the harbour, three cobbled streets of painted houses climb the hill, joined by lanes that come down through gaps in the hedge, and cottages now line both country lanes out of town. The upper town and the town square sit on a level shelf, with one steady slope down to the quay, and nothing stands in any road or lane.
+
+**The fairground** has moved out of town onto its own big, level field in the country, up a lane off the west road: a big top, a bigger ferris wheel, a carousel that goes round, a helter-skelter, three side tents, food huts and bunting all round, with the way into the fair level under the lit arch.
