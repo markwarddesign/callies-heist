@@ -4997,7 +4997,8 @@ function departFerry(withRider) {
 }
 function stepFerry(dt) {
   for (const wh of L.townSpin || []) wh.rotation.z += dt * .25;   // the ferris wheel at the fair
-  for (const c of L.townCarousel || []) c.rotation.y += dt * .6;   // and the carousel
+  for (const g of L.townGond || []) for (const q of g.gonds) q.rotation.z = -g.wh.rotation.z;   // the gondolas hang level
+  { const tt = performance.now() / 1000; for (const c of L.townCarousel || []) { c.plat.rotation.y += dt * .6; for (const h of c.horses) h.hs.position.y = 1.35 + Math.sin(tt * 2.6 + h.ph) * .28; } }   // the gallopers go round, rising and falling
   const F = L.ferry; if (!F) return;
   if (F.sail) {
     F.t = Math.min(1, F.t + dt / F.dur);
@@ -5545,39 +5546,81 @@ function buildTown(idx) {
       const [fx, fz] = b.fair, gy = L.padH ? L.padH(fx, fz) : L.extH(fx, fz), n = node(root, fx, gy, fz), sA = mat('#e8303a'), sB = mat('#f8f4ec'), gold = GM.gold, bulbM = mat('#fff2b0', { emit:'#ffd060' });
       const colAt = o => addColAt(gy, Object.assign(o, { x:fx + o.x, z:fz + o.z }));
       const stripes = ['#e8303a', '#3aa8e8', '#f2b62b', '#58c86a', '#e8508a', '#9a6ad8'].map(c => mat(c)), flagM = mat('#f2b62b', { emit:'#5a4000' });
-      const tent = (x, z, d, h, cA, cB, flag) => { const t = node(n, x, 0, z); cyl(t, { diameter:d, height:h, tessellation:16 }, cB, 0, h / 2, 0);
-        for (let k = 0; k < 16; k++) { const seg = cyl(t, { diameterTop:0, diameterBottom:d * 1.05, height:d * .38, tessellation:16, arc:1 / 16 }, k % 2 ? cA : cB, 0, h + d * .19, 0); seg.rotation.y = k / 16 * Math.PI * 2;
-          if (k % 2 === 0) box(t, d * .055, h, .05, cA, Math.sin(k / 16 * Math.PI * 2 + .2) * d / 2, h / 2, Math.cos(k / 16 * Math.PI * 2 + .2) * d / 2); }
-        if (flag) { cyl(t, { diameter:.08, height:1.4, tessellation:6 }, gold, 0, h + d * .38 + .6, 0); const fl = MB.CreatePlane('fflag', { width:1, height:.6 }, scene); fl.parent = t; fl.position.set(.5, h + d * .38 + 1, 0); fl.material = flagM; flagM.backFaceCulling = false; }
-        box(t, d * .22, h * .8, .1, mat('#2a1a10'), 0, h * .4, -d / 2 - .02);   // the way in
-        colAt({ type:'cyl', x, z, r:d / 2, top:h + d * .3, bottom:-1 }); return t; };
-      // the big top, and three smaller tents round the field
-      tent(-9, 5, 13, 4, sA, sB, true); tent(13, -6, 5, 2.4, stripes[1], sB, true); tent(-15, -7, 4.6, 2.2, stripes[3], sB, false); tent(4, 15, 5.4, 2.4, stripes[5], sB, true);
-      // the ferris wheel, bigger now
-      { const fw = node(n, 10, 0, 7), frame = mat('#f4f0e8'), wr = 5.2;
-        for (const sz of [-1, 1]) for (const sx of [-1, 1]) { const lg = cyl(fw, { diameter:.2, height:Math.hypot(3, wr + 1.2), tessellation:6 }, frame, sx * 1.5, (wr + 1.2) / 2, sz); lg.rotation.z = sx * Math.atan2(3, wr + 1.2); }
-        const wh = node(fw, 0, wr + 1.2, 0); for (const sz of [-.5, .5]) { const rim = tor(wh, { diameter:wr * 2, thickness:.12, tessellation:40 }, frame, 0, 0, sz); rim.rotation.x = Math.PI / 2;
-          for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, sp = cyl(wh, { diameter:.07, height:wr, tessellation:4 }, frame, Math.cos(a) * wr / 2, Math.sin(a) * wr / 2, sz); sp.rotation.z = a + Math.PI / 2; } }
-        for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; sph(wh, .11, bulbM, Math.cos(a) * wr, Math.sin(a) * wr, -.6, 1, 1, 1, 6); }
-        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; box(wh, 1, .7, .9, stripes[k % 6], Math.cos(a) * wr, Math.sin(a) * wr - .5, 0); }
-        (L.townSpin = L.townSpin || []).push(wh); colAt({ type:'box', x:10, z:7, hw:3.2, hd:1.3, top:wr + 1.2, bottom:-1 }); }
-      // a carousel that goes round, with horses on poles under a striped canopy
-      { const cr = node(n, 1, 0, -2), plat = node(cr, 0, 0, 0); cyl(cr, { diameter:7.4, height:.4, tessellation:24 }, mat('#c8a060'), 0, .2, 0); cyl(cr, { diameter:.6, height:4.4, tessellation:12 }, gold, 0, 2.2, 0);
-        cyl(plat, { diameter:7, height:.15, tessellation:24 }, mat('#7a3a8a'), 0, .45, 0);
-        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, x = Math.sin(a) * 2.7, z = Math.cos(a) * 2.7; cyl(plat, { diameter:.08, height:3.4, tessellation:6 }, gold, x, 2.1, z);
-          const hs = node(plat, x, 1.4 + (k % 2) * .3, z); hs.rotation.y = a + Math.PI / 2; const hm = mat(['#f8f4ec', '#2a1a10', '#c8803a', '#f8f4ec'][k % 4]); box(hs, .3, .35, .9, hm, 0, 0, 0); box(hs, .22, .45, .25, hm, 0, .3, .45); box(hs, .5, .08, .3, stripes[k % 6], 0, .2, 0); }
-        for (let k = 0; k < 16; k++) { const seg = cyl(plat, { diameterTop:0, diameterBottom:7.8, height:1.5, tessellation:16, arc:1 / 16 }, k % 2 ? sA : mat('#ffe27a'), 0, 4.55, 0); seg.rotation.y = k / 16 * Math.PI * 2; }
-        for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; sph(plat, .1, bulbM, Math.sin(a) * 3.85, 3.8, Math.cos(a) * 3.85, 1, 1, 1, 6); }
-        (L.townCarousel = L.townCarousel || []).push(plat); colAt({ type:'cyl', x:1, z:-2, r:3.6, top:.5, bottom:-1 }); colAt({ type:'cyl', x:1, z:-2, r:.4, top:4.4, bottom:-1 }); }
-      // a helter-skelter: a tall striped tower with a slide wound round it
-      { const hs = node(n, -11, 0, -15 + 6); for (let k = 0; k < 7; k++) cyl(hs, { diameterTop:2.2 - k * .08, diameterBottom:2.3 - k * .08, height:1.2, tessellation:16 }, k % 2 ? sA : sB, 0, .6 + k * 1.2, 0);
-        cyl(hs, { diameterTop:0, diameterBottom:2.8, height:1.6, tessellation:16 }, stripes[4], 0, 9.2, 0);
-        const path = []; for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 6, y = 8.2 - k / 60 * 7.6; path.push(new V3(Math.cos(a) * 1.75, y, Math.sin(a) * 1.75)); }
-        const sl = MB.CreateTube('hslide', { path, radius:.32, tessellation:10, arc:.5, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sl.parent = hs; sl.material = mat('#ffe27a');
-        colAt({ type:'cyl', x:-11, z:-9, r:2.1, top:9, bottom:-1 }); }
+      // a fairground palette: deep reds, cream canvas, bottle green and old gold, a little weathered
+      const RED = mat('#9a2e2a'), CREAM = mat('#ece0c2'), GREEN = mat('#2f4e3c'), NAVY = mat('#263450'), MUST = mat('#c8963a'), BRASS = mat('#c8a456', { spec:.7 }), STEEL = mat('#d8dcdc', { spec:.4 }), WOOD = mat('#8a5a34'), DKWOOD = mat('#5a3a22');
+      sA.diffuseColor && 0;   // (the bright stripes stay on the bunting only)
+      const tent = (x, z, d, h, cA, cB, flag, poles = 1) => { const t = node(n, x, 0, z); cyl(t, { diameter:d, height:h, tessellation:20 }, cB, 0, h / 2, 0);
+        const rh = d * .34; for (let k = 0; k < 20; k++) { const seg = cyl(t, { diameterTop:poles > 1 ? d * .18 : 0, diameterBottom:d * 1.06, height:rh, tessellation:20, arc:1 / 20 }, k % 2 ? cA : cB, 0, h + rh / 2, 0); seg.rotation.y = k / 20 * Math.PI * 2; }
+        cyl(t, { diameter:d * 1.07, height:.32, tessellation:20, cap:BABYLON.Mesh.NO_CAP, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, cA === RED ? MUST : RED, 0, h - .1, 0);   // a trim band round the eaves
+        for (let p = 0; p < poles; p++) { const px = poles > 1 ? (p - (poles - 1) / 2) * d * .2 : 0; cyl(t, { diameter:.16, height:h + rh + 1.6, tessellation:8 }, DKWOOD, px, (h + rh + 1.6) / 2, 0);
+          if (flag) { const fl = MB.CreatePlane('fflag', { width:.9, height:.5 }, scene); fl.parent = t; fl.position.set(px + .45, h + rh + 1.3, 0); fl.material = mat('#c8963a', { emit:'#3a2800' }); fl.material.backFaceCulling = false; } }
+        for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, gx = Math.sin(a) * (d / 2 + 1.6), gz = Math.cos(a) * (d / 2 + 1.6), tx = Math.sin(a) * d / 2, tz = Math.cos(a) * d / 2;   // guy ropes to pegs
+          const len = Math.hypot(gx - tx, h - .1, gz - tz), rp = cyl(t, { diameter:.03, height:len, tessellation:4 }, CREAM, (gx + tx) / 2, h / 2, (gz + tz) / 2); rp.rotationQuaternion = new BABYLON.Quaternion(); BABYLON.Quaternion.FromUnitVectorsToRef(V3.Up(), new V3(gx - tx, -h, gz - tz).normalize(), rp.rotationQuaternion); box(t, .1, .3, .1, DKWOOD, gx, .15, gz); }
+        box(t, d * .2, h * .85, .1, mat('#1e140c'), 0, h * .42, -d / 2 - .02);   // the way in
+        colAt({ type:'cyl', x, z, r:d / 2, top:h + rh * .6, bottom:-1 }); return t; };
+      // the big top (two king poles), and three smaller tents round the field
+      tent(-9, 5, 14, 4, RED, CREAM, true, 2); tent(13, -6, 5, 2.4, NAVY, CREAM, true); tent(-15, -7, 4.6, 2.2, GREEN, CREAM, false); tent(4, 15, 5.4, 2.4, RED, CREAM, true);
+      // a steel ferris wheel on A-frame legs, its gondolas hanging level as it turns
+      { const fw = node(n, 10, 0, 7), wr = 5.4, hub = wr + 1.4;
+        for (const sz of [-1.1, 1.1]) { for (const sx of [-1, 1]) { const lg = cyl(fw, { diameter:.22, height:Math.hypot(3.2, hub), tessellation:8 }, STEEL, sx * 1.6, hub / 2, sz); lg.rotation.z = sx * Math.atan2(3.2, hub); }
+          for (const fy of [.3, .62]) { const bw = 3.2 * 2 * (1 - fy); const br = cyl(fw, { diameter:.1, height:bw, tessellation:6 }, STEEL, 0, hub * fy, sz); br.rotation.z = Math.PI / 2; } }
+        box(fw, 7.4, .3, 3, mat('#6a6058'), 0, .15, 0); box(fw, 2.2, 1.6, 1.6, NAVY, 2.6, .95, -1.6);   // a base and a little pay booth
+        const wh = node(fw, 0, hub, 0); cyl(wh, { diameter:.5, height:2.6, tessellation:12 }, STEEL, 0, 0, 0).rotation.x = Math.PI / 2;
+        for (const sz of [-.55, .55]) { for (const rr of [wr, wr * .62]) { const rim = tor(wh, { diameter:rr * 2, thickness:.11, tessellation:48 }, STEEL, 0, 0, sz); rim.rotation.x = Math.PI / 2; }
+          for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, sp = cyl(wh, { diameter:.06, height:wr, tessellation:4 }, STEEL, Math.cos(a) * wr / 2, Math.sin(a) * wr / 2, sz); sp.rotation.z = a + Math.PI / 2; } }
+        for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2; sph(wh, .09, bulbM, Math.cos(a) * wr, Math.sin(a) * wr, -.7, 1, 1, 1, 6); }
+        const gonds = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, gp = node(wh, Math.cos(a) * wr, Math.sin(a) * wr, 0), g = node(gp, 0, 0, 0), col = [RED, NAVY, GREEN, MUST][k % 4];
+          cyl(g, { diameter:.06, height:.9, tessellation:4 }, STEEL, 0, -.45, 0); box(g, 1.1, .55, .9, col, 0, -1.25, 0); box(g, 1.15, .08, .95, CREAM, 0, -.95, 0); box(g, 1.2, .1, 1, col, 0, -.6, 0);
+          for (const sx of [-.5, .5]) cyl(g, { diameter:.05, height:.35, tessellation:4 }, STEEL, sx, -.78, 0); gonds.push(g); }
+        (L.townSpin = L.townSpin || []).push(wh); (L.townGond = L.townGond || []).push({ wh, gonds });
+        colAt({ type:'box', x:10, z:7, hw:3.6, hd:1.5, top:hub, bottom:-1 }); }
+      // a gallopers carousel: painted rounding boards, twisted brass poles, a mirrored centre drum, and horses that rise and fall
+      { const cr = node(n, 1, 0, -2), plat = node(cr, 0, 0, 0), R0 = 3.9;
+        cyl(cr, { diameter:R0 * 2 + .4, height:.45, tessellation:32 }, DKWOOD, 0, .22, 0); for (let k = 0; k < 3; k++) box(cr, 1.4, .15, .5, WOOD, 0, .07 + k * .15, -R0 - .5 + k * .2);
+        cyl(plat, { diameter:R0 * 2, height:.12, tessellation:32 }, mat('#7a4a2a'), 0, .5, 0);
+        const drum = cyl(plat, { diameter:2.2, height:2.6, tessellation:12 }, mat('#c8ccd4', { spec:1, emit:'#202428' }), 0, 1.85, 0);
+        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; box(plat, .08, 2.6, .08, BRASS, Math.sin(a) * 1.12, 1.85, Math.cos(a) * 1.12); }
+        cyl(plat, { diameter:R0 * 2 + .3, height:.12, tessellation:32 }, DKWOOD, 0, 3.75, 0);
+        const cone = cyl(plat, { diameterTop:.5, diameterBottom:R0 * 2 + .5, height:1.4, tessellation:24 }, RED, 0, 4.5, 0); for (let k = 0; k < 24; k += 2) { const seg = cyl(plat, { diameterTop:.52, diameterBottom:R0 * 2 + .52, height:1.42, tessellation:24, arc:1 / 24 }, CREAM, 0, 4.5, 0); seg.rotation.y = k / 24 * Math.PI * 2; }
+        cyl(plat, { diameter:.4, height:.9, tessellation:10 }, BRASS, 0, 5.6, 0); sph(plat, .3, BRASS, 0, 6.1, 0, 1, 1, 1, 10);
+        // the rounding boards: a painted frieze with gilt scrolls and the name
+        const rbTex = XC.rbTex || (XC.rbTex = paintTex('roundboard', 1024, 64, (c, r, w, h) => { c.fillStyle = '#7a2420'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8b060'; c.fillRect(0, 3, w, 4); c.fillRect(0, h - 7, w, 4);
+          for (let x = 0; x < w; x += 128) { c.strokeStyle = '#e8c878'; c.lineWidth = 3; c.beginPath(); c.arc(x + 20, h / 2, 12, .5, 5.6); c.stroke(); c.beginPath(); c.arc(x + 108, h / 2, 12, -2.6, 2.6); c.stroke();
+            c.fillStyle = '#f2e2b8'; c.font = '700 26px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(['GALLOPERS', '★', 'WHISKERTON', '★'][(x / 128) % 4], x + 64, h / 2 + 1); } })); rbTex.uScale = -1; rbTex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+        const rbM = XC.rbM || (XC.rbM = new BABYLON.StandardMaterial('rbM', scene)); rbM.diffuseTexture = rbTex; rbM.emissiveColor = new C3(.25, .2, .15); rbM.specularColor = C3.Black(); rbM.backFaceCulling = false;
+        const rb = cyl(plat, { diameter:R0 * 2 + .4, height:.7, tessellation:32, cap:BABYLON.Mesh.NO_CAP }, rbM, 0, 3.4, 0);
+        for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2; sph(plat, .08, bulbM, Math.sin(a) * (R0 + .24), 3.06, Math.cos(a) * (R0 + .24), 1, 1, 1, 6); }
+        const horses = [], hCols = ['#efe6d4', '#efe6d4', '#3a2a1e', '#c8b8a0'];
+        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, rr = k % 2 ? 2.4 : 3.2, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+          const pole = cyl(plat, { diameter:.07, height:3.2, tessellation:6 }, BRASS, x, 2.15, z); for (let t = 0; t < 10; t++) tor(plat, { diameter:.11, thickness:.025, tessellation:8 }, BRASS, x, .7 + t * .3, z);   // a twisted brass pole
+          const hs = node(plat, x, 1.35, z); hs.rotation.y = a + Math.PI / 2; const hm = mat(hCols[k % 4], { spec:.3 }), mane = mat(k % 4 === 2 ? '#c8a060' : '#5a3a22'), saddle = [RED, NAVY, GREEN][k % 3];
+          sph(hs, .3, hm, 0, 0, 0, 1, 1, 2.3, 10);   // body
+          const nk = node(hs, 0, .18, .5); nk.rotation.x = -.7; sph(nk, .14, hm, 0, .2, 0, 1, 2.2, 1.1, 8); sph(nk, .05, mane, 0, .25, -.12, 1, 4, 1, 6);
+          const hd = node(hs, 0, .58, .74); hd.rotation.x = .35; sph(hd, .12, hm, 0, 0, .08, .9, .95, 1.9, 8); for (const ex of [-.05, .05]) cyl(hd, { diameterTop:0, diameterBottom:.06, height:.12, tessellation:4 }, hm, ex, .14, -.05);
+          for (const [lx, lz, rx] of [[-.12, .42, -.9], [.12, .42, -.5], [-.12, -.42, .7], [.12, -.42, .4]]) { const lg = node(hs, lx, -.1, lz); lg.rotation.x = rx; cyl(lg, { diameter:.07, height:.5, tessellation:6 }, hm, 0, -.25, 0); }
+          const tl = node(hs, 0, .1, -.66); tl.rotation.x = .9; sph(tl, .06, mane, 0, -.18, 0, 1, 3.5, 1, 6);
+          box(hs, .5, .06, .42, saddle, 0, .3, 0); box(hs, .52, .04, .44, BRASS, 0, .27, 0);
+          horses.push({ hs, ph:k * 1.3 }); }
+        (L.townCarousel = L.townCarousel || []).push({ plat, horses }); colAt({ type:'cyl', x:1, z:-2, r:R0 + .2, top:.55, bottom:-1 }); colAt({ type:'cyl', x:1, z:-2, r:1.2, top:3.2, bottom:-1 }); }
+      // a wooden helter-skelter: an eight-sided planked tower, a striped canvas roof and a mat slide wound round it
+      { const hx = -11, hz = -9, hs = node(n, hx, 0, hz), TOWER = 9;
+        cyl(hs, { diameterTop:2.3, diameterBottom:2.7, height:TOWER, tessellation:8 }, mat('#c49a6a'), 0, TOWER / 2, 0);
+        for (let k = 0; k < 8; k++) { const a = (k + .5) / 8 * Math.PI * 2; box(hs, .1, TOWER, .1, DKWOOD, Math.sin(a) * 1.25, TOWER / 2, Math.cos(a) * 1.25); }
+        for (let y = 1.5; y < TOWER; y += 2.2) cyl(hs, { diameter:2.75 - y * .04, height:.12, tessellation:8 }, DKWOOD, 0, y, 0);
+        cyl(hs, { diameter:3.1, height:.2, tessellation:8 }, DKWOOD, 0, TOWER + .1, 0);
+        for (let k = 0; k < 8; k++) { const seg = cyl(hs, { diameterTop:0, diameterBottom:3.3, height:2, tessellation:8, arc:1 / 8 }, k % 2 ? RED : CREAM, 0, TOWER + 1.2, 0); seg.rotation.y = k / 8 * Math.PI * 2; }
+        cyl(hs, { diameter:.08, height:1.2, tessellation:6 }, DKWOOD, 0, TOWER + 2.6, 0); { const fl = MB.CreatePlane('fflag', { width:.8, height:.45 }, scene); fl.parent = hs; fl.position.set(.4, TOWER + 2.9, 0); fl.material = mat('#c8963a', { emit:'#3a2800' }); fl.material.backFaceCulling = false; }
+        box(hs, .9, 1.9, .1, mat('#1e140c'), 0, .95, -1.32);   // the door at the bottom, where you collect your mat
+        // the slide: a banked wooden chute, three turns round, from a hatch near the top to a run-out at the bottom
+        const shp = [new V3(-.55, .25, 0), new V3(-.5, 0, 0), new V3(.5, 0, 0), new V3(.55, .25, 0)], path = [];
+        for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 6, y = TOWER - 1.1 - k / 72 * (TOWER - 1.6); path.push(new V3(Math.cos(a) * 1.95, y, Math.sin(a) * 1.95)); }
+        path.push(new V3(1.95, .45, -1.6)); path.push(new V3(1.95, .3, -2.8));
+        const ch = MB.ExtrudeShape('hchute', { shape:shp, path, sideOrientation:BABYLON.Mesh.DOUBLESIDE, cap:BABYLON.Mesh.NO_CAP }, scene); ch.parent = hs; ch.material = mat('#d8b070', { spec:.3 });
+        for (let k = 0; k < 72; k += 6) { const p = path[k]; cyl(hs, { diameter:.06, height:.8, tessellation:4 }, DKWOOD, p.x * 1.08, p.y + .2, p.z * 1.08); }
+        colAt({ type:'cyl', x:hx, z:hz, r:2.6, top:TOWER, bottom:-1 }); }
       // food huts in a row, with lanterns
       ['TOFFEE APPLES', 'CANDYFLOSS', 'HOOK-A-DUCK'].forEach((t, k) => { const x = -6 + k * 6, z = 13.5, st = node(n, x, 0, z); st.rotation.y = Math.PI;
-        box(st, 3.2, 2, 1.8, sB, 0, 1, 0); for (let j = 0; j < 6; j++) box(st, .53, .5, 2.1, j % 2 ? stripes[k * 2] : sB, -1.33 + j * .53, 2.6, -.15).rotation.x = -.25;
+        box(st, 3.2, 2, 1.8, tintMat('#e8dcc0'), 0, 1, 0); for (let j = 0; j < 6; j++) box(st, .53, .5, 2.1, j % 2 ? [RED, GREEN, NAVY][k] : CREAM, -1.33 + j * .53, 2.6, -.15).rotation.x = -.25;
         box(st, 3.2, .1, .7, mat('#c8a060'), 0, 1, -1.2); const sg = MB.CreatePlane('fsign', { width:2.8, height:.45 }, scene); sg.parent = st; sg.position.set(0, 2.15, -.92); sg.rotation.y = Math.PI; sg.material = signMat(t, '#2a1a4a', '#ffe27a', 512, 96);
         sph(st, .18, bulbM, -1.4, 2.2, -1.1, 1, 1.2, 1, 8); sph(st, .18, bulbM, 1.4, 2.2, -1.1, 1, 1.2, 1, 8);
         colAt({ type:'box', x, z, hw:1.6, hd:1, top:2.2, bottom:-1 }); });
@@ -5587,7 +5630,7 @@ function buildTown(idx) {
         for (let i = 0; i + 1 < poles.length; i++) { const [x0, z0] = poles[i], [x1, z1] = poles[i + 1]; if (Math.hypot(x1 - x0, z1 - z0) > 9) continue;
           for (let k = 1; k < 8; k++) { const u = k / 8, fl2 = cyl(n, { diameterTop:0, diameterBottom:.4, height:.4, tessellation:3 }, stripes[(i + k) % 6], x0 + (x1 - x0) * u, 3.8 - Math.sin(u * Math.PI) * .7, z0 + (z1 - z0) * u); fl2.rotation.x = Math.PI; } } }
       // the entrance arch at the end of the lane
-      const arch = node(n, 0, 0, -18); for (const sx of [-1, 1]) { cyl(arch, { diameter:.45, height:4.6, tessellation:12 }, sA, sx * 2.6, 2.3, 0); sph(arch, .55, gold, sx * 2.6, 4.8, 0, 1, 1, 1, 10); colAt({ type:'cyl', x:sx * 2.6, z:-18, r:.28, top:4.6, bottom:-1 }); }
+      const arch = node(n, 0, 0, -18); for (const sx of [-1, 1]) { cyl(arch, { diameter:.45, height:4.6, tessellation:12 }, RED, sx * 2.6, 2.3, 0); sph(arch, .55, gold, sx * 2.6, 4.8, 0, 1, 1, 1, 10); colAt({ type:'cyl', x:sx * 2.6, z:-18, r:.28, top:4.6, bottom:-1 }); }
       box(arch, 5.6, 1, .2, mat('#2a1a4a'), 0, 4.1, 0); for (let k = 0; k < 12; k++) sph(arch, .12, bulbM, -2.5 + k * .45, 4.66, -.12, 1, 1, 1, 6);
       const sign = MB.CreatePlane('sign', { width:5.2, height:.8 }, scene); sign.parent = arch; sign.position.set(0, 4.1, -.12); sign.material = signMat(b.name, '#2a1a4a', '#ffe27a'); glow.addExcludedMesh(sign);
       n.getChildMeshes().forEach(m => { if (m !== sign) shadows.addShadowCaster(m); });
