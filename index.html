@@ -7469,7 +7469,7 @@ function loadClubhouse() {
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 // a heist counts as done for unlocking: by its stars, or after "Play the story again" only if escaped on this playthrough
 const beaten = i => save.story.beat ? !!save.story.beat[i] : (save.stars[i] || 0) > 0;
-const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE || w[0] === i || beaten(i - 1); };
+const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE || WORLDS[LEVELS[i].world].special || w[0] === i || beaten(i - 1); };   // the Christmas adventures are all open at once
 const worldStars = w => worldLevels(w).reduce((a, i) => a + (save.stars[i] || 0), 0);
 
 function catSeenBy(ex, ey, ez, face, fov, range) {
