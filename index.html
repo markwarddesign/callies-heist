@@ -2261,12 +2261,14 @@ function makeCallie() {
     tp:{ up:1.1, curl:.8, wrap:0, sway:1, puff:1 } };
 }
 const callie = makeCallie();
-// a knitted scarf for the snowy Christmas adventures, with two tails that flutter out behind her
-{ const c = callie, sm = mat('#ffffff', { tex:paintTex('scarf', 32, 32, (g) => { for (let y = 0; y < 32; y += 8) { g.fillStyle = (y / 8) % 2 ? '#f4f0e6' : '#c8202a'; g.fillRect(0, y, 32, 8); } g.fillStyle = 'rgba(0,0,0,.14)'; for (let x = 0; x < 32; x += 4) g.fillRect(x, 0, 1, 32); }) });
-  const sc = node(c.body, 0, .74, .24); sc.rotation.x = -.45; const ring = tor(sc, { diameter:.6, thickness:.2, tessellation:22 }, sm, 0, 0, 0); ring.scaling.z = 1.1;
-  sph(sc, .22, sm, .13, -.04, -.32, 1, .8, 1, 8);
-  const tails = [0, 1].map(k => { const r = node(sc, .1 + k * .07, -.05, -.34); box(r, .11, .03, .36 - k * .07, sm, 0, 0, -(.36 - k * .07) / 2); r.k = k; return r; });
-  sc.setEnabled(false); c.scarf = sc; c.scarfTails = tails; }
+// a little Santa hat for the snowy Christmas adventures, tipped jauntily between her ears, with a floppy tip
+{ const c = callie, red = mat('#c81e28', { spec:.1 }), fur = mat('#f6f6f2', { spec:.05 });
+  const h = node(c.head, .03, .27, -.05); h.rotation.z = -.28; h.rotation.x = -.18;
+  const band = tor(h, { diameter:.34, thickness:.11, tessellation:20 }, fur, 0, 0, 0); band.scaling.z = .92;
+  cyl(h, { diameterTop:.16, diameterBottom:.33, height:.26, tessellation:16 }, red, 0, .14, 0);
+  const tip = node(h, 0, .26, 0); tip.rotation.z = -.9; tip.rotation.x = -.2; cyl(tip, { diameterTop:.02, diameterBottom:.17, height:.24, tessellation:12 }, red, 0, .11, 0);
+  sph(tip, .13, fur, 0, .25, 0, 1, 1, 1, 10);
+  h.setEnabled(false); c.xhat = h; c.xhatTip = tip; }
 /* ---------------- lost kittens: one hides in every heist. Find it and it trots after Callie, hides in her box with her, and comes home to the cottage ---------------- */
 const KCOATS = {
   ginger:{ base:[.93, .55, .2], stripe:[.74, .34, .09] },
@@ -2798,7 +2800,8 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
     e.look.rotation.y = clamp(c.lookY * .5, -.3, .3); e.look.rotation.x = clamp(-c.lookX * .4, -.2, .2); });
   // the mask ribbon flutters as she runs
   c.ribbons.forEach(r => { r.rotation.x = -.2 - spd * .9 - (air ? .6 : 0) + Math.sin(t * (6 + spd * 14) + r.sx) * (.08 + spd * .18); });
-  if (c.scarf && c.scarf.isEnabled()) c.scarfTails.forEach(r => { r.rotation.x = 1.25 - spd * 1.1 - (air ? .45 : 0) + Math.sin(t * (5 + spd * 13) + r.k * 1.7) * (.06 + spd * .22); r.rotation.y = .25 + r.k * .2 + Math.sin(t * 3.1 + r.k) * .06 * (1 + spd); });
+  if (c.xhat) { const on = !!(L && L.def && L.def.world === 16); if (c.xhat.isEnabled() !== on) c.xhat.setEnabled(on); }
+  if (c.xhat && c.xhat.isEnabled()) { c.xhatTip.rotation.z = -.9 - spd * .25 + Math.sin(t * (4 + spd * 10)) * (.05 + spd * .1); c.xhatTip.rotation.x = -.2 - spd * .5 - (air ? .4 : 0); }
   // tail: a happy question mark when walking, low and straight when sneaking, curled round her paws when sitting, a bottle brush when startled
   const tp = c.tp, want = c.poof > .05 ? [1.5, -.05, 0, .3, 1 + c.poof * 1.1]
     : air ? [.55, .25, 0, .4, 1] : sk > .5 ? [.12, -.12, 0, .45, 1] : sit > .5 || lie > .5 ? [-.55, .45, 1, lie > .5 ? .08 : .25, 1] : moving ? [1.15, .9, 0, .7 + spd * .5, 1] : [1.25, 1.05, 0, 1, 1];
@@ -6258,8 +6261,9 @@ function vBridge(root, x, cz) {
   }
   return { x, z0, z1:z0 - Lb };
 }
+let vilHub = false, hubFrom = 3;   // hubFrom: which glowing spot Callie last used, so she comes back out beside it   // true when Snowpeak village is the open world the Christmas adventures start from
 function buildVillage(def) {
-  const V = vMats(), X = xmasMats(), S = vSrc(), root = L.root, R = rng(1224);
+  const V = vMats(), X = xmasMats(), S = vSrc(), root = L.root, R = rng(1224); L.vilHub = vilHub;
   // a winter dusk: a glowing sky low over the hills, lavender mist, and the last warm light from the north
   scene.clearColor = new BABYLON.Color4(.1, .11, .22, 1); scene.fogMode = BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity = .0042; scene.fogColor = new C3(.44, .42, .58);
   const old = { hd:hemi.diffuse.clone(), hi:hemi.intensity, hg:hemi.groundColor.clone(), md:moon.direction.clone(), mc:moon.diffuse.clone(), mi:moon.intensity };
@@ -6293,6 +6297,7 @@ function buildVillage(def) {
     [[48, -92], [57, -87], [68, -81], [77, -70], [73, -60], ...be.slice().reverse(), [78, -34], [75, -24], [63, -16], [52, -13]],
     [[30, -70], [21, -66], [15, -58], ...bw.slice().reverse(), [18, -30], [27, -22], [37, -16], [45, -13]],
     [[18, -30], [30, -34], [45, -38]], [[54, -33], [66, -37], [78, -34]],
+    [[45, -85], [32, -90], [21, -93]], [[57, -87], [68, -91], [76, -93]],
   ];
   const onBridge = (x, z) => bridges.some(b => Math.abs(x - b.x) < 2.6 && z < b.z0 + .3 && z > b.z1 - .3);
   const lanePts = [];
@@ -6326,6 +6331,7 @@ function buildVillage(def) {
     const cs = [[lx0, lz0], [lx1, lz0], [lx0, lz1], [lx1, lz1]].map(([a, b]) => [cx + a * co + b * si, cz - a * si + b * co]);
     return [Math.min(...cs.map(c => c[0])), Math.min(...cs.map(c => c[1])), Math.max(...cs.map(c => c[0])), Math.max(...cs.map(c => c[1]))];
   };
+  boxes.push([66, -107, 86, -93.8], [12, -106, 28, -95]);   // the toy workshop and the sleigh-race start up on the hill
   const HS = [];
   const tryHouse = (cx, cz, q, onLane, nx = 0, nz = 0) => {
     const tall = !onLane ? R() < .35 : R() < .2, w = R() < .5 ? 7.2 : 4.8, d = tall && R() < .5 ? 7.2 : 4.8, shed = !tall, back = shed ? 2.6 : .3;
@@ -6349,7 +6355,7 @@ function buildVillage(def) {
   for (let t = 0; t < 5000 && HS.length < 95; t++) tryHouse(6 + R() * 84, -6 - R() * 100, Math.floor(R() * 4), false);
   // ten chimneys to visit, spread right across the village
   const cand = HS.filter(h => h.shed && h.onLane).concat(HS.filter(h => h.shed && !h.onLane)).slice(0, 26).sort((a, b) => (a.z - b.z) || (a.x - b.x));
-  for (let i = 0; i < 10 && cand.length; i++) { const h = cand[Math.min(cand.length - 1, Math.floor((i + .5) * cand.length / 10))]; if (h.loot == null) h.loot = i; else { const alt = cand.find(c => c.loot == null); if (alt) alt.loot = i; } }
+  for (let i = 0; i < 10 && cand.length && !L.vilHub; i++) { const h = cand[Math.min(cand.length - 1, Math.floor((i + .5) * cand.length / 10))]; if (h.loot == null) h.loot = i; else { const alt = cand.find(c => c.loot == null); if (alt) alt.loot = i; } }
   HS.forEach(h => vHouse(h, def)); L.loot.sort((a, b) => a.name.localeCompare(b.name));
   L.vilHouses = HS;
   // lantern posts and low stone walls along the lanes
@@ -6368,6 +6374,23 @@ function buildVillage(def) {
         const ry = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2, hy = vH(wx, wz); walls.push(vInst(S.wall, root, wx, hy + .2, wz, ry), vInst(S.wallCap, root, wx, hy + .5, wz, ry)); }
     }
   });
+  // Father Christmas's toy workshop up on the hill: a big red barn with glowing doors
+  { const wx = 76, wz = -100, b = Math.min(vH(wx - 7, wz - 4.5), vH(wx + 7, wz - 4.5), vH(wx - 7, wz + 4.5), vH(wx + 7, wz + 4.5)), n = node(root, wx, b, wz), ps = [], red = mat('#a8302a'), trim = mat('#f2efe6');
+    ps.push(box(n, 14, 2.4, 9, V.stone, 0, -.9, 0), box(n, 14, 6, 9, red, 0, 3, 0)); for (const x of [-7, 7]) for (const z of [-4.5, 4.5]) ps.push(box(n, .4, 6, .4, trim, x, 3, z));
+    ps.push(vPrism(n, 14.8, 9.8, 4.6, V.shingle, 0, 6, 0), vPrism(n, 15, 10, 4.8, V.snow, 0, 6.1, 0));
+    ps.push(box(n, 4.4, 4.2, .2, mat('#ffd890', { emit:'#e89a30' }), 0, 2.1, 4.52), box(n, 5, .4, .4, trim, 0, 4.4, 4.6), box(n, .2, 4.2, .3, trim, 0, 2.1, 4.62));
+    const sign = MB.CreatePlane('vsign', { width:6, height:1.2 }, scene); sign.parent = n; sign.position.set(0, 5.4, 4.62); sign.rotation.y = Math.PI;
+    sign.material = mat('#ffffff', { tex:paintTex('vsignT', 512, 102, (c) => { c.fillStyle = '#1e4a32'; c.fillRect(0, 0, 512, 102); c.strokeStyle = '#e8c040'; c.lineWidth = 8; c.strokeRect(6, 6, 500, 90); c.fillStyle = '#ffe27a'; c.font = 'bold 46px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TOY WORKSHOP', 256, 54); }), emit:'#403010' }); ps.push(sign);
+    for (const sx of [-1, 1]) for (let j = 0; j < 2; j++) ps.push(box(n, 1.4, 1.3, .1, V.glass, sx * (3.6 + j * 2.2), 3.2, 4.52));
+    ps.push(box(n, 1, 2.6, 1, X.brick, 4, 9.6, -1)); for (let j = 0; j < 14; j++) ps.push(sph(n, .16, X.bulbs[j % 5], -6.5 + j, 5.85, 4.75, 1, 1, 1, 6));
+    vMerge(ps); addCol({ type:'box', x:wx, z:wz, hw:7, hd:4.5, top:b + 6, bottom:b - 2 });
+    const tr = makeXTree(root, wx - 9, vH(wx - 9, wz + 6), wz + 6, 1.3); tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); }
+  // the start of the Reindeer Run: a sleigh, two reindeer and a banner arch
+  { const rx = 20, rz = -100, y = vH(rx, rz), sl = node(root, rx, y, rz); makeSleigh(sl, '#2a6a3a', 0, 0, 0, true); sl.rotation.y = Math.PI;
+    for (const sx of [-1, 1]) makeReindeer(sl, sx * .55, 0, 3.1);
+    addCol({ type:'box', x:rx, z:rz - 1, hw:1.4, hd:2.6, top:y + 1.3, bottom:y - .5 });
+    for (const sx of [-1, 1]) { cyl(root, { diameter:.3, height:4.2, tessellation:8 }, X.red, rx + sx * 3.4, vH(rx + sx * 3.4, rz + 4) + 2.1, rz + 4); addCol({ type:'cyl', x:rx + sx * 3.4, z:rz + 4, r:.2, top:y + 4, bottom:y - .5 }); }
+    const ban = MB.CreatePlane('vban', { width:7, height:1.1 }, scene); ban.parent = root; ban.position.set(rx, y + 3.8, rz + 4); ban.rotation.y = Math.PI; ban.material = mat('#ffffff', { tex:paintTex('vbanT', 512, 80, (c) => { c.fillStyle = '#c81e28'; c.fillRect(0, 0, 512, 80); c.fillStyle = '#fff'; c.font = 'bold 46px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('REINDEER RUN', 256, 42); }), emit:'#401010' }); ban.material.backFaceCulling = false; }
   // the church up on the hill, and the Christmas market down in the square
   vChurch(root, VIL.church[0], VIL.church[1] + 4);
   { const [mx, mz] = VIL.market, tr = makeXTree(root, mx, VIL.base, mz - 2, 2.6); tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); addCol({ type:'cyl', x:mx, z:mz - 2, r:2.2, top:VIL.base + 2.6, bottom:0 });
@@ -6438,8 +6461,35 @@ function buildRooftops(def) {
   addCol({ type:'box', x:ex.x - 1.9, z:ex.z, hw:1.3, hd:.75, top:ey + 1.2, bottom:ey - .5 });
   const fc = addElf('santa', [[ex.x / TS - .2, -ex.z / TS - 1.3]], ey, () => hasPrize ? `Ho ho ho! ${lootGot} houses done${lootGot < L.loot.length ? ', but there are more chimneys if you want them' : ''}! Hop in the sleigh when you're ready.` : `Ho ho ho! Down the chimneys with them, Callie. ${Math.max(0, L.need - lootGot)} more before we can go!`, 1.05);
   fc.face = Math.PI;
+  if (L.vilHub) {   // the open village: glowing spots lead to each adventure, and a path leads back to town
+    ex.n.setEnabled(false); ex.x = ex.z = -999;
+    const ring = mat('#ffd860', { emit:'#ffb020' }), mk = (x, z, kind, idx, label) => { const y = vH(x, z); const r = tor(root, { diameter:1.9, thickness:.14, tessellation:28 }, ring, x, y + .12, z);
+      const bm = cyl(root, { diameter:1.6, height:9, tessellation:16 }, LM.beamPrize, x, y + 4.5, z); glow.addExcludedMesh(bm); return { x, z, y, kind, idx, label, r, bm, near:false }; };
+    const li = k => LEVELS.findIndex(l => l.world === 16 && l[k]);
+    L.hubSpots = [mk(76, -93.6, 'level', li('workshop'), '🧸 The Toy Workshop: step into the glowing doors to help the elves'), mk(20, -93.8, 'level', li('race'), '🦌 The Reindeer Run: step onto the start to race Frost the fox down the mountain'),
+      mk(ex.x0 ?? 44.5, -7, 'level', li('village'), '🎁 Christmas Eve: step onto the glow by Father Christmas to deliver the presents'), mk(62, -3, 'town', -1, '🏡 The path home to Whiskerton')];
+    L.hubSpots[2].x = 44; L.hubSpots[2].z = -7.5;
+    for (const sp of L.hubSpots) { sp.r.position.set(sp.x, vH(sp.x, sp.z) + .12, sp.z); sp.bm.position.set(sp.x, vH(sp.x, sp.z) + 4.5, sp.z); }
+    fc.lines = () => 'Ho ho ho! Welcome to Snowpeak, Callie! My back is aching. Could you deliver the presents tonight? Step onto the glow beside my sleigh when you\'re ready.';
+  }
+}
+function stepHub(dt) {
+  stepElves(dt); vSnowStep(dt);
+  const txt = '🎄 Snowpeak village'; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
+  for (const sp of L.hubSpots) {
+    const d = Math.hypot(sp.x - P.x, sp.z - P.z);
+    if (d < 6 && !sp.near) { sp.near = true; toast(sp.label, 3); } else if (d > 9) sp.near = false;
+    sp.r.rotation.y += dt * .8;
+    if (d < 1.1 && P.y < sp.y + .8 && !L.hubBusy) {
+      L.hubBusy = true; P.vx = P.vz = 0; sfx.vent();
+      if (sp.kind === 'town') { goTown(spotForWorld(worldIdx), true); return 'stop'; }
+      hubFrom = L.hubSpots.indexOf(sp); fade(() => startLevel(sp.idx)); return 'stop';
+    }
+  }
+  return null;
 }
 function stepRooftops(dt) {
+  if (L.vilHub) return stepHub(dt);
   const rt = L.rt; stepElves(dt); vSnowStep(dt);
   const rem = rt.limit - gameT, m = Math.max(0, Math.ceil(rem));
   const txt = `${L.def.prizeName} ${lootGot}/${L.loot.length} · 🌅 ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -7258,7 +7308,7 @@ addEventListener('keydown', e => {
   if (state === 'map' && e.code === 'Escape') { closeMap(); return; }
   if (state === 'map' && e.code === 'KeyC' && !e.repeat) { sfx.click(); setMapTab(mapTab === 'map' ? 'case' : 'map'); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-  if (e.code === 'KeyR' && (state === 'play' || state === 'paused') && !L.def.hub && !L.def.home) restartLevel();
+  if (e.code === 'KeyR' && (state === 'play' || state === 'paused') && !L.def.hub && !L.def.home && !L.vilHub) restartLevel();
   if (e.code === 'Enter' || e.code === 'Space') {
     if (state === 'title' && $('title').classList.contains('on')) goTown();
     else if (state === 'brief') beginPlay();
@@ -7304,7 +7354,7 @@ const endPtr = e => {
   drags.delete(e.pointerId);
 };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
-canvas.addEventListener('wheel', e => { camDistWant = clamp(camDistWant + e.deltaY * .01, 5, 15); e.preventDefault(); }, { passive:false });
+canvas.addEventListener('wheel', e => { camDistWant = clamp(camDistWant + e.deltaY * .01, 5, 24); e.preventDefault(); }, { passive:false });
 const jb = $('jumpBtn');
 jb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input.jumpPressed = true; input.jumpHeld = true; jb.classList.add('on'); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => jb.addEventListener(t, () => { input.jumpHeld = false; jb.classList.remove('on'); }));
@@ -7929,7 +7979,10 @@ function enterTown(spot) {
   if (story.pending.length) setTimeout(() => runPending(() => { refreshEntrances(); $('hudGoal').textContent = goalText(); show(null); state = 'play'; setPlaying(true); canvas.focus(); }), 450);
   else if (!save.seenTown) { save.seenTown = true; persist(); toast('Welcome to Whiskerton! Walk into a glowing door to start a heist. Talk to Chief Barkley in the square, and take the ferry from the pier to Gull Island.', 5); }
 }
-function goTown(spot = townSpot) { heistEnd('quit'); fade(() => enterTown(spot)); }
+function goTown(spot = townSpot, force) {
+  // after a Christmas adventure, go back to Snowpeak village rather than all the way to town
+  if (!force && state !== 'title' && L && !L.vilHub && L.def && L.def.world != null && WORLDS[L.def.world] && WORLDS[L.def.world].id === 'xmas') { heistEnd('quit'); fade(startSnowHub); return; }
+  heistEnd('quit'); fade(() => enterTown(spot)); }
 // fell in the harbour? splash, and paddle back to the last dry spot
 let townSafe = null;
 function stepTown() {
@@ -7962,6 +8015,15 @@ function stepHome() {
 }
 let lastSpot = null;
 const homeBi = () => LEVELS[TOWN_IDX].buildings.findIndex(b => b.home);
+function startSnowHub() {   // Snowpeak village as an open world to wander, with the three Christmas adventures inside it
+  const i = LEVELS.findIndex(l => l.village); levelIdx = i; worldIdx = LEVELS[i].world; vilHub = true;
+  document.body.classList.remove('town', 'home');
+  buildLevel(i); resetRunState(); hasPrize = false;
+  state = 'play'; setPlaying(true); show(null); canvas.focus();
+  $('hudName').textContent = 'Snowpeak'; $('hudPrize').classList.remove('got');
+  { const sp = L.hubSpots[hubFrom] || L.hubSpots[3], z = sp.z + (sp.kind === 'town' ? -3 : 3.2); placeCat(sp.x, z, vH(sp.x, z)); P.face = sp.kind === 'town' ? Math.PI : 0; hubFrom = 3; yaw = P.face + Math.PI; camDist = camDistWant; }
+  toast('Welcome to Snowpeak! Explore the village. The glowing spots lead to the toy workshop, the reindeer race and Father Christmas.', 4);
+}
 function startHome() {
   levelIdx = HOME_IDX; document.body.classList.remove('town'); document.body.classList.add('home');
   buildLevel(HOME_IDX); resetRunState(); hasPrize = true;
@@ -7979,7 +8041,7 @@ function useEntrance(e) {
   townSpot = e.bi; save.spot = e.bi; persist();
   P.vx = P.vz = 0; sfx.vent();
   const wl = worldLevels(b.world);
-  const go = () => fade(() => { document.body.classList.remove('town'); if (wl.length === 1) startLevel(wl[0]); else showLevels(b.world); });
+  const go = () => fade(() => { document.body.classList.remove('town'); if (WORLDS[b.world].id === 'xmas') startSnowHub(); else if (wl.length === 1) startLevel(wl[0]); else showLevels(b.world); });
   const sid = 'enter_' + WORLDS[b.world].id;
   if (SCENES[sid] && !story.seen[sid]) playScene(sid, go); else go();
 }
@@ -9179,7 +9241,7 @@ function updateCloseCam(dt, gp, mode) {
   }
   followPitch = clamp(followPitch - tilt, .05, 1.0);
   yaw += angDiff(yaw, P.face + Math.PI) * Math.min(1, dt * 7);
-  const want = clamp(camDistWant * .7, 4, 8.5), dir = new V3(Math.sin(yaw) * Math.cos(followPitch), Math.sin(followPitch), Math.cos(yaw) * Math.cos(followPitch));
+  const want = clamp(camDistWant * .7, 4, 15), dir = new V3(Math.sin(yaw) * Math.cos(followPitch), Math.sin(followPitch), Math.cos(yaw) * Math.cos(followPitch));
   // pull the camera in front of anything solid between it and Callie, so buildings never hide her
   let d = want;
   for (let sd = .7; sd < want; sd += .25) {
@@ -9435,8 +9497,8 @@ function resetRunState() {
 }
 function startLevel(i) {
   heistEnd('quit'); sfx.click(); levelIdx = i; worldIdx = LEVELS[i].world; document.body.classList.remove('town');
-  if (!L || L.idx !== i) buildLevel(i);
-  if (callie.scarf) callie.scarf.setEnabled(LEVELS[i].world === 16);
+  vilHub = false; if (!L || L.idx !== i || L.vilHub) buildLevel(i);
+  if (callie.xhat) callie.xhat.setEnabled(LEVELS[i].world === 16);
   resetRunState();
   const wl = worldLevels(worldIdx);
   fillBrief(i, wl);
@@ -9601,7 +9663,7 @@ $('pauseLevels').onclick = () => showLevels(worldIdx);
 $('nextBtn').onclick = () => startLevel(levelIdx + 1);
 $('replayBtn').onclick = () => startLevel(levelIdx);
 $('doneTown').onclick = () => goTown(spotForWorld(worldIdx));
-$('pauseTown').onclick = () => goTown(L && L.def.home ? homeBi() : spotForWorld(worldIdx));
+$('pauseTown').onclick = () => goTown(L && L.def.home ? homeBi() : spotForWorld(worldIdx), L && L.vilHub);
 $('finalNext').onclick = () => goTown(spotForWorld(worldIdx));
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
