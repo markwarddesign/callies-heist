@@ -1500,7 +1500,7 @@ const LEVELS = [
     // a little harbour town: the museum and the clock tower up the middle, Callie's thatched cottage at the quiet west end,
     // painted terraces along the harbour road, and the Salty Whisker ferry out to Gull Island and its lighthouse
     map:[
-      'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      'YYYYYYYYYYYYYYY,YYYYYYYYYYYYYY,YYYYYYYYYYYYYYYY,YYYYYYYYYYYY',
       'Ytttttttttttttt,##############,A,,,,,,,,,,A,|,,,,,,A,,,,,,,Y',
       'Y-----------f--,##############,#############|,A,,,,,,,,f,A,Y',
       'Y,##########,A,,##############,#############|,,,,#######,,,Y',
@@ -1583,7 +1583,7 @@ const LEVELS = [
     ],
     terraces:[[1, 19, 7, 21], [11, 19, 24, 21], [35, 19, 47, 21], [31, 2, 38, 4], [51, 11, 58, 13]],
     // the town climbs a hill from the quay; ROADS curve through these tile points, and PADS are levelled ground
-    hill:{ top:13, foot:21.5, pow:.8 },
+    hill:{ top:3.8, foot:23.6, flat:17.5, pow:.8 },   // the upper town and the square sit on a level shelf; one steady slope runs down to the quay
     roads:[{ w:3.6, pts:[[1.2, 8.6], [6, 8.4], [12, 8.8], [18, 8.6], [24, 8.6], [30, 8.8], [36, 8.5], [40, 8.7], [43.3, 9.7], [45.2, 11.6], [45.2, 13.8], [43.6, 16], [40, 17.2], [33, 17.3], [26, 17.1], [19, 17.4], [13, 17.2], [10, 18.4], [9.3, 20.2], [10.2, 22.2], [13, 23.3], [19, 23.6], [24, 23.1], [28, 22.9], [33, 23.1], [38, 23.6], [43, 23.9], [50, 23.6], [56, 23.2], [59.6, 23]] }],
     // the road carries on out of town both ways: over the hill to a country house in the west, and up over the eastern headland
     outRoads:[{ w:2.8, pts:[[1.2, 8.6], [-2, 8.5], [-8, 7.6], [-15, 5.2], [-22, 2], [-30, -2], [-38, -4.5], [-47, -5.6], [-53, -7], [-56.6, -8]] },
@@ -4543,8 +4543,8 @@ function decorateTownXmas() {
     for (const sx of [-1.3, 1.3]) cyl(g, { diameter:.16, height:1.3, tessellation:6 }, garM, sx, .65, 0);
     const wr = tor(g, { diameter:.55, thickness:.13, tessellation:14 }, garM, 0, 2.75, .1); wr.rotation.x = Math.PI / 2; sph(g, .14, X.red, 0, 2.52, .16, 1.5, .8, .6, 6); }
   // the big tree by the harbour where Chief Barkley hangs out, with presents and a couple of snowmen
-  { const H = L.H || (() => 0), clear = (x, z) => { const g = H(x, z); for (let a = 0; a < 6.3; a += .8) for (const r of [0, 1.2, 2.2]) { const sp = support(x + Math.cos(a) * r, z + Math.sin(a) * r, g + 6); if (sp && sp.top > g + .3) return false; } return true; };
-    let spot = null; for (let r = 0; r < 14 && !spot; r += 1) for (let a = 0; a < 6.3 && !spot; a += .5) { const x = 20.3 * TS + Math.cos(a) * r, z = -15.4 * TS + Math.sin(a) * r; if (clear(x, z)) spot = [x, z]; }
+  { const H = L.H || (() => 0), clear = (x, z, room = 1.2) => { const g = H(x, z); if (townRoadDist(x, z) < room) return false; for (let a = 0; a < 6.3; a += .8) for (const r of [0, 1.2, 2.2]) { const sp = support(x + Math.cos(a) * r, z + Math.sin(a) * r, g + 6); if (sp && sp.top > g + .3) return false; } return true; };
+    let spot = null; for (let r = 0; r < 14 && !spot; r += 1) for (let a = 0; a < 6.3 && !spot; a += .5) { const x = 20.3 * TS + Math.cos(a) * r, z = -15.4 * TS + Math.sin(a) * r; if (clear(x, z, 3.4)) spot = [x, z]; }
     if (spot) { const [x, z] = spot, y = H(x, z), tr = makeXTree(root, x, y, z, 2.4); L.xtree = spot; tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); addCol({ type:'cyl', x, z, r:1.6, top:y + 2.2, bottom:y - .5 });
       for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; makePresent(root, k, .7, x + Math.sin(a) * 2.6, y, z + Math.cos(a) * 2.6).rotation.y = a; } }
     let made = 0; for (let t = 0; t < 200 && made < 4; t++) { const x = (8 + R() * 30) * TS, z = -(6 + R() * 14) * TS; if (!clear(x, z)) continue; makeSnowman(root, x, H(x, z), z); addCol({ type:'cyl', x, z, r:.5, top:H(x, z) + 1.6, bottom:H(x, z) - .5 }); made++; } }
@@ -4558,7 +4558,7 @@ function decorateTownXmas() {
     if (L.ferry && L.ferry.n) { const wr = tor(L.ferry.n, { diameter:.7, thickness:.16, tessellation:14 }, X.dkGreen, 0, 2.2, 0); wr.rotation.x = Math.PI / 2; } }
   // a little Christmas market by the tree: striped stalls with goods, stallholders, lanterns and carol singers
   if (L.xtree) { const H = L.H || (() => 0), [tx, tz] = L.xtree, okLine = (cx, cz, ux, uz) => [-1.5, -.5, .5, 1.5].every(k => clearM(cx + ux * k * 3.4, cz + uz * k * 3.4)),
-      clearM = (x, z) => { const g = H(x, z); if (Math.hypot(x - tx, z - tz) < 4.5) return false; for (let a = 0; a < 6.3; a += .7) for (const r of [0, 1, 1.9]) { const sp = support(x + Math.cos(a) * r, z + Math.sin(a) * r, g + 6); if (sp && sp.top > g + .3) return false; if (Math.abs(H(x + Math.cos(a) * r, z + Math.sin(a) * r) - g) > .25) return false; } return true; };
+      clearM = (x, z) => { const g = H(x, z); if (Math.hypot(x - tx, z - tz) < 4.5 || townRoadDist(x, z) < 2.4) return false; for (let a = 0; a < 6.3; a += .7) for (const r of [0, 1, 1.9]) { const sp = support(x + Math.cos(a) * r, z + Math.sin(a) * r, g + 6); if (sp && sp.top > g + .3) return false; if (Math.abs(H(x + Math.cos(a) * r, z + Math.sin(a) * r) - g) > .25) return false; } return true; };
     let line = null;
     for (let r = 6; r < 26 && !line; r += 1.5) for (let a = 0; a < 6.3 && !line; a += .35) { const cx = tx + Math.cos(a) * r, cz = tz + Math.sin(a) * r, fx = tx - cx, fz = tz - cz, fl = Math.hypot(fx, fz), ux = -fz / fl, uz = fx / fl; if (okLine(cx, cz, ux, uz)) line = { cx, cz, ux, uz, ry:Math.atan2(fx, fz) }; }
     if (line) { const stalls = [['GINGERBREAD', '#c81e28', 'ginger', 'baker'], ['TOYS', '#2a6a3a', 'toys', 'captain'], ['BAUBLES', '#2a4a8a', 'baub', 'fishmonger'], ['HOT COCOA', '#8a4a1e', 'cocoa', 'baker']];
@@ -4598,6 +4598,94 @@ function decorateTownXmas() {
     ps.direction1 = new V3(-.4, -1, -.3); ps.direction2 = new V3(.4, -1, .3); ps.minEmitPower = .6; ps.maxEmitPower = 1.2; ps.gravity = new V3(0, -.3, 0); ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD; ps.start();
     L.townSnow = ps; const od = L.onDispose; L.onDispose = () => { if (od) od(); ps.dispose(); }; }
   L.xmasTown = true; vSnowFx();
+}
+// Upper Whiskerton and the lane cottages (built into the town, outside the tile map, on the hillside)
+const UP_STREETS = [   // [z, x0, x1]: the east-west streets (Middle Street stops either side of the churchyard)
+  [14, 4, 156], [35, 4, 64], [35, 96, 156], [56, 4, 156]];   // (they start east of the fair and the road up to Snowpeak)
+const UP_LANES = [[30, 0, 56], [60, 0, 56], [94, 0, 56], [126, 14, 56]];   // [x, z0, z1]
+// how far a spot is from the nearest Upper Town street or lane centre line (so nothing gets put in the road)
+function upStreetDist(x, z) { let d = 1e9;
+  for (const [sz, x0, x1] of UP_STREETS) d = Math.min(d, Math.hypot(Math.max(x0 - x, 0, x - x1), z - sz));
+  for (const [lx, z0, z1] of UP_LANES) d = Math.min(d, Math.hypot(x - lx, Math.max(z0 - z, 0, z - z1)));
+  return d; }
+// and from the nearest road in town or lane out of it
+function townRoadDist(x, z) { let d = 1e9; for (const rd of [...(L.roads || []), ...(L.outRoads || [])]) for (let i = 0; i < rd.pts.length; i += 2) { const q = rd.pts[i], e = Math.hypot(q[0] - x, q[1] - z) - rd.w / 2; if (e < d) d = e; } return Math.min(d, upStreetDist(x, z) - 2); }
+function buildUpperTown(root, R, h) {
+  const G = h.G, up = node(root), rects = [], lanePts = [], ST_W = 4;
+  const wallMs = TERRACE_PAL.map(c => tintMat(c)), slateM = mat('#ffffff', { tex:roofTex }), gableM = tintMat('#f4f1ea'), frameM = mat('#fbf8f0'), glassM = mat('#ffd98a', { emit:'#b08838' }),
+    stoneM = tintMat('#bdb4a4', stoneTex), stoopM = mat('#d6cfbf'), potM = mat('#c8603a'), ironM = mat('#1e2028', { spec:.4 }), lampM = mat('#ffe2a0', { emit:'#e0a040' }), kerbM = mat('#c8c0ae'),
+    doorMs = DOOR_PAL.map(c => mat(c, { spec:.4 })), brassM = mat('#d8b050', { spec:.8 }), hedgeM = LM.hedge;
+  // the cobbled streets: ribbons that follow the hillside, with a kerb each side
+  const ribbon = (pts, w, dy, m, name) => { const pos = [], uv = [], ind = []; let sl = 0;
+    for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l;
+      if (i) sl += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const [x, z] = pts[i]; pos.push(x - nx * w / 2, G(x - nx * w / 2, z - nz * w / 2) + dy, z - nz * w / 2, x + nx * w / 2, G(x + nx * w / 2, z + nz * w / 2) + dy, z + nz * w / 2); uv.push(0, sl / TS, w / TS, sl / TS);
+      if (i) { const k = (i - 1) * 2; ind.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+    return h.meshOf(name, pos, ind, uv, m); };
+  const line = (x0, z0, x1, z1) => { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0))), out = []; for (let i = 0; i <= n; i++) out.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n]); return out; };
+  const streets = [...UP_STREETS.map(([z, x0, x1]) => line(x0, z, x1, z)), ...UP_LANES.map(([x, z0, z1]) => line(x, z0, x, z1))];
+  streets.forEach((pts, i) => { ribbon(pts, ST_W, .09, h.road, 'upstreet'); for (const o of [-1, 1]) { const kp = pts.map(([x, z]) => i < UP_STREETS.length ? [x, z + o * (ST_W / 2 + .15)] : [x + o * (ST_W / 2 + .15), z]); ribbon(kp, .3, .16, kerbM, 'upkerb'); }
+    for (const p of pts) lanePts.push(p); });
+  const nearStreet = (x, z, d) => lanePts.some(([px, pz]) => Math.abs(px - x) < d && Math.abs(pz - z) < d && Math.hypot(px - x, pz - z) < d);
+  const free = (x0, x1, z0, z1) => !rects.some(r => x0 < r[1] + .4 && x1 > r[0] - .4 && z0 < r[3] + .4 && z1 > r[2] - .4) && !h.church.some(r => x0 < r[1] + 2 && x1 > r[0] - 2 && z0 < r[3] + 2 && z1 > r[2] - 2)
+    && !(h.humps || []).some(hp => Math.hypot(Math.max(x0, Math.min(hp.x, x1)) - hp.x, Math.max(z0, Math.min(hp.z, z1)) - hp.z) < Math.max(hp.rx, hp.rz) + 1)
+    && !(h.yards || []).some(p => Math.hypot(Math.max(x0, Math.min(p.x, x1)) - p.x, Math.max(z0, Math.min(p.z, z1)) - p.z) < 16)
+    && !(x1 > -3 && x0 < h.FW + 1 && z0 < 3)   // not on top of the town
+    && !lanePts.some(([px, pz]) => px > x0 - ST_W / 2 - .4 && px < x1 + ST_W / 2 + .4 && pz > z0 - ST_W / 2 - .4 && pz < z1 + ST_W / 2 + .4)   // nor on a street
+    && !(h.outRoads || []).some(rd => rd.pts.some(([px, pz]) => px > x0 - rd.w / 2 - .6 && px < x1 + rd.w / 2 + .6 && pz > z0 - rd.w / 2 - .6 && pz < z1 + rd.w / 2 + .6));   // nor on a lane
+  // a painted house: its front (local -z) faces the street; face is a quarter turn so collisions stay square
+  let k = 0;
+  const house = (x, z, w, d, face) => {
+    const ca = Math.round(Math.cos(face)), sa = Math.round(Math.sin(face)), hw = Math.abs(ca) ? w / 2 : d / 2, hd = Math.abs(ca) ? d / 2 : w / 2;
+    if (!free(x - hw, x + hw, z - hd, z + hd)) return false;
+    const gs = [G(x - hw, z - hd), G(x + hw, z - hd), G(x - hw, z + hd), G(x + hw, z + hd)], fy = G(x - sa * d / 2 * -1 * 0 - sa * (d / 2 + 1), z - ca * (d / 2 + 1)), by = Math.min(fy, ...gs) + .05;
+    const n = node(up, x, by, z); n.rotation.y = face; k++;
+    const hh = 4.4 + ((k * 7) % 5) * .36, wm = wallMs[(k * 5 + 3) % wallMs.length], fz = -d / 2;
+    box(n, w, hh + 4, d, wm, 0, hh / 2 - 2, 0); box(n, w + .06, .5, d + .06, stoneM, 0, .25, 0);
+    const rh = 1.4 + (k % 3) * .25; pitchedRoof(n, 0, 0, w, d, hh, rh, slateM, whiteTex, false, gableM);
+    // a chimney with pots, smoking in every other house
+    const cx = (k % 2 ? 1 : -1) * (w / 2 - .5); box(n, .7, rh + 1.4, .9, wm, cx, hh + (rh + 1.4) / 2 - .3, 0); for (const o of [-.15, .15]) cyl(n, { diameter:.16, height:.35, tessellation:8 }, potM, cx + o, hh + rh + 1.25, 0);
+    if (k % 2) { n.computeWorldMatrix(true); const p = V3.TransformCoordinates(new V3(cx, hh + rh + 1.45, 0), n.getWorldMatrix()); (L.chimneys = L.chimneys || []).push([p.x, p.y, p.z]); }
+    // the front: a door on a stone step, a window beside it, two upstairs
+    const dsd = k % 2 ? -1 : 1, dx = dsd * w * .22, wx = -dsd * w * .22;
+    box(n, 1.25, .22, .7, stoopM, dx, .11, fz - .35); box(n, 1.15, 2.35, .08, frameM, dx, 1.2, fz - .03); box(n, .9, 1.95, .1, doorMs[k % doorMs.length], dx, 1.0, fz - .06);
+    box(n, .78, .24, .09, glassM, dx, 2.1, fz - .05); sph(n, .08, brassM, dx - dsd * .3, 1.0, fz - .12, 1, 1, 1, 6);
+    const win = (x2, y2, ww, wh) => { box(n, ww + .18, wh + .18, .06, frameM, x2, y2, fz - .03); box(n, ww, wh, .08, glassM, x2, y2, fz - .05); box(n, ww + .3, .1, .22, stoopM, x2, y2 - wh / 2 - .1, fz - .1); };
+    win(wx, 1.4, 1.0, 1.1); for (const sx of [-1, 1]) win(sx * w * .24, hh - 1.15, .8, 1.0);
+    if (k % 3 === 0) { const bx = box(n, 1.05, .32, .3, potM, wx, .78, fz - .25); for (let f = 0; f < 3; f++) sph(n, .14, mat(['#ff5a8a', '#ffe27a', '#c86af0'][f]), wx - .3 + f * .3, 1.02, fz - .25, 1, 1, 1, 6); }
+    // and a wreath on every door at Christmas
+    if (XMAS_ROOFS) { const X = xmasMats(), wr = tor(n, { diameter:.55, thickness:.12, tessellation:12 }, X.dkGreen, dx, 1.55, fz - .16); wr.rotation.x = Math.PI / 2; sph(n, .1, X.red, dx, 1.33, fz - .2, 1.4, .8, .6, 6); }
+    rects.push([x - hw, x + hw, z - hd, z + hd]);
+    addCol({ type:'box', x, z, hw, hd, top:by + hh + rh * .45, bottom:by - 4 });
+    // the step and the front door make a little ledge to hop up on
+    return true; };
+  // rows of houses either side of the three streets
+  for (const [z, x0, x1] of UP_STREETS) for (const sd of [-1, 1]) {
+    for (let x = x0 + 3; x < x1 - 3;) { const w = 4.4 + R() * 1.4, d = 5.2 + R() * .8, cx = x + w / 2;
+      if (UP_LANES.some(([lx, lz0, lz1]) => Math.abs(cx - lx) < w / 2 + ST_W / 2 + .9 && z + sd * 6 > lz0 - 4 && z + sd * 6 < lz1 + 4)) { x += 1.2; continue; }
+      const cz = z + sd * (ST_W / 2 + 1.6 + d / 2); if (house(cx, cz, w, d, sd > 0 ? 0 : Math.PI)) x += w + (R() < .2 ? 2.2 + R() * 2 : .05); else x += 1.2; } }
+  // cottages along the country lanes, set back from the road and squared to it
+  for (const rd of h.outRoads || []) { let acc = 0;
+    for (let i = 4; i < rd.pts.length - 4; i++) { acc += Math.hypot(rd.pts[i][0] - rd.pts[i - 1][0], rd.pts[i][1] - rd.pts[i - 1][1]); if (acc < 11) continue;
+      const [x, z] = rd.pts[i], a = rd.pts[i - 3], b = rd.pts[i + 3], tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz) || 1;
+      for (const sd of [-1, 1]) { const nx = -tz / l * sd, nz = tx / l * sd, w = 4.6 + R() * 1.2, d = 5.2 + R() * .6, off = rd.w / 2 + 2.2 + d / 2, hx = x + nx * off, hz = z + nz * off;
+        if (hx < -112 || hx > h.FW + 112 || (hx < -14 && hz < -30)) continue;   // not over the edge or down by the cliffs
+        if (rd.pts.some(q => Math.hypot(q[0] - hx, q[1] - hz) < off - .6)) continue;   // not where the lane bends round
+        const face = Math.round(Math.atan2(nx, nz) / (Math.PI / 2)) * Math.PI / 2;   // front toward the lane: local -z points along -(nx, nz)
+        if (house(hx, hz, w, d, face)) acc = 0; } } }
+  // street lamps, swapping sides, and a sign at the bottom of each lane
+  for (const [z, x0, x1] of UP_STREETS) for (let x = x0 + 6, j = 0; x < x1 - 2; x += 15, j++) { const lz = z + (j % 2 ? 1 : -1) * (ST_W / 2 + .7); if (UP_LANES.some(([lx]) => Math.abs(x - lx) < ST_W / 2 + 1.2)) continue; if (rects.some(r => x > r[0] - .5 && x < r[1] + .5 && lz > r[2] - .5 && lz < r[3] + .5)) continue;
+    const y = G(x, lz), n = node(up, x, y, lz); cyl(n, { diameter:.14, height:3.3, tessellation:8 }, ironM, 0, 1.65, 0); sph(n, .4, lampM, 0, 3.45, 0, 1, 1.2, 1, 10); cyl(n, { diameterTop:.1, diameterBottom:.5, height:.2, tessellation:8 }, ironM, 0, 3.75, 0);
+    addCol({ type:'cyl', x, z:lz, r:.15, top:y + 3.4, bottom:y - 1 }); }
+  for (const [x, z0] of UP_LANES) if (z0 === 0) { const sx = x + 2.9, sz = 3.2, y = G(sx, sz), n = node(up, sx, y, sz); cyl(n, { diameter:.12, height:2.2, tessellation:6 }, ironM, 0, 1.1, 0);
+    const sg = MB.CreatePlane('upsign', { width:1.7, height:.42, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sg.parent = n; sg.position.y = 2.0; sg.rotation.y = Math.PI / 2; sg.material = signMat('UPPER TOWN', '#2a5aa8', '#fff8e0', 512, 128); }
+  // trees in the back gardens
+  for (let t = 0; t < 60; t++) { const x = -34 + R() * 188, z = 6 + R() * 62; if (nearStreet(x, z, 4.5) || !free(x - 1.4, x + 1.4, z - 1.4, z + 1.4)) continue; const y = G(x, z), n = node(up, x, y, z); townTree(n, R); n.scaling.setAll(.7 + R() * .4); addCol({ type:'cyl', x, z, r:.4, top:y + 4, bottom:y - 2 }); rects.push([x - 1, x + 1, z - 1, z + 1]); }
+  // fold it all into a few big meshes, one per material, so a whole new district costs little to draw
+  const groups = new Map(); for (const m of up.getChildMeshes(false)) { if (m instanceof BABYLON.InstancedMesh || !m.material || m.name === 'upsign' || m.skeleton) continue; const key = m.material.uniqueId; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(m); }
+  for (const list of groups.values()) { if (list.length < 2) continue; let mg = null; try { mg = BABYLON.Mesh.MergeMeshes(list, true, true, undefined, false, false); } catch (e) { mg = null; }
+    if (mg) { mg.parent = root; mg.isPickable = false; mg.receiveShadows = true; mg.freezeWorldMatrix(); shadows.addShadowCaster(mg); L.casters.push(mg); } }
+  return rects;
 }
 function pitchedRoof(parent, cx, cz, len, dep, baseY, rh, roofM, wallTex, rotate, gableM) {
   const rn = node(parent, cx, 0, cz); if (rotate) rn.rotation.y = Math.PI / 2;
@@ -4836,8 +4924,7 @@ function buildHarbourExtras(root, def, R, fw, fh) {
   const land = MB.CreateGround('land', { width:1400, height:700 }, scene); land.parent = root; land.position.set(fw / 2, -.03, -(def.quayEdge) * TS + 350); land.material = hillM[2]; land.isPickable = false;
   for (let i = 0; i < 12; i++) { const d = 70 + R() * 50, x = -110 + i * 30 + R() * 10, y = -16 + (L.hillY || 0) * 1.5, z = 75 + R() * 60, sy = .5 + R() * .25; sph(root, d, hillM[i % 3], x, y, z, 1, sy, .8, 16).isPickable = false; (L.humps = L.humps || []).push({ x, z, y, rx:d / 2, ry:d / 2 * sy, rz:d / 2 * .8 }); }
   for (let i = 0; i < 7; i++) sph(root, 150 + R() * 70, mat('#56658a'), -200 + i * 75, -34, 250 + R() * 30, 1, .6, .55, 12);
-  for (const [x, z, ry] of [[14, 14, .2], [40, 22, -.3], [70, 16, .1], [98, 26, .4], [118, 13, -.2], [-30, 32, .6]]) { const y = L.extG ? L.extG(x, z) : 0; thatchCottage(root, x, z, 3.4, 2.6, ry, '#c8403a', y); addCol({ type:'cyl', x, z, r:1.9, top:y + 4, bottom:y - 3 }); }
-  for (let i = 0; i < 18; i++) { const tx = -20 + R() * (fw + 40), tz = 6 + R() * 30, n = node(root, tx, L.extG ? L.extG(tx, tz) : 0, tz); if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 3.5))) n.setEnabled(false); else addCol({ type:'cyl', x:tx, z:tz, r:.4, top:n.position.y + 4, bottom:n.position.y - 2 }); townTree(n, R); n.scaling.setAll(.8 + R() * .5); }
+  for (let i = 0; i < 18; i++) { const tx = -20 + R() * (fw + 40), tz = 6 + R() * 30, n = node(root, tx, L.extG ? L.extG(tx, tz) : 0, tz); if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 3.5)) || upStreetDist(tx, tz) < 4.5 || Math.hypot(tx + 14, tz - 26) < 12 || Math.hypot(tx + 30, tz - 14) < 16) n.setEnabled(false); else addCol({ type:'cyl', x:tx, z:tz, r:.4, top:n.position.y + 4, bottom:n.position.y - 2 }); townTree(n, R); n.scaling.setAll(.8 + R() * .5); }
   // sea stacks out in the bay
   for (const [x, z, s] of [[-40, -104, 6], [150, -100, 8], [150, -110, 5], [-20, -120, 7], [60, -150, 9]]) { sph(root, s, mat('#5a6270'), x, 0, z, 1, 1.6, 1, 8); sph(root, s * .6, mat('#6a7280'), x + s * .4, 0, z + s * .2, 1, 1.2, 1, 8); }
 }
@@ -4993,7 +5080,8 @@ function buildTown(idx) {
   const base = (x, z) => {
     const r = -z / TS, c = x / TS;
     if (CV && r >= CV.toRow) return 0;   // Gull Island
-    const hill = r >= HILL.foot ? 0 : HILL.top * Math.pow(Math.min(1, (HILL.foot - Math.max(0, r)) / HILL.foot), HILL.pow);
+    const hill = r >= HILL.foot ? 0 : HILL.flat != null ? (r <= HILL.flat ? HILL.top : (t => HILL.top * (t * .45 + t * t * (3 - 2 * t) * .55))((HILL.foot - r) / (HILL.foot - HILL.flat)))
+      : HILL.top * Math.pow(Math.min(1, (HILL.foot - Math.max(0, r)) / HILL.foot), HILL.pow);
     if (!CV) return hill;
     const head = Math.min(CV.riseMax, Math.max(0, (Math.abs(c - CV.c) - CV.flat) * CV.rise)) * ss(HILL.foot + 1, HILL.foot + 4.5, r);
     return CV.y + hill + head;
@@ -5196,7 +5284,7 @@ function buildTown(idx) {
       for (let k = 0; k < 9; k++) sph(n, .28, k % 3 ? FL[(k + c) % 4] : LM.hedgeLt, (k % 3 - 1) * .4, .6, (Math.floor(k / 3) - 1) * .4, 1, 1, 1, 6);
       caster(n); addColY({ type:'box', x, z, hw:.75, hd:.75, top:.5, bottom:0 });
     }
-    else if (ch === 'o') { cyl(LR, { diameterTop:.3, diameterBottom:.36, height:.55, tessellation:10 }, mat('#1e2028', { spec:.4 }), x, .275, z); sph(LR, .36, mat('#1e2028', { spec:.4 }), x, .55, z, 1, .6, 1, 8); addColY({ type:'cyl', x, z, r:.2, top:.6, bottom:0 }); }
+    else if (ch === 'o' && !((rn => rn && rn.d < rn.rd.w / 2 + .3)(roadNear(x, z)))) { cyl(LR, { diameterTop:.3, diameterBottom:.36, height:.55, tessellation:10 }, mat('#1e2028', { spec:.4 }), x, .275, z); sph(LR, .36, mat('#1e2028', { spec:.4 }), x, .55, z, 1, .6, 1, 8); addColY({ type:'cyl', x, z, r:.2, top:.6, bottom:0 }); }
     else if (ch === 'p') {   // lobster pots and a float
       const n = node(LR, x, 0, z), net = mat('#c89a4a'), rope = mat('#8a5a2a');
       for (const [px, py, pz] of [[-.35, .3, 0], [.35, .3, 0], [0, .85, 0]]) { const pot = cyl(n, { diameter:.6, height:.75, tessellation:10 }, net, px, py, pz); pot.rotation.x = Math.PI / 2; pot.scaling.z = .9; tor(n, { diameter:.6, thickness:.05, tessellation:12 }, rope, px, py, pz + .36).rotation.x = Math.PI / 2; }
@@ -5399,8 +5487,12 @@ function buildTown(idx) {
       const run = (x0, z0, x1, z1) => { const len = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(len / 8);
         for (let k = 0; k < n; k++) { const t = (k + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = L.extG(x, z), b = box(root, x1 !== x0 ? len / n + .2 : 1.6, 6, z1 !== z0 ? len / n + .2 : 1.6, k % 2 ? hm : hl, x, y + 1, z); b.isPickable = false; sph(root, 2.4, hl, x, y + 4, z, x1 !== x0 ? 3.4 : 1, .6, z1 !== z0 ? 3.4 : 1, 8).isPickable = false; } };
       run(-WX, zS, -WX, WZ); run(FW + WX, zS, FW + WX, WZ); run(-WX, WZ, FW + WX, WZ); }
+    // UPPER WHISKERTON: three cobbled streets of painted houses on the hill behind the town, joined by lanes
+    // that come down through gaps in the hedge, and more cottages strung along both country lanes
+    L.upRects = buildUpperTown(root, R, { G:L.extG, road:S_ROAD.material, meshOf, caster, church:[[71, 89, 27, 49], [77, 83, 22.5, 28.5]], humps:L.humps, yards:L.yards, outRoads:L.outRoads, FW });
     for (let i = 0; i < 70; i++) { const tx = -WX + 10 + R() * (FW + 2 * WX - 20), tz = zS + 10 + R() * (WZ - zS - 20); if (L.inTown(tx, tz) || Math.abs(tx - FW / 2) < FW / 2 + 12 && tz < 40) continue;
       if (tx < xW && tz < zTop + 4 && tx > xHead - 6) continue; if (L.yards.some(p => Math.hypot(tx - p.x, tz - p.z) < 18)) continue; if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 4))) continue;
+      if ((L.upRects || []).some(([x0, x1, z0, z1]) => tx > x0 - 2 && tx < x1 + 2 && tz > z0 - 2 && tz < z1 + 2) || upStreetDist(tx, tz) < 4.5) continue;
       const y = L.extG(tx, tz), n = node(root, tx, y, tz); townTree(n, R); n.scaling.setAll(.8 + R() * .6); addCol({ type:'cyl', x:tx, z:tz, r:.4, top:y + 4, bottom:y - 2 }); }
     // the country house at the end of the western lane, and a farm at the end of the eastern one
     if (CH) {
@@ -6402,6 +6494,7 @@ function vHouse(H, def0) {
   }
   return { ridge };
 }
+function vOnLane(x, z, d) { return !!(L.vilLanesNear && L.vilLanesNear(x - d, z - d, x + d, z + d).some(([qx, qz]) => Math.hypot(qx - x, qz - z) < d)); }   // so stalls, lamps and benches keep out of the lanes
 function vStall(root, x, z, k, face) {   // a little wooden market hut, lit up, with gingerbread and baubles for sale
   const V = vMats(), X = xmasMats(), y = vH(x, z), n = node(root, x, y, z), wd = mat(['#8a5a32', '#7a4a2a'][k % 2]), ps = [];
   ps.push(box(n, 3, 2.2, .12, wd, 0, 1.1, -1)); for (const sx of [-1, 1]) ps.push(box(n, .12, 2.2, 2, wd, sx * 1.45, 1.1, 0));
@@ -6525,7 +6618,7 @@ function buildVillage(def) {
     [[412, -20], [430, -18], [452, -24], [474, -32], [496, -36], [520, -34], [548, -28], [566, -22]],
     [[430, -18], [430, -36], ...bH2, [432, -68], [446, -80], [466, -90], [490, -94], [512, -86], [530, -72]],
     [[342, -30], [336, -38], ...bH1, [334, -68], [322, -84], [304, -94], [284, -98]],
-    [[520, -34], [526, -42], ...bH3, [528, -68], [530, -72], [546, -84], [562, -92]],
+    [[521, -30], [526, -37], ...bH3, [528, -68], [530, -72], [546, -84], [562, -92]],
     [[334, -68], [356, -76], [380, -82], [404, -86], [432, -68]],
     [[372, 4], [380, 22], [400, 38], [430, 46], [460, 40], [480, 24], [494, 4], [496, -36]],
     [[290, 10], [296, 28], [316, 40], [344, 44], [368, 36], [380, 22]],
@@ -6630,7 +6723,7 @@ function buildVillage(def) {
       const a = cv[i - 1], b = cv[i + 1], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl, [px, pz] = cv[i];
       if (onBridge(px, pz) || Math.abs(pz - vStreamZ(px)) < 6) { flush(-1); flush(1); continue; }
       if (i % 13 === 6) { const side = (i / 13 | 0) % 2 ? 1 : -1, lo = laneHW(li) + 1.0, lx = px + nx * side * lo, lz = pz + nz * side * lo, hy = vH(lx, lz);
-        if (!nearHouse(lx, lz, .5)) { vInst(S.post, root, lx, hy + 1.5, lz); vInst(S.lampBox, root, lx, hy + 3.1, lz); vInst(S.lampCap, root, lx, hy + 3.45, lz, Math.PI / 4); addCol({ type:'cyl', x:lx, z:lz, r:.12, top:hy + 3, bottom:hy - .5 }); continue; } }
+        if (!nearHouse(lx, lz, .5) && !vOnLane(lx, lz, 2.3)) { vInst(S.post, root, lx, hy + 1.5, lz); vInst(S.lampBox, root, lx, hy + 3.1, lz); vInst(S.lampCap, root, lx, hy + 3.45, lz, Math.PI / 4); addCol({ type:'cyl', x:lx, z:lz, r:.12, top:hy + 3, bottom:hy - .5 }); continue; } }
       for (const side of [-1, 1]) { const wx = px + nx * side * wo, wz = pz + nz * side * wo;
         if (nearHouse(wx, wz, 2.2) || Math.hypot(wx - VIL.market[0], wz - VIL.market[1]) < 12 || (wz < -86 && Math.abs(wx - 48) < 12) || lanePts.some(([qx, qz]) => Math.hypot(qx - wx, qz - wz) < wo - .4)) { flush(side); continue; }
         runs[side].push([wx, wz, Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2]); }
@@ -6658,7 +6751,7 @@ function buildVillage(def) {
   vChurch(root, VIL.church[0], VIL.church[1] + 4);
   { const [mx, mz] = VIL.market, tr = makeXTree(root, mx, VIL.base, mz - 2, 2.6); tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); addCol({ type:'cyl', x:mx, z:mz - 2, r:2.2, top:VIL.base + 2.6, bottom:0 });
     for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; makePresent(root, k, .8, mx + Math.sin(a) * 2.9, VIL.base, mz - 2 + Math.cos(a) * 2.9).rotation.y = a; }
-    [[-8, 4], [-8, -6], [8, 4], [8, -6]].forEach(([sx, sz], k) => vStall(root, mx + sx, mz + sz, k, sx < 0 ? Math.PI / 2 : -Math.PI / 2)); }
+    [[-8, 4], [-8, -6], [8, 4], [8, -6]].forEach(([sx, sz], k) => { if (!vOnLane(mx + sx, mz + sz, 3.6)) vStall(root, mx + sx, mz + sz, k, sx < 0 ? Math.PI / 2 : -Math.PI / 2); }); }
   // the sister villages' greens, their signs, a windmill at Glimmerdale, and the stone gate on the road to Whiskerton
   for (const v of VOUT_DEF.vil) {
     const y = vH(v.x, v.z), road = VOUT_DEF.roads[VOUT_DEF.vil.indexOf(v)], ent = road[road.length - 1], ea = Math.atan2(ent[0] - v.x, ent[1] - v.z), sx = v.x + Math.sin(ea) * (v.r - 1) + Math.cos(ea) * 3.4, sz = v.z + Math.cos(ea) * (v.r - 1) - Math.sin(ea) * 3.4, sy = vH(sx, sz);
@@ -6686,8 +6779,8 @@ function buildVillage(def) {
     const dsk = MB.CreateDisc('vhgreen', { radius:13.5, tessellation:44 }, scene); dsk.rotation.x = Math.PI / 2; dsk.position.set(hx, y + .06, hz); dsk.parent = root; dsk.material = V.lane; dsk.receiveShadows = true; dsk.isPickable = false;
     const tr = makeXTree(root, hx, y, hz, 2.6); tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); addCol({ type:'cyl', x:hx, z:hz, r:2.2, top:y + 3, bottom:y - .5 });
     for (let k = 0; k < 9; k++) makePresent(root, k, .8, hx + Math.sin(k / 9 * 6.28) * 3.2, y, hz + Math.cos(k / 9 * 6.28) * 3.2).rotation.y = k;
-    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + .3, lx = hx + Math.sin(a) * 12.4, lz = hz + Math.cos(a) * 12.4, ly = vH(lx, lz); vInst(S.post, root, lx, ly + 1.5, lz); vInst(S.lampBox, root, lx, ly + 3.1, lz); vInst(S.lampCap, root, lx, ly + 3.45, lz, Math.PI / 4); addCol({ type:'cyl', x:lx, z:lz, r:.12, top:ly + 3, bottom:ly - .5 }); }
-    [[.9, 1], [2.4, 3], [3.9, 0], [5.4, 2]].forEach(([a, k]) => { const sx = hx + Math.sin(a) * 8, sz = hz + Math.cos(a) * 8; vStall(root, sx, sz, k, a + Math.PI); addCol({ type:'cyl', x:sx, z:sz, r:1.5, top:vH(sx, sz) + 2.4, bottom:vH(sx, sz) - .5 }); });
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + .3, lx = hx + Math.sin(a) * 12.4, lz = hz + Math.cos(a) * 12.4, ly = vH(lx, lz); if (vOnLane(lx, lz, 2.3)) continue; vInst(S.post, root, lx, ly + 1.5, lz); vInst(S.lampBox, root, lx, ly + 3.1, lz); vInst(S.lampCap, root, lx, ly + 3.45, lz, Math.PI / 4); addCol({ type:'cyl', x:lx, z:lz, r:.12, top:ly + 3, bottom:ly - .5 }); }
+    [[.9, 1], [2.4, 3], [3.9, 0], [5.4, 2]].forEach(([a, k]) => { let sx = hx + Math.sin(a) * 8, sz = hz + Math.cos(a) * 8; for (let t = 0; t < 12 && vOnLane(sx, sz, 3.6); t++) { a += .12; sx = hx + Math.sin(a) * 8; sz = hz + Math.cos(a) * 8; } if (vOnLane(sx, sz, 3.6)) return; vStall(root, sx, sz, k, a + Math.PI); addCol({ type:'cyl', x:sx, z:sz, r:1.5, top:vH(sx, sz) + 2.4, bottom:vH(sx, sz) - .5 }); });
     // the bandstand on the north side of the green
     { const bx = hx - 1, bz = hz - 19, by = vH(bx, bz), b = node(root, bx, by, bz), wd = mat('#f4ecd8'), rf = mat('#2a6a3a'), ps = [cyl(b, { diameter:7, height:.6, tessellation:8 }, V.stone, 0, .3, 0)];
       for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; ps.push(cyl(b, { diameter:.2, height:2.6, tessellation:6 }, wd, Math.sin(a) * 3.1, 1.9, Math.cos(a) * 3.1)); }
@@ -6819,7 +6912,7 @@ function vFun() {
     F.skaters = sty.map((st, k) => { const kid = k > 3, m = villagerModel(st, kid ? .4 : .58, ['#c81e28', '#2a6a3a', '#e8c040', '#2a4a8a', '#e84a8a', '#5ac85a', '#a060e0'][k]);
       const e = { m, pts:[[px, pz]], i:0, x:px, z:pz, y:py, face:0, wait:0, talkCd:k, lines:SKATE_LINES, walking:false, skate:{ cx:px, cz:pz, r:3.5 + (k % 4) * 2 + (kid ? 1 : 0), a:k * 1.7, sp:(k % 2 ? 1 : -1) * (.32 + k * .03), ph:k } };
       L.elves.push(e); L.dynamic.push(m.root); return e; });
-    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .2, x = px + Math.sin(a) * (R + 2.2), z = pz + Math.cos(a) * (R + 2.2), y = vH(x, z);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .2, x = px + Math.sin(a) * (R + 2.2), z = pz + Math.cos(a) * (R + 2.2), y = vH(x, z); if (vOnLane(x, z, 2.6)) continue;
       if (k % 2) { vInst(vSrc().post, root, x, y + 1.5, z); vInst(vSrc().lampBox, root, x, y + 3.1, z); vInst(vSrc().lampCap, root, x, y + 3.45, z, Math.PI / 4); addCol({ type:'cyl', x, z, r:.12, top:y + 3, bottom:y - .5 }); }
       else { const b = node(root, x, y, z); b.rotation.y = a + Math.PI; box(b, 1.8, .1, .5, X.wood, 0, .5, 0); box(b, 1.8, .5, .08, X.wood, 0, .8, -.25); for (const sx of [-.8, .8]) box(b, .1, .5, .4, V.dark, sx, .25, 0); box(b, 1.7, .06, .4, V.snow, 0, .58, 0); addCol({ type:'box', x, z, hw:.8, hd:.8, top:y + .55, bottom:y - .5 }); } }
     vStall(root, px - R - 5.5, pz + 4, 2, -Math.PI / 2); }

@@ -71,3 +71,5 @@ Gamepads work too (A jump, B or left trigger sneak, X paw, Start pause).
 One static `index.html`, no build step. 3D with [Babylon.js](https://www.babylonjs.com/) from a CDN, the Fredoka font, and a tiny WebAudio synth for sound effects and the sneaky bass line. Levels are ASCII maps in the `LEVELS` array at the top of the script. Open levels (like the manor) have one map per storey plus stairs, and guards path-find around the house when they investigate a noise.
 
 Run locally with any static server, e.g. `python3 -m http.server`.
+
+**Upper Whiskerton.** Behind the harbour, three cobbled streets of painted houses climb the hill, joined by lanes that come down through gaps in the hedge, and cottages now line both country lanes out of town. The upper town and the town square sit on a level shelf, with one steady slope down to the quay, and nothing stands in any road or lane.
