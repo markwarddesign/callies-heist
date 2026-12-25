@@ -4616,7 +4616,16 @@ function upStreetDist(x, z) { let d = 1e9;
   for (const [lx, z0, z1] of UP_LANES) d = Math.min(d, Math.hypot(x - lx, Math.max(z0 - z, 0, z - z1)));
   return d; }
 // and from the nearest road in town or lane out of it
-function townRoadDist(x, z) { let d = 1e9; for (const rd of [...(L.roads || []), ...(L.outRoads || [])]) for (let i = 0; i < rd.pts.length; i += 2) { const q = rd.pts[i], e = Math.hypot(q[0] - x, q[1] - z) - rd.w / 2; if (e < d) d = e; } return Math.min(d, upStreetDist(x, z) - 2); }
+function townRoadDist(x, z) { let d = 1e9;
+  for (const rd of [...(L.roads || []), ...(L.outRoads || [])]) for (let i = 1; i < rd.pts.length; i++) { const a = rd.pts[i - 1], b = rd.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)), e = Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz) - rd.w / 2; if (e < d) d = e; }
+  return Math.min(d, upStreetDist(x, z) - 2); }
+// no tree in the road: any that landed on a road or street goes, and every tree left gets a trunk to bump into
+function treesOutOfRoads() {
+  for (const n of (L && L.treeNodes) || []) { if (n.isDisposed() || !n.isEnabled()) continue;
+    const p = n.getAbsolutePosition(), x = p.x, z = p.z;
+    if (townRoadDist(x, z) < 1.2) { for (let i = COL.length - 1; i >= 0; i--) { const c = COL[i]; if (c.type === 'cyl' && c.r < .6 && Math.hypot(c.x - x, c.z - z) < .3) COL.splice(i, 1); }
+      n.getChildMeshes().forEach(m => m.dispose()); n.setEnabled(false); continue; }
+    if (!COL.some(c => c.type === 'cyl' && Math.hypot(c.x - x, c.z - z) < .5)) addCol({ type:'cyl', x, z, r:.35 * n.scaling.x, top:p.y + 3.4 * n.scaling.y, bottom:p.y - 2 }); } }
 // SALTWHISTLE QUAY: the harbour front east of town. A paved quay along the water with bollards and lamps, a wooden pier with a
 // little harbour light, the harbour master's office, the old pilchard works with its hoist, the Crab & Lantern, a fish & chip hut
 // and an ice-cream kiosk round the statue of a famous ship's cat, the lifeboat station with its slipway, net lofts and a chandler's
@@ -4733,6 +4742,62 @@ function makeGoldGull(parent, x, y, z) {
   cyl(n, { diameter:.36, height:.06, tessellation:12 }, mat('#c8a456', { spec:.7 }), 0, -.2, 0);
   (L.dynamic = L.dynamic || []).push(n); return n;
 }
+// fishermen: on the town pier and harbour wall, along the pier and quay at Saltwhistle, on the island jetty, and out in rowing boats on the bay
+const FISHER_LINES = ['Shh! You\'ll frighten the fish, puss.', 'Nothing yet. They\'re biting out by the lighthouse, so they say.', 'Caught a boot this morning. Then the other boot. A pair!', 'If I land a sardine, it\'s yours. Deal?',
+  'Forty years I\'ve fished off this pier. Best seat in Whiskerton.', 'Mackerel are running tonight. You can smell it.', 'Barnaby the seal keeps pinching my bait.', 'Patience, little one. That\'s the whole trick.', 'Ooh, a nibble... no. Seaweed again.'];
+function buildFishers(root) {
+  L.fishers = [];
+  const tipM = mat('#5a3a22'), lineM = '#e8e8f0', bobR = mat('#e83a2a', { emit:'#5a1008' }), bobW = mat('#f6f2e8'), hullCols = ['#2a6aa8', '#c8403a', '#2f7a4a', '#e8b030', '#f2eee4'];
+  const fishM = mat('#c8d4dc', { spec:.8, emit:'#3a4a54' });
+  const groundAt = (x, z) => { const g = L.inTown(x, z) ? L.terrain(x, z) : (L.outTop(x, z) ?? 0); const sp = support(x, z, g + 2.5); return Math.max(g, sp ? sp.top : 0); };
+  const wet = (x, z) => L.inTown(x, z) ? tileAt(x, z) === 'w' : L.outTop(x, z) == null;
+  const make = (x, y, z, yaw, style, hat, boat) => {
+    const m = villagerModel(style, .5, hat); m.root.parent = boat ? boat.n : root;
+    if (boat) { m.root.position.set(0, -.12, -.45); m.root.rotation.y = 0; } else { m.root.position.set(x, y, z); m.root.rotation.y = yaw; }
+    m.arms[1].rotation.x = -1.05; m.arms[0].rotation.x = -.9; m.arms[0].rotation.z = -.35;
+    const rod = cyl(m.body, { diameterTop:.04, diameterBottom:.09, height:3.4, tessellation:6 }, tipM, .45, 1.15 + Math.sin(.62) * 1.7, .5 + Math.cos(.62) * 1.7); rod.rotation.x = Math.PI / 2 - .62;   // up and out over the water
+    const tip = node(m.body, .45, 1.15 + Math.sin(.62) * 3.4, .5 + Math.cos(.62) * 3.4);
+    const bob = node(root); sph(bob, .14, bobR, 0, .03, 0, 1, 1, 1, 8); sph(bob, .14, bobW, 0, .1, 0, 1, .5, 1, 8);
+    const fish = node(root); sph(fish, .3, fishM, 0, 0, 0, .5, .6, 1.4, 8); cyl(fish, { diameterTop:0, diameterBottom:.22, height:.16, tessellation:3 }, fishM, 0, 0, -.24).rotation.x = -Math.PI / 2; fish.setEnabled(false);
+    const ln = MB.CreateLines('fline', { points:[new V3(), new V3(0, -1, 0)], updatable:true }, scene); ln.color = BABYLON.Color3.FromHexString(lineM); ln.parent = null; ln.isPickable = false;
+    const F = { m, tip, bob, fish, ln, boat, x, z, yaw, t:4 + Math.random() * 10, st:'wait', k:0, ph:Math.random() * 6, near:false, said:0 };
+    (L.dynamic = L.dynamic || []).push(m.root, bob, fish); L.fishers.push(F); return F;
+  };
+  // on the docks: [x, z, which way they face] — each is checked to be standing on something, with water where the line goes in
+  const DOCK = [[56.4, -60.6, Math.PI / 2, 'captain'], [52.6, -61.6, -Math.PI / 2, 'sailor'], [46, -79.3, Math.PI, 'fishmonger'], [70, -79.3, Math.PI, 'parka'],
+    [EQ.pier[0] + 1.2, -108.4, Math.PI / 2, 'sailor'], [EQ.pier[0] - 1.2, -100, -Math.PI / 2, 'captain'], [256.5, -82.4, Math.PI, 'dog'], [196, -82.4, Math.PI, 'hound'],
+    [ISLE.jx + 1, -134, Math.PI / 2, 'parka']];
+  const hats = ['#2a4a8a', '#c81e28', '#2a6a3a', '#e8c040', null];
+  DOCK.forEach(([x, z, yaw, st], k) => { const isle = z < ISLE.jz1 + 1 && Math.abs(x - ISLE.jx) < 3, y = isle ? .78 : groundAt(x, z); if (isle) { make(x, y, z, yaw, st, hats[k % hats.length]); addCol({ type:'cyl', x, z, r:.35, top:y + 1.1, bottom:y - 1 }); return; } if (y < -.3 || wet(x, z)) return; const ox = x + Math.sin(yaw) * 3, oz = z + Math.cos(yaw) * 3; if (!wet(ox, oz)) return;
+    make(x, y, z, yaw, st, hats[k % hats.length]); addCol({ type:'cyl', x, z, r:.35, top:y + 1.1, bottom:y - 1 }); });
+  // rowing boats out on the bay (well clear of the ferry's crossing)
+  for (const [x, z, yaw, k] of [[18, -96, .6, 0], [96, -104, -2.2, 1], [138, -92, 1.4, 2], [-24, -108, 2.6, 3], [104, -150, -.9, 4], [12, -146, .3, 0]]) {
+    if (!wet(x, z)) continue; const n = node(root, x, 0, z); n.rotation.y = yaw; const hm = mat(hullCols[k]), inM = mat('#8a6440');
+    box(n, 1.3, .5, 2.6, hm, 0, .05, 0); const bw = cyl(n, { diameter:1.3, height:.5, tessellation:3 }, hm, 0, .05, 1.5); bw.scaling.z = .9; bw.rotation.y = Math.PI / 6;
+    box(n, 1.1, .08, 2.4, inM, 0, .2, 0); box(n, 1.36, .08, 2.66, mat('#f2eee4'), 0, .3, 0); for (const sz of [-.45, .5]) box(n, 1.2, .08, .3, inM, 0, .35, sz);
+    for (const sx of [-1, 1]) { const oar = cyl(n, { diameter:.06, height:2.2, tessellation:5 }, inM, sx * .55, .42, .3); oar.rotation.x = Math.PI / 2; oar.rotation.z = sx * .15; }
+    const B = { n, x, z, ph:Math.random() * 6 }; make(x, 0, z, yaw, ['captain', 'sailor', 'fishmonger', 'dog', 'parka'][k], hats[k], B); }
+}
+function stepFishers(dt) {
+  if (!L.fishers) return; const t = performance.now() / 1000, tmp = new V3();
+  for (const F of L.fishers) {
+    if (F.boat) { const n = F.boat.n; n.position.y = Math.sin(t * 1.1 + F.boat.ph) * .08 - .05; n.rotation.z = Math.sin(t * .8 + F.boat.ph) * .06; n.rotation.x = Math.sin(t * .6 + F.boat.ph) * .03; }
+    F.tip.computeWorldMatrix(true); const tp = F.tip.getAbsolutePosition();
+    const yaw = (F.boat ? F.boat.n.rotation.y : F.yaw), bx = tp.x + Math.sin(yaw) * 1.2, bz = tp.z + Math.cos(yaw) * 1.2;
+    F.t -= dt; let dip = 0, lean = 0;
+    if (F.st === 'wait' && F.t <= 0) { F.st = 'bite'; F.t = .9; }
+    else if (F.st === 'bite') { dip = Math.abs(Math.sin(t * 18)) * .12 + .05; if (F.t <= 0) { F.st = 'reel'; F.t = .9; F.fish.setEnabled(true); } }
+    else if (F.st === 'reel') { const f = 1 - F.t / .9; lean = Math.sin(f * Math.PI) * .25; const sx = bx, sz = bz, ex = F.m.root.getAbsolutePosition().x, ez = F.m.root.getAbsolutePosition().z, ey = F.m.root.getAbsolutePosition().y + .9;
+      F.fish.position.set(sx + (ex - sx) * f, (ey) * f + Math.sin(f * Math.PI) * 2, sz + (ez - sz) * f); F.fish.rotation.x = f * 9; F.fish.rotation.y = yaw;
+      if (F.t <= 0) { F.fish.setEnabled(false); F.st = 'wait'; F.t = 9 + Math.random() * 14; if (Math.hypot(P.x - ex, P.z - ez) < 9) { burst(ex, ey, ez, '#c8d4dc', 10, { up:1 }); sfx.fish(); } } }
+    F.m.body.rotation.x = -lean + Math.sin(t * .7 + F.ph) * .02;
+    F.bob.position.set(bx, Math.sin(t * 1.6 + F.ph) * .04 - dip, bz);
+    tmp.set(F.bob.position.x, F.bob.position.y + .12, F.bob.position.z);
+    MB.CreateLines('fline', { points:[tp.clone(), tmp.clone()], instance:F.ln });
+    // a word as Callie comes up to one on the dock
+    if (!F.boat && state === 'play') { const d = Math.hypot(P.x - F.x, P.z - F.z); if (d < 2.4 && !F.near) { F.near = true; toast(FISHER_LINES[(F.said++ * 3 + L.fishers.indexOf(F)) % FISHER_LINES.length], 3); } else if (d > 4) F.near = false; }
+  }
+}
 function buildQuayFun(root, Y) {
   save.quay = save.quay || {}; save.ggulls = save.ggulls || [];
   const granite = tintMat('#a29e94', stoneTex), iron = mat('#2a2a30', { spec:.4 }), wood = mat('#7a5a3a'), [px, , pz1] = EQ.pier, lz = pz1 + 1.4;
@@ -4775,6 +4840,7 @@ function collectGoldGull(q) {
   if (n >= GG_TOTAL) { sfx.win(); toast('All eight golden gulls! The harbour master would be proud. ★', 4); } else toast(`Golden gull! ${n} of ${GG_TOTAL}`, 2.4);
 }
 function stepQuayFun(dt) {
+  stepFishers(dt);
   if (!L.ggulls) return; const t = performance.now() / 1000;
   for (const q of L.ggulls) { if (q.got) continue; q.n.rotation.y = t * 1.5; q.n.position.y = q.y + Math.sin(t * 2 + q.x) * .08;
     if (Math.hypot(P.x - q.x, P.z - q.z) < .9 && Math.abs(P.y + .4 - (q.y - .3)) < 1) collectGoldGull(q); }
@@ -4936,7 +5002,7 @@ function buildQuay(up, R, h) {
   for (const [x, z] of [[133, -46], [134, -48], [131, -45], [136, -50]]) if (townRoadDist(x, z) > 1) { const y = h.G(x, z), n = node(root, x, y, z); cyl(n, { diameter:.12, height:2.4, tessellation:6 }, iron, 0, 1.2, 0);
     const sg = MB.CreatePlane('upsign', { width:2.2, height:.5, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sg.parent = n; sg.position.y = 2.15; sg.rotation.y = -.6; sg.material = signMat('SALTWHISTLE QUAY ➜', '#1e3a6a', '#fff8e0', 640, 140);
     addCol({ type:'cyl', x, z, r:.1, top:y + 2.4, bottom:y - 1 }); break; }
-  buildQuayFun(root, Y);
+  buildQuayFun(root, Y); buildFishers(root);
 }
 function buildUpperTown(root, R, h) {
   const G = h.G, up = node(root), rects = [], lanePts = [], ST_W = 4;
@@ -5051,6 +5117,7 @@ function pitchedRoof(parent, cx, cz, len, dep, baseY, rh, roofM, wallTex, rotate
   return { rn, ridgeY:baseY + gH };
 }
 function townTree(n, R) {
+  if (L && L.def && L.def.hub) (L.treeNodes = L.treeNodes || []).push(n);
   cyl(n, { diameterTop:.35, diameterBottom:.55, height:3.2 }, LM.bark, 0, 1.6, 0);
   for (let k = 0; k < 5; k++) sph(n, 1.8 + R() * .8, k % 2 ? LM.hedge : LM.hedgeLt, (R() - .5) * 1.4, 3.6 + R() * 1.2, (R() - .5) * 1.4, 1, .85, 1, 10);
 }
@@ -5061,7 +5128,7 @@ const SHOP_AT = { 1:'Fish & Chips', 5:'Post Office', 7:'Tea Rooms', 10:'Sweet Sh
 // merge a heap of little static meshes into one mesh per material: far fewer things to draw
 function mergeByMat(meshes, parent) {
   const groups = new Map(), out = [];
-  for (const m of meshes) { if (!m.material || !m.getTotalVertices()) continue; const k = m.material; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
+  for (const m of meshes) { if (!m.material || !m.getTotalVertices() || !m.isEnabled()) continue;   /* a switched-off mesh stays off */ const k = m.material; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
   for (const [mt, ms] of groups) {
     const merged = ms.length === 1 ? ms[0] : BABYLON.Mesh.MergeMeshes(ms, true, true);
     if (!merged) continue;
@@ -5266,7 +5333,7 @@ function buildHarbourExtras(root, def, R, fw, fh) {
   const land = MB.CreateGround('land', { width:1400, height:700 }, scene); land.parent = root; land.position.set(fw / 2, -.03, -(def.quayEdge) * TS + 350); land.material = hillM[2]; land.isPickable = false;
   for (let i = 0; i < 12; i++) { const d = 70 + R() * 50, x = -110 + i * 30 + R() * 10, y = -16 + (L.hillY || 0) * 1.5, z = 75 + R() * 60, sy = .5 + R() * .25; sph(root, d, hillM[i % 3], x, y, z, 1, sy, .8, 16).isPickable = false; (L.humps = L.humps || []).push({ x, z, y, rx:d / 2, ry:d / 2 * sy, rz:d / 2 * .8 }); }
   for (let i = 0; i < 7; i++) sph(root, 150 + R() * 70, mat('#56658a'), -200 + i * 75, -34, 250 + R() * 30, 1, .6, .55, 12);
-  for (let i = 0; i < 18; i++) { const tx = -20 + R() * (fw + 40), tz = 6 + R() * 30, n = node(root, tx, L.extG ? L.extG(tx, tz) : 0, tz); if ((L.outRoads || []).some(rd => rd.pts.some(q => Math.hypot(q[0] - tx, q[1] - tz) < 3.5)) || upStreetDist(tx, tz) < 4.5 || Math.hypot(tx + 14, tz - 26) < 12 || Math.hypot(tx + 30, tz - 14) < 16) n.setEnabled(false); else addCol({ type:'cyl', x:tx, z:tz, r:.4, top:n.position.y + 4, bottom:n.position.y - 2 }); townTree(n, R); n.scaling.setAll(.8 + R() * .5); }
+  for (let i = 0; i < 18; i++) { const tx = -20 + R() * (fw + 40), tz = 6 + R() * 30, n = node(root, tx, L.extG ? L.extG(tx, tz) : 0, tz); if (townRoadDist(tx, tz) < 2.5 || upStreetDist(tx, tz) < 4.5 || Math.hypot(tx + 14, tz - 26) < 12 || Math.hypot(tx + 30, tz - 14) < 16) n.setEnabled(false); else addCol({ type:'cyl', x:tx, z:tz, r:.4, top:n.position.y + 4, bottom:n.position.y - 2 }); townTree(n, R); n.scaling.setAll(.8 + R() * .5); }
   // sea stacks out in the bay
   for (const [x, z, s] of [[-40, -104, 6], [150, -100, 8], [150, -110, 5], [-20, -120, 7], [150, -170, 9], [-30, -200, 6]]) { sph(root, s, mat('#5a6270'), x, 0, z, 1, 1.6, 1, 8); sph(root, s * .6, mat('#6a7280'), x + s * .4, 0, z + s * .2, 1, 1.2, 1, 8); }
 }
@@ -5381,12 +5448,12 @@ function buildGullIsland(root, R, h) {
     for (let k = 0; k < 6; k++) { const bx = cx + (R() - .5) * 9, bz = cz + (R() - .5) * 9; sph(isle, .5 + R() * .4, st, bx, isleH(bx, bz), bz, 1, .6, 1, 6); } }
   // rocks round the shore, sea stacks off the cliffs, rock pools, gorse and wind-bent trees
   for (let k = 0; k < 90; k++) { const a = R() * Math.PI * 2, qq = .93 + R() * .16, rr = 1 + .13 * Math.sin(3 * a + 1.3) + .08 * Math.sin(5 * a + .4) + .04 * Math.sin(11 * a + 2), x = ISLE.cx + Math.sin(a) * ISLE.rx * rr * qq, z = ISLE.cz + Math.cos(a) * ISLE.rz * rr * qq;
-    if (Math.abs(x - ISLE.jx) < 4 && z > ISLE.jz0 - 3) continue; const sc = .8 + R() * 2.4, y = Math.max(-.4, isleH(x, z)); const rk = sph(isle, 1, rockM, x, y - sc * .15, z, sc * (1 + R() * .6), sc * (.6 + R() * .5), sc * (1 + R() * .6), 7); rk.rotation.y = R() * 6; }
+    if (Math.abs(x - ISLE.jx) < 4 && z > ISLE.jz0 - 3) continue; const sc = .8 + R() * 2.4, y = Math.max(-.4, isleH(x, z)); const rk = sph(isle, 1, rockM, x, y - sc * .15, z, sc * (1 + R() * .6), sc * (.6 + R() * .5), sc * (1 + R() * .6), 7); rk.rotation.y = R() * 6; if (sc > 1.2) addCol({ type:'cyl', x, z, r:sc * .5, top:y + sc * .28, bottom:y - 2 }); }
   for (const [x, z, sc] of [[40, -246, 5], [86, -244, 7], [108, -222, 4.5], [14, -222, 5]]) { sph(isle, sc, rockM, x, 0, z, 1, 1.9, 1, 8); sph(isle, sc * .55, rockM, x + sc * .5, 0, z + sc * .3, 1, 1.4, 1, 8); }
   for (const [x, z] of [[24, -176], [20, -190], [30, -164]]) { const y = isleH(x, z); if (y > 1.2) continue; const pl = cyl(isle, { diameter:1.6 + R(), height:.05, tessellation:14 }, mat('#3a6a82', { spec:.8, alpha:.85 }), x, y + .04, z); pl.isPickable = false; }
   const gorseM = mat(X ? '#d8e0d8' : '#3e5a2e'), flowerM = mat('#f2c233', { emit:'#3a2a00' });
   for (let k = 0; k < 46; k++) { const x = ISLE.cx + (R() - .5) * ISLE.rx * 1.8, z = ISLE.cz + (R() - .5) * ISLE.rz * 1.8, y = isleH(x, z); if (y < 1.4 || !L.isleTop(x, z) || PATH.some(([px, pz]) => Math.hypot(px - x, pz - z) < 3.5) || Math.hypot(x - ISLE.lh[0], z - ISLE.lh[1]) < 16) continue;
-    const sc = .6 + R() * .6, gb = sph(isle, sc * 1.4, gorseM, x, y + sc * .4, z, 1.2, .75, 1, 7); gb.isPickable = false; if (!X) for (let f = 0; f < 5; f++) sph(isle, .09, flowerM, x + (R() - .5) * sc * 1.6, y + sc * .7 + R() * .2, z + (R() - .5) * sc * 1.4, 1, 1, 1, 4); }
+    const sc = .6 + R() * .6, gb = sph(isle, sc * 1.4, gorseM, x, y + sc * .4, z, 1.2, .75, 1, 7); gb.isPickable = false; addCol({ type:'cyl', x, z, r:sc * .72, top:y + sc * .85, bottom:y - 1 }); if (!X) for (let f = 0; f < 5; f++) sph(isle, .09, flowerM, x + (R() - .5) * sc * 1.6, y + sc * .7 + R() * .2, z + (R() - .5) * sc * 1.4, 1, 1, 1, 4); }
   for (let k = 0; k < 14; k++) { const x = ISLE.cx - 20 + R() * 34, z = ISLE.cz - 6 + R() * 34, y = isleH(x, z); if (y < 1.5 || !L.isleTop(x, z) || PATH.some(([px, pz]) => Math.hypot(px - x, pz - z) < 4)) continue;
     const t = node(isle, x, y, z); townTree(t, R); t.scaling.setAll(.6 + R() * .3); t.rotation.z = .18; t.rotation.y = R() * .4; addCol({ type:'cyl', x, z, r:.35, top:y + 3, bottom:y - 2 }); }
   // fish treats to find all over the island
@@ -5529,11 +5596,13 @@ function mergeCasting(ms, root, casterSet) {
   return out;
 }
 function bakeTownStatics(root) {
+  treesOutOfRoads();
   const keep = new Set(), casterSet = new Set(L.casters), mains = new Set(L.faders.map(f => f.main));
   const keepTree = n => { if (n) n.getChildMeshes().forEach(m => keep.add(m)); };
   L.treats.forEach(t => keepTree(t.n)); L.entrances.forEach(e => { keep.add(e.ring); keep.add(e.beam); });
   if (L.ferry) keepTree(L.ferry.n); (L.bobs || []).forEach(b => keepTree(b.n)); (L.spin || []).forEach(keepTree);
-  const ok = m => !(m instanceof BABYLON.InstancedMesh) && !keep.has(m) && !mains.has(m) && m.isVisible && !m.billboardMode && m.absolutePosition.y > -40 && m.material;
+  (L.dynamic || []).forEach(n => { keep.add(n); keepTree(n); });   // things that move or come and go: golden gulls, the seal, the fishermen
+  const ok = m => !(m instanceof BABYLON.InstancedMesh) && !keep.has(m) && !mains.has(m) && m.isVisible && m.isEnabled() && !m.billboardMode && m.absolutePosition.y > -40 && m.material;
   const inFader = new Set(); L.faders.forEach(f => f.meshes.forEach(m => inFader.add(m)));
   const loose = root.getChildMeshes(false).filter(m => ok(m) && !inFader.has(m));
   for (const f of L.faders) {
@@ -5718,7 +5787,12 @@ function buildTown(idx) {
   // hedge border, with red and purple fuchsia flowers
   const FUCHSIA = ['#e0285a', '#a03aa0'].map(cc => { const f = MB.CreateSphere('fuchsia', { diameter:.2, segments:4 }, scene); f.material = mat(cc, { emit:'#300818' }); f.parent = root; f.position.y = -50; f.scaling.y = 1.5; return f; });
   const hedgeRun = (c0, r0, c1, r1) => {
-    const [x0, z0] = Wt(c0, r0), [x1, z1] = Wt(c1, r1), w = (c1 - c0 + 1) * TS, d = (r1 - r0 + 1) * TS, x = (x0 + x1) / 2, z = (z0 + z1) / 2, hy = Math.max(H(c0, r0), H(c1, r1));
+    const [x0, z0] = Wt(c0, r0), [x1, z1] = Wt(c1, r1), d = (r1 - r0 + 1) * TS, z = (z0 + z1) / 2, hy = Math.max(H(c0, r0), H(c1, r1));
+    let xa = Math.min(x0, x1) - TS / 2, xb = Math.max(x0, x1) + TS / 2;
+    // stop the hedge short of the Upper Town lanes that pass through its gaps, so a whole lane's width gets through
+    if (xb - xa > d) for (const [lx, lz0, lz1] of UP_LANES) if (z > lz0 - 3 && z < lz1 + 1) { if (Math.abs(lx - xb) < 3) xb = Math.min(xb, lx - 2.4); if (Math.abs(lx - xa) < 3) xa = Math.max(xa, lx + 2.4); }
+    if (xb - xa < .6) return;
+    const w = xb - xa, x = (xa + xb) / 2;
     const n = node(root, x, hy, z), meshes = [box(n, w - .1, 1.45 + 3, d - .1, LM.hedge, 0, 1.45 / 2 - 1.5, 0)];
     const k = Math.max(1, Math.round(Math.max(w, d) / 1.4));
     for (let i = 0; i < k; i++) { const t = (i + .5) / k - .5; meshes.push(sph(n, 1.3, R() < .5 ? LM.hedge : LM.hedgeLt, w > d ? t * w : 0, 1.4, w > d ? 0 : t * d, 1, .45, 1, 10)); }
