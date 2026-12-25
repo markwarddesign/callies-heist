@@ -338,7 +338,7 @@
   <div class="miniBar"><span id="miniScore">Score 0</span><span id="miniTime">⏱ 30</span><span id="miniBest">Best 0</span></div>
   <canvas id="miniCanvas" width="640" height="400" tabindex="0"></canvas>
   <p class="keys" id="miniKeys"></p>
-  <div class="btns row"><button class="big" id="miniGo">Play!</button><button class="big soft" id="miniBack">Back to the cottage</button></div>
+  <div class="btns row"><button class="big" id="miniGo">Play!</button><button class="big soft" id="miniBack">Back to Callie</button></div>
 </div></div>
 
 <!-- story scenes -->
@@ -4607,7 +4607,7 @@ const UP_STREETS = [   // [z, x0, x1]: the east-west streets (Middle Street stop
   [14, 4, 156], [35, 4, 64], [35, 96, 156], [56, 4, 156]];   // (they start east of the fair and the road up to Snowpeak)
 const UP_LANES = [[30, 0, 56], [60, 0, 56], [94, 0, 56], [126, 14, 56]];   // [x, z0, z1]
 // SALTWHISTLE QUAY: a second harbour east of town, where the headland is dug down to a flat quay at the water's edge
-const EQ = { x0:152, x1:292, y:1.4, zEdge:-83, zFlat:-50, zHill:-18, fade:20, pier:[222, -82.6, -112] };
+const EQ = { slip:243, x0:152, x1:292, y:1.4, zEdge:-83, zFlat:-50, zHill:-18, fade:20, pier:[222, -82.6, -112] };
 UP_STREETS.push([-58, 156, 290, 'quay'], [-38, 170, 290]);   // Quay Street along the harbour front, and Rope Walk up the slope behind
 UP_LANES.push([178, -58, -22], [216, -58, -15], [264, -58, -38]);   // steep little lanes linking them, two up to the farm road
 // how far a spot is from the nearest Upper Town street or lane centre line (so nothing gets put in the road)
@@ -4646,7 +4646,7 @@ function buildQuayMarket(up, h, Y) {
       for (const x of [-1.7, 0, 1.7]) sph(n, .1, X.red, x, x ? 1.95 : 1.74, -1.9, 1.5, 1, .6, 6); }
     goods(n, kind, k);
     n.computeWorldMatrix(true); anchors.push(V3.TransformCoordinates(new V3(0, 2.75, -1.3), n.getWorldMatrix()));
-    h.rects.push([cx - 1.25, cx + 1.25, cz - 1.65, cz + 1.65]); addCol({ type:'box', x:cx, z:cz, hw:1.2, hd:1.6, top:Y + 2.6, bottom:Y - 1 }); };
+    h.rects.push([cx - 1.25, cx + 1.25, cz - 1.65, cz + 1.65]); addCol({ type:'box', x:cx, z:cz, hw:1.2, hd:1.6, top:Y + 3.05, bottom:Y - 1 }); };
   // what's on the counter (y 1.01, z -.9) and the back shelf (y 1.63, z .85)
   const goods = (n, kind, k) => {
     const cy = 1.01, cz = -.9, row = (cnt, f) => { for (let i = 0; i < cnt; i++) f(-1.2 + (i + .5) * 2.4 / cnt, i); };
@@ -4724,6 +4724,74 @@ function buildQuayMarket(up, h, Y) {
     for (const ry of [0, Math.PI]) { const bn = MB.CreatePlane('upsign', { width:5.4, height:.8 }, scene); bn.parent = up; bn.position.set(CX, Y + 4.3, -68.6 + (ry ? .02 : -.02)); bn.rotation.y = ry; bn.material = bm; }   // readable from both sides
     for (const sx of [-2.9, 2.9]) { cyl(up, { diameter:.14, height:4.8, tessellation:8 }, dkWood, CX + sx, Y + 2.4, -68.6); addCol({ type:'cyl', x:CX + sx, z:-68.6, r:.1, top:Y + 4.8, bottom:Y - 1 }); } }
 }
+// fun at Saltwhistle Quay: a fishing spot at the end of the pier, eight golden gulls to find up on the rooftops, and Barnaby the seal
+const GG_TOTAL = 8;
+function makeGoldGull(parent, x, y, z) {
+  const gold = mat('#ffd23a', { emit:'#8a6010', spec:.9 }), n = node(parent, x, y, z), b = node(n);
+  sph(b, .42, gold, 0, 0, 0, .8, .75, 1.6, 10); sph(b, .26, gold, 0, .14, .3, 1, 1, 1, 10); const bk = cyl(b, { diameterTop:0, diameterBottom:.09, height:.16, tessellation:6 }, mat('#e88a2a', { emit:'#6a3a00' }), 0, .12, .48); bk.rotation.x = Math.PI / 2;
+  for (const sd of [-1, 1]) { const w = box(b, .55, .03, .26, gold, sd * .3, .08, -.02); w.rotation.z = sd * .35; }
+  cyl(n, { diameter:.36, height:.06, tessellation:12 }, mat('#c8a456', { spec:.7 }), 0, -.2, 0);
+  (L.dynamic = L.dynamic || []).push(n); return n;
+}
+function buildQuayFun(root, Y) {
+  save.quay = save.quay || {}; save.ggulls = save.ggulls || [];
+  const granite = tintMat('#a29e94', stoneTex), iron = mat('#2a2a30', { spec:.4 }), wood = mat('#7a5a3a'), [px, , pz1] = EQ.pier, lz = pz1 + 1.4;
+  // the fishing spot near the end of the pier: a rod propped on the rail, a bucket, and a glowing ring to step into
+  { const fx = px + .6, fz = -105; const rod = cyl(root, { diameterTop:.03, diameterBottom:.07, height:3, tessellation:6 }, mat('#5a3a22'), fx + .9, Y + 1.1, fz); rod.rotation.z = -1.1;
+    cyl(root, { diameterTop:.42, diameterBottom:.34, height:.4, tessellation:12 }, mat('#4a7ab8'), fx - .5, Y + .2, fz + .7);
+    const ring = tor(root, { diameter:1.3, thickness:.08, tessellation:28 }, LM.ventOn, fx, Y + .08, fz); (L.spin = L.spin || []).push(ring);
+    L.pierSpot = { x:fx, z:fz, near:false }; }
+  // golden gulls: on the market roofs, the chip hut, the ice-cream kiosk, the harbour light, the net loft steps and the chandler's shed
+  const SPOTS = [['a', 214.6, 3.45, -78.6], ['b', 229.4, 3.45, -74.6], ['c', 212.5, 2.95, -66], ['d', 232.7, 2.95, -65.2], ['e', px, 5.0, lz], ['f', 261.45, 4.48, -69.4], ['g', 275.1, 2.65, -67.5]];
+  L.ggulls = SPOTS.map(([id, x, y, z]) => { const got = save.ggulls.includes(id), n = makeGoldGull(root, x, Y + y, z); n.setEnabled(!got); return { id, n, x, y:Y + y, z, got }; });
+  // an iron ladder up the harbour light
+  for (let y = .3; y < 3.4; y += .35) box(root, .05, .05, .5, iron, px + .8, Y + y, lz); for (const sz of [-.25, .25]) box(root, .05, 3.3, .05, iron, px + .8, Y + 1.75, lz + sz);
+  addCol({ type:'box', x:px + .82, z:lz, hw:.1, hd:.3, top:Y + 4.7, bottom:Y - .5, climb:true });
+  // stone steps up the side of the first net loft to its loft door
+  { const sx = 261.45; for (let i = 0; i < 9; i++) { const top = Y + .42 * (i + 1), z = -62.9 - i * .55; box(root, 1.2, top - Y + .02, .56, granite, sx, (Y + top) / 2, z); addCol({ type:'box', x:sx, z, hw:.6, hd:.28, top, bottom:Y - 1 }); }
+    const lt = Y + 3.78; box(root, 1.2, lt - Y + .02, 2.9, granite, sx, (Y + lt) / 2, -68.55); addCol({ type:'box', x:sx, z:-68.55, hw:.6, hd:1.45, top:lt, bottom:Y - 1 });
+    box(root, .08, 1.6, .9, mat('#5a3a2a'), 260.84, lt + .8, -68.8); for (let i = 0; i < 4; i++) cyl(root, { diameter:.05, height:.9, tessellation:4 }, iron, sx + .58, lt + .45, -67.3 - i * .75); box(root, .05, .05, 3, iron, sx + .58, lt + .9, -68.4); }
+  // a lean-to log store against the chandler's, with a crate to climb up by
+  { box(root, 1.8, 2.3, 4.6, wood, 275.1, Y + 1.15, -67.5); const rf = box(root, 2.2, .12, 5, mat('#4a3424'), 275.1, Y + 2.38, -67.5); rf.rotation.z = .12;
+    for (let k = 0; k < 6; k++) { const lg = cyl(root, { diameter:.28, height:1.6, tessellation:8 }, mat('#8a6440'), 274.15, Y + .2 + (k % 3) * .28, -66 - Math.floor(k / 3) * .9 - (k % 3) * .3); lg.rotation.x = Math.PI / 2; }
+    addCol({ type:'box', x:275.1, z:-67.5, hw:.9, hd:2.3, top:Y + 2.3, bottom:Y - 1 });
+    box(root, .9, .9, .9, wood, 273.2, Y + .45, -70.4); addCol({ type:'box', x:273.2, z:-70.4, hw:.45, hd:.45, top:Y + .9, bottom:Y - 1 }); }
+  // barrels to hop up by at the chip hut, and a stack of fish boxes by the ice-cream kiosk
+  for (const [x, z] of [[210.1, -67.6]]) { cyl(root, { diameter:.8, height:1, tessellation:12 }, wood, x, Y + .5, z); addCol({ type:'cyl', x, z, r:.42, top:Y + 1, bottom:Y - 1 }); }
+  for (let k = 0; k < 2; k++) box(root, .9, .45, .6, mat('#4a7a9a'), 234, Y + .23 + k * .45, -67.9); addCol({ type:'box', x:234, z:-67.9, hw:.45, hd:.3, top:Y + .9, bottom:Y - 1 });
+  // Barnaby the seal, lolling at the bottom of the lifeboat slipway
+  { const sz = -86.4, sy = slipY(sz), m = makeSeal(root); m.root.position.set(EQ.slip, sy - .12, sz); m.root.scaling.setAll(.8);
+    (L.dynamic = L.dynamic || []).push(m.root); addCol({ type:'cyl', x:EQ.slip, z:sz, r:.55, top:sy + .9, bottom:sy - 2 });
+    L.seal = { m, x:EQ.slip, z:sz, y:sy, near:false, clap:0 };
+    const sg = MB.CreatePlane('upsign', { width:1.6, height:.4 }, scene); sg.parent = root; sg.position.set(EQ.slip + 2.6, Y + 1.1, EQ.zEdge + .9); sg.rotation.y = Math.PI; sg.material = signMat('PLEASE DON\'T FEED THE SEAL', '#f6f2e8', '#1e2a44', 512, 120);
+    cyl(root, { diameter:.08, height:1.1, tessellation:6 }, iron, EQ.slip + 2.6, Y + .55, EQ.zEdge + .95); }
+}
+// the slipway's surface height, from the quay edge down into the water
+function slipY(z) { const yA = EQ.y + .01, yB = -1.8; return yA + (yB - yA) * Math.max(0, Math.min(1, (EQ.zEdge - z) / 13)); }
+function collectGoldGull(q) {
+  if (!save.ggulls.includes(q.id)) { save.ggulls.push(q.id); persist(); }
+  q.got = true; if (q.n) q.n.setEnabled(false);
+  const n = save.ggulls.length; burst(q.x, q.y, q.z, '#ffd23a', 30, { up:2 }); sfx.fish();
+  if (n >= GG_TOTAL) { sfx.win(); toast('All eight golden gulls! The harbour master would be proud. ★', 4); } else toast(`Golden gull! ${n} of ${GG_TOTAL}`, 2.4);
+}
+function stepQuayFun(dt) {
+  if (!L.ggulls) return; const t = performance.now() / 1000;
+  for (const q of L.ggulls) { if (q.got) continue; q.n.rotation.y = t * 1.5; q.n.position.y = q.y + Math.sin(t * 2 + q.x) * .08;
+    if (Math.hypot(P.x - q.x, P.z - q.z) < .9 && Math.abs(P.y + .4 - (q.y - .3)) < 1) collectGoldGull(q); }
+  // step into the ring at the end of the pier to go fishing
+  const sp = L.pierSpot; if (sp) { const on = Math.hypot(P.x - sp.x, P.z - sp.z) < .8 && P.grounded && state === 'play';
+    if (on && !sp.near) { sp.near = true; openMini('pier'); } else if (!on) sp.near = false; }
+  // Barnaby: he watches Callie, and when she comes down the slipway he wants fish
+  const S = L.seal; if (S) { const d = Math.hypot(P.x - S.x, P.z - S.z), m = S.m;
+    m.head.rotation.y = Math.max(-.8, Math.min(.8, Math.atan2(P.x - S.x, P.z - S.z))) * (d < 12 ? 1 : 0);
+    S.clap = Math.max(0, S.clap - dt); m.body.position.y = Math.sin(t * 1.3) * .03 + (S.clap > 0 ? Math.abs(Math.sin(S.clap * 12)) * .25 : 0); m.body.rotation.x = S.clap > 0 ? Math.sin(S.clap * 12) * .15 : 0;
+    if (d < 3.6 && !S.near && state === 'play') { S.near = true;
+      if (save.quay.fed) { S.clap = 1.2; toast('Barnaby claps his flippers at you. Ork ork!', 2.4); }
+      else if ((save.quay.catch || 0) >= 6) { save.quay.fed = true; persist(); S.clap = 2; burst(S.x, S.y + 1, S.z, '#c8d0d8', 24, { up:2 });
+        toast('You share your catch with Barnaby. He flips you a golden gull he found on the seabed!', 4); const q = { id:'seal', x:P.x, y:P.y + .8, z:P.z, n:null }; setTimeout(() => collectGoldGull(q), 900); }
+      else toast('Barnaby the seal looks hungry. Catch him 6 fish in one go off the end of the pier!', 3.6); }
+    else if (d > 5) S.near = false; }
+}
 function buildQuay(up, R, h) {
   const Y = EQ.y + .03, X = XMAS_ROOFS ? xmasMats() : null, root = h.root;
   const flagM = mat('#ffffff', { tex:flagTex }), granite = tintMat('#a29e94', stoneTex), coping = mat('#c8c2b4'), wood = mat('#7a5a3a'), dkWood = mat('#4a3424'),
@@ -4736,7 +4804,7 @@ function buildQuay(up, R, h) {
   // the quay: flagstones right across, a granite wall and coping along the water's edge
   flat([[EQ.x0 + 1, Y, EQ.zEdge], [EQ.x1 - 1, Y, EQ.zEdge], [EQ.x1 - 1, Y, EQ.zFlat - .5], [EQ.x0 + 1, Y, EQ.zFlat - .5]], flagM, 'quaypave');
   for (let x = EQ.x0 - 1; x < EQ.x1 + 1; x += 4) { box(up, 4.02, EQ.y + 3, 1.4, granite, x + 2, (EQ.y - 3) / 2, EQ.zEdge - .7); box(up, 4.02, .16, 1.6, coping, x + 2, Y + .01, EQ.zEdge - .62); }
-  const [px, pz0, pz1] = EQ.pier, SLIP = 243;
+  const [px, pz0, pz1] = EQ.pier, SLIP = EQ.slip;
   // bollards and lamps along the edge, with a gap at the pier and the slipway
   for (let x = EQ.x0 + 4; x < EQ.x1 - 2; x += 7) { if (Math.abs(x - px) < 3 || Math.abs(x - SLIP) < 3.5) continue; const z = EQ.zEdge + .8;
     cyl(up, { diameterTop:.3, diameterBottom:.38, height:.55, tessellation:10 }, iron, x, Y + .27, z); sph(up, .2, iron, x, Y + .58, z, 1, .6, 1, 8);
@@ -4868,6 +4936,7 @@ function buildQuay(up, R, h) {
   for (const [x, z] of [[133, -46], [134, -48], [131, -45], [136, -50]]) if (townRoadDist(x, z) > 1) { const y = h.G(x, z), n = node(root, x, y, z); cyl(n, { diameter:.12, height:2.4, tessellation:6 }, iron, 0, 1.2, 0);
     const sg = MB.CreatePlane('upsign', { width:2.2, height:.5, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sg.parent = n; sg.position.y = 2.15; sg.rotation.y = -.6; sg.material = signMat('SALTWHISTLE QUAY ➜', '#1e3a6a', '#fff8e0', 640, 140);
     addCol({ type:'cyl', x, z, r:.1, top:y + 2.4, bottom:y - 1 }); break; }
+  buildQuayFun(root, Y);
 }
 function buildUpperTown(root, R, h) {
   const G = h.G, up = node(root), rects = [], lanePts = [], ST_W = 4;
@@ -5859,6 +5928,7 @@ function buildTown(idx) {
       if (L.isleTop) up(L.isleTop(x, z));   // Gull Island, out at sea
       if (L.gull && Math.abs(x - L.gull.jx) < 1.3 && z < L.gull.jz + .05 && z > ISLE.jz0) up(.78);   // the island jetty
       if (Math.abs(x - EQ.pier[0]) < 1.6 && z < EQ.pier[1] + .5 && z > EQ.pier[2]) up(EQ.y + .05);   // the pier at Saltwhistle Quay
+      if (Math.abs(x - EQ.slip) < 1.9 && z < EQ.zEdge + .5 && z > EQ.zEdge - 9) up(slipY(z) + .02);   // the lifeboat slipway, down to where the seal lies
       if (L.ferry && Math.abs(x - L.ferry.pos.x) < 1.2 && Math.abs(z - L.ferry.pos.z) < 3.2) up(.6);   // and the ferry's deck, wherever she is
       if (x > BEACH.x0 && x < BEACH.x1 && z > BEACH.z0 && z < BEACH.z1 && !(x > -20.8 && z < -46)) up(bh(x, z));   // not down the gap between the cliff path and the cliffs
       if (x > -WX + 1 && x < FW + WX - 1 && z > zS + .5 && z < WZ - 1 && !(x < xW - .3 && x > xHead && z < zTop - .6)) {
@@ -9391,7 +9461,7 @@ function setupTownLife() {
   for (const [x, y, z] of L.chimneys || []) for (let k = 0; k < 4; k++) { const p = sph(root, .5, sm, x, y, z, 1, 1, 1, 8); life.puffs.push({ p, x, y, z, age:k / 4 * 3.2 }); }
 }
 function stepTownLife(dt) {
-  stepGulls(dt);
+  stepGulls(dt); stepQuayFun(dt);
   if (L.xmasTown && L.vfx) vSnowStep(dt);   // paw prints and frosty breath in the snowy town too
   if (L.townSnow) L.townSnow.emitter.set(camera.position.x, camera.position.y - 6, camera.position.z);
   if (L.xmarket) { const M = L.xmarket, tt = performance.now() / 1000; M.cd -= dt;
@@ -9811,6 +9881,55 @@ const MINI = {
         c.fillStyle = '#ff5a5a'; c.font = '700 13px Fredoka'; c.textAlign = 'center'; c.fillText('NO!', 0, -78); }
     },
   },
+  pier:{
+    name:'Pier Fishing', sub:'Callie\'s line swings out over the water. Drop it as a fish swims under! Mackerel are worth 2, the golden one 5. Mind the old boots.',
+    keys:() => isTouch ? 'Tap to drop the line' : 'Press Space (or click) to drop the line',
+    init(g) { g.fish = []; g.spawn = .2; g.hook = { st:'swing', x:320, y:96, ph:0, got:null }; g.tt = 0; },
+    tick(g, dt) {
+      g.tt += dt; const h = g.hook;
+      g.spawn -= dt; if (g.spawn <= 0) { g.spawn = rr(.45, .9); const r = Math.random(), dir = Math.random() < .5 ? 1 : -1;
+        const type = r < .07 ? 'gold' : r < .3 ? 'mack' : r < .45 ? 'boot' : r < .55 ? 'crab' : 'sard';
+        g.fish.push({ type, dir, x:dir > 0 ? -40 : MW + 40, y:type === 'crab' ? 372 : rr(170, 345), v:(type === 'gold' ? rr(190, 240) : type === 'boot' ? rr(40, 60) : type === 'crab' ? rr(45, 70) : rr(80, 150)) * dir, ph:rr(0, 6) }); }
+      for (const f of g.fish) { if (f === h.got) continue; f.x += f.v * dt; f.ph += dt * 6; }
+      g.fish = g.fish.filter(f => f === h.got || (f.x > -60 && f.x < MW + 60));
+      if (h.st === 'swing') { h.ph += dt * 1.7; h.x = 320 + Math.sin(h.ph) * 230; h.y = 96; }
+      else if (h.st === 'drop') { h.y += 430 * dt;
+        const f = g.fish.find(f => Math.hypot(f.x - h.x, f.y - h.y) < (f.type === 'boot' ? 26 : 22));
+        if (f) { h.got = f; h.st = 'reel'; sfx.paw(); } else if (h.y > 380) h.st = 'reel'; }
+      else if (h.st === 'reel') { h.y -= 360 * dt; if (h.got) { h.got.x = h.x; h.got.y = h.y + 14; }
+        if (h.y <= 96) { h.y = 96; const f = h.got; h.got = null; h.st = 'swing';
+          if (f) { g.fish = g.fish.filter(q => q !== f); const pts = { sard:1, mack:2, gold:5, crab:1, boot:-1 }[f.type];
+            g.score = Math.max(0, g.score + pts); popText(g, h.x, 70, pts > 0 ? `+${pts}` : 'Old boot!', pts > 0 ? '#ffe27a' : '#ff9a8a'); if (pts > 0) sfx.fish(); else sfx.paw(); } } }
+    },
+    act(g) { const h = g.hook; if (h.st === 'swing') { h.st = 'drop'; sfx.splash(); } },
+    over(g) { save.quay = save.quay || {}; if (g.score > (save.quay.catch || 0)) { save.quay.catch = g.score; persist(); } },
+    draw(c, g) {
+      const sky = c.createLinearGradient(0, 0, 0, 120); sky.addColorStop(0, '#2a2a5a'); sky.addColorStop(1, '#e88a6a'); c.fillStyle = sky; c.fillRect(0, 0, MW, 120);
+      const sea = c.createLinearGradient(0, 120, 0, MH); sea.addColorStop(0, '#2f6a9a'); sea.addColorStop(1, '#123a5a'); c.fillStyle = sea; c.fillRect(0, 120, MW, MH - 120);
+      c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; for (let k = 0; k < 7; k++) { const x = (k * 110 + g.tt * 30) % (MW + 110) - 55; c.beginPath(); c.moveTo(x, 126); c.quadraticCurveTo(x + 15, 120, x + 30, 126); c.stroke(); }
+      c.fillStyle = '#c8b890'; c.fillRect(0, MH - 18, MW, 18); c.fillStyle = '#2f6a3a'; for (let k = 0; k < 9; k++) { const x = 30 + k * 72; c.beginPath(); c.moveTo(x, MH - 16); c.quadraticCurveTo(x + Math.sin(g.tt * 1.4 + k) * 10, MH - 60, x + 4, MH - 90); c.lineTo(x + 9, MH - 16); c.fill(); }
+      // the pier along the top, and Callie at the end of it with her rod
+      c.fillStyle = '#7a5a3a'; c.fillRect(0, 96, 250, 14); c.fillStyle = '#4a3424'; for (let x = 20; x < 250; x += 46) c.fillRect(x, 110, 10, 30);
+      c.fillStyle = '#fbf6ee'; c.beginPath(); c.ellipse(205, 80, 20, 16, 0, 0, 7); c.fill(); c.beginPath(); c.arc(222, 62, 13, 0, 7); c.fill();
+      c.fillStyle = '#e98a2f'; c.beginPath(); c.arc(198, 76, 9, 0, 7); c.fill(); c.fillStyle = '#2a2426'; c.beginPath(); c.moveTo(214, 54); c.lineTo(217, 42); c.lineTo(224, 52); c.fill(); c.fillStyle = '#e98a2f'; c.beginPath(); c.moveTo(226, 52); c.lineTo(232, 42); c.lineTo(234, 56); c.fill();
+      c.fillStyle = '#1d1b2e'; c.fillRect(211, 58, 23, 6);
+      const h = g.hook, tipX = 320 + (h.x - 320) * .13, tipY = 30;
+      c.strokeStyle = '#5a3a22'; c.lineWidth = 4; c.beginPath(); c.moveTo(228, 74); c.lineTo(tipX, tipY); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(tipX, tipY); c.lineTo(h.x, h.y); c.stroke();
+      c.fillStyle = '#ff5a5a'; c.beginPath(); c.arc(h.x, h.y - 8, 5, 0, 7); c.fill(); c.strokeStyle = '#c8c8d0'; c.lineWidth = 2; c.beginPath(); c.arc(h.x, h.y + 4, 5, 0, Math.PI); c.stroke();
+      // the fish and the junk
+      for (const f of g.fish) { c.save(); c.translate(f.x, f.y + (f.type === 'crab' || f === h.got ? 0 : Math.sin(f.ph) * 3)); if (f.dir < 0) c.scale(-1, 1);
+        if (f.type === 'boot') { c.fillStyle = '#4a3a2a'; c.fillRect(-14, -16, 14, 22); c.fillRect(-14, 0, 30, 10); c.fillStyle = '#2a2018'; c.fillRect(-14, 8, 30, 3); }
+        else if (f.type === 'crab') { c.fillStyle = '#e0502a'; c.beginPath(); c.ellipse(0, 0, 16, 9, 0, 0, 7); c.fill(); for (const sx of [-1, 1]) { c.beginPath(); c.arc(sx * 18, -8, 6, 0, 7); c.fill(); } c.fillStyle = '#1d1b2e'; for (const sx of [-1, 1]) { c.beginPath(); c.arc(sx * 5, -8, 2.5, 0, 7); c.fill(); } }
+        else { const big = f.type === 'mack' ? 1.35 : 1, col = f.type === 'gold' ? '#ffd23a' : f.type === 'mack' ? '#3a7a8a' : '#c8d0d8';
+          c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, 18 * big, 8 * big, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-16 * big, 0); c.lineTo(-28 * big, -9 * big); c.lineTo(-28 * big, 9 * big); c.fill();
+          if (f.type === 'mack') { c.strokeStyle = '#1e3a4a'; c.lineWidth = 2; for (let k = -2; k <= 1; k++) { c.beginPath(); c.moveTo(k * 7, -8); c.lineTo(k * 7 + 4, -2); c.stroke(); } }
+          if (f.type === 'gold') { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(4, -3, 3, 0, 7); c.fill(); }
+          c.fillStyle = '#1d1b2e'; c.beginPath(); c.arc(10 * big, -2, 2.4, 0, 7); c.fill(); }
+        c.restore(); }
+      if (save.quay && !save.quay.fed) { c.fillStyle = 'rgba(20,16,40,.6)'; c.fillRect(MW - 214, 8, 206, 26); c.fillStyle = '#fff4d8'; c.font = '600 15px Fredoka, sans-serif'; c.textAlign = 'right'; c.fillText(`Barnaby wants 6 fish (${g.score}/6)`, MW - 16, 26); }
+    },
+  },
   fish:{
     name:'Fish Bowl Dip', sub:'Line your paw up over a fish and dip! Big fish are worth 2, the shiny gold one is worth 5.',
     keys:() => isTouch ? 'Tap where you want to dip your paw' : 'Move with the mouse or arrow keys, then click or press Space to dip',
@@ -9929,6 +10048,7 @@ function miniTick(dt) {
     if (g.t <= 0) {
       g.t = 0; g.phase = 'over'; const best = save.mini[MG.id] || 0; g.newBest = g.score > best;
       if (g.newBest) { save.mini[MG.id] = g.score; persist(); sfx.win(); } else sfx.vent();
+      if (m.over) m.over(g);
       $('miniGo').textContent = 'Play again';
     }
   }
