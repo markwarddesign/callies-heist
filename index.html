@@ -4522,12 +4522,12 @@ function decorateTownXmas() {
   // snow on the ground, the streets and the pavements, and a frosting on the beach
   // (materials are shared between levels, so each mesh gets a snowy copy rather than changing the original)
   if (L.floorMat) { L.floorMat.diffuseTexture = townSnowTex(); L.floorMat.specularColor = new C3(.12, .12, .16); }
-  const GROUND = { '#3F7A3A':'#e4eaf4', '#4A8A42':'#eef2fa', '#356A34':'#dde4f0', '#4A8A40':'#e8eef8', '#3A6A32':'#d8e0ec', '#4A7E3C':'#e6ecf6', '#6A6A48':'#d4dae6' },
+  const GROUND = { '#3F7A3A':'#e4eaf4', '#4A8A42':'#eef2fa', '#356A34':'#dde4f0', '#4A8A40':'#e8eef8', '#3A6A32':'#d8e0ec', '#4A7E3C':'#e6ecf6', '#6A6A48':'#d4dae6', '#D8BF88':'#d2d9e8', '#A89068':'#b8bcc8', '#4F8A3E':'#e6ecf6' },   // (the last three: the beach under the cliffs, its wet strip, the grassy cliff tops)
     LEAF = { '#3A7A3E':'#8eae9c', '#2A5E30':'#6e9080', '#3F7A3A':'#e4eaf4' }, swap = new Map(), made = [];
   // copy a material by hand: Babylon's clone() also clones painted (dynamic) textures, which never become ready and hold up the loading screen
   const cp = (mt) => { const o = new BABYLON.StandardMaterial(mt.name + '_x', scene); o.diffuseTexture = mt.diffuseTexture; o.diffuseColor = mt.diffuseColor.clone(); o.specularColor = mt.specularColor.clone(); o.emissiveColor = mt.emissiveColor.clone(); o.alpha = mt.alpha; o.backFaceCulling = mt.backFaceCulling; o.emissiveTexture = mt.emissiveTexture; o.opacityTexture = mt.opacityTexture; return o; };
   const snowy = mt => { if (swap.has(mt)) return swap.get(mt); let out = null; const tx = mt.diffuseTexture, hx = mt.diffuseColor && mt.diffuseColor.toHexString();
-    if (tx && tx.getContext && /^(cobble|flagstones)/.test(tx.name || '')) { out = cp(mt); out.diffuseTexture = snowyTex(tx); }
+    if (tx && tx.getContext && /^(cobble|flagstones|cliffrock)/.test(tx.name || '')) { out = cp(mt); out.diffuseTexture = snowyTex(tx); }
     else if (tx && /^sand/.test(tx.name || '')) { out = cp(mt); if (tx.getContext) out.diffuseTexture = snowyTex(tx); out.diffuseColor = new C3(1.05, 1.07, 1.14); }
     else if (!tx && GROUND[hx]) { out = cp(mt); out.diffuseColor = hex(GROUND[hx]); out.specularColor = new C3(.1, .1, .14); }
     else if (!tx && LEAF[hx]) { out = cp(mt); out.diffuseColor = hex(LEAF[hx]); }
@@ -4597,7 +4597,7 @@ function decorateTownXmas() {
     ps.color1 = new BABYLON.Color4(1, 1, 1, .9); ps.color2 = new BABYLON.Color4(.9, .95, 1, .7); ps.colorDead = new BABYLON.Color4(1, 1, 1, 0); ps.minSize = .06; ps.maxSize = .16; ps.minLifeTime = 5; ps.maxLifeTime = 8; ps.emitRate = LOW_END ? 70 : 170;
     ps.direction1 = new V3(-.4, -1, -.3); ps.direction2 = new V3(.4, -1, .3); ps.minEmitPower = .6; ps.maxEmitPower = 1.2; ps.gravity = new V3(0, -.3, 0); ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD; ps.start();
     L.townSnow = ps; const od = L.onDispose; L.onDispose = () => { if (od) od(); ps.dispose(); }; }
-  L.xmasTown = true;
+  L.xmasTown = true; vSnowFx();
 }
 function pitchedRoof(parent, cx, cz, len, dep, baseY, rh, roofM, wallTex, rotate, gableM) {
   const rn = node(parent, cx, 0, cz); if (rotate) rn.rotation.y = Math.PI / 2;
@@ -6735,13 +6735,21 @@ function vSnowFx() {
   L.vfx = { paw, pool, k:0, side:1, lx:P.x, lz:P.z, br, wait:1.5 };
   const od = L.onDispose; L.onDispose = () => { if (od) od(); br.dispose(); pool.forEach(p => p.dispose()); paw.dispose(); pm.dispose(); L.vfx = null; };
 }
+// the snowy ground under a spot: all of Snowpeak, and Whiskerton when it's dressed for Christmas (not the sea, the quays or the boats)
+function snowY(x, z) {
+  if (!L) return null;
+  if (L.terrain === vH) return vH(x, z);
+  if (!L.xmasTown) return null;
+  if (L.inTown && L.inTown(x, z)) { const t = tileAt(x, z); return t && !'wvkq'.includes(t) ? L.terrain(x, z) : null; }
+  return L.outTop ? L.outTop(x, z) : null;
+}
 function vSnowStep(dt) {
   const F = L.vfx; if (!F) return;
-  const gy = vH(P.x, P.z), onSnow = P.grounded && Math.abs(P.y - gy) < .1, spd = Math.hypot(P.vx || 0, P.vz || 0);
+  const gy = snowY(P.x, P.z), onSnow = gy != null && P.grounded && Math.abs(P.y - gy) < .15, spd = Math.hypot(P.vx || 0, P.vz || 0);
   if (onSnow) {
     if (Math.hypot(P.x - F.lx, P.z - F.lz) > .3) {
       F.side = -F.side; const a = P.face, ox = Math.cos(a) * .085 * F.side, oz = -Math.sin(a) * .085 * F.side, p = F.pool[F.k = (F.k + 1) % F.pool.length];
-      p.position.set(P.x + ox, vH(P.x + ox, P.z + oz) + .1, P.z + oz); p.rotation.y = a; p.scaling.setAll(1.3); p.age = 0; p.setEnabled(true); p.unfreezeWorldMatrix(); F.lx = P.x; F.lz = P.z;
+      p.position.set(P.x + ox, (snowY(P.x + ox, P.z + oz) ?? P.y) + .1, P.z + oz); p.rotation.y = a; p.scaling.setAll(1.3); p.age = 0; p.setEnabled(true); p.unfreezeWorldMatrix(); F.lx = P.x; F.lz = P.z;
     }
   } else { F.lx = P.x; F.lz = P.z; }
   for (const p of F.pool) { if (!p.isEnabled()) continue; p.age += dt; if (p.age > 150) p.setEnabled(false); else if (p.age > 110) p.scaling.setAll(1.3 * (150 - p.age) / 40); }
@@ -8552,11 +8560,11 @@ function step(dt, gp) {
   for (const t of L.trains) if (t.big && t.wait <= 0 && P.y < t.c.top - .5 && Math.abs(P.x - t.c.x) < t.c.hw + (t.c.hw > 1 ? PR + .08 : .1) && Math.abs(P.z - t.c.z) < t.c.hd + (t.c.hd > 1 ? PR + .08 : .1)) { sfx.toot(); toast('Toot toot! Callie got bumped off the tracks.', 2.5); placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0); return; }
   P.sneak = sneaking(gp) || !!P.box;
   P.h = P.sneak ? .55 : .9;
-  const tile = tileAtY(P.x, P.z, P.y), onSnowGround = L.terrain === vH && P.grounded && Math.abs(P.y - vH(P.x, P.z)) < .2;
-  const onIce = (tile === 'i' && P.grounded && P.y < .1) || (onSnowGround && (Math.abs(P.z - vStreamZ(P.x)) < 2.4 || Math.hypot(P.x - VIL.pond[0], P.z - VIL.pond[1]) < VIL.pondR));   // the frozen stream in Snowpeak is slippery too
+  const tile = tileAtY(P.x, P.z, P.y), snowG = snowY(P.x, P.z), onSnowGround = snowG != null && P.grounded && Math.abs(P.y - snowG) < .2;
+  const onIce = (tile === 'i' && P.grounded && P.y < .1) || (onSnowGround && L.terrain === vH && (Math.abs(P.z - vStreamZ(P.x)) < 2.4 || Math.hypot(P.x - VIL.pond[0], P.z - VIL.pond[1]) < VIL.pondR));   // the frozen stream in Snowpeak is slippery too
   // belly slide: in Snowpeak, sneak while running on the snow and Callie flops onto her tummy and toboggans downhill
   if (onSnowGround && !onIce && P.sneak && !P.box && (P.belly || P.speed > 2.6)) { if (!P.belly) { P.belly = true; tone(520, .25, 'triangle', .04, 300); } }
-  else if (P.belly && (!P.sneak || !P.grounded && P.y < vH(P.x, P.z) - .3 || P.speed < .9 || !onSnowGround && P.grounded)) P.belly = false;
+  else if (P.belly && (!P.sneak || !P.grounded && P.y < (snowY(P.x, P.z) ?? P.y) - .3 || P.speed < .9 || !onSnowGround && P.grounded)) P.belly = false;
   const m = moveInput(gp);
   P.inPit = tile === 'm' && P.y < .3;
   const maxv = (P.belly ? RUN_V * 1.1 : P.box ? SNEAK_V * (P.box.kind === 'basket' ? 1.05 : .85) : P.sneak ? SNEAK_V : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = P.belly ? 2.2 : onIce ? 5 : P.grounded ? 50 : 24;
@@ -8568,12 +8576,12 @@ function step(dt, gp) {
   P.speed = Math.hypot(P.vx, P.vz);
   if (onIce && P.speed > 2) hint('ice', 'Wheee! Ice is slippery.');
   if (P.belly) {   // slopes speed her up (and slow her down going uphill); a spray of snow behind
-    const e = .6, gx = (vH(P.x + e, P.z) - vH(P.x - e, P.z)) / (2 * e), gz = (vH(P.x, P.z + e) - vH(P.x, P.z - e)) / (2 * e);
+    const e = .6, sy = (x, z) => snowY(x, z) ?? P.y, gx = (sy(P.x + e, P.z) - sy(P.x - e, P.z)) / (2 * e), gz = (sy(P.x, P.z + e) - sy(P.x, P.z - e)) / (2 * e);
     P.vx -= gx * 11 * dt; P.vz -= gz * 11 * dt; const sp = Math.hypot(P.vx, P.vz); if (sp > 13) { P.vx *= 13 / sp; P.vz *= 13 / sp; }
     if (sp > .5) P.face += angDiff(P.face, Math.atan2(P.vx, P.vz)) * Math.min(1, dt * 6);
     if (Math.random() < dt * 14 && sp > 2) burst(P.x - Math.sin(P.face) * .5, P.y + .1, P.z - Math.cos(P.face) * .5, '#eef3ff', 3, { col2:'#ffffff', up:1.5, grav:-6, max:.12 });
     hint('belly', 'Wheee! A belly slide! Keep holding sneak to toboggan down the hills.');
-  } else if (onSnowGround && P.speed > 4 && L.terrain === vH) hint('bellytip', isTouch ? 'Tip: run, then hold Sneak on the snowy slopes to belly-slide!' : 'Tip: run, then hold Shift on the snowy slopes to belly-slide!');
+  } else if (onSnowGround && P.speed > 4) hint('bellytip', isTouch ? 'Tip: run, then hold Sneak on the snowy slopes to belly-slide!' : 'Tip: run, then hold Shift on the snowy slopes to belly-slide!');
 
   if (input.jumpPressed) { P.jumpBuf = .15; input.jumpPressed = false; }
   P.jumpBuf -= dt; P.coyote = P.grounded ? .12 : P.coyote - dt;
@@ -8779,6 +8787,7 @@ function setupTownLife() {
   for (const [x, y, z] of L.chimneys || []) for (let k = 0; k < 4; k++) { const p = sph(root, .5, sm, x, y, z, 1, 1, 1, 8); life.puffs.push({ p, x, y, z, age:k / 4 * 3.2 }); }
 }
 function stepTownLife(dt) {
+  if (L.xmasTown && L.vfx) vSnowStep(dt);   // paw prints and frosty breath in the snowy town too
   if (L.townSnow) L.townSnow.emitter.set(camera.position.x, camera.position.y - 6, camera.position.z);
   if (L.xmarket) { const M = L.xmarket, tt = performance.now() / 1000; M.cd -= dt;
     for (const q of M.sing) { if (q.singer) { q.m.root.rotation.z = Math.sin(tt * 2.2 + q.ph) * .06; q.m.head.rotation.x = Math.sin(tt * 4 + q.ph) * .08; } else q.m.head.rotation.y = Math.sin(tt * .7 + q.ph) * .5; }
