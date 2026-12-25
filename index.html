@@ -270,7 +270,7 @@
   <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
   <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
   <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>box</b> (F or Paw) and stand still to vanish: guards who see a box move will stare, so freeze! Shoeboxes are too small (your tail shows), paper bags rustle, laundry baskets are quick and guards love presents. A <b>lost kitten</b> hides in every heist: listen for its mew, find it and lead it home. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
-  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash. Ride the fish market's <b>conveyor belts</b>, and mind the <b>seagull lookouts</b>. At the fair, ride the <b>carousel</b> and the <b>ferris wheel</b>.</div></div>
+  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash. Ride the fish market's <b>conveyor belts</b>, and mind the <b>seagull lookouts</b>. At the fair, ride the <b>carousel</b> and the <b>ferris wheel</b>. At Christmas, Callie helps instead of stealing: sort toys in the workshop, race a <b>reindeer sleigh</b>, and deliver presents down the chimneys.</div></div>
   <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
   <p class="keys" id="howKeys" style="text-align:center"></p>
   <div class="btns"><button class="big" id="howBack">Got it!</button></div>
@@ -445,6 +445,9 @@ const WORLDS = [
   { id:'fair', name:'The Fair on the Green', color:'#d83a6a', guard:'fairhand', blurb:'A carousel, a ferris wheel, a hall of mirrors and a spotlight',
     clear:'#0a0818', hemi:'#ffe0f0', ground:'#1a2a1a', hemiI:.72, wall:'#e8503a', wallTex:() => stripeTex, dado:'#8a2a3a', trim:'#ffe27a', frame:'#e9b23b', music:{ shift:5, tempo:.17 },
     ending:['Callie rode the carousel round and round under the stars, on a golden horse called Biscuit, until the lights went out one by one.', 'In the morning the fairhands found the ferris wheel stopped at the very top, and a little calico cat asleep in the highest seat, holding a stick of candyfloss.'] },
+  { id:'xmas', name:'Christmas at Snowpeak', color:'#c8303a', guard:'elf', blurb:'A toy workshop, a reindeer sleigh race and presents to deliver', special:true,
+    clear:'#0c1428', hemi:'#e8f0ff', ground:'#b8c8e0', hemiI:.95, wall:'#9a6a42', wallTex:() => xmasMats().logTex, dado:'#2f5a3a', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:7, tempo:.17 },
+    ending:['Callie got home just as the sun came up on Christmas morning, and curled up under the tree on a heap of wrapping paper. Best. Bed. Ever.', 'When she woke there was one more present under the tree, with a tag that said <i>To Callie, the best little helper. Love, Father Christmas.</i> Inside was a tiny golden bell for her collar. It jingles when she pounces.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -1380,6 +1383,116 @@ const LEVELS = [
     ],
     seals:[ { at:[12, 12], face:'w', sweep:1.0, kind:'puppy' } ],
     cams:[] },
+  // ---------- Christmas at Snowpeak: no heists here, just helping out ----------
+  { world:16, name:'The Toy Workshop', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 22, 14], par:240, prizeName:'Toys', noKitten:true, goal:'🧸 Sort 9 toys and fix 3 machines',
+    belts:[[3, 5, 16, 5], [16, 8, 3, 8]],
+    workshop:{
+      bins:[[8, 13, 'teddy'], [11, 13, 'drum'], [14, 13, 'duck']],
+      machines:[[18, 5, 0, 'belt', 'The conveyor belt motor', 'Clunk, whirr! The conveyor belt is running, and toys are rolling out!'], [14, 3, 0, 'lift', 'The lift motor', 'Ding! The lift up to the gallery is working again.'], [4, 1, 1, 'bows', 'The bow machine', 'Swish swish! The bow machine is tying bows again.']],
+      lift:[12, 3],
+      toys:[[2, 12, 'teddy'], [22, 5, 'duck'], [20, 10, 'drum', 'top'], [3, 10, 'drum', 'top'], [8, 1, 'teddy', 'up'], [17, 2, 'duck', 'up'], [21, 1, 'drum', 'up'], [0, 0, 'teddy', 'belt'], [0, 0, 'duck', 'belt']],
+      elves:[[[[5, 12], [17, 12]], 0], [[[20, 3], [20, 9]], 0], [[[6, 1.5], [19, 1.5]], 1]],
+      santa:[21, 13] },
+    brief:'It\'s Christmas Eve, and Father Christmas\'s toy workshop is in a terrible muddle. Help the elves: <b>sort every toy</b> into the right bin by the packing table, and <b>fix the three broken machines</b>. Then head out through the sleigh-loading doors.<br>Pick up a toy by walking into it, and carry it to the bin with the same picture. Walk up to a machine and <b>paw its red lever</b> to fix it. The <b>conveyor belt</b> brings out more toys, the <b>lift</b> takes you up to the gallery, and the <b>trampoline</b> bounces you up high. Have a chat with the elves if you get stuck.',
+    loot:[],
+    floors:[
+      [
+        'YYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y..o.........o.........Y',
+        'Y......................Y',
+        'Y.T...................TY',
+        'Y......................Y',
+        'Y......................Y',
+        'Y......................Y',
+        'Y..b...............b..oY',
+        'Y......................Y',
+        'Y......................Y',
+        'Y..cp..............BT..Y',
+        'Y..c...................Y',
+        'Y......................Y',
+        'Y......................Y',
+        'YS....................XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [
+        '                        ',
+        ' ...................... ',
+        ' ...................... ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+        '                        ',
+      ],
+    ],
+    guards:[], cams:[] },
+  { world:16, name:'The Reindeer Run', race:true, open:true, noHouse:true, floorTile:'snow', need:0, house:[0, 0, -1, -1], prizeName:'🎁 0', noKitten:true, goal:'🏁 Win the sleigh race and catch the presents',
+    brief:'The great <b>Snowpeak Sleigh Race</b>! Callie drives a reindeer sleigh down the mountain against <b>Frost the fox</b>, the fastest sleigh in the north. Catch the presents along the way.<br><b>Left and right</b> to steer. Hold <b>forward</b> to go faster, and <b>back</b> to slow down. <b>Space</b> jumps over logs. Hit a <b>ramp</b> for big air (there\'s a present up high after each one), and zoom through the glowing <b>candy cane gates</b> for a speed boost. Mind the snowmen and the trees!',
+    loot:[],
+    floors:[['YYYYY', 'YS.XY', 'YYYYY']],
+    guards:[], cams:[] },
+  { world:16, name:'Christmas Eve', rooftops:true, open:true, noHouse:true, floorTile:'snow', need:7, dawn:240, house:[0, 0, -1, -1], prizeName:'Presents', noKitten:true, goal:'🎁 Deliver presents to 7 houses before dawn', lootTitle:'Chimneys to visit',
+    brief:'Father Christmas has hurt his back lifting the sack, so Callie is delivering the presents! Drop them down <b>at least 7 of the 10 chimneys</b> in the village before the sun comes up, then hop back in the sleigh.<br>Bounce on the <b>trampolines</b> to get up onto the roofs, and jump the gaps between them. Wider gaps have <b>washing lines</b> to tiptoe along. The <b>frozen pond</b> is very slippery. Watch the clock: you have four minutes until dawn!',
+    loot:[{ type:'gift', name:'Presents for the Barkers' }, { type:'gift', name:'Presents for the Whiskers' }, { type:'gift', name:'Presents for the Pawleys' }, { type:'gift', name:'Presents for the Mittens family' }, { type:'gift', name:'Presents for the Tabbys' }, { type:'gift', name:'Presents for the Snuffles' }, { type:'gift', name:'Presents for the Waggs' }, { type:'gift', name:'Presents for the Purrkins' }, { type:'gift', name:'Presents for the Fluffs' }, { type:'gift', name:'Presents for Granny Paws' }],
+    floors:[
+      [
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y............................Y',
+        'Y.####.####..#####.####.####.Y',
+        'Y.####.####..#####.####.####.Y',
+        'Y.####.####..#####.####.####.Y',
+        'Y.B........B.........B.......Y',
+        'Y............................Y',
+        'Y....o.........T.........o...Y',
+        'Y............................Y',
+        'Y...####....iiiiiii....####..Y',
+        'Y...####....iiiiiii....####..Y',
+        'Y...####....iiiiiii....####..Y',
+        'Y..B....k...iiiiiii.......B..Y',
+        'Y............................Y',
+        'Y.S..........................Y',
+        'Y............................Y',
+        'Y.#####.####..####..#####....Y',
+        'Y.#####.####..####..#####....Y',
+        'Y.#####.####..####..#####B...Y',
+        'Y......B.........B.......X...Y',
+        'Y............................Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [
+        '                              ',
+        '                              ',
+        '  .... ..P.  ..... .... ..P.  ',
+        '  .P.. ....--..P.. ..P. ....  ',
+        '  .... ....  ..... .... ....  ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '    ....               ....   ',
+        '    .P..               .P..   ',
+        '    ....               ....   ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '  ..... ....  ....  .....     ',
+        '  ..... ..P.--..P.--..P..     ',
+        '  ..... ....  ....  .....     ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    guards:[], cams:[] },
   // ---------- Callie's cottage: home, with a treasure cabinet and four mini games ----------
   { world:-2, home:true, name:'Callie\'s cottage', open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 10, 7], loot:[],
     floors:[[
@@ -1484,6 +1597,7 @@ const LEVELS = [
       { name:'The Old Library', rect:[39, 2, 43, 4], h:5.4, style:'library', door:['s', 41], world:12, needs:3 },
       { name:'Whirligig Toys', rect:[31, 19, 34, 21], h:4.4, style:'toyshop', door:['s', 32.5], world:11, needs:3 },
       { name:'Butterpaw Bakery', rect:[47, 11, 50, 13], h:4.2, style:'bakery', door:['w', 12], world:10, needs:3 },
+      { name:'Christmas at Snowpeak', xmas:[-14, 26], style:'xmas', world:16 },
     ],
     terraces:[[1, 19, 7, 21], [11, 19, 24, 21], [35, 19, 47, 21], [31, 2, 38, 4], [51, 11, 58, 13]],
     // the town climbs a hill from the quay; ROADS curve through these tile points, and PADS are levelled ground
@@ -1769,7 +1883,8 @@ FLOOR_TEX.fishmarket = (c, r, s) => {   // wet grey-blue tiles
   c.fillStyle = '#5a6a74'; c.fillRect(0, 0, s, s); const n = 4, t = s / n;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 90 + Math.floor(r() * 24); c.fillStyle = `rgb(${v - 10},${v + 8},${v + 18})`; c.fillRect(i * t + 2, j * t + 2, t - 4, t - 4); }
   c.fillStyle = 'rgba(200,230,255,.12)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(r() * s, r() * s, 10 + r() * 20, 5 + r() * 8, r() * 3, 0, 7); c.fill(); } };
-for (const k of ['ship', 'fishmarket']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+FLOOR_TEX.xmas = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
+for (const k of ['ship', 'fishmarket', 'xmas']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
 // cut stone for the outside walls (one panel per repeat)
 const facadeTex = paintTex('facade', 256, 256, (c, r, w, h) => {
@@ -2189,7 +2304,7 @@ const KITTENS = [   // one for each heist, in heist order
   { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' },
   { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' }, { name:'Sprat', coat:'snow' }, { name:'Toffee', coat:'cream' } ];
 const heistNo = i => LEVELS.slice(0, i).filter(l => l.world >= 0).length;
-const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 ? KITTENS[heistNo(i)] : null;
+const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 && !LEVELS[i].noKitten ? KITTENS[heistNo(i)] : null;
 const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
 const kittensHome = () => KITTENS.filter((k, n) => save.kittens && save.kittens[n]);
 function kittenCoat(cd) {
@@ -2759,6 +2874,8 @@ const GSTYLE = {
   librarian:{ suit:'#8a4a6a', dk:'#3a3040', fur:'#e8dccc', muz:'#fbf4ea', ear:'#c8b8a4' },   // librarians in plum cardigans
   toymaker:{ suit:'#3a7a4a', dk:'#5a3a22', fur:'#c8bcb0', muz:'#f4ece4', ear:'#8a7e74' },   // old toymakers in green waistcoats
   baker:{ suit:'#f6f2ea', dk:'#5a4a3a', fur:'#d8a070', muz:'#f2dcc0', ear:'#a8683a' },      // bakers in whites, with a dusting of flour
+  elf:{ suit:'#2a8a3a', dk:'#c8303a', fur:'#e8c8a0', muz:'#fbeee0', ear:'#c89878' },   // Christmas elves
+  santa:{ suit:'#c8202a', dk:'#1a1a20', fur:'#d8c8b8', muz:'#ffffff', ear:'#b8a898' },   // Father Christmas
 };
 function addBubbles(root, y) {
   const mk = (m, s) => { const p = part(MB.CreatePlane('bub', { size:s }, scene), root, m, 0, y, 0); p.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; p.setEnabled(false); glow.addExcludedMesh(p); return p; };
@@ -2792,6 +2909,10 @@ function makeGuard(parent, style) {
   if (style === 'dog' || style === 'keeper' || style === 'hound') {
     box(body, .14, .1, .05, GM.gold, 0, .86, .36);
     const badge = cyl(body, { diameter:.14, height:.03, tessellation:6 }, GM.gold, .2, 1.38, .36); badge.rotation.x = Math.PI / 2 - .3;
+  } else if (style === 'elf') {   // a gold-buckled belt and a white collar
+    box(body, .2, .14, .06, GM.gold, 0, .86, .36); tor(body, { diameter:.62, thickness:.1, tessellation:14 }, GM.furW, 0, 1.6, 0);
+  } else if (style === 'santa') {   // white fur trim down the front and round the hem, and a big black belt
+    box(body, .2, .9, .08, GM.furW, 0, 1.15, .38); tor(body, { diameter:.86, thickness:.14, tessellation:16 }, GM.furW, 0, .7, 0); cyl(body, { diameter:.94, height:.16 }, mat('#1a1a20'), 0, .95, 0).scaling.z = .84; box(body, .22, .18, .06, GM.gold, 0, .95, .4);
   } else if (style === 'fairhand') {   // a red striped waistcoat and a bow tie
     for (const x of [-.24, -.08, .08, .24]) box(body, .06, .7, .06, mat('#c8303a'), x, 1.15, .39);
     for (const sx of [-1, 1]) { const bt = sph(body, .14, mat('#2a2a6a'), sx * .08, 1.58, .38, 1, .7, .5, 6); }
@@ -2843,6 +2964,11 @@ function makeGuard(parent, style) {
     cyl(head, { diameter:.66, height:.2 }, suit, 0, .3, -.02);
     const brim = cyl(head, { diameter:.5, height:.04 }, dk, 0, .22, .22); brim.scaling.z = .7;
     const cb = cyl(head, { diameter:.12, height:.02, tessellation:6 }, GM.gold, 0, .32, .31); cb.rotation.x = Math.PI / 2;
+  } else if (style === 'elf') {   // a tall floppy green hat with a bell on the end
+    const hm = mat('#2a8a3a'); cyl(head, { diameter:.64, height:.12, tessellation:16 }, GM.furW, 0, .3, 0); const tip = cyl(head, { diameterTop:.04, diameterBottom:.6, height:.75, tessellation:14 }, hm, 0, .7, -.08); tip.rotation.x = -.35; sph(head, .16, GM.gold, 0, 1.02, -.32, 1, 1, 1, 8);
+  } else if (style === 'santa') {   // a red hat with a white bobble, and a big white beard
+    const hm = mat('#c8202a'); cyl(head, { diameter:.7, height:.16, tessellation:16 }, GM.furW, 0, .3, 0); const tip = cyl(head, { diameterTop:.08, diameterBottom:.62, height:.6, tessellation:14 }, hm, 0, .62, -.1); tip.rotation.x = -.5; sph(head, .2, GM.furW, 0, .82, -.36, 1, 1, 1, 8);
+    sph(head, .62, GM.furW, 0, -.3, .16, 1.05, 1.0, .7, 12); for (const sx of [-1, 1]) sph(head, .26, GM.furW, sx * .13, -.06, .32, 1.2, .6, .7, 8);
   } else if (style === 'fairhand') {   // a straw boater with a red band
     const sm = mat('#e8cf7a'); cyl(head, { diameter:.95, height:.04, tessellation:20 }, sm, 0, .34, 0); cyl(head, { diameter:.56, height:.22, tessellation:18 }, sm, 0, .45, 0); cyl(head, { diameter:.57, height:.07, tessellation:18 }, mat('#c8303a'), 0, .4, 0);
   } else if (style === 'ringmaster') {   // a tall black top hat and a curly moustache
@@ -3297,6 +3423,17 @@ PROPS.fair = {
   o:(n, r) => { for (let k = 0; k < 5; k++) { const a = k * 1.3, b = sph(n, .5, TOY_COLS[k % 5], Math.sin(a) * .3, 2.4 + (k % 2) * .4, Math.cos(a) * .3, 1, 1.15, 1, 10); cyl(n, { diameter:.02, height:2.4, tessellation:3 }, mat('#ffffff'), Math.sin(a) * .15, 1.2, Math.cos(a) * .15); } box(n, .4, .3, .4, mat('#8a5a32'), 0, .15, 0); },   // a bunch of balloons
   p:PROPS.ship ? PROPS.ship.p : PROPS.museum.b, b:PROPS.museum.b };
 ART.fair = ART.toys;
+PROPS.xmas = {
+  c:(n, r) => { makePresent(n, Math.floor(r() * 6), 1.9, 0, 0, 0); makePresent(n, Math.floor(r() * 6), 1.1, (r() - .5) * .3, .76, (r() - .5) * .3).rotation.y = r() * 2; },   // a pile of presents
+  T:(n, r) => { if (!L.def.indoor) return makeXTree(n, 0, 0, 0, 1.25);   // outdoors a Christmas tree; in the workshop a tall shelf of toys
+    const wd = mat('#8a5a32'); for (const sx of [-1, 1]) box(n, .1, 3.0, 1.2, wd, sx * .75, 1.5, 0); for (const y of [.1, 1.0, 1.9, 2.95]) box(n, 1.6, .1, 1.2, wd, 0, y, 0);
+    for (let k = 0; k < 4; k++) makePresent(n, k, .7, -.45 + (k % 2) * .9, k < 2 ? .15 : 1.05, 0); toyModel(node(n, -.3, 1.95, 0), 'teddy', .6); toyModel(node(n, .35, 1.95, 0), 'duck', .5); },
+  o:(n, r) => { if (L.def.indoor) { const h = node(n); for (const sx of [-1, 1]) { const rk = tor(h, { diameter:1.3, thickness:.08, tessellation:20 }, mat('#8a4a2a'), sx * .25, .1, 0); rk.rotation.z = Math.PI / 2; rk.scaling.set(1, 1, .4); }   // a rocking horse
+      sph(h, .9, mat('#f4f0e8'), 0, .75, 0, .55, .5, 1.1, 10); const hd = sph(h, .5, mat('#f4f0e8'), 0, 1.15, .42, .7, 1, .9, 10); hd.rotation.x = -.4; box(h, .1, .4, .5, mat('#c8303a'), 0, 1.15, .1); cyl(h, { diameter:.1, height:.5 }, mat('#c8303a'), 0, .8, -.5).rotation.x = 1; }
+    else makeSnowman(n, 0, 0, 0, 1.1); },
+  p:(n, r) => { makePresent(n, Math.floor(r() * 6), 1.2, 0, 0, 0); makePresent(n, Math.floor(r() * 6), .8, 0, .48, 0).rotation.y = .7; },
+  b:(n) => { box(n, 1.8, .1, .7, mat('#9a6a42'), 0, .42, 0); for (const sx of [-1, 1]) box(n, .1, .4, .6, mat('#7a4a2a'), sx * .8, .2, 0); makePresent(n, 1, .6, -.4, .47, 0); toyModel(node(n, .4, .47, 0), 'teddy', .5); } };
+ART.xmas = ART.toys;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -3369,7 +3506,7 @@ function afterBuild() {
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
-  const amb = { town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  const amb = { xmas:'#e8f0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
 }
 function buildGrid(idx) {
@@ -3628,13 +3765,13 @@ function buildOpen(idx) {
   const fw = cols * TS, fh = rows * TS;
   const floor = MB.CreateGround('floor', { width:fw, height:fh }, scene);
   floor.parent = root; floor.position.set((cols - 1) * TS / 2, 0, -(rows - 1) * TS / 2);
-  const gt = def.floorTile === 'cobble' ? cobbleTex : def.indoor ? floorTex[W.id] : floorTex.grass; gt.uScale = cols; gt.vScale = rows; gt.wrapU = gt.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+  const gt = def.floorTile === 'snow' ? xmasMats().snowTex : def.floorTile === 'cobble' ? cobbleTex : def.indoor ? floorTex[W.id] : floorTex.grass; gt.uScale = cols; gt.vScale = rows; gt.wrapU = gt.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
   floor.material = new BABYLON.StandardMaterial('floorm', scene); floor.material.diffuseTexture = gt; floor.material.specularColor = new C3(.05, .05, .05);
   floor.receiveShadows = true; floor.isPickable = false; L.floorMat = floor.material;
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
   const src = (name, h, m) => { const b = MB.CreateBox(name, { width:TS, height:h, depth:TS }, scene); b.material = m; b.receiveShadows = true; b.isPickable = false; b.parent = root; b.position.y = -50; return b; };
   const plankM = mat('#ffffff', { tex:floorTex.planks });
-  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'play' ? LM.deck : def.catwalks && !['cove', 'bakery', 'ship', 'fair', 'fishmarket'].includes(W.id) ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
+  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'xmas' && !def.indoor ? xmasMats().snow : W.id === 'play' ? LM.deck : def.catwalks && !['cove', 'bakery', 'ship', 'fair', 'fishmarket', 'xmas'].includes(W.id) ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
   const inst = (s, parent, x, y, z) => { const i = s.createInstance('i'); i.parent = parent; i.position.set(x, y, z); i.isPickable = false; return i; };
 
   // indoors there is a ceiling: walls go all the way up, unless the floor above sits on them (catwalks, upstairs)
@@ -3660,9 +3797,10 @@ function buildOpen(idx) {
     const w = (c1 - c0 + 1) * TS, d = (r1 - r0 + 1) * TS, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
     const n = node(parent, x, y0, z), meshes = [];
     if (hedge) {
-      meshes.push(box(n, w - .1, hgt, d - .1, LM.hedge, 0, hgt / 2, 0));
+      const snowy = def.floorTile === 'snow';
+      meshes.push(box(n, w - .1, hgt, d - .1, snowy ? xmasMats().dkGreen : LM.hedge, 0, hgt / 2, 0));
       const k = Math.max(1, Math.round(Math.max(w, d) / 1.4));
-      for (let i = 0; i < k; i++) { const t = (i + .5) / k - .5; meshes.push(sph(n, 1.3, R() < .5 ? LM.hedge : LM.hedgeLt, w > d ? t * w : 0, hgt - .1, w > d ? 0 : t * d, 1, .55, 1, 10)); }
+      for (let i = 0; i < k; i++) { const t = (i + .5) / k - .5; meshes.push(sph(n, 1.3, snowy ? (R() < .55 ? xmasMats().snow : xmasMats().dkGreen) : R() < .5 ? LM.hedge : LM.hedgeLt, w > d ? t * w : 0, hgt - .1, w > d ? 0 : t * d, 1, .55, 1, 10)); }
     } else {
       meshes.push(box(n, w, hgt, d, wallM, 0, hgt / 2, 0), box(n, w + .06, .9, d + .06, dadoM, 0, .45, 0), box(n, w + .1, .12, d + .1, dadoM, 0, hgt, 0), box(n, w + .08, .08, d + .08, trimM, 0, hgt - .2, 0));
     }
@@ -4736,7 +4874,7 @@ function buildTown(idx) {
   };
   const doorTile = b => { const [c0, r0, c1, r1] = b.rect, [sd, a] = b.door; return sd === 's' ? [a, r1 + 1] : sd === 'n' ? [a, r0 - 1] : sd === 'e' ? [c1 + 1, a] : [c0 - 1, a]; };
   const PADS = [...(def.pads || []).map(p => ({ rect:p, h:base((p[0] + p[2]) / 2 * TS, -p[3] * TS) })),
-    ...def.buildings.filter(b => !b.island && !b.cave && !b.ship && !b.fair).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
+    ...def.buildings.filter(b => !b.island && !b.cave && !b.ship && !b.fair && !b.xmas).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
   map.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'O') PADS.push({ rect:[c - 1, r - 1, c + 1, r + 1], h:base(c * TS, -r * TS) }); }));
   const ROADS = (def.roads || []).map(rd => {
     const pts = roadCurve(rd.pts, .25).map(([c, r]) => [c * TS, -r * TS]);
@@ -4994,7 +5132,7 @@ function buildTown(idx) {
   // THE ROAD: a cobbled ribbon that follows its curve and its own gentle slope, with kerbs, double yellow lines and lamps
   { const kerbM = mat('#c8c0ae'), lampM2 = mat('#ffe2a0', { emit:'#e0a040' }), laneM = mat('#4e4e54'), vergeM = mat('#6a6a48');
     const YARDS = L.yards = [def.countryHouse, def.farm].filter(Boolean).map(([c, r]) => ({ x:c * TS, z:-r * TS, y:L.extH(c * TS, -r * TS) }));
-    for (const b of def.buildings) if (b.fair) YARDS.push({ x:b.fair[0], z:b.fair[1], y:L.extH(b.fair[0], b.fair[1]) });
+    for (const b of def.buildings) { const yd = b.fair || b.xmas; if (yd) YARDS.push({ x:yd[0], z:yd[1], y:L.extH(yd[0], yd[1]) }); }
     L.padH = (x, z) => { let h = L.extH(x, z); for (const p of YARDS) { const w = 1 - ss(10, 18, Math.hypot(x - p.x, z - p.z)); h += (p.y - h) * w; } return h; };
     const OUT = (def.outRoads || []).map(rd => {
       const pts = roadCurve(rd.pts, .25).map(([c, r]) => [c * TS, -r * TS]), raw = pts.map(([x, z]) => L.padH(x, z));
@@ -5169,6 +5307,14 @@ function buildTown(idx) {
   }
   // buildings
   def.buildings.forEach((b, bi) => {
+    if (b.xmas) {   // Christmas at Snowpeak: a snowy cabin, a big tree, a sleigh and an arch
+      const [fx, fz] = b.xmas, gy = L.padH ? L.padH(fx, fz) : L.extH(fx, fz); buildTownXmas(root, b, bi, gy, { addColAt });
+      const ex = fx, ez = fz - 8, by = L.padH ? L.padH(ex, ez) : gy;
+      const ring = tor(root, { diameter:1.9, thickness:.12, tessellation:32 }, LM.ventOn, ex, by + .07, ez);
+      const beam = cyl(root, { diameter:1.5, height:14, tessellation:14 }, LM.beamExit, ex, by + 7, ez); glow.addExcludedMesh(beam);
+      L.entrances.push({ b, bi, x:ex, z:ez, y:by, nx:0, nz:-1, ring, beam, status:'open' });
+      return;
+    }
     if (b.fair) {   // the fair on the hill: a striped big top, a little ferris wheel, bunting and an entrance arch
       const [fx, fz] = b.fair, gy = L.padH ? L.padH(fx, fz) : L.extH(fx, fz), n = node(root, fx, gy, fz), sA = mat('#e8303a'), sB = mat('#f8f4ec'), gold = GM.gold, bulbM = mat('#fff2b0', { emit:'#ffd060' });
       const top = node(n, -5, 0, 2); cyl(top, { diameter:9, height:3, tessellation:16 }, sB, 0, 1.5, 0);
@@ -5431,6 +5577,7 @@ function buildTown(idx) {
   return L;
 }
 function disposeLevel() {
+  if (L.onDispose) L.onDispose();
   L.casters.forEach(m => shadows.removeShadowCaster(m));
   L.cones.forEach(c => c.mt.dispose());
   L.floorMat.dispose();
@@ -5454,6 +5601,545 @@ const XM = { bumper:mat('#ff8a3c', { spec:.3 }), vac:mat('#3a3f4e', { spec:.5 })
   pawOff:mat('#8a7aa8', { emit:'#2a2240', alpha:.75 }), pawOn:mat('#ffe27a', { emit:'#c89a2a' }), scent:mat('#c8e86a', { unlit:true, alpha:.35 }), eyeW:mat('#ffffff', { unlit:true }) };
 const SNEAK_POUNCE_V = 9;
 let ventBusy = false;
+/* ---------------- Christmas at Snowpeak: a toy workshop, a reindeer sleigh race and presents to deliver. No heists, no guards. ---------------- */
+const XC = {};
+function xmasMats() {
+  if (XC.snow) return XC;
+  XC.snow = mat('#f4f8ff', { spec:.15 }); XC.red = mat('#c8202a', { spec:.3 }); XC.green = mat('#2a8a3a'); XC.dkGreen = mat('#1e5a2c'); XC.gold = GM.gold; XC.white = mat('#ffffff');
+  XC.fur = mat('#8a5a34'); XC.furLt = mat('#e0c8a4'); XC.hoof = mat('#2a1e18'); XC.antler = mat('#e8d8b8'); XC.wood = mat('#7a4a2a'); XC.coal = mat('#1a1a1e'); XC.carrot = mat('#f07a20');
+  XC.bulbs = ['#ff4a4a', '#ffd84a', '#4ad8ff', '#7aff6a', '#ff7ad8'].map(c => mat(c, { emit:c }));
+  XC.window = mat('#ffd890', { emit:'#e8a040' }); XC.brick = mat('#ffffff', { tex:brickTex }); XC.rock = mat('#6a6e7a');
+  XC.paper = ['#c8202a', '#2a8a3a', '#2a4ab8', '#e9b23b', '#8a3ab8', '#f0f0f0'].map(c => mat(c));
+  XC.rib = ['#f2c440', '#ffffff', '#e8303a', '#2a8a3a', '#f2c440', '#c8202a'].map(c => mat(c, { spec:.4 }));
+  XC.teddy = mat('#a8703a'); XC.teddyLt = mat('#e8c49a'); XC.duck = mat('#f8d030'); XC.beak = mat('#f08a20'); XC.drum = mat('#d8283a'); XC.drumW = mat('#f6f0e4');
+  XC.cane = mat('#ffffff', { tex:paintTex('candycane', 64, 64, (c, r, w, h) => { c.fillStyle = '#fbfbfb'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8202a'; for (let k = -2; k < 4; k++) { c.beginPath(); c.moveTo(k * 24, 0); c.lineTo(k * 24 + 12, 0); c.lineTo(k * 24 + 12 + 64, h); c.lineTo(k * 24 + 64, h); c.fill(); } }) });
+  XC.snowTex = paintTex('snowfield', 128, 128, (c, r, w, h) => { c.fillStyle = '#eef3fb'; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = r() < .5 ? 'rgba(170,190,225,.35)' : 'rgba(255,255,255,.9)'; c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); } });
+  XC.snowTex.wrapU = XC.snowTex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+  XC.snowField = mat('#ffffff', { tex:XC.snowTex }); XC.snowField.specularColor = new C3(.15, .15, .2);
+  XC.logTex = paintTex('logs', 256, 256, (c, r, w, h) => { const n = 6, lh = h / n; c.fillStyle = '#4a2a16'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) { const g = c.createLinearGradient(0, i * lh, 0, (i + 1) * lh); g.addColorStop(0, '#6a4024'); g.addColorStop(.35, '#a8723e'); g.addColorStop(.7, '#8a5a30'); g.addColorStop(1, '#4a2a16'); c.fillStyle = g; c.fillRect(0, i * lh + 1, w, lh - 2);
+      c.strokeStyle = 'rgba(60,30,10,.35)'; c.lineWidth = 1; for (let k = 0; k < 4; k++) { c.beginPath(); const y = i * lh + 6 + r() * (lh - 12); c.moveTo(0, y); c.bezierCurveTo(w * .3, y + (r() - .5) * 6, w * .6, y + (r() - .5) * 6, w, y); c.stroke(); } } });
+  return XC;
+}
+function makePresent(parent, k, s = 1, x = 0, y = 0, z = 0) {
+  const X = xmasMats(), n = node(parent, x, y, z), p = X.paper[k % 6], rb = X.rib[k % 6];
+  box(n, .5 * s, .4 * s, .5 * s, p, 0, .2 * s, 0); box(n, .52 * s, .41 * s, .1 * s, rb, 0, .2 * s, 0); box(n, .1 * s, .41 * s, .52 * s, rb, 0, .2 * s, 0);
+  for (const sx of [-1, 1]) { const l = tor(n, { diameter:.17 * s, thickness:.05 * s, tessellation:10 }, rb, sx * .07 * s, .45 * s, 0); l.rotation.x = Math.PI / 2; l.rotation.y = sx * .5; }
+  return n;
+}
+function makeSnowman(parent, x = 0, y = 0, z = 0, s = 1) {
+  const X = xmasMats(), n = node(parent, x, y, z);
+  sph(n, .9 * s, X.snow, 0, .42 * s, 0, 1, .95, 1, 12); sph(n, .66 * s, X.snow, 0, 1.0 * s, 0, 1, 1, 1, 12); sph(n, .46 * s, X.snow, 0, 1.45 * s, 0, 1, 1, 1, 12);
+  for (const sx of [-1, 1]) sph(n, .06 * s, X.coal, sx * .08 * s, 1.52 * s, .19 * s, 1, 1, 1, 6);
+  const nose = cyl(n, { diameterTop:0, diameterBottom:.08 * s, height:.25 * s, tessellation:6 }, X.carrot, 0, 1.45 * s, .32 * s); nose.rotation.x = Math.PI / 2;
+  for (const yy of [.86, 1.0, 1.14]) sph(n, .06 * s, X.coal, 0, yy * s, .32 * s, 1, 1, 1, 6);
+  cyl(n, { diameter:.5 * s, height:.05 * s, tessellation:14 }, X.coal, 0, 1.64 * s, 0); cyl(n, { diameter:.3 * s, height:.32 * s, tessellation:14 }, X.coal, 0, 1.8 * s, 0); cyl(n, { diameter:.31 * s, height:.06 * s, tessellation:14 }, X.red, 0, 1.69 * s, 0);
+  tor(n, { diameter:.48 * s, thickness:.09 * s, tessellation:14 }, X.red, 0, 1.25 * s, 0); box(n, .1 * s, .36 * s, .05 * s, X.red, .14 * s, 1.08 * s, .25 * s);
+  for (const sx of [-1, 1]) { const arm = cyl(n, { diameter:.04 * s, height:.65 * s, tessellation:4 }, X.wood, sx * .46 * s, 1.12 * s, 0); arm.rotation.z = sx * 1.05; }
+  return n;
+}
+function makeXTree(parent, x = 0, y = 0, z = 0, s = 1, lit = true) {
+  const X = xmasMats(), n = node(parent, x, y, z);
+  cyl(n, { diameter:.3 * s, height:.6 * s, tessellation:8 }, X.wood, 0, .3 * s, 0);
+  for (let k = 0; k < 3; k++) { cyl(n, { diameterTop:0, diameterBottom:(1.9 - k * .45) * s, height:(1.3 - k * .2) * s, tessellation:12 }, X.dkGreen, 0, (1.0 + k * .7) * s, 0); }
+  if (lit) {
+    for (let k = 0; k < 18; k++) { const h = .55 + (k / 18) * 2.1, rr = (1 - (h - .45) / 2.6) * .9; const a = k * 2.4; sph(n, .11 * s, X.bulbs[k % 5], Math.sin(a) * rr * s, h * s, Math.cos(a) * rr * s, 1, 1, 1, 6); }
+    const st = sph(n, .34 * s, X.gold, 0, 3.05 * s, 0, 1, 1, .45, 5); st.rotation.z = Math.PI / 5;
+  }
+  return n;
+}
+function makeReindeer(parent, x = 0, y = 0, z = 0, harness) {
+  const X = xmasMats(), r = node(parent, x, y, z), body = node(r);
+  sph(body, 1, X.fur, 0, 1.05, 0, .62, .6, 1.25, 14); sph(body, 1, X.furLt, 0, .9, .02, .5, .4, 1.0, 12); sph(body, .32, X.furLt, 0, 1.16, -.62, 1, 1, .6, 8);
+  const legs = [];
+  for (const [lx, lz] of [[-.2, .42], [.2, .42], [-.2, -.42], [.2, -.42]]) { const hip = node(body, lx, .92, lz); cyl(hip, { diameterTop:.16, diameterBottom:.1, height:.82, tessellation:8 }, X.fur, 0, -.41, 0); cyl(hip, { diameter:.13, height:.1, tessellation:8 }, X.hoof, 0, -.85, 0); legs.push(hip); }
+  const neck = node(body, 0, 1.22, .5); const nk = cyl(neck, { diameterTop:.26, diameterBottom:.38, height:.7, tessellation:10 }, X.fur, 0, .25, .1); nk.rotation.x = .55;
+  sph(neck, .34, X.furLt, 0, .1, .22, 1, 1.3, .7, 8);
+  const head = node(neck, 0, .62, .36);
+  sph(head, .42, X.fur, 0, 0, 0, 1, .95, 1.2, 12); sph(head, .27, X.furLt, 0, -.08, .25, 1, .8, 1.1, 10); sph(head, .1, GM.nose, 0, -.04, .39, 1, .8, 1, 8);
+  for (const sx of [-1, 1]) {
+    sph(head, .07, GM.eye, sx * .14, .07, .17, 1, 1, 1, 6); const ear = sph(head, .2, X.fur, sx * .22, .12, -.06, .4, 1, .25, 8); ear.rotation.z = sx * 1.1;
+    const an = node(head, sx * .1, .16, -.06); an.rotation.z = -sx * .35; cyl(an, { diameterTop:.035, diameterBottom:.07, height:.6, tessellation:6 }, X.antler, 0, .3, 0);
+    for (const [ty, tz, tr] of [[.22, .1, .9], [.4, -.04, -.7]]) { const t = cyl(an, { diameterTop:.025, diameterBottom:.05, height:.28, tessellation:5 }, X.antler, 0, ty, tz); t.rotation.x = tr; }
+    const tp = cyl(an, { diameterTop:.025, diameterBottom:.05, height:.26, tessellation:5 }, X.antler, -sx * .07, .56, 0); tp.rotation.z = sx * .7;
+  }
+  const hm = harness || X.red, g = tor(body, { diameter:.66, thickness:.07, tessellation:16 }, hm, 0, 1.05, .28); g.rotation.x = Math.PI / 2;
+  for (const sx of [-1, 0, 1]) sph(body, .1, X.gold, sx * .2, .8, .3, 1, 1, 1, 6);
+  const cl = tor(neck, { diameter:.4, thickness:.06, tessellation:14 }, hm, 0, .05, .12); cl.rotation.x = .7;
+  return { root:r, body, legs, head, neck, ph:Math.random() * 6 };
+}
+function gallop(d, adv, still) {
+  d.ph += adv; const a = d.ph, k = still ? .05 : .75;
+  d.legs.forEach((l, i) => l.rotation.x = Math.sin(a + (i < 2 ? 0 : 2.4) + (i % 2) * .6) * k);
+  d.body.position.y = still ? 0 : Math.abs(Math.sin(a)) * .09; d.neck.rotation.x = still ? Math.sin(a * .3) * .05 : Math.sin(a) * .1;
+}
+function makeSleigh(parent, col, x = 0, y = 0, z = 0, sack = true) {
+  const X = xmasMats(), s = node(parent, x, y, z), bm = mat(col, { spec:.5 }), velvet = mat('#5a1420');
+  box(s, 1.3, .45, 1.9, bm, 0, .6, 0); box(s, 1.3, .7, .45, bm, 0, 1.0, -.78); box(s, 1.36, .07, 1.96, X.gold, 0, .84, 0);
+  const nose = box(s, 1.3, .5, .5, bm, 0, .72, 1.05); nose.rotation.x = -.55; box(s, 1.36, .07, .4, X.gold, 0, .98, 1.18).rotation.x = -.55;
+  box(s, 1.1, .1, 1.2, velvet, 0, .86, -.1); box(s, 1.1, .5, .1, velvet, 0, 1.08, -.55);
+  for (const sx of [-1, 1]) { box(s, .07, .07, 2.5, X.gold, sx * .55, .06, .05); const up = box(s, .07, .07, .6, X.gold, sx * .55, .27, 1.4); up.rotation.x = -1.0; for (const zz of [-.7, 0, .7]) box(s, .05, .42, .05, X.gold, sx * .55, .27, zz); }
+  // a sack of presents in the back
+  if (sack) sph(s, .9, mat('#9a6a3a'), 0, 1.25, -.78, 1, .9, .7, 10); if (sack) makePresent(s, 0, .7, -.22, 1.45, -.75); if (sack) { makePresent(s, 2, .6, .2, 1.52, -.8).rotation.y = .6; makePresent(s, 4, .55, 0, 1.6, -.62).rotation.y = -.4; }
+  return s;
+}
+function makeFox(parent, x = 0, y = 0, z = 0) {
+  const n = node(parent, x, y, z), w = XC.foxW || (XC.foxW = mat('#f4f6fa')), dk = GM.eye, hat = XC.foxHat || (XC.foxHat = mat('#2a5ab8'));
+  sph(n, .7, w, 0, .4, 0, 1, 1.1, .9, 10); sph(n, .5, w, .32, .25, -.25, 1.6, .8, .8, 8);
+  const h = node(n, 0, .9, .06); sph(h, .5, w, 0, 0, 0, 1, .9, 1, 10); const sn = cyl(h, { diameterTop:.06, diameterBottom:.26, height:.3, tessellation:8 }, w, 0, -.06, .3); sn.rotation.x = Math.PI / 2; sph(h, .08, dk, 0, -.06, .45, 1, 1, 1, 6);
+  for (const sx of [-1, 1]) { const e = cyl(h, { diameterTop:0, diameterBottom:.18, height:.3, tessellation:6 }, w, sx * .17, .28, -.04); e.rotation.z = -sx * .35; sph(h, .07, dk, sx * .1, .06, .2, 1, 1, 1, 6); }
+  cyl(h, { diameterTop:.08, diameterBottom:.4, height:.28, tessellation:12 }, hat, 0, .3, -.08); sph(h, .13, w, 0, .46, -.08, 1, 1, 1, 6);
+  tor(n, { diameter:.46, thickness:.1, tessellation:12 }, XC.red, 0, .72, 0);
+  return n;
+}
+// the snow that falls on the outdoor Christmas levels
+function xmasSnow(rate) {
+  const ps = new BABYLON.ParticleSystem('snow', 1800, scene);
+  ps.particleTexture = XC.flake || (XC.flake = paintTex('flake', 32, 32, (c, r, w, h) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#9aa4b8'); g.addColorStop(1, '#000000'); c.fillStyle = g; c.fillRect(0, 0, w, h); }));
+  ps.emitter = new V3(0, 0, 0); ps.minEmitBox = new V3(-24, 6, -24); ps.maxEmitBox = new V3(24, 12, 24);
+  ps.color1 = new BABYLON.Color4(1, 1, 1, 1); ps.color2 = new BABYLON.Color4(.85, .9, 1, 1); ps.colorDead = new BABYLON.Color4(0, 0, 0, 0);
+  ps.minSize = .07; ps.maxSize = .17; ps.minLifeTime = 4; ps.maxLifeTime = 7; ps.emitRate = rate;
+  ps.direction1 = new V3(-.4, -1, -.2); ps.direction2 = new V3(.4, -1, .3); ps.minEmitPower = 1; ps.maxEmitPower = 1.8; ps.gravity = new V3(0, -.25, 0);
+  ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD; ps.start();
+  return ps;
+}
+function buildXmas(def) {
+  const X = xmasMats();
+  if (!def.indoor) { L.snowPS = xmasSnow(def.race ? 420 : 260); const ps = L.snowPS; L.onDispose = () => ps.dispose(); }
+  if (def.workshop) buildWorkshop(def);
+  if (def.rooftops) buildRooftops(def);
+  if (def.race) buildRace(def);
+  L.dynamic = L.dynamic || [];
+}
+function resetXmas(full) {
+  if (L.wk) resetWorkshop(); if (L.rt) { L.rt.warned = 0; L.rt.out = false; } if (L.race) resetRace();
+}
+function xmasOpenExit(msg) {
+  if (hasPrize) return; hasPrize = true;
+  L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; $('hudPrize').classList.remove('dim'); $('hudPrize').classList.add('got');
+  if (msg) toast(msg, 3.4); sfx.prize();
+}
+function xmasInput() {
+  const wk = L.wk; if (!wk) return false;
+  const m = wk.machines.find(m => !m.fixed && Math.hypot(m.lx - P.x, m.lz - P.z) < 1.5 && Math.abs(P.y - m.y) < 1.2);
+  if (!m) return false;
+  hint('fix_' + m.kind, `${m.name}: ${isTouch ? 'tap Paw' : 'press F'} to pull the lever and fix it!`);
+  if (!input.paw) return false;
+  input.paw = false; callie.swipe = 1; m.fixed = true; wk.fixed++;
+  tone(220, .2, 'square', .03, 330); tone(440, .3, 'triangle', .05, 880, .15); burst(m.mx, m.y + 2.2, m.mz, '#ffe27a', 30, { col2:'#7ad8ff', pmax:4 });
+  if (m.kind === 'belt') { for (const bt of L.belts) bt.speed = 2.4; wk.toys.filter(t => t.state === 'hidden').forEach((t, k) => { t.state = 'belt'; t.u = k * wk.loop / 2 + 2; t.n.setEnabled(true); }); }
+  if (m.kind === 'lift') wk.liftOn = true;
+  toast(m.done + (wk.fixed === wk.machines.length ? ' That\'s every machine fixed!' : ` (${wk.fixed} of ${wk.machines.length} machines)`), 3.2);
+  workshopCheck();
+  return true;
+}
+function stepXmas(dt) {
+  if (L.wk) stepWorkshop(dt);
+  if (L.rt) return stepRooftops(dt);
+  return null;
+}
+function animXmas(dt, t) {
+  if (L.snowPS) { const f = camera.getForwardRay(1).direction; L.snowPS.emitter.set(camera.position.x + f.x * 14, camera.position.y - 4, camera.position.z + f.z * 14); }
+  if (L.wk) animWorkshop(dt, t);
+  if (L.rt) for (const d of L.rt.deer) gallop(d, dt * 1.5, true);
+  for (const sp of L.xspin || []) sp.rotation.y = t * 1.2;
+  for (const e of L.elves || []) {
+    const r = e.m; r.root.position.set(e.x, e.y, e.z); r.root.rotation.y = e.face;
+    const walk = e.walking ? 1 : 0; r.phase += dt * 8 * walk; r.legs[0].rotation.x = Math.sin(r.phase) * .5 * walk; r.legs[1].rotation.x = -Math.sin(r.phase) * .5 * walk;
+    r.arms[0].rotation.x = e.wave ? -2.6 + Math.sin(t * 8) * .3 : -Math.sin(r.phase) * .4 * walk; r.body.position.y = Math.abs(Math.sin(r.phase)) * .05 * walk;
+    r.head.rotation.y = e.walking ? 0 : Math.sin(t * .9 + e.x) * .3;
+  }
+}
+// friendly folk who wander about and chat: elves in the workshop, Father Christmas by the sleigh
+function addElf(style, pts, y, lines, scale = .8) {
+  const m = makeGuard(L.root, style); m.root.scaling.setAll(scale); m.phase = m.phase || 0;
+  const e = { m, pts:pts.map(([c, r]) => [c * TS, -r * TS]), i:0, x:pts[0][0] * TS, z:-pts[0][1] * TS, y, face:0, wait:Math.random() * 2, talkCd:0, lines, walking:false };
+  (L.elves = L.elves || []).push(e); L.dynamic.push(m.root);
+  return e;
+}
+function stepElves(dt) {
+  for (const e of L.elves || []) {
+    e.walking = false; e.talkCd = Math.max(0, e.talkCd - dt);
+    if (e.pts.length > 1) {
+      if (e.wait > 0) e.wait -= dt;
+      else { const [tx, tz] = e.pts[e.i], dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
+        if (d < .08) { e.i = (e.i + 1) % e.pts.length; e.wait = 1.2 + Math.random() * 1.5; }
+        else { e.face += angDiff(e.face, Math.atan2(dx, dz)) * Math.min(1, dt * 8); const st = Math.min(d, 1.5 * dt); e.x += dx / d * st; e.z += dz / d * st; e.walking = true; } }
+    }
+    const near = Math.hypot(P.x - e.x, P.z - e.z) < 2.3 && Math.abs(P.y - e.y) < 1.5;
+    e.wave = near;
+    if (near && e.talkCd <= 0 && state === 'play') { e.talkCd = 10; const ln = typeof e.lines === 'function' ? e.lines() : e.lines[Math.floor(Math.random() * e.lines.length)]; if (ln) toast(ln, 3.4); tone(900, .06, 'triangle', .03, 1300); }
+    if (!e.walking && near) e.face += angDiff(e.face, Math.atan2(P.x - e.x, P.z - e.z)) * Math.min(1, dt * 5);
+  }
+}
+
+/* ----- the toy workshop: sort the toys into the right bins, and pull the levers to fix three broken machines ----- */
+const TOY_KINDS = { teddy:'teddy bear', drum:'toy drum', duck:'rubber duck' };
+function toyModel(n, kind, s = 1) {
+  const X = xmasMats();
+  if (kind === 'teddy') {
+    sph(n, .5 * s, X.teddy, 0, .25 * s, 0, 1, 1.1, .9, 10); sph(n, .38 * s, X.teddy, 0, .66 * s, 0, 1, 1, 1, 10); sph(n, .18 * s, X.teddyLt, 0, .62 * s, .16 * s, 1, .8, .8, 8); sph(n, .05 * s, GM.nose, 0, .66 * s, .25 * s, 1, 1, 1, 6);
+    for (const sx of [-1, 1]) { sph(n, .15 * s, X.teddy, sx * .15 * s, .84 * s, 0, 1, 1, .6, 8); sph(n, .05 * s, GM.eye, sx * .08 * s, .72 * s, .17 * s, 1, 1, 1, 6); sph(n, .16 * s, X.teddy, sx * .24 * s, .3 * s, .05 * s, 1, 1.3, 1, 8); }
+    tor(n, { diameter:.26 * s, thickness:.05 * s, tessellation:10 }, X.red, 0, .48 * s, 0);
+  } else if (kind === 'drum') {
+    cyl(n, { diameter:.52 * s, height:.42 * s, tessellation:16 }, X.drum, 0, .23 * s, 0); for (const y of [.03, .43]) cyl(n, { diameter:.55 * s, height:.05 * s, tessellation:16 }, X.gold, 0, y * s, 0);
+    cyl(n, { diameter:.5 * s, height:.02 * s, tessellation:16 }, X.drumW, 0, .45 * s, 0);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, b = box(n, .02 * s, .42 * s, .02 * s, X.drumW, Math.sin(a) * .27 * s, .23 * s, Math.cos(a) * .27 * s); b.rotation.z = (k % 2 ? .5 : -.5); b.rotation.y = a; }
+    for (const sx of [-1, 1]) { const st = cyl(n, { diameter:.04 * s, height:.5 * s, tessellation:6 }, X.wood, sx * .08 * s, .5 * s, 0); st.rotation.z = sx * 1.1; sph(n, .07 * s, X.drumW, sx * .3 * s, .58 * s, 0, 1, 1, 1, 6); }
+  } else {
+    sph(n, .56 * s, X.duck, 0, .25 * s, 0, 1.15, .8, 1, 12); sph(n, .36 * s, X.duck, 0, .6 * s, .14 * s, 1, 1, 1, 10); const bk = sph(n, .18 * s, X.beak, 0, .56 * s, .32 * s, 1, .4, 1.1, 8);
+    for (const sx of [-1, 1]) sph(n, .06 * s, GM.eye, sx * .1 * s, .66 * s, .27 * s, 1, 1, 1, 6); sph(n, .2 * s, X.duck, 0, .32 * s, -.26 * s, 1, .8, 1, 8);
+  }
+  return n;
+}
+function buildWorkshop(def) {
+  const X = xmasMats(), root = L.root, W2 = def.workshop, wk = L.wk = { toys:[], bins:[], machines:[], carry:null, sorted:0, fixed:0, wrong:0, wrongCd:0, liftOn:false, liftT:0 };
+  L.dynamic = L.dynamic || [];
+  for (const bt of L.belts) bt.speed = 0;
+  const b0 = L.belts[0], b1 = L.belts[1]; wk.loop = b0 && b1 ? b0.len + b1.len : 1;
+  W2.bins.forEach(([c, r, kind]) => {
+    const x = c * TS, z = -r * TS, n = node(root, x, 0, z), col = kind === 'teddy' ? X.teddy : kind === 'drum' ? X.drum : X.duck;
+    cyl(n, { diameterTop:1.5, diameterBottom:1.3, height:.8, tessellation:18 }, mat('#7a4a2a'), 0, .4, 0); cyl(n, { diameter:1.58, height:.09, tessellation:18 }, col, 0, .8, 0); cyl(n, { diameter:1.36, height:.02, tessellation:18 }, mat('#2a1a10'), 0, .79, 0);
+    cyl(n, { diameter:.08, height:1.5, tessellation:6 }, X.wood, 0, 1.2, -.62); const sg = node(n, 0, 1.95, -.62); cyl(sg, { diameter:.9, height:.06, tessellation:20 }, col, 0, 0, 0).rotation.x = Math.PI / 2;
+    const icon = node(sg, 0, -.25, .05); toyModel(icon, kind, .65);
+    addCol({ type:'cyl', x, z, r:.72, top:.8, bottom:0 });
+    const bin = { x, z, kind, n, icon, pop:0 }; wk.bins.push(bin); L.dynamic.push(icon);
+  });
+  W2.machines.forEach(([c, r, s, kind, name, done]) => {
+    const mx = c * TS, mz = -r * TS, y = s * STOREY, n = node(s ? L.up : root, mx, y, mz), bodyM = mat(kind === 'belt' ? '#3a7ab8' : kind === 'lift' ? '#e9a23b' : '#b83a6a', { spec:.4 });
+    box(n, 1.7, 1.6, 1.3, bodyM, 0, .8, 0); box(n, 1.76, .1, 1.36, X.gold, 0, 1.6, 0); box(n, 1.2, .6, .05, mat('#1a2a3a'), 0, 1.0, -.66);
+    const lamp = sph(n, .22, mat('#ff4a3a', { emit:'#ff2a1a' }), .55, 1.85, 0, 1, 1, 1, 8);
+    const gear = node(n, -.35, 2.05, 0); cyl(gear, { diameter:.8, height:.12, tessellation:12 }, mat('#c8c8d0', { spec:.8 }), 0, 0, 0).rotation.x = Math.PI / 2; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; box(gear, .14, .14, .14, mat('#c8c8d0', { spec:.8 }), Math.cos(a) * .44, Math.sin(a) * .44, 0); }
+    const lv = node(n, .5, .9, -.9); box(lv, .3, .3, .2, mat('#2a2a30'), 0, 0, 0); const handle = node(lv, 0, 0, 0); cyl(handle, { diameter:.07, height:.7, tessellation:6 }, mat('#c8c8d0'), 0, .35, 0); sph(handle, .2, mat('#e8303a', { emit:'#5a0a0a' }), 0, .72, 0, 1, 1, 1, 8); handle.rotation.x = -.7;
+    addCol({ type:'box', x:mx, z:mz, hw:.85, hd:.65, top:y + 1.6, bottom:y });
+    const mm = { kind, name, done, mx, mz, y, lx:mx + .5, lz:mz - 1.25, lamp, gear, handle, fixed:false, sparkT:Math.random() };
+    wk.machines.push(mm); L.dynamic.push(gear, handle, lamp);
+  });
+  {   // a railing with fairy lights along the gallery's edge, open where the lift comes up
+    const rz = -2 * TS - TS / 2 + .05, gap = W2.lift ? W2.lift[0] * TS : -99, railM = mat('#8a5a32');
+    for (let x = TS - .9; x <= 22 * TS + .9; x += .5) { if (Math.abs(x - gap) < 1.05) continue; cyl(L.up, { diameter:.07, height:.85, tessellation:5 }, railM, x, STOREY + .42, rz); }
+    for (const [x0, x1] of [[TS - .95, gap - 1.0], [gap + 1.0, 22 * TS + .95]]) { if (x1 <= x0) continue; box(L.up, x1 - x0, .08, .1, railM, (x0 + x1) / 2, STOREY + .86, rz); box(L.up, x1 - x0, .1, .14, X.gold, (x0 + x1) / 2, STOREY + .2, rz);
+      for (let x = x0 + .2; x < x1; x += .45) sph(L.up, .09, X.bulbs[Math.round(x * 3) % 5], x, STOREY + .95, rz, 1, 1, 1, 6);
+      addCol({ type:'box', x:(x0 + x1) / 2, z:rz, hw:(x1 - x0) / 2, hd:.06, top:STOREY + .9, bottom:STOREY }); }
+  }
+  if (W2.lift) {
+    const [c, r] = W2.lift, x = c * TS, z = -r * TS, n = node(root, x, 0, z), stripe = mat('#ffffff', { tex:stripeTex });
+    const plat = node(n, 0, 0, 0); box(plat, 1.8, .3, 1.8, mat('#e9a23b', { spec:.4 }), 0, -.15, 0); box(plat, 1.84, .06, 1.84, mat('#2a2a30'), 0, -.32, 0);
+    for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cyl(n, { diameter:.1, height:STOREY + 1.2, tessellation:6 }, mat('#8a8a94', { spec:.6 }), px * .95, (STOREY + 1.2) / 2, pz * .95);
+    const col = addCol({ type:'box', x, z, hw:.9, hd:.9, top:.3, bottom:-.4, noLos:true });
+    wk.lift = { plat, col: col || COL[COL.length - 1], x, z, lo:.3, hi:STOREY + .02 }; L.dynamic.push(plat);
+  }
+  W2.toys.forEach(([c, r, kind, opt], k) => {
+    let x = c * TS, z = -r * TS, y = opt === 'up' ? STOREY : 0;
+    if (opt === 'top') { const sp = support(x, z, 20); y = sp ? sp.top : 0; }
+    const n = node(root, x, y, z), m = node(n, 0, 0, 0); toyModel(m, kind);
+    const ring = tor(n, { diameter:1.0, thickness:.05, tessellation:24 }, mat('#ffe27a', { emit:'#e9b23b' }), 0, .04, 0);
+    const toy = { n, m, ring, kind, x0:x, z0:z, y0:y, belt:opt === 'belt', state:'idle', u:0, ph:k * 1.7 };
+    wk.toys.push(toy); L.dynamic.push(n);
+  });
+  const st = () => wk.machines.find(m => !m.fixed);
+  W2.elves.forEach(([pts, s]) => addElf('elf', pts, s * STOREY, () => {
+    const m = st(); if (wk.carry) return `That's a ${TOY_KINDS[wk.carry.kind]}! Pop it in the ${TOY_KINDS[wk.carry.kind]} bin by the packing table.`;
+    if (m && m.kind === 'belt') return 'Oh no, the conveyor belt is stuck! Pull the lever on the blue belt motor and the toys will come rolling out.';
+    if (m && m.kind === 'lift') return 'The lift up to the gallery is stuck too. Pull the lever on the orange lift motor!';
+    if (m) return 'The bow machine up on the gallery is broken. No bows, no Christmas! Ride the lift up and fix it.';
+    const left = wk.toys.length - wk.sorted; return left ? `Only ${left} more toy${left > 1 ? 's' : ''} to sort! Look high and low: on the shelves, the belt and up on the gallery.` : 'You did it! Off you go to the sleigh-loading doors!';
+  }));
+  if (W2.santa) { const [c, r] = W2.santa, e = addElf('santa', [[c, r]], 0, () => hasPrize ? 'Ho ho ho! Every toy sorted and every machine humming. Thank you, Callie! To the loading doors!' : 'Ho ho ho! The elves are in a terrible muddle. Could you sort the toys and fix the machines for me?', 1.05); e.face = Math.PI * 1.5; }
+}
+function workshopCheck() {
+  const wk = L.wk; $('hudPrizeTxt').textContent = `Toys ${wk.sorted}/${wk.toys.length} · Fixed ${wk.fixed}/${wk.machines.length}`;
+  if (wk.sorted === wk.toys.length && wk.fixed === wk.machines.length) xmasOpenExit('Every toy sorted and every machine fixed! Head for the glowing sleigh-loading doors.');
+}
+function toyPos(t) {
+  const wk = L.wk;
+  if (t.state === 'belt') { const b0 = L.belts[0], b1 = L.belts[1]; let u = ((t.u % wk.loop) + wk.loop) % wk.loop, b = b0; if (u > b0.len) { u -= b0.len; b = b1; }
+    return { x:b.col.x - b.ux * b.len / 2 + b.ux * u, z:b.col.z - b.uz * b.len / 2 + b.uz * u, y:b.col.top }; }
+  return { x:t.x0, z:t.z0, y:t.y0 };
+}
+function resetWorkshop() {
+  const wk = L.wk; wk.carry = null; wk.sorted = 0; wk.fixed = 0; wk.wrong = 0; wk.liftOn = false; wk.liftT = 0;
+  for (const bt of L.belts) bt.speed = 0;
+  for (const m of wk.machines) { m.fixed = false; m.handle.rotation.x = -.7; }
+  for (const t of wk.toys) { t.state = t.belt ? 'hidden' : 'idle'; t.u = 0; t.n.setEnabled(!t.belt); t.n.scaling.setAll(1); t.m.rotation.set(0, 0, 0); }
+  if (wk.lift) { wk.lift.col.top = wk.lift.lo; }
+  workshopCheck();
+}
+function stepWorkshop(dt) {
+  const wk = L.wk; stepElves(dt);
+  { const txt = `Toys ${wk.sorted}/${wk.toys.length} · Fixed ${wk.fixed}/${wk.machines.length}`; if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt; }
+  for (const t of wk.toys) if (t.state === 'belt') t.u += 2.4 * dt;
+  if (wk.lift) {   // up, wait, down, wait
+    const lf = wk.lift; let top = lf.lo;
+    if (wk.liftOn) { wk.liftT = (wk.liftT + dt) % 10; const k = wk.liftT; top = k < 2 ? lf.lo : k < 4.5 ? lerp(lf.lo, lf.hi, tideSmooth(2, 4.5, k)) : k < 7 ? lf.hi : k < 9.5 ? lerp(lf.hi, lf.lo, tideSmooth(7, 9.5, k)) : lf.lo; }
+    lf.col.top = top; if (P.grounded && P.onC === lf.col) { P.y = top; hint('liftride', 'Going up! Hop off onto the gallery at the top.'); }
+  }
+  wk.wrongCd = Math.max(0, wk.wrongCd - dt);
+  if (!wk.carry) {
+    for (const t of wk.toys) if (t.state === 'idle' || t.state === 'belt') { const p = toyPos(t); if (Math.hypot(p.x - P.x, p.z - P.z) < 1.0 && P.y > p.y - .6 && P.y < p.y + 1.2) { wk.carry = t; t.state = 'carry'; sfx.paw(); tone(760, .08, 'triangle', .05, 1100); hint('carry', `Got a ${TOY_KINDS[t.kind]}! Take it to the right bin by the packing table.`); break; } }
+  } else {
+    for (const b of wk.bins) if (Math.hypot(b.x - P.x, b.z - P.z) < 1.6 && P.y < 1.5) {
+      const t = wk.carry;
+      if (b.kind === t.kind) { t.state = 'sorted'; t.bin = b; t.t = 0; t.slot = wk.toys.filter(o => o.state === 'sorted' && o.bin === b).length; wk.carry = null; wk.sorted++; b.pop = 1; sfx.prize(); burst(b.x, 1.4, b.z, '#ffe27a', 20, { col2:'#ff7ad8' });
+        toast(wk.sorted === wk.toys.length ? 'That\'s every toy sorted!' : `Sorted! ${wk.sorted} of ${wk.toys.length} toys.`, 2.2); workshopCheck(); }
+      else if (!wk.wrongCd) { wk.wrong++; wk.wrongCd = 2.5; sfx.locked(); toast(`Oops! That bin is for ${TOY_KINDS[b.kind]}s, and this is a ${TOY_KINDS[t.kind]}.`, 2.4); }
+      break;
+    }
+  }
+}
+function animWorkshop(dt, t) {
+  const wk = L.wk;
+  for (const ty of wk.toys) {
+    if (ty.state === 'idle') { ty.n.position.set(ty.x0, ty.y0, ty.z0); ty.m.position.y = .12 + Math.sin(t * 2.4 + ty.ph) * .07; ty.m.rotation.y = t * .9 + ty.ph; ty.ring.setEnabled(true); ty.ring.rotation.y = t; }
+    else if (ty.state === 'belt') { const p = toyPos(ty); ty.n.position.set(p.x, p.y, p.z); ty.m.position.y = 0; ty.ring.setEnabled(false); }
+    else if (ty.state === 'carry') { ty.n.position.set(P.x + Math.sin(P.face) * .42, P.y + .58, P.z + Math.cos(P.face) * .42); ty.n.scaling.setAll(.62); ty.m.position.y = 0; ty.m.rotation.y = P.face; ty.ring.setEnabled(false); }
+    else if (ty.state === 'sorted') { ty.t = Math.min(1, ty.t + dt * 2.5); const b = ty.bin, a = ty.slot * 2.1, ex = b.x + Math.sin(a) * .3, ez = b.z + Math.cos(a) * .3, k = ty.t;
+      ty.n.position.set(lerp(P.x, ex, k), .55 + Math.sin(k * Math.PI) * 1.2 + (1 - k) * (P.y + .3), lerp(P.z, ez, k)); if (k >= 1) ty.n.position.set(ex, .5, ez); ty.n.scaling.setAll(lerp(.62, .7, k)); ty.ring.setEnabled(false); ty.m.rotation.y = a; }
+  }
+  for (const b of wk.bins) { b.pop = Math.max(0, b.pop - dt * 3); b.icon.scaling.setAll(1 + Math.sin(b.pop * Math.PI) * .4); b.icon.rotation.y = t * .8; }
+  for (const m of wk.machines) {
+    m.handle.rotation.x += ((m.fixed ? .7 : -.7) - m.handle.rotation.x) * Math.min(1, dt * 8);
+    if (m.fixed) { m.gear.rotation.z += dt * 3; m.lamp.material = XC.lampOn || (XC.lampOn = mat('#5aff7a', { emit:'#2ae84a' })); }
+    else { m.lamp.material = XC.lampOff || (XC.lampOff = mat('#ff4a3a', { emit:'#ff2a1a' })); m.gear.rotation.z = Math.sin(t * 9) * .05; m.sparkT -= dt; if (m.sparkT <= 0) { m.sparkT = 1.2 + Math.random() * 1.6; burst(m.mx - .35, m.y + 2.1, m.mz, '#ffd84a', 8, { col2:'#ff8a3a', pmax:2.5 }); } }
+  }
+  if (wk.lift) wk.lift.plat.position.y = wk.lift.col.top;
+}
+
+/* ----- Christmas Eve: deliver the presents down the chimneys before dawn ----- */
+function buildRooftops(def) {
+  const X = xmasMats(), root = L.root, rt = L.rt = { limit:def.dawn, warned:0, out:false, deer:[] };
+  L.dynamic = L.dynamic || [];
+  L.loot.forEach((pz, k) => {
+    pz.n.getChildMeshes(true).forEach(m => m.dispose());
+    box(pz.n, .9, 1.1, .9, X.brick, 0, .55, 0); box(pz.n, 1.04, .14, 1.04, mat('#5a4a40'), 0, 1.12, 0); box(pz.n, 1.06, .12, 1.06, X.snow, 0, 1.24, 0);
+    const hole = box(pz.n, .6, .05, .6, X.coal, 0, 1.31, 0); hole.isPickable = false;
+    const c = COL.find(cc => cc.type === 'cyl' && Math.abs(cc.x - pz.x) < .01 && Math.abs(cc.z - pz.z) < .01); if (c) { c.top = pz.top - .45 + 1.25; c.r = .5; }
+    pz.item.getChildMeshes().forEach(m => m.dispose()); makePresent(pz.item, k, 1.3, 0, .25, 0); pz.item.position.y = 2.2; pz.drop = true;
+  });
+  for (const f of L.faders) if (f.meshes.length === 4 && f.main.material !== X.dkGreen) { f.meshes[1].material = X.snow; f.meshes[2].material = X.snow; f.meshes[2].scaling.y = 2.2; }   // snow on the roofs and drifted round the walls
+  // glowing windows, wreaths and fairy lights on the cottages
+  const fl = def.floors[0], R = rng(77);
+  for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) {
+    if (fl[r][c] !== '#') continue;
+    for (const [dc, dr, ry] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]]) {
+      const nb = (fl[r + dr] || '')[c + dc]; if (!nb || nb === '#' || nb === 'Y') continue;
+      const x = c * TS + dc * (TS / 2 + .03), z = -r * TS - dr * (TS / 2 + .03), n = node(root, x, 0, z); n.rotation.y = ry;
+      if (R() < .6) { const w = MB.CreatePlane('xwin', { width:.8, height:.9 }, scene); w.parent = n; w.position.set(0, 1.7, 0); w.material = X.window; w.rotation.y = Math.PI; box(n, 1.0, .08, .1, X.snow, 0, 1.22, .04); box(n, .06, .9, .06, X.wood, 0, 1.7, .02); box(n, .8, .06, .06, X.wood, 0, 1.7, .02); }
+      else if (R() < .5) { const wr = tor(n, { diameter:.6, thickness:.14, tessellation:16 }, X.dkGreen, 0, 1.8, .06); wr.rotation.x = Math.PI / 2; sph(n, .14, X.red, 0, 1.55, .1, 1.4, 1, .6, 6); }
+      for (let k = 0; k < 4; k++) sph(n, .1, X.bulbs[(c + r + k) % 5], -.75 + k * .5, 2.9 - Math.abs(k - 1.5) * .06, .06, 1, 1, 1, 6);
+    }
+  }
+  // the sleigh waiting by the way out, with Father Christmas
+  const ex = L.exit, sn = node(root, ex.x - 1.9, 0, ex.z); makeSleigh(sn, '#c8202a', 0, 0, 0); sn.rotation.y = -Math.PI / 2;
+  for (const sx of [-1, 1]) { const d = makeReindeer(sn, sx * .55, 0, 3.1); rt.deer.push(d); L.dynamic.push(d.root); }
+  addCol({ type:'box', x:ex.x - 1.9, z:ex.z, hw:1.3, hd:.75, top:1.2, bottom:0 });
+  const fc = addElf('santa', [[ex.x / TS - .2, -ex.z / TS - 1.3]], 0, () => hasPrize ? `Ho ho ho! ${lootGot} houses done${lootGot < L.loot.length ? ', but there are more chimneys if you want them' : ''}! Hop in the sleigh when you're ready.` : `Ho ho ho! Down the chimneys with them, Callie. ${Math.max(0, L.need - lootGot)} more before we can go!`, 1.05);
+  fc.face = Math.PI;
+}
+function stepRooftops(dt) {
+  const rt = L.rt; stepElves(dt);
+  const rem = rt.limit - gameT, m = Math.max(0, Math.ceil(rem));
+  const txt = `${L.def.prizeName} ${lootGot}/${L.loot.length} · 🌅 ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
+  if (rem < 60 && rt.warned < 1) { rt.warned = 1; toast('One minute until the sun comes up! Hurry, Callie!', 2.6); tone(660, .2, 'triangle', .05); }
+  if (rem < 15 && rt.warned < 2) { rt.warned = 2; toast('The sky is getting light...', 2); }
+  if (rem <= 0 && !rt.out) {
+    rt.out = true;
+    if (hasPrize) { toast('The sun is up! Father Christmas whisks Callie away in the sleigh.', 2.4); finishLevel(); return 'stop'; }
+    toast('Oh no, the sun is coming up! Let\'s try that again.', 2.4); sfx.locked();
+    setTimeout(() => { if (L && L.rt && L.rt.out && state === 'play') restartLevel(); }, 2200);
+  }
+  return null;
+}
+
+/* ----- the Reindeer Run: a sleigh race down the mountain against Frost the fox ----- */
+const RACE = { LEN:1150, HW:9, X0:240, CD:3 };
+const raceX = s => RACE.X0 + (34 * Math.sin(s / 90) + 16 * Math.sin(s / 37 + 1.3) - 16 * Math.sin(1.3)) * Math.min(1, Math.max(0, s) / 140);
+const raceY = s => -.1 * s + 2.5 * Math.sin(s / 55) * Math.min(1, Math.max(0, s) / 80);
+function raceFrame(s) { const e = .5, dx = (raceX(s + e) - raceX(s - e)) / (2 * e), a = Math.atan2(dx, -1); return { x:raceX(s), y:raceY(s), z:-s, a, ca:Math.cos(a), sa:Math.sin(a), k:Math.hypot(dx, 1) }; }
+function racePt(s, lat) { const f = raceFrame(s); return { x:f.x + f.ca * lat, z:f.z - f.sa * lat, y:f.y, a:f.a, f }; }
+const raceBank = lat => { const d = Math.abs(lat) - RACE.HW; return d <= 0 ? 0 : .3 * Math.pow(d, 1.15); };
+function buildRace(def) {
+  const X = xmasMats(), root = L.root, R = rng(1225), HW = RACE.HW, LEN = RACE.LEN;
+  L.dynamic = L.dynamic || [];
+  scene.fogMode = BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity = .0075; scene.fogColor = hex('#1a2440'); scene.clearColor = BABYLON.Color4.FromHexString('#1a2440ff');
+  // the snowy valley: one ribbon, flat down the middle, banking up into the hills either side
+  const LATS = [-70, -45, -28, -18, -12, -HW, -4, 0, 4, HW, 12, 18, 28, 45, 70], paths = [];
+  for (let s = -80; s <= LEN + 160; s += 4) paths.push(LATS.map(l => { const p = racePt(s, l); return new V3(p.x, p.y + raceBank(l) - (Math.abs(l) <= HW ? 0 : .02), p.z); }));
+  const rib = MB.CreateRibbon('valley', { pathArray:paths, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); rib.parent = root; const rm = new BABYLON.StandardMaterial('valleym', scene); const vt = paintTex('valleysnow', 128, 128, (c, r, w, h) => { c.fillStyle = '#eef3fb'; c.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { c.fillStyle = r() < .55 ? 'rgba(160,180,220,.3)' : 'rgba(255,255,255,.95)'; c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); } }); vt.wrapU = vt.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; rm.diffuseTexture = vt; vt.uScale = 14; vt.vScale = 160; rm.specularColor = new C3(.12, .12, .16); rib.material = rm; rib.isPickable = false; const od = L.onDispose; L.onDispose = () => { if (od) od(); rm.dispose(); };
+  // the track edges: candy cane poles; beyond them, a forest of snowy pines and big mountains
+  const caneSrc = cyl(root, { diameter:.16, height:1.6, tessellation:8 }, X.cane, 0, -50, 0), capSrc = sph(root, .3, X.red, 0, -50, 0, 1, 1, 1, 8);
+  for (let s = 0; s < LEN + 40; s += 22) for (const sd of [-1, 1]) { const p = racePt(s, sd * (HW + .6)); const i = caneSrc.createInstance('cane'); i.parent = root; i.position.set(p.x, p.y + .8, p.z); const j = capSrc.createInstance('cap'); j.parent = root; j.position.set(p.x, p.y + 1.65, p.z); }
+  const pine = cyl(root, { diameterTop:0, diameterBottom:3.0, height:4.4, tessellation:8 }, X.dkGreen, 0, -50, 0), pineTop = cyl(root, { diameterTop:0, diameterBottom:1.9, height:2.2, tessellation:8 }, X.snow, 0, -50, 0);
+  for (let s = -60; s < LEN + 140; s += 5) for (const sd of [-1, 1]) for (let k = 0; k < 2; k++) {
+    const lat = sd * (HW + 3 + R() * 34), p = racePt(s + R() * 4, lat), sc = .7 + R() * .8, gy = p.y + raceBank(lat);
+    const a = pine.createInstance('pine'); a.parent = root; a.position.set(p.x, gy + 2.2 * sc, p.z); a.scaling.setAll(sc);
+    const b = pineTop.createInstance('pinetop'); b.parent = root; b.position.set(p.x, gy + 3.5 * sc, p.z); b.scaling.setAll(sc);
+  }
+  const mtn = cyl(root, { diameterTop:0, diameterBottom:1, height:1, tessellation:7 }, X.rock, 0, -50, 0), mtnTop = cyl(root, { diameterTop:0, diameterBottom:.42, height:.42, tessellation:7 }, X.snow, 0, -50, 0);
+  for (let s = -100; s < LEN + 300; s += 70) for (const sd of [-1, 1]) { const lat = sd * (95 + R() * 60), p = racePt(s, lat), d = 70 + R() * 60, h = 45 + R() * 40;
+    const a = mtn.createInstance('mtn'); a.parent = root; a.position.set(p.x, p.y + raceBank(lat) + h / 2 - 4, p.z); a.scaling.set(d, h, d);
+    const b = mtnTop.createInstance('mtntop'); b.parent = root; b.position.set(p.x, p.y + raceBank(lat) + h - 4 - h * .21, p.z); b.scaling.set(d, h, d); }
+  // arches at the start and the finish
+  const arch = (s, label, col) => { const f = racePt(s, 0), n = node(root, f.x, f.y, f.z); n.rotation.y = f.a;
+    for (const sd of [-1, 1]) { cyl(n, { diameter:.5, height:5.2, tessellation:10 }, X.cane, sd * (HW + .4), 2.6, 0); sph(n, .7, X.gold, sd * (HW + .4), 5.4, 0, 1, 1, 1, 10); }
+    box(n, HW * 2 + 1, 1.3, .25, mat(col), 0, 4.6, 0); for (let k = 0; k < 24; k++) sph(n, .16, X.bulbs[k % 5], -HW + k * (HW * 2 / 23), 5.35, -.14, 1, 1, 1, 6);
+    for (const sd of [1, -1]) { const sg = MB.CreatePlane('rsign', { width:HW * 1.6, height:1.0 }, scene); sg.parent = n; sg.position.set(0, 4.6, sd * .14); sg.rotation.y = sd > 0 ? 0 : Math.PI; sg.material = signMat(label, col, '#ffe27a'); glow.addExcludedMesh(sg); }
+    return n; };
+  arch(6, 'SNOWPEAK SLEIGH RACE', '#2a5a3a'); arch(LEN, 'FINISH', '#c8202a');
+  // a cosy cabin and a big tree at the start, and the lights of the village at the bottom
+  { const f = racePt(-14, -15), n = node(root, f.x, f.y + raceBank(-15), f.z); n.rotation.y = f.a; box(n, 6, 3.2, 4.5, mat('#ffffff', { tex:XC.logTex || floorTex.planks }), 0, 1.6, 0); const rf = box(n, 6.6, .3, 3.4, X.snow, 0, 3.9, 1.2); rf.rotation.x = .6; const rf2 = box(n, 6.6, .3, 3.4, X.snow, 0, 3.9, -1.2); rf2.rotation.x = -.6;
+    for (const sx of [-1.6, 1.6]) { const w = MB.CreatePlane('cw', { width:.9, height:.9 }, scene); w.parent = n; w.position.set(sx, 1.8, -2.27); w.material = X.window; } }
+  makeXTree(root, racePt(-8, 13).x, racePt(-8, 13).y + raceBank(13), racePt(-8, 13).z, 2.2);
+  makeXTree(root, racePt(LEN + 22, 0).x, racePt(LEN + 22, 0).y, racePt(LEN + 22, 0).z, 3);
+  for (let k = 0; k < 9; k++) { const s = LEN + 40 + k * 14, lat = (k % 2 ? 1 : -1) * (8 + R() * 10), p = racePt(s, lat), n = node(root, p.x, p.y + raceBank(lat), p.z); n.rotation.y = p.a + (lat > 0 ? -Math.PI / 2 : Math.PI / 2);
+    box(n, 4.5, 3, 4, mat(['#e8dcc8', '#c8a888', '#d8c0a8'][k % 3]), 0, 1.5, 0); const rf = box(n, 5, .3, 3, X.snow, 0, 3.6, .9); rf.rotation.x = .7; const rf2 = box(n, 5, .3, 3, X.snow, 0, 3.6, -.9); rf2.rotation.x = -.7;
+    for (const sx of [-1.2, 1.2]) { const w = MB.CreatePlane('vw', { width:.8, height:.8 }, scene); w.parent = n; w.position.set(sx, 1.6, 2.02); w.rotation.y = Math.PI; w.material = X.window; } }
+  // what's on the course: presents to catch, snowmen and trees to dodge, logs to jump, ramps for big air and candy cane gates for a boost
+  const obs = [], presents = [], dyn = node(root);
+  const PAT = ['gifts', 'snowman', 'gifts', 'gate', 'log', 'gifts', 'snowmen', 'ramp', 'gifts', 'trees', 'fulllog', 'gifts', 'gate', 'snowman', 'ramp', 'gifts', 'log', 'snowmen', 'gifts', 'gate', 'fulllog', 'gifts', 'trees', 'ramp', 'gifts', 'snowman', 'gifts', 'gate'];
+  const put = (s, lat) => { const p = racePt(s, lat), n = node(root, p.x, p.y, p.z); n.rotation.y = p.a; return n; };
+  const addGift = (s, lat, h) => { const p = racePt(s, lat), n = node(dyn, p.x, p.y + h - .3, p.z); makePresent(n, presents.length, 1.4); const g = { s, lat, h, n, got:false, t:0 }; presents.push(g); return g; };
+  PAT.forEach((kind, i) => {
+    const s = 100 + i * 36, lat = Math.round((R() - .5) * 2 * (HW - 2.5));
+    if (kind === 'gifts') for (let k = 0; k < 3; k++) addGift(s + k * 4, lat, .6);
+    else if (kind === 'snowman') { obs.push({ kind, s, lat, hw:.6, h:2.2, n:makeSnowman(put(s, lat), 0, 0, 0, 1.15) }); }
+    else if (kind === 'snowmen') for (const l of [lat - 3.2, lat + 3.2]) { const ll = clamp(l, -HW + 1, HW - 1); obs.push({ kind:'snowman', s, lat:ll, hw:.6, h:2.2, n:makeSnowman(put(s, ll), 0, 0, 0, 1.15) }); }
+    else if (kind === 'trees') for (const l of [lat - 4, lat + 4]) { const ll = clamp(l, -HW + 1, HW - 1), n = put(s + (l > lat ? 6 : 0), ll); makeXTree(n, 0, 0, 0, 1.3, false); obs.push({ kind:'tree', s:s + (l > lat ? 6 : 0), lat:ll, hw:.9, h:5, n }); }
+    else if (kind === 'log' || kind === 'fulllog') { const full = kind === 'fulllog', side = full ? 0 : (lat >= 0 ? 1 : -1) * HW / 2, hw = full ? HW : HW / 2, n = put(s, side);
+      const lg = cyl(n, { diameter:.8, height:hw * 2, tessellation:12 }, mat('#6a4428'), 0, .4, 0); lg.rotation.z = Math.PI / 2; for (const sd of [-1, 1]) cyl(n, { diameter:.82, height:.04, tessellation:12 }, mat('#c8a070'), sd * hw, .4, 0).rotation.z = Math.PI / 2;
+      for (let k = 0; k < Math.round(hw); k++) sph(n, .5, X.snow, -hw + .6 + k * 2, .82, 0, 1.4, .4, 1, 8);
+      obs.push({ kind:'log', s, lat:side, hw, h:.75, n }); }
+    else if (kind === 'ramp') { const n = put(s, lat), w = box(n, 3.4, .25, 3.6, X.snow, 0, .5, -1.7); w.rotation.x = .28; box(n, 3.5, .1, .1, mat('#e8303a'), 0, .95, -.05); for (const sd of [-1, 1]) cyl(n, { diameter:.14, height:1.4, tessellation:6 }, X.cane, sd * 1.8, .7, 0);
+      obs.push({ kind, s, lat, hw:1.8, h:0, n }); addGift(s + 12, lat, 3.0); }
+    else if (kind === 'gate') { const n = put(s, lat); for (const sd of [-1, 1]) cyl(n, { diameter:.3, height:3.4, tessellation:10 }, X.cane, sd * 2.1, 1.7, 0);
+      const bar = tor(n, { diameter:4.2, thickness:.2, tessellation:24 }, mat('#5affa0', { emit:'#20e870', alpha:.85 }), 0, 1.9, 0); bar.rotation.x = Math.PI / 2; bar.scaling.y = 1;
+      for (let k = 0; k < 10; k++) { const a = k / 9 * Math.PI; sph(n, .14, X.bulbs[k % 5], Math.cos(a) * 2.1, 1.9 + Math.sin(a) * 2.1, 0, 1, 1, 1, 6); }
+      obs.push({ kind, s, lat, hw:1.9, h:0, n }); }
+  });
+  L.dynamic.push(dyn);
+  // the two teams
+  const mkTeam = (col, harness, sack) => { const n = node(root), sl = makeSleigh(n, col, 0, 0, 0, sack), deer = [-1, 1].map(sx => makeReindeer(n, sx * .62, 0, 3.2, harness)); return { n, sl, deer }; };
+  const me = mkTeam('#c8202a', null, false), fx = mkTeam('#2a5ab8', mat('#2a5ab8'), true); makeFox(fx.sl, 0, .85, -.15);
+  L.dynamic.push(me.n, fx.n);
+  L.race = { obs, presents, me, fx, tot:presents.length, need:Math.ceil(presents.length * .75) };
+  resetRace();
+}
+function resetRace() {
+  const R = L.race; R.p = { s:2, lat:-2.4, v:0, h:0, vh:0, stun:0, boost:0, latV:0 }; R.r = { s:2, lat:2.4, v:0, h:0, vh:0, tl:2.4, think:0, wob:0 };
+  R.got = 0; R.done = false; R.won = false; R.rivalFirst = false; R.cdN = 0; R.goSaid = false; R.camInit = false; R.doneT = 0; R.finished = false; R.hits = 0;
+  for (const g of R.presents) { g.got = false; g.t = 0; g.n.setEnabled(true); g.n.scaling.setAll(1); }
+  for (const o of R.obs) if (o.kind === 'snowman') { o.hit = false; o.n.setEnabled(true); o.n.scaling.setAll(1); }
+  placeRace(0);
+}
+function placeRace(dt) {
+  const R = L.race, Pp = R.p, Rv = R.r;
+  const set = (team, st) => { const p = racePt(st.s, st.lat), f2 = raceFrame(st.s + 1), f0 = raceFrame(st.s - 1); team.n.position.set(p.x, p.y + st.h, p.z); team.n.rotation.y = p.a; team.n.rotation.x = -Math.atan2(f2.y - f0.y, 2) * .8; team.n.rotation.z = -(st.latV || 0) * .025 + (st.wob || 0); return p; };
+  const pp = set(R.me, Pp); set(R.fx, Rv);
+  const go = gameT >= RACE.CD;
+  for (const d of R.me.deer) gallop(d, dt * (2 + Pp.v * .55), !go || Pp.v < .5);
+  for (const d of R.fx.deer) gallop(d, dt * (2 + Rv.v * .55), !go || Rv.v < .5);
+  P.x = pp.x - Math.sin(pp.a) * .1; P.z = pp.z - Math.cos(pp.a) * .1; P.y = pp.y + Pp.h + .88; P.face = pp.a; P.vx = P.vz = P.vy = 0; P.grounded = true; P.onC = null;
+}
+function stepRace(dt, gp) {
+  const R = L.race, Pp = R.p, Rv = R.r, HW = RACE.HW, LEN = RACE.LEN, t = gameT;
+  let mx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), my = (keys.f ? 1 : 0) - (keys.b ? 1 : 0);
+  if (input.stick) { mx += input.stick.x; my += input.stick.y; } if (gp) { mx += gp.mx; my += gp.my; }
+  mx = clamp(mx, -1, 1); my = clamp(my, -1, 1);
+  const go = t >= RACE.CD;
+  if (!go) { const n = Math.ceil(RACE.CD - t); if (n !== R.cdN) { R.cdN = n; toast(n === 3 ? 'Ready... 3' : n + '...', .95); tone(520, .15, 'triangle', .06); } }
+  else if (!R.goSaid) { R.goSaid = true; toast('GO! Steer left and right, Space to jump. Catch the presents!', 2.6); tone(880, .35, 'triangle', .07, 1320); }
+  // you
+  if (go && !R.done) {
+    const want = 15.5 + (my > 0 ? 4 * my : 0) - (my < 0 ? 7 * -my : 0) + (Pp.boost > 0 ? 9 : 0);
+    Pp.v += clamp(want - Pp.v, -12 * dt, (Pp.boost > 0 ? 20 : 4.5) * dt);
+    if (Pp.stun > 0) { Pp.stun -= dt; Pp.v = Math.min(Pp.v, 6); }
+    Pp.boost = Math.max(0, Pp.boost - dt);
+    Pp.latV += clamp(mx * 9.5 - Pp.latV, -32 * dt, 32 * dt);
+  } else if (R.done) { Pp.v = Math.max(0, Pp.v - 9 * dt); Pp.latV *= .9; } else { Pp.v = 0; Pp.latV = 0; }
+  const s0 = Pp.s; Pp.s += Pp.v * dt / raceFrame(Pp.s).k; Pp.lat += Pp.latV * dt;
+  const lim = HW - .9; if (Math.abs(Pp.lat) > lim) { Pp.lat = Math.sign(Pp.lat) * lim; Pp.latV = 0; if (Pp.v > 11) Pp.v -= 5 * dt; hint('bank', 'Bumping the snowbank slows you down. Keep to the track!'); }
+  if (input.jumpPressed) { input.jumpPressed = false; if (go && !R.done && Pp.h <= .01) { Pp.vh = 6.2; sfx.jump(); } }
+  if (Pp.h > 0 || Pp.vh > 0) { Pp.vh -= 17 * dt; Pp.h += Pp.vh * dt; if (Pp.h <= 0) { Pp.h = 0; if (Pp.vh < -7) { callie.squash = .75; tone(150, .12, 'triangle', .05); burst(P.x, P.y - .8, P.z, '#ffffff', 14, { up:2 }); } Pp.vh = 0; } }
+  for (const o of R.obs) if (s0 < o.s && Pp.s >= o.s && Math.abs(Pp.lat - o.lat) < o.hw + .6) {
+    if (o.kind === 'ramp') { if (Pp.h < .4) { Pp.vh = 9.6; Pp.h = .05; sfx.boing(); hint('ramp', 'Wheee! Big air! Catch the present up high!'); } }
+    else if (o.kind === 'gate') { Pp.boost = 2.3; tone(660, .25, 'triangle', .06, 1320); burst(P.x, P.y + .5, P.z, '#5affa0', 24, { col2:'#ffe27a', pmax:5 }); hint('gate', 'Through the candy cane gate: whoosh, a speed boost!'); }
+    else if (Pp.h < o.h && !o.hit) {
+      Pp.v = 4; Pp.stun = .9; R.hits++; sfx.crash(); callie.squash = .6;
+      toast(o.kind === 'snowman' ? 'Oof! Straight through a snowman!' : o.kind === 'tree' ? 'Bonk! Steer round the trees!' : 'Bump! Press Space to jump the logs!', 1.8);
+      if (o.kind === 'snowman') { o.hit = true; o.n.setEnabled(false); burst(P.x, P.y + .6, P.z, '#ffffff', 36, { up:4, pmax:6 }); }
+    }
+  }
+  for (const g of R.presents) if (!g.got && Math.abs(g.s - Pp.s) < 1.6 && Math.abs(g.lat - Pp.lat) < 1.3 && Math.abs(g.h - (Pp.h + .7)) < 1.2) { g.got = true; R.got++; sfx.fish(); burst(P.x, P.y + .6, P.z, '#ffe27a', 14, { col2:'#ff5a7a' }); }
+  for (const g of R.presents) { if (!g.got) g.n.rotation.y = t * 2 + g.s; else if (g.t < 1) { g.t += dt * 3; g.n.scaling.setAll(Math.max(.01, 1 - g.t)); if (g.t >= 1) g.n.setEnabled(false); } }
+  // Frost the fox: fast, steers round the snowmen and trees, hops the logs, and never quite gets too far ahead or behind
+  if (go) {
+    const gap = Rv.s - Pp.s, want = R.done && !Rv.done ? 17 : Rv.done ? 0 : gap > 34 ? 13.5 : gap > 14 ? 15.2 : gap < -34 ? 21 : gap < -14 ? 19 : 16.8;
+    Rv.v += clamp(want - Rv.v, -8 * dt, 5 * dt); if (Rv.done) Rv.v = Math.max(0, Rv.v - 6 * dt);
+    if ((Rv.think -= dt) <= 0) { Rv.think = .35; let best = Rv.tl, bc = 1e9;
+      for (const ln of [-6, -3, 0, 3, 6]) { let c = Math.abs(ln - Rv.lat) * .25; for (const o of R.obs) if (o.s > Rv.s && o.s < Rv.s + 40) { if (o.h > 1 && Math.abs(ln - o.lat) < o.hw + 1) c += 10; if (o.kind === 'gate' && Math.abs(ln - o.lat) < o.hw - .4) c -= 3; } if (c < bc) { bc = c; best = ln; } }
+      Rv.tl = best; }
+    Rv.lat += clamp(Rv.tl - Rv.lat, -6 * dt, 6 * dt);
+    const rs0 = Rv.s; Rv.s += Rv.v * dt / raceFrame(Rv.s).k;
+    for (const o of R.obs) if (o.kind === 'log' && rs0 < o.s - 3 && Rv.s >= o.s - 3 && Math.abs(Rv.lat - o.lat) < o.hw + .6 && Rv.h <= 0) Rv.vh = 6.2;
+    for (const o of R.obs) if (o.kind === 'gate' && rs0 < o.s && Rv.s >= o.s && Math.abs(Rv.lat - o.lat) < o.hw) Rv.v += 2.5;
+    if (Rv.h > 0 || Rv.vh > 0) { Rv.vh -= 17 * dt; Rv.h += Rv.vh * dt; if (Rv.h <= 0) { Rv.h = 0; Rv.vh = 0; } }
+    if (!Rv.done && Rv.s >= LEN) { Rv.done = true; if (!R.done) { R.rivalFirst = true; toast('Frost crosses the finish line first! Keep going!', 2.2); } }
+  }
+  // where you are in the race
+  const place = Pp.s >= Rv.s || R.done && !R.rivalFirst ? '1st' : '2nd', txt = `🎁 ${R.got}/${R.tot} · ${place}`;
+  if ($('hudPrizeTxt').textContent !== txt) $('hudPrizeTxt').textContent = txt;
+  if (!R.done && go && place !== R.lastPlace && R.lastPlace && t - (R.placeT || 0) > 3 && (R.placeT = t)) toast(place === '1st' ? 'You\'re in the lead!' : 'Frost has overtaken you!', 1.4);
+  R.lastPlace = go ? place : R.lastPlace;
+  if (!R.done && Pp.s >= LEN) {
+    R.done = true; R.won = !R.rivalFirst; sfx.prize(); burst(P.x, P.y + 1, P.z, '#ffe27a', 60, { col2:'#ff5a7a', pmax:7 });
+    toast(R.won ? 'You WON the Snowpeak Sleigh Race!' : 'Over the line! Frost won this time.', 3);
+  }
+  if (R.done) { R.doneT += dt; if (R.doneT > 2.4 && !R.finished) { R.finished = true; placeRace(dt); return finishLevel(); } }
+  placeRace(dt);
+}
+function raceCam(dt) {
+  const R = L.race, Pp = R.p, back = racePt(Pp.s - 8.5, Pp.lat * .5), ahead = racePt(Pp.s + 10, Pp.lat * .55);
+  const want = new V3(back.x, Math.max(back.y + 3.3, racePt(Pp.s, Pp.lat).y + 2.6) + Pp.h * .45, back.z), tgt = new V3(ahead.x, ahead.y + 1.1 + Pp.h * .35, ahead.z);
+  if (!R.camInit) { R.camInit = true; R.cp = want.clone(); R.ct = tgt.clone(); }
+  const k = Math.min(1, dt * 6); R.cp = V3.Lerp(R.cp, want, k); R.ct = V3.Lerp(R.ct, tgt, k);
+  camera.position.copyFrom(R.cp); camera.setTarget(R.ct);
+}
+// the stars and the tally at the end of a Christmas level
+function xmasResult() {
+  const def = L.def, mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  if (L.race) { const R = L.race, a = R.won, b = R.got >= R.need;
+    return { title:R.won ? 'You won the race!' : 'Over the line!', sub:`${def.name}: Callie caught ${R.got} of ${R.tot} presents`, stars:1 + (a ? 1 : 0) + (b ? 1 : 0),
+      lines:['✔ Crossed the finish line', `${a ? '✔' : '✘'} Beat Frost to the bottom`, `${b ? '✔' : '✘'} Caught ${R.need} presents (${R.got} of ${R.tot})`] }; }
+  if (L.wk) { const wk = L.wk, a = gameT <= def.par, b = wk.wrong === 0;
+    return { title:'Workshop saved!', sub:`${def.name}: every toy sorted and every machine fixed`, stars:1 + (a ? 1 : 0) + (b ? 1 : 0),
+      lines:['✔ Sorted the toys and fixed the machines', `${a ? '✔' : '✘'} Done in under ${mm(def.par)} (${mm(gameT)})`, `${b ? '✔ Not one toy in the wrong bin' : '✘ Toys put in the wrong bin: ' + wk.wrong}`] }; }
+  const all = lootGot === L.loot.length, rem = def.dawn - gameT, a = rem >= 60;
+  return { title:'Presents delivered!', sub:`${def.name}: Callie visited ${lootGot} of ${L.loot.length} chimneys`, stars:1 + (all ? 1 : 0) + (a ? 1 : 0),
+    lines:[`✔ Delivered ${lootGot} houses' presents`, `${all ? '✔' : '✘'} Every chimney in the village (${lootGot} of ${L.loot.length})`, `${a ? '✔' : '✘'} Home with a minute to spare before dawn`] };
+}
+// the Christmas village on the hill in town: a cabin, a big tree, a snowman, a sleigh and an arch
+function buildTownXmas(root, b, bi, gy, L_) {
+  const X = xmasMats(), [fx, fz] = b.xmas, n = node(root, fx, gy, fz);
+  const snowD = MB.CreateDisc('xsnow', { radius:11, tessellation:40 }, scene); snowD.parent = n; snowD.rotation.x = Math.PI / 2; snowD.position.y = .04; snowD.material = X.snowField; snowD.receiveShadows = true;
+  const cab = node(n, -4, 0, 3); box(cab, 6, 3.2, 4.4, mat('#ffffff', { tex:XC.logTex || floorTex.planks }), 0, 1.6, 0);
+  for (const sd of [-1, 1]) { const rf = box(cab, 6.6, .35, 3.2, X.red, 0, 3.9, sd * 1.15); rf.rotation.x = sd * -.62; const sn = box(cab, 6.7, .14, 3.2, X.snow, 0, 4.12, sd * 1.12); sn.rotation.x = sd * -.62; }
+  for (const sx of [-1.7, 1.7]) { const w = MB.CreatePlane('xw', { width:1, height:.9 }, scene); w.parent = cab; w.position.set(sx, 1.8, -2.22); w.material = X.window; }
+  box(cab, 1.1, 2, .1, mat('#5a2a1a'), 0, 1, -2.22); const wr = tor(cab, { diameter:.6, thickness:.14, tessellation:16 }, X.dkGreen, 0, 1.6, -2.3); wr.rotation.x = Math.PI / 2;
+  cyl(cab, { diameter:.7, height:1.6, tessellation:8 }, X.brick, 2, 4.6, 1);
+  L_.addColAt(gy, { type:'box', x:fx - 4, z:fz + 3, hw:3, hd:2.2, top:3.2, bottom:-1 });
+  makeXTree(n, 4.5, 0, 3.5, 2.4); L_.addColAt(gy, { type:'cyl', x:fx + 4.5, z:fz + 3.5, r:1.8, top:6, bottom:-1 });
+  makeSnowman(n, 6.5, 0, -2.5, 1.2); L_.addColAt(gy, { type:'cyl', x:fx + 6.5, z:fz - 2.5, r:.5, top:2, bottom:-1 });
+  const sl = node(n, -6.5, 0, -2.5); makeSleigh(sl, '#c8202a'); sl.rotation.y = -.5; for (const sx of [-1, 1]) makeReindeer(sl, sx * .62, 0, 3.2);
+  L_.addColAt(gy, { type:'box', x:fx - 7.5, z:fz - .8, hw:1.6, hd:2.8, top:1.5, bottom:-1 });
+  for (let k = 0; k < 6; k++) makePresent(n, k, 1.2, 3 + (k % 3) * .7, 0, 1.2 + Math.floor(k / 3) * .6);
+  const arch = node(n, 0, 0, -6);
+  for (const sx of [-1, 1]) { cyl(arch, { diameter:.4, height:4, tessellation:12 }, X.cane, sx * 2.4, 2, 0); sph(arch, .55, X.gold, sx * 2.4, 4.2, 0, 1, 1, 1, 10); L_.addColAt(gy, { type:'cyl', x:fx + sx * 2.4, z:fz - 6, r:.25, top:4, bottom:-1 }); }
+  box(arch, 5.2, .9, .2, mat('#2a5a3a'), 0, 3.6, 0); for (let k = 0; k < 12; k++) sph(arch, .12, X.bulbs[k % 5], -2.4 + k * .44, 4.1, -.12, 1, 1, 1, 6);
+  const sign = MB.CreatePlane('sign', { width:4.8, height:.7 }, scene); sign.parent = arch; sign.position.set(0, 3.6, -.12); sign.material = signMat(b.name, '#2a5a3a', '#ffe27a'); glow.addExcludedMesh(sign);
+  n.getChildMeshes().forEach(m => { if (m !== sign && m !== snowD) shadows.addShadowCaster(m); });
+}
+
 function buildExtras(def) {
   const root = L.root, Wt = (c, r) => [c * TS, -r * TS], dyn = L.dynamic = L.dynamic || [];
   const yOf = (x, z, s = 0) => { const f = support(x, z, s * 3 + .6); return f ? f.top : s * 3; };
@@ -5689,6 +6375,7 @@ function buildExtras(def) {
     glow.addExcludedMesh(water); dyn.push(water, ...foam);
     L.tide = { cells, water, foam, cx, cz, w, d, level:-.2, per:24, k:0, swept:false };
   }
+  if (W.id === 'xmas') buildXmas(def);
   buildKittens(def);
 }
 // the boxes in Callie's cottage: one of every kind she's been in
@@ -5706,6 +6393,7 @@ function resetExtras(full) {
   if (full && L.secret && L.secret.open) { const sc = L.secret; sc.open = false; sc.t = 0; sc.col.top = WALL_H + .4; sc.col.bottom = 0; sc.shelf.rotation.y = sc.along === 'z' ? Math.PI / 2 : 0; sc.shelf.position.set(0, 0, 0); }
   L.scent.length = 0; for (const g of L.hounds) g.sniffCd = 0;
   if (full) for (const k of L.checks) setCheck(k, false);
+  if (W.id === 'xmas') resetXmas(full);
 }
 function leaveBox(quiet) {
   const b = P.box; if (!b) return; P.box = null;
@@ -5715,6 +6403,7 @@ function leaveBox(quiet) {
 // before the paw: hop into a box or out again
 function extrasInput(m) {
   if (!L.boxes) return;
+  if (L.wk && xmasInput()) return;
   const sc = L.secret;
   if (sc && !sc.open && !P.box && Math.hypot(P.x - sc.bx, P.z - sc.bz) < 1.7 && P.y < 1.2) {
     hint('secretbook', isTouch ? 'That red book looks odd... tap Paw to pull it.' : 'That red book looks odd... press F to pull it.');
@@ -5768,6 +6457,7 @@ const tideLevel = k => k < 11 ? -.2 : k < 14 ? lerp(-.2, .42, tideSmooth(11, 14,
 // returns something that caught Callie, 'splash', or nothing
 function stepExtras(dt) {
   if (!L.vacs) return null;
+  if (W.id === 'xmas') { const xr = stepXmas(dt); if (xr) return xr; }
   const riding = P.grounded && P.onC && (P.onC.vac || P.onC.ride);
   if (riding && P.onC.vac) hint('ride', 'Riding the robo-vac! The guards barely notice a cat on a vacuum.');
   // bump into the front of a robo-vac and it beeps for help
@@ -5924,6 +6614,7 @@ function seenMul() {
 }
 function animExtras(dt, t) {
   if (!L.vacs) return;
+  if (W.id === 'xmas') animXmas(dt, t);
   for (const v of L.vacs) {
     v.n.position.set(v.c.x, 0, v.c.z); v.n.rotation.y = v.face; v.brush.rotation.y += dt * 18;
     v.led.setEnabled(v.beep > 0 ? Math.sin(t * 30) > 0 : Math.sin(t * 3) > .6);
@@ -6409,6 +7100,7 @@ function step(dt, gp) {
   }
   if (state !== 'play') return;
   gameT += dt;
+  if (L.race) return stepRace(dt, gp);
   if (P.slideT != null) {
     P.slideT += dt / 1.3; const k = Math.min(1, P.slideT), e = k * k * (3 - 2 * k), a = L.slide.curve(e), b = L.slide.curve(Math.min(1, e + .02));
     P.x = a.x; P.y = a.y; P.z = a.z; P.face = Math.atan2(b.x - a.x, b.z - a.z); P.vx = P.vz = P.vy = 0;
@@ -6524,7 +7216,8 @@ function step(dt, gp) {
     const ready = lootGot >= L.need, first = ready && !hasPrize;
     hasPrize = ready;
     if (first) { L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; $('hudPrize').classList.remove('dim'); $('hudPrize').classList.add('got'); }
-    if (L.loot.length > 1) {
+    if (W.id === 'xmas') { toast(`${pz.name}: down the chimney! (${lootGot} of ${L.loot.length})` + (first ? ' The sleigh is ready when you are, or keep going!' : lootGot === L.loot.length ? ' Every house in the village!' : ''), 3.2); sfx.fish(); }
+    else if (L.loot.length > 1) {
       $('hudPrizeTxt').textContent = `${L.def.prizeName || 'Treasures'} ${lootGot}/${L.loot.length}`;
       toast(`${pz.name}! (${lootGot} of ${L.loot.length})` + (first ? ' You can escape now, or keep looting!' : lootGot === L.loot.length ? ' That\'s all of them!' : ''), 3.2);
     } else if (L.def.alarm) {
@@ -6535,7 +7228,7 @@ function step(dt, gp) {
   const ex = L.exit;
   if (Math.hypot(ex.x - P.x, ex.z - P.z) < 1.0 && P.y < .5) {
     if (hasPrize) return finishLevel();
-    if (!ex.nagged) { ex.nagged = true; sfx.locked(); toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
+    if (!ex.nagged) { ex.nagged = true; sfx.locked(); if (L.wk) toast(`Not yet! ${L.wk.toys.length - L.wk.sorted} toys to sort and ${L.wk.machines.length - L.wk.fixed} machines to fix.`); else if (W.id === 'xmas') toast(`Deliver to at least ${L.need} houses first (${lootGot} so far)`); else toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
   } else ex.nagged = false;
 
   for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
@@ -6550,7 +7243,7 @@ function step(dt, gp) {
     if (lp.alert >= 1) { lp.alert = 0; return getCaught(lp); }
   }
   for (const l of L.lasers) if (hitLaser(l)) { sfx.zap(); return getCaught(l); }
-  { const r = stepExtras(dt); if (r === 'splash') return splash(); if (r) return getCaught(r); }
+  { const r = stepExtras(dt); if (r === 'stop') return; if (r === 'splash') return splash(); if (r) return getCaught(r); }
 }
 function bounced(pad) {
   if (L.def.boingNoise) { callie.flip = 1; makeNoise(7.5); }
@@ -6777,7 +7470,7 @@ function drawMap() {
   // buildings
   mapHits = []; const tags = [];
   def.buildings.forEach((b, bi) => {
-    if (b.cave || b.ship || b.fair) return;
+    if (b.cave || b.ship || b.fair || b.xmas) return;
     const [c0, r0, c1, r1] = b.rect, x = c0 * ts, y = r0 * ts, w = (c1 - c0 + 1) * ts, h = (r1 - r0 + 1) * ts, st = placeStatus(b);
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x + 3, y + 4, w, h);
     c.fillStyle = MAP_STYLE[b.style] || '#cccccc'; c.fillRect(x, y, w, h);
@@ -6789,7 +7482,7 @@ function drawMap() {
   });
   // the ship in the harbour, and an arrow at the edge of the map for places beyond it (the cove, the fair)
   def.buildings.forEach((b, bi) => {
-    const at = b.ship || b.fair || b.cave; if (!at) return;
+    const at = b.ship || b.fair || b.cave || b.xmas; if (!at) return;
     const st = placeStatus(b), tx = px(at[0]), ty = py(at[1]);
     c.font = `700 ${Math.max(10, Math.min(15, ts * .7))}px Fredoka, sans-serif`; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (b.ship) {
@@ -6802,7 +7495,7 @@ function drawMap() {
     const m = ts * 1.1, ex = Math.max(m, Math.min(cw - m, tx)), ey = Math.max(m, Math.min(chh - m, ty)), a = Math.atan2(ty - ey, tx - ex);
     c.fillStyle = STATUS_COL[st]; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath();
     c.moveTo(ex + Math.cos(a) * ts * .9, ey + Math.sin(a) * ts * .9); c.lineTo(ex + Math.cos(a + 2.4) * ts * .7, ey + Math.sin(a + 2.4) * ts * .7); c.lineTo(ex + Math.cos(a - 2.4) * ts * .7, ey + Math.sin(a - 2.4) * ts * .7); c.closePath(); c.fill(); c.stroke();
-    const label = b.name + (b.fair ? ' (up the west road)' : ''), right = ex < cw / 2, lx = ex + (right ? ts * 1.1 : -ts * 1.1), ly = ey + (ey < ts * 2 ? ts * .6 : 0), tw = c.measureText(label).width;
+    const label = (b.xmas ? '🎄 ' : '') + b.name + (b.fair ? ' (up the west road)' : ''), right = ex < cw / 2, lx = ex + (right ? ts * 1.1 : -ts * 1.1), ly = ey + (ey < ts * 2 ? ts * .6 : 0), tw = c.measureText(label).width;
     c.textAlign = right ? 'left' : 'right'; c.fillStyle = bi === mapHover ? '#ffe27a' : 'rgba(20,16,40,.8)'; c.fillRect(right ? lx - 4 : lx - tw - 4, ly - ts * .55, tw + 8, ts * 1.1); c.fillStyle = bi === mapHover ? '#2b2340' : '#fff4d8'; c.fillText(label, lx, ly);
     mapHits.push({ x:Math.min(ex - ts, right ? ex - ts : lx - tw - 4), y:Math.min(ey, ly) - ts, w:tw + ts * 2.2, h:ts * 2.2, bi });
   });
@@ -6847,15 +7540,15 @@ let mapHover = -1;
 function listPlaces() {
   const def = LEVELS[TOWN_IDX], box = $('mapPlaces'); box.innerHTML = '';
   const order = def.buildings.map((b, bi) => ({ b, bi, st:placeStatus(b), ch:b.world != null ? chapterOf(b.world) : 0 }));
-  const groups = [['Home', o => o.st === 'home'], ['Places to sneak into', o => o.st === 'open'], ['Locked', o => o.st === 'locked'], ['Coming soon', o => o.st === 'soon']];
+  const groups = [['Home', o => o.st === 'home'], ['🎄 Christmas special', o => !!o.b.xmas], ['Places to sneak into', o => o.st === 'open' && !o.b.xmas], ['Locked', o => o.st === 'locked'], ['Coming soon', o => o.st === 'soon']];
   for (const [title, fit] of groups) {
     const items = order.filter(fit).sort((a, b) => a.ch - b.ch); if (!items.length) continue;
     const h = document.createElement('h4'); h.textContent = title + (items.length > 1 ? ` · ${items.length}` : ''); box.appendChild(h);
     for (const { b, bi, st } of items) {
       const btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '') + (st === 'locked' || st === 'soon' ? ' locked' : ''); btn.dataset.bi = bi;
       let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? (b.needClues ? `Sealed: find ${b.needClues} clues (${clueCount()} so far)` : `Finish ${LEVELS[b.needs].name} first`) : '', right = '';
-      if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0), kits = wl.filter(i => rescued(i)).length; sub = (b.fair ? 'Up the west road · ' : b.cave ? 'On the west beach · ' : '') + (kits ? `🐱 ${kits === wl.length ? 'kitten safe' : kits + ' safe'}` : `🐱 kitten to rescue`); right = `<span class="stars${stars ? '' : ' none'}">★ ${stars}/${wl.length * 3}</span>`; }
-      const col = b.home ? '#ff9ec8' : b.world != null ? WORLDS[b.world].color : '#999', num = b.home ? '🏠' : b.world != null ? (WORLDS[b.world].id === 'clock' ? '★' : chapterOf(b.world)) : '';
+      if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0), kits = wl.filter(i => rescued(i)).length; sub = b.xmas ? 'Up the hill behind Callie\'s cottage · 3 adventures' : (b.fair ? 'Up the west road · ' : b.cave ? 'On the west beach · ' : '') + (kits ? `🐱 ${kits === wl.length ? 'kitten safe' : kits + ' safe'}` : `🐱 kitten to rescue`); right = `<span class="stars${stars ? '' : ' none'}">★ ${stars}/${wl.length * 3}</span>`; }
+      const col = b.home ? '#ff9ec8' : b.world != null ? WORLDS[b.world].color : '#999', num = b.home ? '🏠' : b.world != null ? (WORLDS[b.world].id === 'clock' ? '★' : WORLDS[b.world].special ? '🎄' : chapterOf(b.world)) : '';
       btn.innerHTML = `<span class="chip" style="background:${st === 'open' || st === 'home' ? col : '#b8aea0'}">${num}</span><span class="info"><b>${b.name}${bi === townSpot ? '<span class="here-tag">here</span>' : ''}</b><small>${sub}</small></span>${right}`;
       btn.onclick = () => travelTo(bi);
       btn.onmouseenter = () => { mapHover = bi; drawMap(); }; btn.onmouseleave = () => { mapHover = -1; drawMap(); };
@@ -7220,6 +7913,10 @@ const SCENES = {
     ['callie', 'The Night Market. Somebody here sold the Shadow Paw something important.', 'market'],
     ['pip', 'The rooftops are the quickest way round. Watch out for the searchlight!', 'market', 'pip'],
   ],
+  enter_xmas:[
+    ['callie', 'Snow! Twinkly lights! A cabin that smells of gingerbread! Is this... Father Christmas\'s place?', 'xmas'],
+    ['callie', 'No sneaking tonight. Tonight, I\'m helping. Christmas Eve is far too important to steal anything.', 'xmas'],
+  ],
   enter_fair:[
     ['callie', 'Lights, music, candyfloss... I love the fair! Even at midnight.', 'fair'],
     ['pip', 'Ride the ferris wheel and jump onto the ticket booth roof. And keep out of that spotlight!', 'fair', 'pip'],
@@ -7447,8 +8144,8 @@ const LURK = {
 for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LURK[id][0], 'town'], ['callie', '(whispering) ' + LURK[id][1], 'town'], ['paw', 'Hm? Who\'s there?!', 'town']];
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
 const CHAP_NO = { cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14, fair:15 };
-const chapterOf = wi => WORLDS[wi].id === 'clock' ? 99 : CHAP_NO[WORLDS[wi].id] || wi + 1;
-const chapterLabel = wi => WORLDS[wi].id === 'clock' ? 'The finale' : `Chapter ${chapterOf(wi)}`;
+const chapterOf = wi => WORLDS[wi].id === 'clock' ? 99 : WORLDS[wi].special ? 0 : CHAP_NO[WORLDS[wi].id] || wi + 1;
+const chapterLabel = wi => WORLDS[wi].id === 'clock' ? 'The finale' : WORLDS[wi].special ? 'Christmas special' : `Chapter ${chapterOf(wi)}`;
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
   $('chapN').textContent = chapterLabel(wi); $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
@@ -7516,7 +8213,7 @@ function applyMystery() {
 const storyTally = () => (story.replays || story.solved.length || story.mystery) ? `Now playing: Case ${(story.mystery || 0) % MYSTERIES.length + 1}, ${mystery().title} · ${story.solved.length} of ${MYSTERIES.length} solved` : '';
 
 // ---------- drawing the scene panels ----------
-const SB = { town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
+const SB = { xmas:['#0c1838', '#2a5a7a'], town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
   station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'], ship:['#060a14', '#2a4a7a'], fishmarket:['#08121a', '#3a8aa8'], fair:['#0a0818', '#d83a6a'] };
 function drawBackdrop(c, w, h, key) {
   if (key.startsWith('gazette:')) return drawGazette(c, w, h, key.slice(8));
@@ -7840,6 +8537,7 @@ function updateCamera(dt, gp) {
     return;
   }
   if (state === 'story' && sceneOpts.npc) return talkCam(dt);
+  if (L.race) return raceCam(dt);
   const mode = state === 'done' ? 'free' : camMode;
   if (mode !== 'free') return updateCloseCam(dt, gp, mode);
   let manual = false;
@@ -7965,8 +8663,9 @@ engine.runRenderLoop(() => {
   callie.root.setEnabled(live);
   if (state === 'done') {
     doneT += dt; const k = clamp(doneT / .7, 0, 1);
-    callie.root.position.set(L.exit.x, -k * 1.0 + Math.sin(k * Math.PI) * .8, L.exit.z);
-    callie.root.scaling.setAll(Math.max(.01, 1 - k * .9)); callie.root.rotation.y += dt * 8;
+    if (W.id === 'xmas') { callie.root.position.set(P.x, P.y + Math.abs(Math.sin(doneT * 7)) * .45 * Math.max(0, 1 - doneT / 1.4), P.z); callie.root.rotation.y += dt * 5; }
+    else { callie.root.position.set(L.exit.x, -k * 1.0 + Math.sin(k * Math.PI) * .8, L.exit.z);
+    callie.root.scaling.setAll(Math.max(.01, 1 - k * .9)); callie.root.rotation.y += dt * 8; }
     if (doneT > 1.2 && !$('done').classList.contains('on') && !$('final').classList.contains('on')) showDone();
   } else if (live) {
     callie.root.position.set(P.x, P.y + (state === 'caught' ? Math.max(0, Math.sin((1.5 - caughtT) * 6)) * .35 : 0) - (P.inPit && P.grounded ? (P.sneak ? .42 : .22) : 0), P.z);
@@ -8060,7 +8759,8 @@ engine.runRenderLoop(() => {
     f.t += dt; f.n.position.y += dt * 4; f.n.scaling.setAll(Math.max(.01, 1 - f.t * 3));
   }
   for (const pz of L.loot) {
-    if (!pz.got) { pz.item.setEnabled(true); pz.item.scaling.setAll(1); pz.item.rotation.y = t * 1.5; pz.item.position.y = 1.25 + Math.sin(t * 2.2 + pz.x) * .12; }
+    if (!pz.got) { pz.item.setEnabled(true); pz.item.scaling.setAll(1); pz.item.rotation.y = t * 1.5; pz.item.position.y = (pz.drop ? 2.1 : 1.25) + Math.sin(t * 2.2 + pz.x) * .12; }
+    else if (pz.drop && pz.t < 1) { pz.t += dt * 1.6; pz.item.position.y = 2.1 - pz.t * 1.6; pz.item.scaling.setAll(Math.max(.01, 1 - pz.t * .7)); if (pz.t >= 1) pz.item.setEnabled(false); }
     else if (pz.t < 1) { pz.t += dt; pz.item.position.y += dt * 3; pz.item.rotation.y += dt * 12; pz.item.scaling.setAll(Math.max(.01, 1 - pz.t)); if (pz.t >= 1) pz.item.setEnabled(false); }
     pz.beam.scaling.x = pz.beam.scaling.z = 1 + Math.sin(t * 3 + pz.x) * .1;
   }
@@ -8130,7 +8830,7 @@ function showWorlds() {
   WORLDS.map((w, i) => i).sort((a, b) => chapterOf(a) - chapterOf(b)).forEach(i => {
     const w = WORLDS[i], b = document.createElement('button'); b.className = 'lvBtn';
     const n = worldLevels(i).length;
-    b.innerHTML = `<span class="n" style="background:${w.color}">${w.id === 'clock' ? '★' : chapterOf(i)}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
+    b.innerHTML = `<span class="n" style="background:${w.color}">${w.id === 'clock' ? '★' : w.special ? '🎄' : chapterOf(i)}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
     b.onclick = () => showLevels(i);
     list.appendChild(b);
   });
@@ -8144,7 +8844,7 @@ function showLevels(w = worldIdx) {
   worldLevels(w).forEach((i, k) => {
     const lv = LEVELS[i], b = document.createElement('button'); b.className = 'lvBtn'; b.disabled = !unlocked(i);
     const st = save.stars[i] || 0;
-    b.innerHTML = `<span class="n" style="background:${WORLDS[w].color}">${k + 1}</span><span><b>${lv.name}</b><small>${unlocked(i) ? 'Steal: ' + lv.prizeName + (save.best[i] ? ' · best ' + fmt(save.best[i]) : '') + (rescued(i) ? ' · 🐱 ' + kittenFor(i).name : '') : 'Locked: finish heist ' + k + ' first'}</small></span><span class="st">${starHtml(st)}</span>`;
+    b.innerHTML = `<span class="n" style="background:${WORLDS[w].color}">${k + 1}</span><span><b>${lv.name}</b><small>${unlocked(i) ? (lv.goal ? lv.goal.replace(/^\S+ /, '') : 'Steal: ' + lv.prizeName) + (save.best[i] ? ' · best ' + fmt(save.best[i]) : '') + (rescued(i) ? ' · 🐱 ' + kittenFor(i).name : '') : 'Locked: finish heist ' + k + ' first'}</small></span><span class="st">${starHtml(st)}</span>`;
     b.onclick = () => { if (unlocked(i)) startLevel(i); };
     list.appendChild(b);
   });
@@ -8179,19 +8879,20 @@ function startLevel(i) {
   fillBrief(i, wl);
   state = 'brief'; setPlaying(false); show('brief');
 }
-const LOOT_EMOJI = { compass:'🧭', coin:'🪙', bottle:'⛵', pearl:'⚪', ring:'💍', crown:'👑', trophy:'🏆', gem:'💎', crystal:'💎', book:'📖', feather:'🪶', globe:'🔮', bell:'🔔', marble:'🔮', goldfish:'🐟', koi:'🐟', starfish:'⭐', conch:'🐚', lens:'🔍', key:'🗝️', keycard:'💳', frostcard:'💳', necklace:'📿', collar:'📿', yoyo:'🪀', bone:'🦴', helmet:'⛑️', whisk:'🥄', fan:'🪭', luckycat:'🐱', dragon:'🐉', catnip:'🌿', mousetoy:'🐭', bowl:'🥣', train:'🚂', lantern:'🏮', teapot:'🫖', ticket:'🎟️', watch:'⌚', whistle:'📯' };
+const LOOT_EMOJI = { compass:'🧭', coin:'🪙', bottle:'⛵', pearl:'⚪', ring:'💍', crown:'👑', trophy:'🏆', gem:'💎', crystal:'💎', book:'📖', feather:'🪶', globe:'🔮', bell:'🔔', marble:'🔮', goldfish:'🐟', koi:'🐟', starfish:'⭐', conch:'🐚', lens:'🔍', key:'🗝️', keycard:'💳', frostcard:'💳', necklace:'📿', collar:'📿', yoyo:'🪀', bone:'🦴', helmet:'⛑️', whisk:'🥄', fan:'🪭', luckycat:'🐱', dragon:'🐉', catnip:'🌿', mousetoy:'🐭', bowl:'🥣', train:'🚂', lantern:'🏮', gift:'🎁', teapot:'🫖', ticket:'🎟️', watch:'⌚', whistle:'📯' };
 function fillBrief(i, wl) {
   const lv = LEVELS[i], w = WORLDS[worldIdx], k = wl.indexOf(i) + 1, dk = c => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.round(v * .62)).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
   $('briefHead').style.background = `linear-gradient(135deg, ${w.color}, ${dk(w.color)})`;
-  $('briefNum').textContent = chapterLabel(worldIdx) + (wl.length > 1 ? ` · heist ${k} of ${wl.length}` : '');
+  $('briefNum').textContent = chapterLabel(worldIdx) + (wl.length > 1 ? ` · ${w.special ? 'adventure' : 'heist'} ${k} of ${wl.length}` : '');
+  $('goBtn').textContent = w.special ? 'Let\'s go!' : 'Let\'s sneak!';
   $('briefName').textContent = lv.name; $('briefBlurb').textContent = lv.name === w.name ? w.blurb : w.name;
   // the job, then the tricks and dangers as a list: a new point starts at each sentence with something in bold
   const [mission, rest = ''] = lv.brief.split('<br>'), body = rest.replace(/^<b>Cat tricks:<\/b>\s*/, ''), pts = [];
   for (const sn of body.split(/(?<=[.!?])\s+(?=<b>|[A-Z])/)) { if (!sn.trim()) continue; if (!pts.length || sn.includes('<b>')) pts.push(sn); else pts[pts.length - 1] += ' ' + sn; }
   $('briefText').innerHTML = mission; $('briefTricks').innerHTML = pts.map(p => `<li>${p.replace(/^((?:<[^>]+>)*)([a-z])/, (m, t, ch) => t + ch.toUpperCase())}</li>`).join('');
   const st = save.stars[i] || 0, kit = kittenFor(i), loot = lv.loot && lv.loot.length ? lv.loot : null;
-  $('briefStats').innerHTML = `<span>${starHtml(st)}</span><span>⏱ ${save.best[i] ? 'Best ' + fmt(save.best[i]) : 'No best time yet'}</span>` + (loot ? `<span>💰 Steal ${lv.need || loot.length} of ${loot.length}</span>` : '') + (kit ? (rescued(i) ? `<span class="safe">🐱 ${kit.name} is safe at home</span>` : `<span class="lost">🐱 ${kit.name} is lost in here!</span>`) : '');
-  $('briefLootT').style.display = $('briefLoot').style.display = loot ? '' : 'none';
+  $('briefStats').innerHTML = `<span>${starHtml(st)}</span><span>⏱ ${save.best[i] ? 'Best ' + fmt(save.best[i]) : 'No best time yet'}</span>` + (lv.goal ? `<span>${lv.goal}</span>` : loot ? `<span>💰 Steal ${lv.need || loot.length} of ${loot.length}</span>` : '') + (kit ? (rescued(i) ? `<span class="safe">🐱 ${kit.name} is safe at home</span>` : `<span class="lost">🐱 ${kit.name} is lost in here!</span>`) : '');
+  $('briefLootT').style.display = $('briefLoot').style.display = loot ? '' : 'none'; $('briefLootT').textContent = lv.lootTitle || 'Treasures inside';
   $('briefLoot').innerHTML = (loot || []).map(l => `<span><i>${LOOT_EMOJI[l.type] || '✨'}</i>${l.name}</span>`).join('');
 }
 function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && worldLevels(LEVELS[levelIdx].world)[0] === levelIdx) chapterCard(LEVELS[levelIdx].world); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
@@ -8211,7 +8912,8 @@ function finishLevel() {
     if (lastOfWorld(levelIdx) && NEWS[wid]) queueScene('news_' + wid);
     if (clueCount() >= CLUES_FOR_FINALE) queueScene('unlock'); }
   const allFish = L.loot.length > 1 ? lootGot === L.loot.length : fishGot === L.treats.length, clean = timesCaught === 0;
-  const stars = 1 + (allFish ? 1 : 0) + (clean ? 1 : 0);
+  const xs = W.id === 'xmas' ? (L.lastXs = xmasResult()) : null;
+  const stars = xs ? xs.stars : 1 + (allFish ? 1 : 0) + (clean ? 1 : 0);
   save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
   if (story.beat) story.beat[levelIdx] = true;
   const nb = !save.best[levelIdx] || gameT < save.best[levelIdx];
@@ -8220,19 +8922,20 @@ function finishLevel() {
   if (L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box')) { save.kittens[heistNo(levelIdx)] = 1; kitTxt = `<div>🐱 Rescued ${L.kit.kd.name}! ${L.kit.kd.name} will be waiting at home.</div>`; }
   else if (L.kit && L.kit.mode === 'wait') kitTxt = '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
   persist();
-  $('doneTitle').textContent = 'Escaped!';
+  $('doneTitle').textContent = xs ? xs.title : 'Escaped!';
   const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${L.def.prizeName.toLowerCase()}`;
   $('doneSub').textContent = `${L.def.name}: Callie got ${lootTxt}`;
   $('doneStars').innerHTML = starHtml(stars);
   $('doneTally').innerHTML = `<div>✔ Got ${lootTxt} and escaped</div><div>${allFish ? '✔' : '✘'} ${L.loot.length > 1 ? `Every treasure: ${lootGot} of ${L.loot.length}` : `Fish treats: ${fishGot} of ${L.treats.length}`}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>${CLUES[W.id] && L.def.clueAt ? `<div>${story.clues[W.id] ? '🔍 Clue: ' + CLUES[W.id].name : '✘ You missed the clue! Look again next time.'}</div>` : ''}`;
   $('doneTally').innerHTML += kitTxt;
-  $('nextBtn').style.display = lastOfWorld(levelIdx) ? 'none' : '';
+  if (xs) { $('doneSub').textContent = xs.sub; $('doneTally').innerHTML = xs.lines.map(l => `<div>${l}</div>`).join(''); }
+  $('nextBtn').style.display = lastOfWorld(levelIdx) ? 'none' : ''; $('nextBtn').textContent = xs ? 'Next adventure' : 'Next heist';
 }
 function showDone() {
   setPlaying(false);
   if (lastOfWorld(levelIdx)) {
     const w = WORLDS[worldIdx], n = worldLevels(worldIdx).length;
-    $('finalSub').textContent = L.loot.length > 1 ? `Callie got ${lootGot} of ${L.loot.length} treasures` : `Callie got the ${L.def.prizeName.toLowerCase()}`;
+    $('finalSub').textContent = W.id === 'xmas' && L.lastXs ? L.lastXs.sub : L.loot.length > 1 ? `Callie got ${lootGot} of ${L.loot.length} treasures` : `Callie got the ${L.def.prizeName.toLowerCase()}`;
     $('finalStars').innerHTML = `<span class="star on">★</span> ${worldStars(worldIdx)} / ${n * 3}`;
     $('finalP1').innerHTML = w.ending[0]; $('finalP2').innerHTML = w.ending[1];
     show('final');
