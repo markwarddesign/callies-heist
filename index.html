@@ -3493,6 +3493,33 @@ function buildLevel(idx) {
   return L;
 }
 // once a level is built: freeze everything that never moves (a big saving on big levels), and note which meshes cast shadows
+function thinStatics(dyn) {   // big open villages: fold thousands of static instances into thin instances, one batch per source mesh per 32 m patch
+  const CELL = 32, rl = shadows.getShadowMap().renderList, casters = new Set(rl), groups = new Map(), drop = [];
+  for (const m of L.root.getChildMeshes(false)) {
+    if (!(m instanceof BABYLON.InstancedMesh) || !m.isEnabled() || !m.isVisible) continue;
+    let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (d) continue;
+    const src = m.sourceMesh; if (!src || src.skeleton || src.hasThinInstances) continue;
+    const sm = src.material; if (!sm || (sm.alpha < 1 && src.name !== 'vice') || sm.emissiveTexture) continue;   // (icicles are see-through, but fine as thin instances)
+    const glowy = sm.emissiveColor && sm.emissiveColor.r + sm.emissiveColor.g + sm.emissiveColor.b > .3 && src.name !== 'vice';   // the glow layer can't see thin instances: bake glowing bits into plain meshes instead
+    m.computeWorldMatrix(true); const w = m.getWorldMatrix(), p = w.getTranslation(), key = src.uniqueId + ':' + Math.floor(p.x / CELL) + ':' + Math.floor(p.z / CELL);
+    let g = groups.get(key); if (!g) { g = { src, glowy, mats:[], cast:false, cx:(Math.floor(p.x / CELL) + .5) * CELL, cz:(Math.floor(p.z / CELL) + .5) * CELL }; groups.set(key, g); }
+    g.mats.push(w.clone()); if (casters.has(m)) g.cast = true; drop.push(m); }
+  for (const g of groups.values()) {
+    if (g.glowy) {   // fairy lights and lamps: one real mesh per patch, so they still glow
+      const sp = g.src.getVerticesData(BABYLON.VertexBuffer.PositionKind), sn = g.src.getVerticesData(BABYLON.VertexBuffer.NormalKind), si = g.src.getIndices(), nv = sp.length / 3;
+      const pos = new Float32Array(sp.length * g.mats.length), nrm = new Float32Array(sp.length * g.mats.length), idx = new Uint32Array(si.length * g.mats.length), v = new V3(), o = new V3();
+      g.mats.forEach((w, k) => { for (let i = 0; i < nv; i++) { V3.TransformCoordinatesFromFloatsToRef(sp[i * 3], sp[i * 3 + 1], sp[i * 3 + 2], w, v); pos.set([v.x, v.y, v.z], (k * nv + i) * 3);
+          V3.TransformNormalFromFloatsToRef(sn[i * 3], sn[i * 3 + 1], sn[i * 3 + 2], w, o); o.normalize(); nrm.set([o.x, o.y, o.z], (k * nv + i) * 3); }
+        for (let j = 0; j < si.length; j++) idx[k * si.length + j] = si[j] + k * nv; });
+      const c = new BABYLON.Mesh('baked', scene), vd = new BABYLON.VertexData(); vd.positions = pos; vd.normals = nrm; vd.indices = idx; vd.applyToMesh(c); c.material = g.src.material; c.isPickable = false;
+      c.freezeWorldMatrix(); c.doNotSyncBoundingInfo = true; continue; }
+    const c = new BABYLON.Mesh('thin', scene); g.src.geometry.applyToMesh(c); c.material = g.src.material; c.receiveShadows = g.src.receiveShadows; c.isPickable = false; c.parent = L.root;
+    c.position.set(g.cx, 0, g.cz); c.computeWorldMatrix(true); const inv = BABYLON.Matrix.Translation(-g.cx, 0, -g.cz), buf = new Float32Array(g.mats.length * 16);
+    g.mats.forEach((w, i) => w.multiply(inv).copyToArray(buf, i * 16)); c.thinInstanceSetBuffer('matrix', buf, 16, true); c.thinInstanceRefreshBoundingInfo(false);
+    c.freezeWorldMatrix(); c.doNotSyncBoundingInfo = true; if (g.cast) rl.push(c); }
+  for (const m of drop) { const i = rl.indexOf(m); if (i >= 0) rl.splice(i, 1); m.dispose(); }
+  L.thinCount = { groups:groups.size, folded:drop.length };
+}
 function afterBuild() {
   const dyn = new Set(), add = n => { if (n) dyn.add(n); };
   L.guards.forEach(g => add(g.m.root)); L.cones.forEach(c => add(c.m)); L.loot.forEach(l => { add(l.item); add(l.beam); }); L.treats.forEach(t => add(t.n));
@@ -3501,6 +3528,7 @@ function afterBuild() {
   (L.entrances || []).forEach(e => { add(e.ring); add(e.beam); }); L.doors.forEach(d => add(d.panel)); L.buttons.forEach(b => add(b.btn)); L.cams.forEach(c => add(c.head)); L.lasers.forEach(l => add(l.beam));
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
+  if (L.terrain === vH) thinStatics(dyn);
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
   const amb = { xmas:'#e8f0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
@@ -6176,7 +6204,7 @@ function animWorkshop(dt, t) {
 
 /* ----- Christmas Eve: deliver the presents down the chimneys before dawn ----- */
 /* ----- Christmas Eve: a snowy village in a valley at dusk, with a frozen stream, humpback bridges and winding lanes ----- */
-const VIL = { base:2.5, market:[48, -14], church:[48, -99], hill:9.5, sled:17, pond:[136, -80], pondR:12, x0:-66, x1:262, z0:44, train:[204, 20, 40, 15], slide:[-30, 28] };   // the village runs west to Sledging Hill and east to the skating pond
+const VIL = { base:2.5, market:[48, -14], church:[48, -99], hill:9.5, sled:17, pond:[136, -80], pondR:12, x0:-66, x1:580, z0:58, hollyfield:[404, -20], train:[204, 20, 40, 15], slide:[-30, 28] };   // the village runs west to Sledging Hill and east to the skating pond
 const vSm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // roads out of the valley through the snowy hills: west to Bramblebell, south to Glimmerdale, and down the hill to Whiskerton
 const VOUT_DEF = { roads:[
@@ -6200,6 +6228,7 @@ function vH(x, z) {
   const dp = Math.hypot(x - VIL.pond[0], z - VIL.pond[1]); if (dp < 20) h += (B + VIL.hill * vSm(58, 98, -VIL.pond[1]) - h) * (1 - vSm(VIL.pondR, VIL.pondR + 6, dp));   // the skating pond lies flat
   const dm = Math.hypot(x - VIL.market[0], z - VIL.market[1]); h += (B - h) * (1 - vSm(10, 17, dm));
   const dc = Math.hypot(x - VIL.church[0], z - VIL.church[1]); h += (B + VIL.hill - h) * (1 - vSm(9, 15, dc));
+  { const dh = Math.hypot(x - VIL.hollyfield[0], z - VIL.hollyfield[1]); if (dh < 22) h += (B + .6 - h) * (1 - vSm(11, 19, dh)); }   // Hollyfield green lies flat
   h -= 1.5 * (1 - vSm(2.2, 5.5, Math.abs(z - vStreamZ(x))));
   let E = 0; if (x < VIL.x0 - 2) E += Math.pow(VIL.x0 - 2 - x, 1.25) * .5; if (x > VIL.x1 + 2) E += Math.pow(x - VIL.x1 - 2, 1.25) * .5; if (z < -112) E += Math.pow(-112 - z, 1.2) * .6; if (z > VIL.z0 - 2) E += Math.pow(z - VIL.z0 + 2, 1.2) * .6;
   if (E > 0) { E = 26 * (1 - Math.exp(-E / 26)); const c = vOutC(x, z); if (c > 0) E *= 1 - c; h += E; }   // snowy hills round the valley, parted by the roads out
@@ -6444,22 +6473,22 @@ function buildVillage(def) {
   glow.addExcludedMesh(sky); sky.applyFog = false;
   { const od = L.onDispose; L.onDispose = () => { if (od) od(); skm.dispose(false, false); }; }
   // the valley floor
-  const G = MB.CreateGround('vterrain', { width:500, height:330, subdivisions:400, updatable:true }, scene); G.parent = root; G.position.set(98, 0, -36);
-  const pos = G.getVerticesData(BABYLON.VertexBuffer.PositionKind); for (let i = 0; i < pos.length; i += 3) pos[i + 1] = vH(pos[i] + 98, pos[i + 2] - 36);
+  const G = MB.CreateGround('vterrain', { width:860, height:340, subdivisionsX:620, subdivisionsY:250, updatable:true }, scene); G.parent = root; G.position.set(257, 0, -36);
+  const pos = G.getVerticesData(BABYLON.VertexBuffer.PositionKind); for (let i = 0; i < pos.length; i += 3) pos[i + 1] = vH(pos[i] + 257, pos[i + 2] - 36);
   G.updateVerticesData(BABYLON.VertexBuffer.PositionKind, pos); const nrm = []; BABYLON.VertexData.ComputeNormals(pos, G.getIndices(), nrm); G.updateVerticesData(BABYLON.VertexBuffer.NormalKind, nrm); G.refreshBoundingInfo(); G.alwaysSelectAsActiveMesh = true;
-  const gm = new BABYLON.StandardMaterial('vterm', scene), gt = V.snowT; gt.uScale = 132; gt.vScale = 88; gm.diffuseTexture = gt; gm.specularColor = new C3(.1, .1, .14); G.material = gm; G.receiveShadows = true; G.isPickable = false;
+  const gm = new BABYLON.StandardMaterial('vterm', scene), gt = V.snowT; gt.uScale = 226; gt.vScale = 90; gm.diffuseTexture = gt; gm.specularColor = new C3(.1, .1, .14); G.material = gm; G.receiveShadows = true; G.isPickable = false;
   { const od = L.onDispose; L.onDispose = () => { if (od) od(); gm.dispose(false, false); }; }
   L.terrain = vH; L.walkOut = (x, z) => (x > VIL.x0 - 1 && x < VIL.x1 + 1 && z < VIL.z0 + 1 && z > -111) || vOutC(x, z) > .8;
   // the frozen stream winding across the valley
-  { const a = [], b = []; for (let x = -140; x <= 236; x += 1) { const zc = vStreamZ(x), y = vH(x, zc) + .06; a.push(new V3(x, y, zc + 2.5)); b.push(new V3(x, y, zc - 2.5)); }
+  { const a = [], b = []; for (let x = -140; x <= 600; x += 1) { const zc = vStreamZ(x), y = vH(x, zc) + .06; a.push(new V3(x, y, zc + 2.5)); b.push(new V3(x, y, zc - 2.5)); }
     const ice = MB.CreateRibbon('vice', { pathArray:[a, b] }, scene); ice.parent = root; ice.material = V.frozen; ice.receiveShadows = true; ice.isPickable = false;
     const [px, pz] = VIL.pond, pd = MB.CreateDisc('vpond', { radius:VIL.pondR + .4, tessellation:48 }, scene); pd.rotation.x = Math.PI / 2; pd.position.set(px, vH(px, pz) + .06, pz); pd.parent = root; pd.receiveShadows = true; pd.isPickable = false;
     pd.material = mat('#ffffff', { spec:.9, tex:paintTex('vpondT', 256, 256, (c, r, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); g.addColorStop(0, '#6a8cb8'); g.addColorStop(.85, '#88aad0'); g.addColorStop(1, '#cfe0f0'); c.fillStyle = g; c.fillRect(0, 0, w, h);
       c.strokeStyle = 'rgba(235,245,255,.35)'; c.lineWidth = 1.2; for (let i = 0; i < 70; i++) { const rr = 20 + r() * 100, a0 = r() * 6.3; c.beginPath(); c.arc(w / 2 + (r() - .5) * 20, h / 2 + (r() - .5) * 20, rr, a0, a0 + .5 + r() * 1.6); c.stroke(); } }) });
     const bank = tor(root, { diameter:(VIL.pondR + .5) * 2, thickness:1.1, tessellation:56 }, V.snow, px, vH(px, pz) + .02, pz); bank.scaling.y = .35; bank.receiveShadows = true; bank.isPickable = false; }
   // the bridges, then the lanes winding down from the church to the market
-  const bridges = [vBridge(root, 40, vStreamZ(40)), vBridge(root, 72, vStreamZ(72)), vBridge(root, 14, vStreamZ(14)), vBridge(root, -22, vStreamZ(-22)), vBridge(root, 104, vStreamZ(104)), vBridge(root, 196, vStreamZ(196))];
-  const BZ = b => [[b.x, b.z0 + 2.5], [b.x, b.z0], [b.x, b.z1], [b.x, b.z1 - 2.5]], [bm, be, bw, bW, bE, bF] = bridges.map(BZ);
+  const bridges = [vBridge(root, 40, vStreamZ(40)), vBridge(root, 72, vStreamZ(72)), vBridge(root, 14, vStreamZ(14)), vBridge(root, -22, vStreamZ(-22)), vBridge(root, 104, vStreamZ(104)), vBridge(root, 196, vStreamZ(196)), vBridge(root, 336, vStreamZ(336)), vBridge(root, 430, vStreamZ(430)), vBridge(root, 526, vStreamZ(526))];
+  const BZ = b => [[b.x, b.z0 + 2.5], [b.x, b.z0], [b.x, b.z1], [b.x, b.z1 - 2.5]], [bm, be, bw, bW, bE, bF, bH1, bH2, bH3] = bridges.map(BZ);
   const LANES = [
     [[48, -92], [45, -85], [36, -78], [30, -70], [37, -62], ...bm.slice().reverse(), [45, -38], [54, -33], [56, -25], [51, -18], [48, -12]],
     [[48, -92], [57, -87], [68, -81], [77, -70], [73, -60], ...be.slice().reverse(), [78, -34], [75, -24], [63, -16], [52, -13]],
@@ -6490,6 +6519,19 @@ function buildVillage(def) {
     [[152, -76], [170, -86], [186, -92], [204, -78]],
     [[186, -34], [176, -18], [164, -4], [158, 14]],
     [[232, -38], [242, -20], [250, -4]],
+    // further east still: Hollyfield, round its own village green, and the lanes beyond
+    [[248, -46], [270, -50], [294, -44], [318, -36], [342, -30], [366, -26], [388, -22], [396, -20]],
+    [[250, -4], [268, 4], [290, 10], [316, 14], [344, 12], [372, 4], [390, -8], [397, -14]],
+    [[412, -20], [430, -18], [452, -24], [474, -32], [496, -36], [520, -34], [548, -28], [566, -22]],
+    [[430, -18], [430, -36], ...bH2, [432, -68], [446, -80], [466, -90], [490, -94], [512, -86], [530, -72]],
+    [[342, -30], [336, -38], ...bH1, [334, -68], [322, -84], [304, -94], [284, -98]],
+    [[520, -34], [526, -42], ...bH3, [528, -68], [530, -72], [546, -84], [562, -92]],
+    [[334, -68], [356, -76], [380, -82], [404, -86], [432, -68]],
+    [[372, 4], [380, 22], [400, 38], [430, 46], [460, 40], [480, 24], [494, 4], [496, -36]],
+    [[290, 10], [296, 28], [316, 40], [344, 44], [368, 36], [380, 22]],
+    [[548, -28], [556, -6], [560, 16], [552, 38], [536, 48]],
+    [[404, -8], [404, 12], [400, 38]],
+    [[218, -86], [240, -96], [262, -100], [284, -98]],
     ...VOUT_DEF.roads,
   ];
   const LHW = 1.6, RHW = 2.6, laneHW = li => li === 0 ? RHW : LHW;   // the main lane is a proper cobbled road; the rest are trodden footpaths
@@ -6520,12 +6562,16 @@ function buildVillage(def) {
   // the market square: a ring of packed snow round the big tree
   { const dsk = MB.CreateDisc('vmkt', { radius:11, tessellation:40 }, scene); dsk.rotation.x = Math.PI / 2; dsk.position.set(VIL.market[0], VIL.base + .06, VIL.market[1]); dsk.parent = root; dsk.material = V.lane; dsk.receiveShadows = true; dsk.isPickable = false; }
   // the houses: cottages along both sides of every lane, facing it, then more tucked in behind
-  const boxes = [], distLane = (x0, z0, x1, z1) => { let m = 1e9; for (const [px, pz] of lanePts) { const dx = Math.max(x0 - px, 0, px - x1), dz = Math.max(z0 - pz, 0, pz - z1); const d2 = dx * dx + dz * dz; if (d2 < m) m = d2; } return Math.sqrt(m); };
+  const LG = new Map(), LGC = 8; for (const p of lanePts) { const k = Math.floor(p[0] / LGC) + ',' + Math.floor(p[1] / LGC); let a = LG.get(k); if (!a) LG.set(k, a = []); a.push(p); }   // lane points in 8 m buckets
+  const lanesNear = (x0, z0, x1, z1) => { const out = []; for (let gx = Math.floor((x0 - 8) / LGC); gx <= Math.floor((x1 + 8) / LGC); gx++) for (let gz = Math.floor((z0 - 8) / LGC); gz <= Math.floor((z1 + 8) / LGC); gz++) { const a = LG.get(gx + ',' + gz); if (a) for (const p of a) out.push(p); } return out; };
+  L.vilLanesNear = lanesNear;
+  const boxes = [], distLane = (x0, z0, x1, z1) => { let m = 64; for (const [px, pz] of lanesNear(x0, z0, x1, z1)) { const dx = Math.max(x0 - px, 0, px - x1), dz = Math.max(z0 - pz, 0, pz - z1); const d2 = dx * dx + dz * dz; if (d2 < m) m = d2; } return Math.sqrt(m); };
   const fits = (bx) => {
     const [x0, z0, x1, z1] = bx; if (x0 < VIL.x0 + 2 || x1 > VIL.x1 - 2 || z0 < -108 || z1 > VIL.z0 - 3) return false;
     for (const o of boxes) if (x0 < o[2] + .7 && x1 > o[0] - .7 && z0 < o[3] + .7 && z1 > o[1] - .7) return false;
     for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [(x0 + x1) / 2, (z0 + z1) / 2], [(x0 + x1) / 2, z0], [(x0 + x1) / 2, z1]]) if (Math.abs(pz - vStreamZ(px)) < 6.8) return false;
     const mx = Math.max(x0, Math.min(VIL.market[0], x1)), mz = Math.max(z0, Math.min(VIL.market[1], z1)); if (Math.hypot(mx - VIL.market[0], mz - VIL.market[1]) < 13) return false;
+    { const [hx, hz] = VIL.hollyfield, gx = Math.max(x0, Math.min(hx, x1)), gz = Math.max(z0, Math.min(hz, z1)); if (Math.hypot(gx - hx, gz - hz) < 15) return false; }
     if (x1 > 38 && x0 < 58 && z0 < -88) return false;
     if (distLane(x0, z0, x1, z1) < 3.3) return false;
     return true;
@@ -6559,7 +6605,7 @@ function buildVillage(def) {
       const off = 4.3 + R() * .5; if (tryHouse(cv[i][0] + nx * off, cv[i][1] + nz * off, q, true, nx * .8, nz * .8)) i += 2;
     }
   });
-  for (let t = 0; t < 14000 && HS.length < 260; t++) tryHouse(VIL.x0 + 4 + R() * (VIL.x1 - VIL.x0 - 8), VIL.z0 - 6 - R() * (VIL.z0 + 100), Math.floor(R() * 4), false);
+  for (let t = 0; t < 34000 && HS.length < 560; t++) tryHouse(VIL.x0 + 4 + R() * (VIL.x1 - VIL.x0 - 8), VIL.z0 - 6 - R() * (VIL.z0 + 100), Math.floor(R() * 4), false);
   // ten chimneys to visit, spread right across the village
   const core = h => h.x > 2 && h.x < 94, cand = HS.filter(h => h.shed && h.onLane && core(h)).concat(HS.filter(h => h.shed && !h.onLane && core(h))).slice(0, 26).sort((a, b) => (a.z - b.z) || (a.x - b.x));
   for (let i = 0; i < 10 && cand.length && !L.vilHub; i++) { const h = cand[Math.min(cand.length - 1, Math.floor((i + .5) * cand.length / 10))]; if (h.loot == null) h.loot = i; else { const alt = cand.find(c => c.loot == null); if (alt) alt.loot = i; } }
@@ -6573,7 +6619,7 @@ function buildVillage(def) {
       boxes.push(bx); HS.push({ x:cx, z:cz, w, d, q, base:(Math.min(...hs) + Math.max(...hs)) / 2, eave:tall ? 5.2 : 2.6, mk:Math.floor(R() * 4), k:HS.length, shed:false, dormer:!tall && w > 6, lights:true, chim2:R() < .5, onLane:false }); } }
   HS.forEach(h => vHouse(h, def)); L.loot.sort((a, b) => a.name.localeCompare(b.name));
   L.vilHouses = HS; L.vilLanes = LANES.map((p, li) => ({ pts:p, hw:laneHW(li) }));
-  L.vilBoxes = boxes; L.vilLanePts = lanePts; L.vilFree = (x, z, m) => ((x > VIL.x0 + 4 && x < VIL.x1 - 4 && z < VIL.z0 - 4 && z > -106) || vOutC(x, z) > .95) && z > -106 && !boxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m) && !lanePts.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < m + 2.6) && Math.abs(z - vStreamZ(x)) > m + 3 && Math.hypot(x - VIL.market[0], z - VIL.market[1]) > 12;
+  L.vilBoxes = boxes; L.vilLanePts = lanePts; L.vilFree = (x, z, m) => ((x > VIL.x0 + 4 && x < VIL.x1 - 4 && z < VIL.z0 - 4 && z > -106) || vOutC(x, z) > .95) && z > -106 && !boxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m) && !lanesNear(x, z, x, z).some(([qx, qz]) => Math.hypot(qx - x, qz - z) < m + 2.6) && Math.abs(z - vStreamZ(x)) > m + 3 && Math.hypot(x - VIL.market[0], z - VIL.market[1]) > 12;
   // lantern posts and low stone walls along the lanes
   const nearHouse = (x, z, m) => boxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m);
   const walls = [];
@@ -6635,22 +6681,38 @@ function buildVillage(def) {
       const hub = node(root, mx, my + 7, mz + 2); for (let k = 0; k < 4; k++) { const arm = node(hub, 0, 0, 0); arm.rotation.z = k * Math.PI / 2; box(arm, .3, 5.4, .1, X.wood, 0, 2.8, 0); box(arm, .9, 4.4, .05, mat('#efe6d0'), .55, 3.2, 0); }
       sph(hub, .6, X.wood, 0, 0, 0, 1, 1, .6, 10); L.dynamic.push(hub); (L.xspinZ = L.xspinZ || []).push(hub); }
   }
+  // Hollyfield green: a great tree, market huts, lamps all round and a bandstand
+  { const [hx, hz] = VIL.hollyfield, y = vH(hx, hz);
+    const dsk = MB.CreateDisc('vhgreen', { radius:13.5, tessellation:44 }, scene); dsk.rotation.x = Math.PI / 2; dsk.position.set(hx, y + .06, hz); dsk.parent = root; dsk.material = V.lane; dsk.receiveShadows = true; dsk.isPickable = false;
+    const tr = makeXTree(root, hx, y, hz, 2.6); tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); addCol({ type:'cyl', x:hx, z:hz, r:2.2, top:y + 3, bottom:y - .5 });
+    for (let k = 0; k < 9; k++) makePresent(root, k, .8, hx + Math.sin(k / 9 * 6.28) * 3.2, y, hz + Math.cos(k / 9 * 6.28) * 3.2).rotation.y = k;
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + .3, lx = hx + Math.sin(a) * 12.4, lz = hz + Math.cos(a) * 12.4, ly = vH(lx, lz); vInst(S.post, root, lx, ly + 1.5, lz); vInst(S.lampBox, root, lx, ly + 3.1, lz); vInst(S.lampCap, root, lx, ly + 3.45, lz, Math.PI / 4); addCol({ type:'cyl', x:lx, z:lz, r:.12, top:ly + 3, bottom:ly - .5 }); }
+    [[.9, 1], [2.4, 3], [3.9, 0], [5.4, 2]].forEach(([a, k]) => { const sx = hx + Math.sin(a) * 8, sz = hz + Math.cos(a) * 8; vStall(root, sx, sz, k, a + Math.PI); addCol({ type:'cyl', x:sx, z:sz, r:1.5, top:vH(sx, sz) + 2.4, bottom:vH(sx, sz) - .5 }); });
+    // the bandstand on the north side of the green
+    { const bx = hx - 1, bz = hz - 19, by = vH(bx, bz), b = node(root, bx, by, bz), wd = mat('#f4ecd8'), rf = mat('#2a6a3a'), ps = [cyl(b, { diameter:7, height:.6, tessellation:8 }, V.stone, 0, .3, 0)];
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; ps.push(cyl(b, { diameter:.2, height:2.6, tessellation:6 }, wd, Math.sin(a) * 3.1, 1.9, Math.cos(a) * 3.1)); }
+      ps.push(cyl(b, { diameterTop:0, diameterBottom:8, height:1.8, tessellation:8 }, rf, 0, 4.1, 0), cyl(b, { diameterTop:0, diameterBottom:8.1, height:1.6, tessellation:8 }, V.snow, 0, 4.3, 0)); vMerge(ps);
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; sph(b, .14, X.bulbs[k % 5], Math.sin(a) * 3.9, 3.2, Math.cos(a) * 3.9, 1, 1, 1, 6); }
+      addCol({ type:'cyl', x:bx, z:bz, r:3.5, top:by + .6, bottom:by - .5 }); }
+    makeSnowman(root, hx + 10, vH(hx + 10, hz + 4), hz + 4); addCol({ type:'cyl', x:hx + 10, z:hz + 4, r:.5, top:y + 1.6, bottom:y - .5 });
+    makeSnowman(root, hx - 9, vH(hx - 9, hz + 6), hz + 6, .8); addCol({ type:'cyl', x:hx - 9, z:hz + 6, r:.4, top:y + 1.3, bottom:y - .5 });
+    { const px = hx - 15.5, pz = hz + 3, py = vH(px, pz); cyl(root, { diameter:.16, height:2.6, tessellation:6 }, X.wood, px, py + 1.3, pz); const sg = MB.CreatePlane('vhsign', { width:2.6, height:.7 }, scene); sg.parent = root; sg.position.set(px, py + 2.4, pz); sg.rotation.y = Math.PI / 2; sg.material = signMat('HOLLYFIELD', '#2a4a8a', '#ffe27a', 480, 128); sg.material.backFaceCulling = false; sg.isPickable = false; } }
   // frosted bare trees dotted between the houses, and down along the stream
   let nt = 0;
   const sledZone = (x, z) => x < -24 && z < -56;
-  for (let t = 0; t < 3000 && nt < 210; t++) {
+  for (let t = 0; t < 6000 && nt < 420; t++) {
     const x = VIL.x0 + 2 + R() * (VIL.x1 - VIL.x0 - 4), z = VIL.z0 - 4 - R() * (VIL.z0 + 104); if (inRes(x, z)) continue; if (sledZone(x, z) || Math.hypot(x - VIL.pond[0], z - VIL.pond[1]) < VIL.pondR + 3) continue;
-    if (nearHouse(x, z, 1.2) || lanePts.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 3.4) || Math.hypot(x - VIL.market[0], z - VIL.market[1]) < 12 || Math.abs(z - vStreamZ(x)) < 3 || (z < -88 && Math.abs(x - 48) < 10)) continue;
+    if (nearHouse(x, z, 1.2) || lanesNear(x, z, x, z).some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 3.4) || Math.hypot(x - VIL.market[0], z - VIL.market[1]) < 12 || Math.hypot(x - VIL.hollyfield[0], z - VIL.hollyfield[1]) < 15 || Math.abs(z - vStreamZ(x)) < 3 || (z < -88 && Math.abs(x - 48) < 10)) continue;
     const y = vH(x, z), s = .8 + R() * .7, tr = vInst(S.bare[nt % 3], root, x, y - .1, z, R() * 6.3); tr.scaling.setAll(s); addCol({ type:'cyl', x, z, r:.3, top:y + 3, bottom:y - .5 }); nt++;
   }
-  for (let i = 0; i < 30; i++) { const x = VIL.x0 + 6 + R() * (VIL.x1 - VIL.x0 - 12), z = VIL.z0 - 8 - R() * (VIL.z0 + 96); if (inRes(x, z)) continue; if (sledZone(x, z) || Math.hypot(x - VIL.pond[0], z - VIL.pond[1]) < VIL.pondR + 3 || nearHouse(x, z, 1.5) || lanePts.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 3.6) || Math.abs(z - vStreamZ(x)) < 4) continue; makeSnowman(root, x, vH(x, z), z); addCol({ type:'cyl', x, z, r:.5, top:vH(x, z) + 1.6, bottom:vH(x, z) - .5 }); }
+  for (let i = 0; i < 30; i++) { const x = VIL.x0 + 6 + R() * (VIL.x1 - VIL.x0 - 12), z = VIL.z0 - 8 - R() * (VIL.z0 + 96); if (inRes(x, z)) continue; if (sledZone(x, z) || Math.hypot(x - VIL.pond[0], z - VIL.pond[1]) < VIL.pondR + 3 || nearHouse(x, z, 1.5) || lanesNear(x, z, x, z).some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 3.6) || Math.abs(z - vStreamZ(x)) < 4) continue; makeSnowman(root, x, vH(x, z), z); addCol({ type:'cyl', x, z, r:.5, top:vH(x, z) + 1.6, bottom:vH(x, z) - .5 }); }
   // dark pine woods round the edges, and soft snowy hills rolling away into the dusk
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 760; i++) {
     let x, z; const side = R(); if (side < .2) { x = VIL.x0 - 4 - R() * 40; z = 10 - R() * 140; } else if (side < .4) { x = VIL.x1 + 4 + R() * 40; z = 10 - R() * 140; } else if (side < .8) { x = VIL.x0 - 20 + R() * (VIL.x1 - VIL.x0 + 40); z = -115 - R() * 40; } else { x = VIL.x0 - 10 + R() * (VIL.x1 - VIL.x0 + 20); z = VIL.z0 + 4 + R() * 30; }
     if (vOutC(x, z) > .55) continue;
     const y = vH(x, z), s = .7 + R() * .9; const t = vInst(S.trunk, root, x, y + .6 * s, z); t.scaling.setAll(s); const p = vInst(S.pine, root, x, y + 2.8 * s, z); p.scaling.setAll(s); const sn = vInst(S.pineSnow, root, x, y + 4.0 * s, z); sn.scaling.setAll(s);
   }
-  for (const [x, z, r, h] of [[-170, -220, 120, 70], [30, -265, 150, 90], [300, -240, 120, 80], [410, -120, 100, 60], [-240, -100, 100, 55], [-220, 90, 90, 40], [400, 90, 100, 45], [105, -280, 110, 100], [-80, -290, 130, 110], [190, 250, 140, 50], [205, -290, 120, 95]]) {
+  for (const [x, z, r, h] of [[-170, -220, 120, 70], [30, -265, 150, 90], [300, -240, 120, 80], [760, -120, 100, 60], [-240, -100, 100, 55], [-220, 90, 90, 40], [760, 100, 100, 45], [520, -250, 130, 90], [640, 180, 120, 50], [105, -280, 110, 100], [-80, -290, 130, 110], [190, 250, 140, 50], [205, -290, 120, 95]]) {
     const hm = sph(root, 1, V.hill, x, -h * .82, z, r * 2, h * 2, r * 1.6, 24); hm.isPickable = false;
   }
   // start up by the church; Father Christmas waits with the sleigh down in the market square
@@ -6731,7 +6793,7 @@ function vRing(x, z, col) {   // a glowing spot on the snow with a soft beam, li
 }
 function vFun() {
   const root = L.root, V = vMats(), X = xmasMats(), F = L.fun = { t:0, balls:[], notes:[], noteT:0, tuneI:0 };
-  const free = (x, z, m) => !L.vilBoxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m) && !L.vilLanePts.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < m + 1.8);
+  const free = (x, z, m) => !L.vilBoxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m) && !L.vilLanesNear(x, z, x, z).some(([qx, qz]) => Math.hypot(qx - x, qz - z) < m + 1.8);
   // Sledging Hill: a toboggan waiting at the top, flags down the run, a sign, and a tow rope back up
   { const [tx, tz] = SLED.top, [bx, bz] = SLED.bottom, ry = Math.atan2(bx - tx, bz - tz), sl = makeToboggan(root); sl.position.set(tx, vH(tx, tz), tz); sl.rotation.y = ry; L.dynamic.push(sl);
     sl.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); F.sled = { n:sl, home:[tx, tz, ry], v:0, cd:0, slowT:0 };
@@ -7017,7 +7079,7 @@ function vSnowmenBuild() {
   const ok = (x, z) => { const g = vH(x, z); if (!L.walkOut(x, z)) return false; for (let a = 0; a < 6.3; a += .6) for (const r of [0, 1.5, 3]) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!L.walkOut(px, pz)) return false; const sp = support(px, pz, g + 4); if (sp && sp.top > g + .3) return false; if (Math.abs(vH(px, pz) - g) > .6) return false; } return true; };
   F.plots = [];
   for (const [cx, cz] of SNOW_PLOTS) { if (F.plots.length >= 5) break; let spot = null;
-    for (let r = 0; r < 10 && !spot; r += 1.5) for (let a = 0; a < 6.3 && !spot; a += .8) { const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (ok(x, z) && !L.vilLanePts.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 3.5)) spot = [x, z]; }
+    for (let r = 0; r < 10 && !spot; r += 1.5) for (let a = 0; a < 6.3 && !spot; a += .8) { const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (ok(x, z) && !L.vilLanesNear(x, z, x, z).some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 3.5)) spot = [x, z]; }
     if (!spot) continue; const [x, z] = spot, y = vH(x, z), i = F.plots.length;
     const sm = makeSnowman(root, x, y, z, 1.15); sm.rotation.y = Math.random() * 6.3; const kids = sm.getChildMeshes(true);
     const stages = [[kids[0]], [kids[1]], [kids[2]], kids.slice(3)];
@@ -7220,7 +7282,7 @@ function addVillagers() {
     for (const p of cv) { if (Math.abs(p[1] - vStreamZ(p[0])) < 7.5) { if (cur.length > 4) runs.push({ cv:cur, hw }); cur = []; } else cur.push(p); }
     if (cur.length > 4) runs.push({ cv:cur, hw }); });
   if (!runs.length) return;
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < 72; k++) {
     const run = runs[(k * 7) % runs.length], side = k % 2 ? 1 : -1, off = Math.max(.5, run.hw - .7) * side, cv = run.cv;
     const pts = cv.map((p, i) => { const a = cv[Math.max(0, i - 1)], b = cv[Math.min(cv.length - 1, i + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / dl * off, p[1] + (b[0] - a[0]) / dl * off]; });
     const path = pts.concat(pts.slice(1, -1).reverse().map(([x, z]) => [x + .0001, z])), st = Math.floor(R() * path.length);
