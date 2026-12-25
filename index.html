@@ -4517,9 +4517,45 @@ function decorateTownXmas() {
   // the big tree by the harbour where Chief Barkley hangs out, with presents and a couple of snowmen
   { const H = L.H || (() => 0), clear = (x, z) => { const g = H(x, z); for (let a = 0; a < 6.3; a += .8) for (const r of [0, 1.2, 2.2]) { const sp = support(x + Math.cos(a) * r, z + Math.sin(a) * r, g + 6); if (sp && sp.top > g + .3) return false; } return true; };
     let spot = null; for (let r = 0; r < 14 && !spot; r += 1) for (let a = 0; a < 6.3 && !spot; a += .5) { const x = 20.3 * TS + Math.cos(a) * r, z = -15.4 * TS + Math.sin(a) * r; if (clear(x, z)) spot = [x, z]; }
-    if (spot) { const [x, z] = spot, y = H(x, z), tr = makeXTree(root, x, y, z, 2.4); tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); addCol({ type:'cyl', x, z, r:1.6, top:y + 2.2, bottom:y - .5 });
+    if (spot) { const [x, z] = spot, y = H(x, z), tr = makeXTree(root, x, y, z, 2.4); L.xtree = spot; tr.getChildMeshes().forEach(m => shadows.addShadowCaster(m)); addCol({ type:'cyl', x, z, r:1.6, top:y + 2.2, bottom:y - .5 });
       for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; makePresent(root, k, .7, x + Math.sin(a) * 2.6, y, z + Math.cos(a) * 2.6).rotation.y = a; } }
     let made = 0; for (let t = 0; t < 200 && made < 4; t++) { const x = (8 + R() * 30) * TS, z = -(6 + R() * 14) * TS; if (!clear(x, z)) continue; makeSnowman(root, x, H(x, z), z); addCol({ type:'cyl', x, z, r:.5, top:H(x, z) + 1.6, bottom:H(x, z) - .5 }); made++; } }
+  // a little Christmas market by the tree: striped stalls with goods, stallholders, lanterns and carol singers
+  if (L.xtree) { const H = L.H || (() => 0), [tx, tz] = L.xtree, okLine = (cx, cz, ux, uz) => [-1.5, -.5, .5, 1.5].every(k => clearM(cx + ux * k * 3.4, cz + uz * k * 3.4)),
+      clearM = (x, z) => { const g = H(x, z); if (Math.hypot(x - tx, z - tz) < 4.5) return false; for (let a = 0; a < 6.3; a += .7) for (const r of [0, 1, 1.9]) { const sp = support(x + Math.cos(a) * r, z + Math.sin(a) * r, g + 6); if (sp && sp.top > g + .3) return false; if (Math.abs(H(x + Math.cos(a) * r, z + Math.sin(a) * r) - g) > .25) return false; } return true; };
+    let line = null;
+    for (let r = 6; r < 26 && !line; r += 1.5) for (let a = 0; a < 6.3 && !line; a += .35) { const cx = tx + Math.cos(a) * r, cz = tz + Math.sin(a) * r, fx = tx - cx, fz = tz - cz, fl = Math.hypot(fx, fz), ux = -fz / fl, uz = fx / fl; if (okLine(cx, cz, ux, uz)) line = { cx, cz, ux, uz, ry:Math.atan2(fx, fz) }; }
+    if (line) { const stalls = [['GINGERBREAD', '#c81e28', 'ginger', 'baker'], ['TOYS', '#2a6a3a', 'toys', 'captain'], ['BAUBLES', '#2a4a8a', 'baub', 'fishmonger'], ['HOT COCOA', '#8a4a1e', 'cocoa', 'baker']];
+      const wood = mat('#8a5a34'), dark = mat('#5a3a22'), cream = mat('#f4ecd8'), ginger = mat('#b8702e'), icing = mat('#ffffff');
+      L.xmarket = { cocoa:[], cd:0, sing:[] };
+      stalls.forEach(([name, col, kind, who], k) => {
+        const x = line.cx + line.ux * (k - 1.5) * 3.4, z = line.cz + line.uz * (k - 1.5) * 3.4, y = H(x, z), n = node(root, x, y, z); n.rotation.y = line.ry;
+        const stripe = mat('#ffffff', { tex:paintTex('xstripe' + k, 64, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff8ec' : col; c.fillRect(i * 8, 0, 8, 64); } }) });
+        for (const [px, pz] of [[-1.25, .7], [1.25, .7], [-1.25, -.7], [1.25, -.7]]) box(n, .14, 2.4, .14, wood, px, 1.2, pz);
+        box(n, 2.6, .9, .7, wood, 0, .45, .55); box(n, 2.7, .08, .8, cream, 0, .94, .55); box(n, 2.6, .9, .08, dark, 0, .45, -.72);
+        const roof = box(n, 3, .08, 2.1, stripe, 0, 2.55, 0); roof.rotation.x = -.22;
+        const sg = MB.CreatePlane('xsign', { width:2.4, height:.42 }, scene); sg.parent = n; sg.position.set(0, 2.12, .93); sg.rotation.y = Math.PI; sg.material = signMat(name, col, '#ffe27a', 480, 84); sg.isPickable = false;
+        for (let i = 0; i < 9; i++) sph(n, .1, X.bulbs[i % 5], -1.45 + i * .36, 2.36 + .23 * -.22 * 0, 1.08, 1, 1, 1, 6);
+        const ln = sph(n, .24, mat('#ffd98a', { emit:'#e0a040' }), 1.15, 1.75, .95, 1, 1.2, 1, 8);
+        // goods on the counter
+        for (let i = 0; i < 5; i++) { const gx = -1 + i * .5;
+          if (kind === 'ginger') { const g = cyl(n, { diameter:.3, height:.05, tessellation:10 }, ginger, gx, 1.0, .6); tor(n, { diameter:.22, thickness:.02, tessellation:10 }, icing, gx, 1.03, .6); }
+          else if (kind === 'toys') makePresent(n, i, .32, gx, .98, .6);
+          else if (kind === 'baub') sph(n, .2, X.bulbs[i % 5], gx, 1.08, .6, 1, 1, 1, 10);
+          else { cyl(n, { diameterTop:.18, diameterBottom:.14, height:.2, tessellation:10 }, [X.red, cream, X.green][i % 3], gx, 1.08, .6); sph(n, .1, icing, gx, 1.2, .6, 1, .5, 1, 6); } }
+        const m = villagerModel(who, .55, kind === 'cocoa' ? '#c81e28' : null); m.root.parent = n; m.root.position.set(0, 0, -.25); m.root.rotation.y = 0; m.casters && m.casters.forEach(c => shadows.addShadowCaster(c));
+        n.getChildMeshes().forEach(c => { if (c.material !== X.bulbs[0]) shadows.addShadowCaster(c); });
+        addCol({ type:'cyl', x, z, r:1.45, top:y + 2.5, bottom:y - .5 });
+        L.xmarket.sing.push({ m, ph:k });
+        if (kind === 'cocoa') L.xmarket.cocoa.push([x + Math.sin(line.ry) * 2, z + Math.cos(line.ry) * 2]); });
+      // three carol singers on the far side of the tree with songbooks
+      const spots = []; { const cand = []; for (let a = 0; a < 6.28; a += .15) cand.push(a); cand.sort((p, q) => Math.abs(angDiff(p, line.ry + Math.PI)) - Math.abs(angDiff(q, line.ry + Math.PI)));
+        for (const a of cand) { if (spots.length >= 3) break; const x = tx + Math.sin(a) * 5.4, z = tz + Math.cos(a) * 5.4; if (!clearM(x, z) || spots.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 1.4)) continue; if ([-1.5, -.5, .5, 1.5].some(k => Math.hypot(line.cx + line.ux * k * 3.4 - x, line.cz + line.uz * k * 3.4 - z) < 3)) continue; spots.push([x, z]); } }
+      spots.forEach(([x, z], k) => {
+        const m = villagerModel(['librarian', 'parka', 'captain'][k], .58, ['#2a6a3a', '#c81e28', null][k]); m.root.position.set(x, H(x, z), z); m.root.rotation.y = Math.atan2(x - tx, z - tz);
+        box(m.arms[0], .5, .06, .36, X.red, 0, -.7, .25); m.arms.forEach(ar => ar.rotation.x = -1.1); m.casters && m.casters.forEach(c => shadows.addShadowCaster(c)); L.xmarket.sing.push({ m, ph:k + 4, singer:true }); });
+    }
+  }
   // falling snow round the camera
   { const ps = new BABYLON.ParticleSystem('xtsnow', LOW_END ? 500 : 1200, scene); ps.particleTexture = sparkTex; ps.emitter = new V3(0, 0, 0); ps.minEmitBox = new V3(-26, 8, -26); ps.maxEmitBox = new V3(26, 14, 26);
     ps.color1 = new BABYLON.Color4(1, 1, 1, .9); ps.color2 = new BABYLON.Color4(.9, .95, 1, .7); ps.colorDead = new BABYLON.Color4(1, 1, 1, 0); ps.minSize = .06; ps.maxSize = .16; ps.minLifeTime = 5; ps.maxLifeTime = 8; ps.emitRate = LOW_END ? 70 : 170;
@@ -8578,6 +8614,10 @@ function setupTownLife() {
 }
 function stepTownLife(dt) {
   if (L.townSnow) L.townSnow.emitter.set(camera.position.x, camera.position.y - 6, camera.position.z);
+  if (L.xmarket) { const M = L.xmarket, tt = performance.now() / 1000; M.cd -= dt;
+    for (const q of M.sing) { if (q.singer) { q.m.root.rotation.z = Math.sin(tt * 2.2 + q.ph) * .06; q.m.head.rotation.x = Math.sin(tt * 4 + q.ph) * .08; } else q.m.head.rotation.y = Math.sin(tt * .7 + q.ph) * .5; }
+    if (M.cd <= 0 && M.cocoa.some(([x, z]) => Math.hypot(P.x - x, P.z - z) < 1.8)) { M.cd = 30; burst(P.x, P.y + 1.2, P.z, '#ffffff', 12, { up:1.5, grav:1, max:.3, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); tone(330, .5, 'sine', .03, 300); toast('☕ A steaming cocoa from the Whiskerton Christmas market. Merry Christmas, Callie!', 2.8); }
+    if (!M.hi && L.xtree && Math.hypot(P.x - L.xtree[0], P.z - L.xtree[1]) < 14) { M.hi = true; hint('xmarket', '🎄 The Whiskerton Christmas market! Visit the cocoa stall for a warm drink.'); } }
   const life = L.life; if (!life) return; life.t += dt; const t = life.t;
   for (const q of life.gulls) {
     q.a += q.sp * dt; const x = q.cx + Math.cos(q.a) * q.r, z = q.cz + Math.sin(q.a) * q.r, y = q.y + Math.sin(t * .4 + q.ph) * 1.2;
