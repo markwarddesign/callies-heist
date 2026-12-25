@@ -6085,15 +6085,26 @@ function vMats() {
   const churchStone = mat('#ffffff', { tex:stoneTex('vcst', ['#6a4434', 150, 96, 72]) }); churchStone.diffuseTexture.uScale = 2.5; churchStone.diffuseTexture.vScale = 6;
   const snowT = paintTex('vsnow2', 128, 128, (c, r, w, h) => { c.fillStyle = '#eef2fb'; c.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { c.fillStyle = r() < .55 ? 'rgba(150,165,210,.25)' : 'rgba(255,255,255,.95)'; c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); } });
   snowT.wrapU = snowT.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
-  const laneT = paintTex('vlane', 128, 256, (c, r, w, h) => {   // packed snow with cobbles peeping through and cart ruts
-    c.fillStyle = '#d6dcea'; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 160; i++) { const x = r() * w, y = r() * h, g = 120 + r() * 40 | 0; c.fillStyle = `rgba(${g},${g + 4},${g + 16},.5)`; c.beginPath(); c.ellipse(x, y, 4 + r() * 4, 3 + r() * 3, 0, 0, 7); c.fill(); }
-    for (const x of [34, 94]) { c.fillStyle = 'rgba(140,150,180,.35)'; c.fillRect(x - 6, 0, 12, h); c.fillStyle = 'rgba(110,118,150,.3)'; c.fillRect(x - 3, 0, 6, h); }
-    for (let i = 0; i < 400; i++) { c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(r() * w, r() * h, 2, 2); }
+  const laneT = paintTex('vlane2', 128, 256, (c, r, w, h) => {   // a trodden snowy path: soft and lumpy, a few cobbles peeping through, faint sleigh runners and footprints
+    c.fillStyle = '#c4cadb'; c.fillRect(0, 0, w, h); for (const x of [0, 120]) { const g = c.createLinearGradient(x, 0, x + 8, 0); g.addColorStop(x ? 0 : 1, 'rgba(236,240,250,0)'); g.addColorStop(x ? 1 : 0, 'rgba(236,240,250,.9)'); c.fillStyle = g; c.fillRect(x, 0, 8, h); }
+    for (let i = 0; i < 260; i++) { const g = 200 + r() * 40 | 0; c.fillStyle = `rgba(${g - 20},${g - 14},${g},.35)`; c.beginPath(); c.ellipse(r() * w, r() * h, 6 + r() * 10, 4 + r() * 8, r() * 3, 0, 7); c.fill(); }
+    for (let i = 0; i < 40; i++) { const x = 14 + r() * 100, y = r() * h, g = 130 + r() * 30 | 0; c.fillStyle = `rgba(${g},${g + 4},${g + 16},.4)`; c.beginPath(); c.ellipse(x, y, 4 + r() * 3, 3 + r() * 2, 0, 0, 7); c.fill(); }
+    for (const x of [48, 80]) { c.fillStyle = 'rgba(150,160,190,.28)'; c.fillRect(x - 1.5, 0, 3, h); }
+    for (let y = 6; y < h; y += 22) for (const [x0, dy] of [[30, 0], [96, 11]]) { c.fillStyle = 'rgba(140,150,185,.3)'; c.beginPath(); c.ellipse(x0 + (y / 22 % 2 ? 5 : -5), y + dy, 3, 4.5, 0, 0, 7); c.fill(); }
+    for (let i = 0; i < 380; i++) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(r() * w, r() * h, 2, 2); }
   });
   laneT.wrapU = laneT.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
   const lane = new BABYLON.StandardMaterial('vlaneM', scene); lane.diffuseTexture = laneT; lane.specularColor = new C3(.08, .08, .1); lane.zOffset = -2;
-  return XC.vil2 = { walls, gable, stone, bridgeStone, churchStone, snowT, lane,
+  const roadT = paintTex('vroad', 128, 128, (c, r, w, h) => {   // cobbles under a dusting of snow, with sleigh runners worn along it
+    c.fillStyle = '#9a9aa8'; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 10) for (let x = (y / 10) % 2 ? -7 : 0; x < w; x += 14) { const g = 140 + r() * 50 | 0; c.fillStyle = `rgb(${g},${g + 2},${g + 12})`; c.beginPath(); c.roundRect ? c.roundRect(x + 1, y + 1, 12, 8, 3) : c.rect(x + 1, y + 1, 12, 8); c.fill(); }
+    for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(236,240,250,${.45 + r() * .45})`; c.beginPath(); c.ellipse(r() * w, r() * h, 5 + r() * 12, 3 + r() * 7, r() * 3, 0, 7); c.fill(); }
+    for (const x of [0, 6, 122, 128]) { c.fillStyle = 'rgba(236,240,250,.85)'; c.fillRect(x - 6, 0, 12, h); }
+    for (const x of [44, 84]) { c.fillStyle = 'rgba(90,96,120,.35)'; c.fillRect(x - 2, 0, 4, h); }
+  });
+  roadT.wrapU = roadT.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+  const road = new BABYLON.StandardMaterial('vroadM', scene); road.diffuseTexture = roadT; road.specularColor = new C3(.12, .12, .14); road.zOffset = -2;
+  return XC.vil2 = { walls, gable, stone, bridgeStone, churchStone, snowT, lane, road,
     shingle:mat('#3a2e30'), snow:mat('#f4f7ff', { spec:.12 }), wood:mat('#5a3a24'), planks:mat('#6a4a30'), logs:mat('#8a6038'), pot:mat('#b0603a'), capStone:mat('#6a5e58'),
     doors:[mat('#8a1e22'), mat('#1e4a32'), mat('#22365a'), mat('#5a3a1e')], frame:mat('#f2efe6'), glass:mat('#ffd890', { emit:'#e8a040' }), lamp:mat('#ffe2a0', { emit:'#ffb040' }),
     ice:mat('#d8f0ff', { emit:'#304860', alpha:.85 }), dark:mat('#24242a', { spec:.4 }), frozen:mat('#a8c4e0', { spec:.9 }), frost:mat('#d2dbe8', { spec:.1 }), hill:mat('#c4c8dc') };
@@ -6251,7 +6262,8 @@ function vBridge(root, x, cz) {
     ps.push(rib([pts((s, z) => new V3(xo + sx * .04, deck(s) + .86, z)), pts((s, z) => new V3(xi - sx * .04, deck(s) + .86, z))], V.snow));
     for (const s of [.2, Lb - .2]) ps.push(box(root, .5, 1.1, .5, V.bridgeStone, x + sx * (w / 2 - .2), deck(s) + .55, z0 - s));
   }
-  ps.push(rib([pts((s, z) => new V3(x - w / 2 + .4, deck(s) + .03, z)), pts((s, z) => new V3(x + w / 2 - .4, deck(s) + .03, z))], V.lane));
+  { const dk = rib([pts((s, z) => new V3(x - w / 2 + .4, deck(s) + .03, z)), pts((s, z) => new V3(x + w / 2 - .4, deck(s) + .03, z))], V.lane), uvs = dk.getVerticesData(BABYLON.VertexBuffer.UVKind);
+    for (let j = 0; j < uvs.length; j += 2) { const u = uvs[j]; uvs[j] = uvs[j + 1] * .78; uvs[j + 1] = u * Lb / 3.6; } dk.setVerticesData(BABYLON.VertexBuffer.UVKind, uvs); ps.push(dk); }
   { const a = [], c = []; for (let i = 0; i <= N; i++) { const s = Lb / 2 - span + i / N * 2 * span; a.push(new V3(x - w / 2, arch(s, x), z0 - s)); c.push(new V3(x + w / 2, arch(s, x), z0 - s)); } ps.push(rib([a, c], V.bridgeStone)); }
   const ds = .4;
   for (let s = 0; s < Lb; s += ds) {
@@ -6299,20 +6311,31 @@ function buildVillage(def) {
     [[18, -30], [30, -34], [45, -38]], [[54, -33], [66, -37], [78, -34]],
     [[45, -85], [32, -90], [21, -93]], [[57, -87], [68, -91], [76, -93]],
   ];
+  const LHW = 1.6, RHW = 2.6, laneHW = li => li === 0 ? RHW : LHW;   // the main lane is a proper cobbled road; the rest are trodden footpaths
+  // a round patch of trodden snow that follows the ground: rounds off lane ends and junctions, and makes little clearings
+  const vPatch = (cx, cz, rad, lift = .075, pm = V.lane) => {
+    const N = 28, pos = [cx, vH(cx, cz) + lift, cz], idx = [], uv = [.5, .5];
+    for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, x = cx + Math.sin(a) * rad, z = cz + Math.cos(a) * rad; pos.push(x, vH(x, z) + lift, z); uv.push(.5 + Math.sin(a) * rad / 3.6, .5 + Math.cos(a) * rad / 3.6); if (i) idx.push(0, i, i + 1); }
+    const m = new BABYLON.Mesh('vpatch', scene), vd = new BABYLON.VertexData(), nrm = []; BABYLON.VertexData.ComputeNormals(pos, idx, nrm); vd.positions = pos; vd.indices = idx; vd.normals = nrm; vd.uvs = uv; vd.applyToMesh(m);
+    m.parent = root; m.material = pm; m.receiveShadows = true; m.isPickable = false; m.sideOrientation = BABYLON.Mesh.DOUBLESIDE; return m; };
   const onBridge = (x, z) => bridges.some(b => Math.abs(x - b.x) < 2.6 && z < b.z0 + .3 && z > b.z1 - .3);
+  const underDeck = (x, z) => bridges.some(b => Math.abs(x - b.x) < 2.6 && z < b.z0 - 1.6 && z > b.z1 + 1.6);   // lanes tuck in under the ends of each bridge
   const lanePts = [];
   LANES.forEach((pts, li) => {
     const cv = roadCurve(pts, .7), segs = []; let cur = [];
-    for (let i = 0; i < cv.length; i++) { const [px, pz] = cv[i]; lanePts.push(cv[i]); if (onBridge(px, pz) || Math.abs(pz - vStreamZ(px)) < 5.2) { if (cur.length > 1) segs.push(cur); cur = []; } else cur.push(i); }
+    for (let i = 0; i < cv.length; i++) { const [px, pz] = cv[i]; lanePts.push(cv[i]); if (underDeck(px, pz)) { if (cur.length > 1) segs.push(cur); cur = []; } else cur.push(i); }
     if (cur.length > 1) segs.push(cur);
+    const LHW = laneHW(li), lift = li === 0 ? .088 : .07 + li * .002;   // the road sits on top where paths meet it
     for (const sg of segs) {
       const l = [], r = [];
       for (const i of sg) { const a = cv[Math.max(0, i - 1)], b = cv[Math.min(cv.length - 1, i + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl, [px, pz] = cv[i];
-        l.push(new V3(px + nx * 2.3, vH(px + nx * 2.3, pz + nz * 2.3) + .07 + li * .004, pz + nz * 2.3)); r.push(new V3(px - nx * 2.3, vH(px - nx * 2.3, pz - nz * 2.3) + .07 + li * .004, pz - nz * 2.3)); }
-      const rb = MB.CreateRibbon('vlane', { pathArray:[l, r] }, scene); rb.parent = root; rb.material = V.lane; rb.receiveShadows = true; rb.isPickable = false;
-      const uvs = rb.getVerticesData(BABYLON.VertexBuffer.UVKind); for (let j = 0; j < uvs.length; j += 2) { const u = uvs[j]; uvs[j] = uvs[j + 1]; uvs[j + 1] = u * sg.length * .7 / 4.6; } rb.updateVerticesData(BABYLON.VertexBuffer.UVKind, uvs);
+        l.push(new V3(px + nx * LHW, vH(px + nx * LHW, pz + nz * LHW) + lift, pz + nz * LHW)); r.push(new V3(px - nx * LHW, vH(px - nx * LHW, pz - nz * LHW) + lift, pz - nz * LHW)); }
+      const rb = MB.CreateRibbon('vlane', { pathArray:[l, r] }, scene); rb.parent = root; rb.material = li === 0 ? V.road : V.lane; rb.receiveShadows = true; rb.isPickable = false;
+      const uvs = rb.getVerticesData(BABYLON.VertexBuffer.UVKind); for (let j = 0; j < uvs.length; j += 2) { const u = uvs[j]; uvs[j] = uvs[j + 1]; uvs[j + 1] = u * sg.length * .7 / (LHW * 2); } rb.setVerticesData(BABYLON.VertexBuffer.UVKind, uvs);
     }
   });
+  LANES.forEach((pts, li) => { for (const [x, z] of [pts[0], pts[pts.length - 1]]) vPatch(x, z, laneHW(li) + .05, li === 0 ? .087 : .069 + li * .002, li === 0 ? V.road : V.lane); });
+  vPatch(48, -91, 4.2, .068); vPatch(76, -92.6, 3.6, .068); vPatch(21, -93, 3.6, .068);
   // the market square: a ring of packed snow round the big tree
   { const dsk = MB.CreateDisc('vmkt', { radius:11, tessellation:40 }, scene); dsk.rotation.x = Math.PI / 2; dsk.position.set(VIL.market[0], VIL.base + .06, VIL.market[1]); dsk.parent = root; dsk.material = V.lane; dsk.receiveShadows = true; dsk.isPickable = false; }
   // the houses: cottages along both sides of every lane, facing it, then more tucked in behind
@@ -6362,17 +6385,18 @@ function buildVillage(def) {
   const nearHouse = (x, z, m) => boxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m);
   const walls = [];
   LANES.forEach((pts, li) => {
-    const cv = roadCurve(pts, 1);
+    const cv = roadCurve(pts, 1), runs = { '-1':[], '1':[] }, wo = laneHW(li) + .85;
+    const flush = sd => { const rn = runs[sd]; if (rn.length >= 5) for (const [wx, wz, ry] of rn) { const hy = vH(wx, wz); walls.push(vInst(S.wall, root, wx, hy + .2, wz, ry), vInst(S.wallCap, root, wx, hy + .5, wz, ry)); } runs[sd] = []; };   // only proper runs of wall, no stray stubs
     for (let i = 2; i < cv.length - 2; i++) {
       const a = cv[i - 1], b = cv[i + 1], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl, [px, pz] = cv[i];
-      if (onBridge(px, pz) || Math.abs(pz - vStreamZ(px)) < 6) continue;
-      if (i % 13 === 6) { const side = (i / 13 | 0) % 2 ? 1 : -1, lx = px + nx * side * 2.8, lz = pz + nz * side * 2.8, hy = vH(lx, lz);
+      if (onBridge(px, pz) || Math.abs(pz - vStreamZ(px)) < 6) { flush(-1); flush(1); continue; }
+      if (i % 13 === 6) { const side = (i / 13 | 0) % 2 ? 1 : -1, lo = laneHW(li) + 1.0, lx = px + nx * side * lo, lz = pz + nz * side * lo, hy = vH(lx, lz);
         if (!nearHouse(lx, lz, .5)) { vInst(S.post, root, lx, hy + 1.5, lz); vInst(S.lampBox, root, lx, hy + 3.1, lz); vInst(S.lampCap, root, lx, hy + 3.45, lz, Math.PI / 4); addCol({ type:'cyl', x:lx, z:lz, r:.12, top:hy + 3, bottom:hy - .5 }); continue; } }
-      for (const side of [-1, 1]) { const wx = px + nx * side * 3.3, wz = pz + nz * side * 3.3;
-        if (nearHouse(wx, wz, 2.2) || Math.hypot(wx - VIL.market[0], wz - VIL.market[1]) < 12 || (wz < -86 && Math.abs(wx - 48) < 12)) continue;
-        if (lanePts.some(([qx, qz]) => Math.hypot(qx - wx, qz - wz) < 2.9)) continue;
-        const ry = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2, hy = vH(wx, wz); walls.push(vInst(S.wall, root, wx, hy + .2, wz, ry), vInst(S.wallCap, root, wx, hy + .5, wz, ry)); }
+      for (const side of [-1, 1]) { const wx = px + nx * side * wo, wz = pz + nz * side * wo;
+        if (nearHouse(wx, wz, 2.2) || Math.hypot(wx - VIL.market[0], wz - VIL.market[1]) < 12 || (wz < -86 && Math.abs(wx - 48) < 12) || lanePts.some(([qx, qz]) => Math.hypot(qx - wx, qz - wz) < wo - .4)) { flush(side); continue; }
+        runs[side].push([wx, wz, Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2]); }
     }
+    flush(-1); flush(1);
   });
   // Father Christmas's toy workshop up on the hill: a big red barn with glowing doors
   { const wx = 76, wz = -100, b = Math.min(vH(wx - 7, wz - 4.5), vH(wx + 7, wz - 4.5), vH(wx - 7, wz + 4.5), vH(wx + 7, wz + 4.5)), n = node(root, wx, b, wz), ps = [], red = mat('#a8302a'), trim = mat('#f2efe6');
