@@ -191,8 +191,43 @@
   .how { text-align:left; }
   .how .row { display:flex; gap:12px; align-items:flex-start; margin:9px 0; font-size:16px; line-height:1.3; }
   .how .ic { flex:none; width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#fff; }
-  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#fff8ec; font-size:26px; font-weight:700; background:#141a33; z-index:10; text-align:center; padding:20px; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#fff8ec; font-size:26px; font-weight:700; z-index:10; text-align:center; padding:20px; overflow:hidden;
+    background:radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 32% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 52% 30%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 66% 9%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 34%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 40%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 44% 18%, #fff 50%, transparent 51%), linear-gradient(#141a33, #2a2550 70%, #3a2f5e); }
+  #loading::before { content:''; position:absolute; left:74%; top:11%; width:64px; height:64px; border-radius:50%; background:#fff6d0; box-shadow:0 0 40px rgba(255,240,190,.5); }
   #loading small { font-size:16px; font-weight:400; margin-top:8px; opacity:.8; }
+  .ldStage { position:relative; width:300px; height:150px; margin-bottom:6px; }
+  .ldCat { position:absolute; left:50%; bottom:30px; width:190px; transform:translateX(-50%); animation:ldBob .42s ease-in-out infinite alternate; }
+  .ldCat .lg { transform-box:fill-box; transform-origin:50% 0; animation:ldStep .42s ease-in-out infinite alternate; }
+  .ldCat .lg.b { animation-direction:alternate-reverse; }
+  .ldCat .tl { transform-box:fill-box; transform-origin:100% 100%; animation:ldTail 1.3s ease-in-out infinite alternate; }
+  .ldGround { position:absolute; left:0; right:0; bottom:8px; height:26px; overflow:hidden; -webkit-mask:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+  .ldGround i { position:absolute; inset:0 -120px 0 0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='26'%3E%3Cg fill='%23fff8ec' opacity='.55'%3E%3Cellipse cx='12' cy='19' rx='5' ry='4'/%3E%3Ccircle cx='6.5' cy='12.5' r='1.9'/%3E%3Ccircle cx='10.5' cy='10' r='1.9'/%3E%3Ccircle cx='15' cy='10.5' r='1.9'/%3E%3Ccircle cx='18.5' cy='13.5' r='1.9'/%3E%3Cellipse cx='42' cy='10' rx='5' ry='4'/%3E%3Ccircle cx='36.5' cy='3.5' r='1.9'/%3E%3Ccircle cx='40.5' cy='1.5' r='1.9'/%3E%3Ccircle cx='45' cy='1.8' r='1.9'/%3E%3Ccircle cx='48.5' cy='4.5' r='1.9'/%3E%3C/g%3E%3C/svg%3E") repeat-x; animation:ldPrints 1.68s linear infinite; }
+  .ldTip { margin-top:18px; max-width:440px; min-height:44px; font-size:16px; font-weight:500; color:#ffe9a8; opacity:0; transition:opacity .4s; }
+  .ldTip.on { opacity:1; }
+  .ldTip b { color:#fff8ec; }
+  @keyframes ldBob { from { transform:translate(-50%, 0); } to { transform:translate(-50%, -5px); } }
+  @keyframes ldStep { from { transform:rotate(22deg); } to { transform:rotate(-22deg); } }
+  @keyframes ldTail { from { transform:rotate(-8deg); } to { transform:rotate(10deg); } }
+  @keyframes ldPrints { from { transform:translateX(0); } to { transform:translateX(-60px); } }
+  /* the Paws screen: Callie asleep, how you're doing, and the buttons */
+  .card.pawsCard { max-width:500px; padding:18px 24px 18px; }
+  .pawsCat { position:relative; width:250px; height:138px; margin:-8px auto 0; }
+  .pawsCat svg { width:250px; display:block; }
+  .pawsCat .br { transform-box:fill-box; transform-origin:50% 100%; animation:pawsBreathe 2.6s ease-in-out infinite; }
+  .pawsCat .z { position:absolute; left:58px; top:14px; font:700 18px Fredoka, sans-serif; color:#7a4fc4; opacity:0; animation:pawsZ 3s ease-out infinite; }
+  .pawsCat .z:nth-of-type(2) { animation-delay:1s; } .pawsCat .z:nth-of-type(3) { animation-delay:2s; }
+  @keyframes pawsBreathe { 0%, 100% { transform:scaleY(1); } 50% { transform:scaleY(1.05); } }
+  @keyframes pawsZ { 0% { opacity:0; transform:translate(0, 10px) scale(.7); } 20% { opacity:1; } 100% { opacity:0; transform:translate(-26px, -34px) scale(1.25); } }
+  .pawsCard h1 { display:flex; align-items:center; justify-content:center; gap:8px; }
+  .pawsCard h1 svg { width:30px; height:30px; }
+  .pawsStats { display:flex; justify-content:center; gap:10px; margin:12px 0 14px; flex-wrap:wrap; }
+  .pawsStats div { background:#ece3d4; border-radius:16px; padding:8px 14px 6px; min-width:96px; line-height:1.1; }
+  .pawsStats b { display:block; font-size:22px; color:#2b2340; } .pawsStats span { font-size:13px; color:#6e6385; }
+  .pawsCard #resumeBtn { width:100%; font-size:23px; padding:13px 30px; }
+  .pawsGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .pawsGrid .big { min-width:0; width:100%; font-size:16px; padding:10px 12px; }
+  .pawsClub { margin-top:14px; border:0; background:none; font:600 15px Fredoka, sans-serif; color:#3b82c4; cursor:pointer; }
+  @media (prefers-reduced-motion: reduce) { .ldCat, .ldCat .lg, .ldCat .tl, .ldGround i, .pawsCat .br, .pawsCat .z { animation:none; } }
   /* touch controls */
   #stick { position:fixed; width:130px; height:130px; margin:-65px 0 0 -65px; border-radius:50%; background:rgba(255,255,255,.15); border:2px solid rgba(255,255,255,.5); display:none; pointer-events:none; }
   #knob { position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:rgba(255,255,255,.55); }
@@ -209,7 +244,33 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="loading">Sneaking in…<small>Getting the 3D engine ready</small></div>
+<div id="loading">
+  <div class="ldStage" aria-hidden="true">
+    <svg class="ldCat" viewBox="0 0 180 110">
+      <path class="tl" d="M48 58 Q22 52 20 30 Q19 18 27 14" stroke="#e98a2f" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <rect class="lg b" x="56" y="62" width="10" height="30" rx="5" fill="#e8e0d2"/><rect class="lg" x="112" y="62" width="10" height="30" rx="5" fill="#e8e0d2"/>
+      <ellipse cx="88" cy="60" rx="44" ry="22" fill="#fbf6ee"/>
+      <ellipse cx="70" cy="47" rx="17" ry="10" fill="#e98a2f"/><ellipse cx="99" cy="50" rx="11" ry="8" fill="#2a2426"/>
+      <rect class="lg" x="64" y="64" width="10" height="30" rx="5" fill="#fbf6ee"/><rect class="lg b" x="120" y="64" width="10" height="30" rx="5" fill="#fbf6ee"/>
+      <path d="M124 30 L122 8 L138 22Z" fill="#e98a2f"/><path d="M146 24 L156 6 L158 30Z" fill="#2a2426"/>
+      <circle cx="140" cy="40" r="21" fill="#fbf6ee"/>
+      <rect x="124" y="32" width="38" height="11" rx="5.5" fill="#1d1b2e"/>
+      <ellipse cx="146" cy="37.5" rx="5" ry="5.5" fill="#58c86a"/><ellipse cx="146.5" cy="37.5" rx="2" ry="4" fill="#111"/><circle cx="148" cy="35.5" r="1.3" fill="#fff"/>
+      <path d="M157 46 Q160 45 161 47 Q159 50 157 46Z" fill="#f4a3b4"/>
+      <path d="M150 50 L174 48 M150 53 L173 56" stroke="#c9bfb0" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <div class="ldGround"><i></i></div>
+  </div>
+  Sneaking in…<small id="ldSub">Getting the 3D engine ready</small>
+  <div class="ldTip" id="ldTip"></div>
+</div>
+<script>
+// tips about Whiskerton while the 3D engine loads
+(() => { const tips = ['<b>Golden gulls</b> hide up high round Saltwhistle Quay. Can you find all eight?', 'Hop onto the <b>train roof</b> at a level crossing and ride it right through town.', 'Step into the glowing ring at the end of the pier to go <b>fishing</b>.', '<b>Barnaby the seal</b> on the slipway is always hungry. Catch him six fish!', 'Press <b>Tab</b> for the town map: it shows the whole world now.', 'The <b>Salty Whisker</b> steamer runs from the harbour pier out to Gull Island.', 'Fish treats are tucked away on rooftops, piers and the island. Collect them all!', 'The market on the quay changes with the seasons: Christmas, spring, summer and autumn.', 'Say hello to the <b>fishermen</b> on the docks. They\'ve got stories.'];
+  let k = Math.floor(Math.random() * tips.length); const el = document.getElementById('ldTip');
+  const show = () => { el.classList.remove('on'); setTimeout(() => { el.innerHTML = tips[k++ % tips.length]; el.classList.add('on'); }, 350); };
+  show(); window._ldTips = setInterval(show, 3600); })();
+</script>
 <div id="flash"></div>
 <div id="fade"></div>
 
@@ -350,18 +411,34 @@
 <div id="crewBar"></div>
 
 <!-- pause -->
-<div class="overlay" id="pause"><div class="card">
-  <h1>Paused</h1>
-  <div class="btns">
-    <button class="big" id="resumeBtn">Resume</button>
+<div class="overlay" id="pause"><div class="card pawsCard">
+  <div class="pawsCat"><svg viewBox="0 0 200 110" aria-hidden="true">
+      <ellipse cx="104" cy="100" rx="78" ry="7" fill="rgba(43,35,64,.12)"/>
+      <g class="br">
+        <ellipse cx="112" cy="72" rx="62" ry="28" fill="#fbf6ee"/>
+        <ellipse cx="124" cy="56" rx="22" ry="12" fill="#e98a2f"/><ellipse cx="150" cy="66" rx="13" ry="10" fill="#2a2426"/>
+        <path d="M172 76 Q182 98 140 100 Q90 102 62 94" stroke="#e98a2f" stroke-width="11" fill="none" stroke-linecap="round"/>
+      </g>
+      <path d="M40 62 L38 40 L56 52Z" fill="#e98a2f"/><path d="M74 54 L84 36 L86 60Z" fill="#2a2426"/>
+      <ellipse cx="62" cy="76" rx="26" ry="22" fill="#fbf6ee"/>
+      <rect x="38" y="68" width="48" height="12" rx="6" fill="#1d1b2e"/>
+      <path d="M45 74 Q51 78 57 74 M67 74 Q73 78 79 74" stroke="#fff8ec" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M59 85 Q62 83 65 85 Q62 89 59 85Z" fill="#f4a3b4"/>
+      <ellipse cx="80" cy="96" rx="12" ry="6" fill="#fbf6ee"/><ellipse cx="96" cy="97" rx="10" ry="5.5" fill="#fbf6ee"/>
+    </svg><span class="z">z</span><span class="z">z</span><span class="z">Z</span></div>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#e98a2f"><ellipse cx="12" cy="16" rx="5.2" ry="4.3"/><circle cx="5.6" cy="10.4" r="2.2"/><circle cx="9.4" cy="6.6" r="2.2"/><circle cx="14.6" cy="6.6" r="2.2"/><circle cx="18.4" cy="10.4" r="2.2"/></g></svg>Paws<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#e98a2f"><ellipse cx="12" cy="16" rx="5.2" ry="4.3"/><circle cx="5.6" cy="10.4" r="2.2"/><circle cx="9.4" cy="6.6" r="2.2"/><circle cx="14.6" cy="6.6" r="2.2"/><circle cx="18.4" cy="10.4" r="2.2"/></g></svg></h1>
+  <h2 id="pawsSub">Callie's having a little catnap.</h2>
+  <div class="pawsStats" id="pawsStats"></div>
+  <button class="big" id="resumeBtn">Wake up! Back to it</button>
+  <div class="pawsGrid">
     <button class="big alt" id="restartBtn">Restart level</button>
+    <button class="big soft" id="pauseTown">Back to town</button>
+    <button class="big soft" id="pauseLevels">Pick a heist</button>
     <button class="big soft" id="camPause">Camera: Free</button>
     <button class="big soft" id="muteBtn">Sound: on</button>
     <button class="big soft" id="xmasBtn">🎄 Christmas town: on</button>
-    <button class="big soft" id="pauseTown">Back to town</button>
-    <button class="big soft" id="pauseLevels">Pick a heist</button>
-    <button class="big home" id="pauseClub">‹ Game Clubhouse</button>
   </div>
+  <button class="pawsClub" id="pauseClub">‹ Back to the Game Clubhouse</button>
 </div></div>
 
 <!-- level done -->
@@ -11304,8 +11381,17 @@ function fillBrief(i, wl) {
 }
 function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && worldLevels(LEVELS[levelIdx].world)[0] === levelIdx) chapterCard(LEVELS[levelIdx].world); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
 function restartLevel() { startLevel(levelIdx); beginPlay(); }
+const PAWS_SUBS = ['Callie\'s having a little catnap.', 'Purr... five more minutes.', 'Dreaming of sardines.', 'Even master thieves need a nap.', 'Curled up in a sunny spot.'];
+function fillPaws() {
+  const stars = save.stars.reduce((a, s) => a + (s || 0), 0), gg = (save.ggulls || []).length, rows = [];
+  if (L && L.def && L.def.hub && L.treats) rows.push([`${fishGot}/${L.treats.length}`, '🐟 fish treats']);
+  else if (L && L.loot && L.loot.length) rows.push([`${L.loot.filter(l => l.got).length}/${L.loot.length}`, '💎 treasures']);
+  rows.push([`${gg}/${GG_TOTAL}`, '✨ golden gulls'], [`★ ${stars}`, 'stars earned']);
+  $('pawsStats').innerHTML = rows.map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join('');
+  $('pawsSub').textContent = PAWS_SUBS[Math.floor(Math.random() * PAWS_SUBS.length)];
+}
 function togglePause() {
-  if (state === 'play') { state = 'paused'; show('pause'); }
+  if (state === 'play') { state = 'paused'; fillPaws(); show('pause'); }
   else if (state === 'paused') { state = 'play'; show(null); }
 }
 function toggleMute() { muted = !muted; localStorage.setItem('ch_muted', muted ? '1' : '0'); $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on'); }
@@ -11453,7 +11539,7 @@ $('finalNext').onclick = () => goTown(spotForWorld(worldIdx));
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
 buildLevel(TOWN_IDX); setupTown(townSpot);
-scene.executeWhenReady(() => { $('loading').style.display = 'none'; goTitle(); });
+scene.executeWhenReady(() => { $('loading').style.display = 'none'; clearInterval(window._ldTips); goTitle(); });
 renderProf(); loadClubhouse();
 </script>
 </body>
