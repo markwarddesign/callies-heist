@@ -1576,37 +1576,45 @@ const LEVELS = [
     ],
     guards:[], cams:[] },
   // ---------- Whiskerton: the town that joins every heist together ----------
-  // ---------- The Night Express: a heist aboard the moving train, carriage by carriage ----------
-  { world:17, name:'The Night Express', express:true, barrels:[[4, 1, 5, 0], [6, 2, 5, 2.2]], lunchCart:{ c0:19.4, c1:26.6, r:3 },
-    boxes:[[3, 1], [41, 5]], checks:[[10, 3], [19, 3], [28, 3], [37, 3]], chests:[[30, 1]], open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 44, 5], prizeName:'Treasures',
-    brief:'The Night Express is thundering through the countryside, and Callie has dropped in through the roof hatch! Steal <b>at least 3 of the 5</b> treasures as you work back from the luggage van, through the sleeping car, the dining car and the lounge, to the <b>caboose</b>, then hop off the back platform.<br><b>Mind the train!</b> Trunks slide about when it sways, the <b>lunch cart</b> rattles up and down the dining car aisle (duck under a table), and the conductor dogs have very good ears.',
-    climbHint:'Up the ladder!',
-    loot:[ { type:'ticket', name:'Golden ticket' }, { type:'watch', name:'The conductor\'s pocket watch' }, { type:'lantern', name:'Brass carriage lamp' }, { type:'whistle', name:'Silver whistle' }, { type:'train', name:'Model locomotive' } ],
+  // ---------- The Night Express, heist 1: a roof run along the top of the speeding train ----------
+  { world:17, name:'Roof Run', express:true, roofRun:true, checks:[[37, 2, 1], [28, 2, 1], [19, 2, 1], [10, 2, 1]], chests:[], open:true, indoor:true, need:3, house:[1, 1, 44, 3], prizeName:'Treasures',
+    brief:'Callie has jumped onto the roof of the Night Express as it thunders through the countryside! Run along the carriage roofs from the caboose to the <b>hatch</b> on the luggage van, grabbing <b>at least 3 of the 5</b> treasures blown up there on the way.<br><b>Jump the gaps</b> between the carriages (fall and you go back to the last checkpoint), and when you hear the whistle, a <b>bridge</b> is coming: <b>duck!</b> (hold Shift, or tap Sneak).',
+    loot:[ { type:'coin', name:'A bag of gold coins' }, { type:'ticket', name:'Ruby ticket' }, { type:'bell', name:'The guard\'s brass bell' }, { type:'gem', name:'A runaway sapphire' }, { type:'ring', name:'A lost wedding ring' } ],
     floors:[
-      [ // the luggage van, the sleeping car, the dining car, the lounge car and the caboose
-        'YYYWYYWYYYYWWWWWWYYYWWWWWWYYYWWWWWWYYYWWWWWWWY',
-        'Ycc....Rc#U.#U.#U.#kt..t.tP#.b..b..k#.o......Y',
-        'Y........#..#..#..#........#........#..R.....Y',
-        'Y.S...q.....#P.#...............P.q..........XY',
-        'Y........##.##.##.#........#........#........Y',
-        'Ycc....cc#....q...#.t..t.t.#.b..b.b.#......ccY',
-        'YYYWYYWYYYYWWWWWWYYYWWWWWWYYYWWWWWWYYYWWWWWWWY',
+      [ // down between the carriages
+        '..............................................',
+        '..............................................',
+        '...X........................................S.',
+        '..............................................',
+        '..............................................',
       ],
-      [ // the luggage rack, and the lookout cupola on top of the caboose
+      [ // the carriage roofs
         '                                              ',
-        ' ...P....                                     ',
-        '                                       ....   ',
-        '                                       ...P   ',
-        '                                       ....   ',
-        '                                              ',
+        ' .....P.. ...P.... ........ ....P... ........ ',
+        ' ........ ........ ........ ........ ........ ',
+        ' ........ ........ ....P... ........ ....P... ',
         '                                              ',
       ],
     ],
+    guards:[], seals:[], cams:[] },
+  // ---------- The Night Express, heist 2: down the hatch and through the carriages ----------
+  { world:17, name:'The Night Express', express:true, barrels:[[4, 1, 3, 0], [6, 1, 3, 2.2]], lunchCart:{ c0:19.4, c1:26.6, r:2 },
+    boxes:[[3, 3], [41, 1]], checks:[[10, 2], [19, 2], [28, 2], [37, 2]], chests:[[33, 3]], open:true, indoor:true, need:3, house:[1, 1, 44, 3], prizeName:'Treasures',
+    brief:'Down the hatch! Callie has dropped into the luggage van of the Night Express. Steal <b>at least 3 of the 5</b> treasures as you creep back through the sleeping car, the dining car and the lounge to the <b>caboose</b>, then hop off the back platform.<br><b>Mind the train!</b> Trunks slide about when it sways, the <b>lunch cart</b> rattles up and down the dining car aisle (duck in beside a table), and the conductor dogs have very good ears.',
+    loot:[ { type:'ticket', name:'Golden ticket' }, { type:'watch', name:'The conductor\'s pocket watch' }, { type:'lantern', name:'Brass carriage lamp' }, { type:'whistle', name:'Silver whistle' }, { type:'train', name:'Model locomotive' } ],
+    floors:[
+      [ // the luggage van, the sleeping car, the dining car, the lounge car and the caboose
+        'YYYYYYWYYYYYWYWYWYYYWYWYWYYYYYWYWYWYYYWYWYWYWY',
+        'Ycc....Pc#U.#UP#U.#btb.btbP#.b.Pb..k#.o......Y',
+        'Y..S..q..........................q..........XY',
+        'Yc.....cc#....q...#btb.btb.#.b..b.b.#...P..ccY',
+        'YYYYYYWYYYYYWYWYWYYYWYWYWYYYYYWYWYWYYYWYWYWYWY',
+      ],
+    ],
     guards:[
-      { route:[[3, 2], [7, 2], [7, 4], [3, 4]] },
-      { route:[[10, 5], [17, 5]] },
-      { route:[[28, 3], [35, 3]] },
-      { at:[42, 2], face:'w', sleep:true },
+      { route:[[10, 2], [17, 2], [17, 3], [10, 3]] },
+      { route:[[28, 2], [35, 2]] },
+      { at:[42, 1], face:'w', sleep:true },
     ],
     seals:[], cams:[] },
   { world:-1, hub:true, name:'Whiskerton',
@@ -4978,21 +4986,69 @@ const trainWhistle = () => { tone(740, .35, 'triangle', .05); tone(880, .5, 'tri
 // the Night Express from outside: the countryside streams past the windows, the wheels turn, the carriages are joined by gangways
 function buildExpress(root, def) {
   const [c0, r0, c1, r1] = def.house, X0 = (c0 - 1) * TS - 1, X1 = (c1 + 1) * TS + 1, ZN = 1, ZS = -(r1 + 1) * TS - 1, ZC = (ZN + ZS) / 2, LEN = X1 - X0;
-  const GY = -1.5, fx = L.expFx = { v:15, objs:[], sleepers:[], wheels:[], t:0 };
+  const GY = -1.5, fx = L.expFx = { v:15, objs:[], sleepers:[], wheels:[], t:0 }, ROOF = !!def.roofRun, BN = ROOF ? -.9 : ZN, BS = ROOF ? ZS + 1.9 : ZS;
   const body = mat('#7a1e1e', { spec:.3 }), lining = mat('#e9b23b', { spec:.6 }), black = mat('#1a1416'), iron = mat('#3a3a40', { spec:.5 }), roofM = mat('#2a2a30');
   // beneath and around the carriages: the underframe, a skirt along each side with a gold line, and the roof edges
-  box(root, LEN, 1.2, ZN - ZS - .4, black, (X0 + X1) / 2, -.62, ZC);
-  for (const z of [ZN + .02, ZS - .02]) { box(root, LEN, .55, .12, body, (X0 + X1) / 2, -.28, z); box(root, LEN, .06, .14, lining, (X0 + X1) / 2, -.08, z); }
+  box(root, LEN, 1.2, BN - BS - .4, black, (X0 + X1) / 2, -.62, ZC);
+  for (const z of [BN + .02, BS - .02]) { box(root, LEN, .55, .12, body, (X0 + X1) / 2, -.28, z); box(root, LEN, .06, .14, lining, (X0 + X1) / 2, -.08, z); }
   // carriage ends: dark bellows gangways where one carriage joins the next
   const divs = [9, 18, 27, 36].map(c => c * TS);
-  for (const x of divs) for (const z of [ZN + .08, ZS - .08]) { const g = box(root, 1.2, 3.3, .3, black, x, 1.5, z); for (let k = -2; k <= 2; k++) box(root, .08, 3.2, .34, iron, x + k * .22, 1.5, z); }
+  const gh = ROOF ? 2.4 : 3.3; for (const x of divs) for (const z of [BN + .08, BS - .08]) { box(root, 1.2, gh, .3, black, x, gh / 2 - .15, z); for (let k = -2; k <= 2; k++) box(root, .08, gh - .1, .34, iron, x + k * .22, gh / 2 - .15, z); }
   // the wheels: two bogies under each carriage, turning as the train runs
   const ends = [X0, ...divs, X1];
   for (let k = 0; k < ends.length - 1; k++) for (const f of [.22, .78]) { const bx = ends[k] + (ends[k + 1] - ends[k]) * f;
-    for (const z of [ZN + .18, ZS - .18]) { box(root, 2.4, .3, .2, iron, bx, -1.0, z);
+    for (const z of [BN + .18, BS - .18]) { box(root, 2.4, .3, .2, iron, bx, -1.0, z);
       for (const dx of [-.75, .75]) { const w = node(root, bx + dx, -1.05, z); const wc = cyl(w, { diameter:.9, height:.16, tessellation:16 }, black, 0, 0, 0); wc.rotation.x = Math.PI / 2; box(w, .8, .1, .18, iron, 0, 0, 0); fx.wheels.push(w); } } }
   // invisible glass all along both sides, so nobody falls out of a window
-  for (const z of [0, -r1 * TS - TS]) addCol({ type:'box', x:(X0 + X1) / 2, z, hw:LEN / 2, hd:1, top:STOREY + .2, bottom:0, noLos:true });
+  for (const z of [0, -r1 * TS - TS]) addCol({ type:'box', x:(X0 + X1) / 2, z, hw:LEN / 2, hd:1, top:STOREY + (ROOF ? 1.4 : .2), bottom:0, noLos:true });
+  const cream = mat('#efe2c4'), brass = mat('#c99a2e', { spec:.7 }), shade = mat('#ffe2a8', { emit:'#d8a050' });
+  if (!ROOF) {
+    // a low curved ceiling (it also keeps the camera down inside the carriage), with lamps between the windows and a carpet down the aisle
+    addCol({ type:'box', x:(X0 + X1) / 2, z:ZC, hw:LEN / 2, hd:(ZN - ZS) / 2, top:99, bottom:STOREY - .05, noLos:true, ceil:true });
+    const cm = new BABYLON.StandardMaterial('expCeil', scene); cm.diffuseColor = BABYLON.Color3.FromHexString('#e8d8b4'); cm.specularColor = new BABYLON.Color3(.1, .1, .1); cm.backFaceCulling = false; cm.emissiveColor = new BABYLON.Color3(.18, .14, .08);
+    const cn = node(root, (X0 + X1) / 2, STOREY - .02, ZC); cn.scaling.y = .32;
+    const cy = MB.CreateCylinder('expCeil', { height:LEN, diameter:ZN - ZS - 2, arc:.5, tessellation:28, cap:BABYLON.Mesh.NO_CAP, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); cy.parent = cn; cy.rotation.z = Math.PI / 2; cy.rotation.x = Math.PI / 2; cy.material = cm; cy.isPickable = false;
+    for (let x = X0 + 4; x < X1 - 3; x += 4) box(root, .12, .05, ZN - ZS - 2.2, brass, x, STOREY + .05, ZC);   // brass ribs along the roof
+    const rows = def.floors[0].length;
+    for (let c = 1; c < def.floors[0][0].length - 1; c++) for (const r of [0, rows - 1]) {
+      const ch = def.floors[0][r][c], nb = def.floors[0][r][c - 1] === 'W' || def.floors[0][r][c + 1] === 'W'; if (ch !== 'Y' || !nb) continue;
+      const fz = r ? -r * TS + 1.02 : -1.02, sd = r ? 1 : -1;
+      box(root, .08, .3, .12, brass, c * TS, 1.95, fz + sd * .04); sph(root, .34, shade, c * TS, 2.15, fz + sd * .2, 1, 1.2, 1, 10);
+    }
+    const run = mat('#8a1e22'); box(root, LEN - 2, .02, 1.3, run, (X0 + X1) / 2, .012, -2 * TS); for (const dz of [-.62, .62]) box(root, LEN - 2, .025, .06, brass, (X0 + X1) / 2, .014, -2 * TS + dz);
+  } else {
+    // up on the roof: the carriages below, lit windows down their sides, and the locomotive puffing away at the front
+    root.getChildMeshes(false).forEach(m => { if (m.name === 'floor') m.setEnabled(false); });
+    const f1 = def.floors[1], lit = mat('#ffd889', { emit:'#e0a040' }), roofTop = mat('#3a3438', { spec:.2 });
+    for (let c = 0; c < f1[1].length; c++) { if (f1[1][c] === ' ' || (c > 0 && f1[1][c - 1] !== ' ')) continue; let e = c; while (e + 1 < f1[1].length && f1[1][e + 1] !== ' ') e++;
+      const xa = c * TS - 1 + .05, xb = e * TS + 1 - .05, cx = (xa + xb) / 2, w = xb - xa;
+      box(root, w, 3.0, BN - BS, body, cx, 1.42, ZC); box(root, w + .1, .1, BN - BS + .1, roofTop, cx, STOREY - .03, ZC);
+      for (const z of [BN, BS]) { cyl(root, { diameter:.3, height:w, tessellation:10 }, roofTop, cx, STOREY - .1, z).rotation.z = Math.PI / 2; box(root, w, .06, .1, lining, cx, 2.55, z + (z === BN ? .03 : -.03));
+        for (let x = xa + 1.2; x < xb - .8; x += 2) box(root, 1.1, .8, .06, lit, x, 1.6, z + (z === BN ? .02 : -.02)); }
+      for (let x = xa + 1.5; x < xb - 1; x += 3.2) box(root, .5, .14, .5, iron, x, STOREY + .02, ZC);   // little roof vents
+    }
+    // the hatch down into the luggage van, where the exit is
+    const ex = L.exit; if (ex) { ex.n.position.y = STOREY + .01; ex.y0 = STOREY; box(root, 1.4, .08, 1.4, mat('#2a1a14'), ex.x, STOREY + .02, ex.z); }
+    if (L.start) L.start.y = STOREY + .05;
+    // the locomotive, out in front
+    const loco = node(root, X0 - 1.2, 0, ZC), red = mat('#8a1e1e', { spec:.3 }), blk = mat('#22201e', { spec:.4 });
+    box(loco, 4, 3.8, 6, blk, -2, 1.3, 0); box(loco, 4.2, .2, 6.4, roofTop, -2, 3.25, 0);
+    for (const z of [3.02, -3.02]) box(loco, 1.6, 1.2, .05, lit, -2, 1.9, z);
+    const boil = cyl(loco, { diameter:3.6, height:9, tessellation:20 }, blk, -8.5, 1.4, 0); boil.rotation.z = Math.PI / 2;
+    for (const x of [-5, -8, -11]) { const b = cyl(loco, { diameter:3.7, height:.18, tessellation:20 }, brass, x, 1.4, 0); b.rotation.z = Math.PI / 2; }
+    cyl(loco, { diameterTop:1.1, diameterBottom:.8, height:1.8, tessellation:12 }, blk, -11.5, 3.9, 0); cyl(loco, { diameter:1, height:.9, tessellation:12 }, brass, -8, 3.4, 0);
+    sph(loco, .9, mat('#fff4c8', { emit:'#ffe080' }), -13.1, 1.6, 0, .5, 1, 1, 10);
+    box(loco, 1, 1.4, 6.2, red, -13.4, -.1, 0);
+    for (const x of [-4, -7, -10]) for (const z of [3.1, -3.1]) { const w = node(loco, x, -.6, z); const wc = cyl(w, { diameter:2, height:.25, tessellation:20 }, red, 0, 0, 0); wc.rotation.x = Math.PI / 2; box(w, 1.8, .14, .3, brass, 0, 0, 0); fx.wheels.push(w); }
+    fx.smoke = []; for (let k = 0; k < 10; k++) { const p = sph(root, 1, mat('#d8d8dc', { alpha:.55 }), 0, -50, 0, 1, 1, 1, 8); p.isPickable = false; fx.smoke.push({ p, t:k / 10 }); }
+    fx.chim = new V3(X0 - 1.2 - 11.5, 5, ZC);
+    // stone bridges over the line, coming at you: duck!
+    const stoneB = mat('#a89c88'), stoneD = mat('#7a6e60'); fx.roof = { t:0, bridges:[] };
+    for (const x0 of [-90, -200]) { const n = node(root, x0, 0, ZC);
+      box(n, 2, 1.0, 22, stoneB, 0, 4.55, 0); box(n, 2.1, .2, 22.2, stoneD, 0, 5.1, 0); box(n, 2.1, .12, 22, stoneD, 0, 4.02, 0);
+      for (const z of [8.6, -8.6]) box(n, 2.4, 7, 3, stoneB, 0, 1.0, z);
+      fx.roof.bridges.push({ n, x:x0, warned:false, hit:false }); }
+  }
   for (let c = 1; c < def.floors[0][0].length - 1; c++) for (const r of [0, def.floors[0].length - 1]) if (def.floors[0][r][c] === 'W') {
     const gl = box(root, TS - .1, 1.1, .04, mat('#bfe0ff', { alpha:.18, emit:'#203048' }), c * TS, 1.55, -r * TS); gl.isPickable = false; }
   // the countryside, sliding past: a field that scrolls, a second line of track alongside, and hedges, trees, telegraph poles and cottages going by
@@ -5020,7 +5076,7 @@ function buildExpress(root, def) {
     box(n, 4, 2.6, 3, stone, 0, 1.3, 0); const rf = box(n, 4.4, .2, 2.4, roofR, 0, 3.1, .8); rf.rotation.x = .7; const rb = box(n, 4.4, .2, 2.4, roofR, 0, 3.1, -.8); rb.rotation.x = -.7;
     for (const wx of [-1, 1]) for (const wz of [1.51, -1.51]) box(n, .6, .6, .04, winM, wx, 1.5, wz); box(n, .5, 1.4, .5, stone, 1.3, 3.4, 0);
     add(n, -100 + R() * 300); }
-  for (const n of fx.objs) n.getChildMeshes().forEach(m => { m.isPickable = false; m.doNotSyncBoundingInfo = true; });
+  for (const n of fx.objs) n.getChildMeshes().forEach(m => { m.isPickable = false; });
   // the lunch cart: a trolley of tea and sandwiches, rattling up and down the dining car aisle
   if (def.lunchCart) { const lc = def.lunchCart, z = -lc.r * TS, n = node(root, lc.c0 * TS, 0, z), chrome = mat('#d8dce2', { spec:1 });
     box(n, 1.2, .08, .7, chrome, 0, .45, 0); box(n, 1.2, .08, .7, chrome, 0, .95, 0); for (const dx of [-.56, .56]) for (const dz of [-.31, .31]) cyl(n, { diameter:.06, height:1.0, tessellation:6 }, chrome, dx, .5, dz);
@@ -5029,6 +5085,8 @@ function buildExpress(root, def) {
     box(n, .08, .5, .7, chrome, .62, 1.15, 0);
     const col = addCol({ type:'box', x:n.position.x, z, hw:.62, hd:.38, top:1.05, bottom:0 });
     fx.cart = { n, col, x0:lc.c0 * TS, x1:lc.c1 * TS, x:lc.c0 * TS, dir:1, wait:1, v:0, z }; (L.dynamic = L.dynamic || []).push(n); }
+  // everything that moves must stay unfrozen
+  const D = L.dynamic = L.dynamic || []; D.push(...fx.objs, ...fx.sleepers, ...fx.wheels, ...(fx.smoke || []).map(sp => sp.p), ...(fx.roof ? fx.roof.bridges.map(b => b.n) : []));
 }
 function placeTrain(T, dt) {
   const gap = .35; let off = 0;
@@ -9026,10 +9084,16 @@ function stepExtras(dt) {
   if (L.def.express) { L.clackT = (L.clackT || 0) + dt; if (L.clackT > .55) { L.clackT = 0; L.clackN = (L.clackN || 0) + 1; tone(L.clackN % 2 ? 70 : 62, .05, 'square', .02, 50); } }
   // the world goes by outside, and the wheels go round
   const XF = L.expFx;
-  if (XF) { const d = XF.v * dt; XF.gt.uOffset += d / 10;
-    for (const n of XF.objs) { n.position.x -= d; if (n.position.x < -100) n.position.x += 300; }
-    for (const sl of XF.sleepers) { sl.position.x -= d; if (sl.position.x < -100) sl.position.x += 300; }
+  if (XF) { const d = XF.v * dt; XF.gt.uOffset -= d / 10;
+    for (const n of XF.objs) { n.position.x += d; if (n.position.x > 200) n.position.x -= 300; }
+    for (const sl of XF.sleepers) { sl.position.x += d; if (sl.position.x > 200) sl.position.x -= 300; }
     for (const w of XF.wheels) w.rotation.z += d / .45;
+    if (XF.smoke) for (const sp of XF.smoke) { sp.t += dt * .55; if (sp.t > 1) sp.t -= 1; const k = sp.t; sp.p.position.set(XF.chim.x + k * 14, XF.chim.y + k * 3, XF.chim.z + Math.sin(k * 5 + sp.p.uniqueId) * .5); sp.p.scaling.setAll(.8 + k * 2.6); sp.p.visibility = .8 * (1 - k); }
+    if (XF.roof) { const RF = XF.roof; RF.t += dt;   // bridges come at you down the line: duck!
+      for (const br of RF.bridges) { br.x += d; br.n.position.x = br.x; if (br.x > 160) { br.x = -60 - Math.random() * 40; br.warned = false; br.hit = false; }
+        if (!br.warned && br.x > P.x - 34 && br.x < P.x) { br.warned = true; tone(520, .5, 'triangle', .05, 500); tone(660, .7, 'triangle', .05, 640, .25); toast('Whistle! A bridge is coming. Duck!', 1.6); }
+        if (!br.hit && Math.abs(br.x - P.x) < .9 && P.y > 2.6 && !(P.sneak && P.grounded)) { br.hit = true; L.splashMsg = 'Bonk! Callie forgot to duck under the bridge.'; tone(120, .3, 'square', .06, 80); return 'splash'; } }
+      if (P.y < 1.6 && !P.climbing) { L.splashMsg = 'Whoa! Callie slipped down between the carriages.'; return 'splash'; } }
     // the lunch cart rolls down the aisle, waits, and rolls back
     const C = XF.cart;
     if (C) { if (C.wait > 0) { C.wait -= dt; C.v = 0; } else { const nx = C.x + C.dir * 2.4 * dt; C.v = 2.4; if (nx > C.x1 || nx < C.x0) { C.dir *= -1; C.wait = 1.4; tone(900, .08, 'triangle', .02, 1200); } else C.x = nx; }
@@ -11171,7 +11235,7 @@ function updateCamera(dt, gp) {
   const kr = (keys.cr ? 1 : 0) - (keys.cl ? 1 : 0); if (kr) { yaw += kr * 2.2 * dt; manual = true; }
   if (gp && (gp.cx || gp.cy)) { yaw += gp.cx * 2.6 * dt; pitch += gp.cy * 1.6 * dt; manual = true; }
   if (manual) input.lastCam = performance.now() / 1000;
-  pitch = clamp(pitch, .35, 1.3);
+  pitch = L && L.def && L.def.express && !L.def.roofRun ? clamp(pitch, .08, .5) : clamp(pitch, .35, 1.3);
   const spd = Math.hypot(P.vx, P.vz);
   const RCc = L && L.vilHub && L.fun && L.fun.race, chase = RCc && P.sled && (RCc.state === 'count' || RCc.state === 'go') && performance.now() / 1000 - input.lastCam > 1.5;
   if (chase) { yaw += angDiff(yaw, P.face + Math.PI) * Math.min(1, dt * 3.5); pitch = lerp(pitch, .78, Math.min(1, dt * 2)); camDist = lerp(camDist, Math.min(camDistWant, 7.5), Math.min(1, dt * 2)); }   // a chase camera behind the racing sled
@@ -11183,8 +11247,13 @@ function updateCamera(dt, gp) {
   camTgt.x = lerp(camTgt.x, P.x, Math.min(1, dt * 12));
   camTgt.z = lerp(camTgt.z, P.z, Math.min(1, dt * 12));
   camTgt.y = lerp(camTgt.y, P.y + .8, Math.min(1, dt * (P.grounded ? 6 : 2.5)));
-  camDist = lerp(camDist, camDistWant, Math.min(1, dt * 4));
   const dir = new V3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  let camWant = camDistWant;
+  if (L && L.def && L.def.express && !L.def.roofRun) {   // inside the train: keep the camera in the carriage, in front of the walls and under the ceiling
+    for (let sd = .7; sd < camWant; sd += .25) { const x = camTgt.x + dir.x * sd, y = camTgt.y + dir.y * sd, z = camTgt.z + dir.z * sd;
+      if (boxesAt(x, z).some(b => b !== WALLBOX && y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z))) { camWant = Math.max(1.2, sd - .35); break; } }
+    camDist = lerp(camDist, camWant, Math.min(1, dt * (camWant < camDist ? 22 : 4)));
+  } else camDist = lerp(camDist, camDistWant, Math.min(1, dt * 4));
   camera.position.copyFrom(camTgt.add(dir.scale(camDist)));
   camera.setTarget(camTgt);
   camRay.origin.copyFrom(camTgt); camRay.direction.copyFrom(dir); camRay.length = camDist;
@@ -11487,7 +11556,7 @@ function resetRunState() {
   L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOff; L.exit.nagged = false;
   if (L.paw) { L.paw.m.root.dispose(); L.paw = null; } if (L.toy) { L.toy.n.dispose(); L.toy = null; } lookT = 0; crewCool.pip = crewCool.nibbles = 0; refreshCrewHud();
   for (const t of L.trains) { t.s = 0; t.dir = 1; t.wait = 0; t.c.x = t.ax; t.c.z = t.az; }
-  checkpoint = { x:L.start.x, z:L.start.z, y:0 }; resetExtras(true);
+  checkpoint = { x:L.start.x, z:L.start.z, y:L.start.y || 0 }; resetExtras(true);
   placeCat(L.start.x, L.start.z, L.start.y || 0);
   callie.root.scaling.setAll(1);
   const [lc, lr] = L.def.lookAt || [(L.cols - 1) / 2, (L.rows - 1) / 2], cx = lc * TS, cz = -lr * TS;
