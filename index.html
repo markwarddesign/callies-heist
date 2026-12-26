@@ -146,6 +146,7 @@
   .crewBtn { position:relative; width:58px; height:58px; border-radius:50%; border:3px solid #fff8ec; padding:0; background:#2b2340; overflow:hidden; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.3); }
   .crewBtn canvas { width:100%; height:100%; display:block; }
   .crewBtn .k { position:absolute; right:-2px; bottom:-2px; background:#fff8ec; color:#2b2340; font:700 12px Fredoka, sans-serif; border-radius:10px; padding:1px 6px; }
+  body.touch .crewBtn .k { left:0; right:0; bottom:0; border-radius:0; padding:0 0 4px; text-align:center; font-size:11px; }
   .crewBtn .cd { position:absolute; left:0; right:0; bottom:0; background:rgba(10,10,30,.65); }
   .crewBtn:not(.ready) canvas { filter:grayscale(.8); }
   #caseFile { text-align:left; margin-top:8px; background:#f3ead9; border-radius:16px; padding:14px 18px; }
@@ -188,9 +189,57 @@
   .star { color:#d8cfc0; } .star.on { color:#f2b62b; text-shadow:0 3px 0 #b8861b; }
   .tally { text-align:left; display:inline-block; font-size:17px; margin:4px 0; }
   .tally div { margin:3px 0; }
-  .how { text-align:left; }
-  .how .row { display:flex; gap:12px; align-items:flex-start; margin:9px 0; font-size:16px; line-height:1.3; }
-  .how .ic { flex:none; width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#fff; }
+  /* Cases, Challenges and Fun: three doors on the title and pause screens, and the tabs inside */
+  .tri { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; width:100%; max-width:440px; margin:2px auto; }
+  .tri button { border:0; border-radius:20px; padding:10px 4px 9px; font:700 17px Fredoka, sans-serif; color:#fff; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .tri i, .playTabs i { font-style:normal; font-size:26px; line-height:1; }
+  .tri button:nth-child(1) { background:#7a4fc4; box-shadow:0 4px 0 #573593; } .tri button:nth-child(2) { background:#b8560f; box-shadow:0 4px 0 #8a3f08; } .tri button:nth-child(3) { background:#1f7a86; box-shadow:0 4px 0 #14565f; }
+  .tri button:active { transform:translateY(3px); box-shadow:none; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; max-width:440px; } .duo .big { min-width:0; padding:10px 8px; font-size:17px; }
+  .big.holoBtn { background:#17457a; box-shadow:0 5px 0 #0c2a4e; font-size:19px; } .big.holoBtn small { display:block; font-size:14px; font-weight:500; color:#a8ecff; }
+  .big small { font-weight:500; } #holoRun small { display:block; font-size:14px; }
+  .pawsCard .tri { margin-top:14px; max-width:none; }
+  .playTabs { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
+  .playTabs button { border:0; border-radius:16px; padding:10px 6px; font:700 19px Fredoka, sans-serif; background:#ece3d4; color:#5a4f70; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .playTabs button.on { color:#fff; } .playTabs button.on:nth-child(1) { background:#7a4fc4; } .playTabs button.on:nth-child(2) { background:#b8560f; } .playTabs button.on:nth-child(3) { background:#1f7a86; }
+  .actList { display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:left; }
+  .act { display:flex; gap:12px; align-items:center; border:0; border-radius:18px; padding:11px 14px 11px 11px; background:#f3ead9; color:#2b2340; font:400 14px/1.3 Fredoka, sans-serif; text-align:left; cursor:pointer; box-shadow:0 3px 0 #dccfb8; }
+  .act:hover { background:#efe2ca; } .act i { width:50px; height:50px; flex:none; border-radius:15px; display:grid; place-items:center; font-size:27px; font-style:normal; }
+  .act b { display:block; font-size:18px; line-height:1.15; } .act small { display:block; font-size:14px; color:#5a4f70; } .act em { font-style:normal; font-weight:600; font-size:13px; color:#6a42b0; } .act.done em { color:#1f7a3e; }
+  /* How to Play */
+  .card.how { max-width:900px; padding:20px 22px; }
+  .how .mapTabs { flex-wrap:wrap; justify-content:center; }
+  .howGrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:10px; text-align:left; }
+  .howCard { background:#f3ead9; border-radius:18px; overflow:hidden; display:flex; flex-direction:column; }
+  .howCard svg { width:100%; display:block; } .howCard > div { padding:10px 13px 4px; flex:1; } .howCard b { font-size:18px; margin-right:8px; } .howCard .ks { white-space:nowrap; }
+  .card .howCard p { font-size:15px; line-height:1.3; margin:4px 0 6px; color:#4a4060; }
+  .howCard button { align-self:flex-start; margin:0 13px 12px; border:0; border-radius:12px; padding:6px 13px; background:#17457a; color:#fff; font:600 14px Fredoka, sans-serif; cursor:pointer; }
+  kbd { display:inline-block; font:700 13px/1.25 Fredoka, sans-serif; background:#fff; color:#2b2340; border:1px solid #cbbda6; border-bottom-width:3px; border-radius:7px; padding:1px 7px; white-space:nowrap; }
+  .card :focus-visible, .tri :focus-visible { outline:3px solid #2aa8c8; outline-offset:2px; }
+  /* the Holo-Den */
+  .card.holoCard { max-width:820px; } .holoRes { background:#dcf3e2; border-radius:16px; padding:10px 16px; margin:10px auto; font-size:17px; } .holoRes b { display:block; font-size:21px; }
+  .holoGrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:9px; margin-top:16px; }
+  .holoGrid button { position:relative; border:0; border-radius:16px; padding:11px 6px 9px; background:#12305a; color:#e8f6ff; font:600 15px/1.15 Fredoka, sans-serif; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .holoGrid button:last-child { grid-column:1 / -1; flex-direction:row; justify-content:center; gap:10px; font-size:17px; background:#7a3f0c; } .holoGrid button:last-child:hover { background:#95500f; }
+  .holoGrid button:hover { background:#1b4378; } .holoGrid i { font-style:normal; font-size:25px; line-height:1.1; } .holoGrid em { position:absolute; right:8px; top:7px; font-style:normal; font-size:13px; color:#0c2a14; background:#7ae89a; border-radius:50%; width:20px; height:20px; display:grid; place-items:center; }
+  #holoPanel { position:fixed; display:none; left:calc(14px + env(safe-area-inset-left)); top:calc(66px + env(safe-area-inset-top)); width:min(300px, 60vw); box-sizing:border-box; padding:12px 16px; border-radius:16px; background:rgba(8,24,54,.88); border:1px solid #3fa8d8; color:#e8f6ff; font:500 16px/1.35 Fredoka, sans-serif; z-index:4; }
+  body.training.playing #holoPanel { display:block; } body.training #crewBar { left:auto; right:calc(14px + env(safe-area-inset-right)); top:calc(76px + env(safe-area-inset-top)); } body.training #hudPrize, body.training #hudFishChip, body.training #hudTime, body.training #pauseLevels { display:none; }
+  #holoPanel.in { animation:hpIn .35s cubic-bezier(.2,.8,.2,1); } @keyframes hpIn { from { opacity:0; transform:translateX(-18px); } }
+  .hpTop { display:flex; align-items:center; gap:10px; font-size:14px; color:#8adcff; } .hpTop span { flex:1; } #hpClock { font-size:22px; color:#ffe27a; } #hpClock.low { color:#ff8a7a; }
+  #hpSkip { border:0; border-radius:10px; padding:4px 10px; background:#1f4d84; color:#fff; font:600 14px Fredoka, sans-serif; cursor:pointer; pointer-events:auto; }
+  #holoPanel h3 { margin:2px 0 4px; font-size:21px; line-height:1.15; } #holoPanel p { margin:0 0 8px; }
+  #hpGoals { list-style:none; margin:0; padding:0; } #hpGoals li { position:relative; padding:2px 0 2px 25px; } #hpGoals li::before { content:''; position:absolute; left:0; top:5px; width:14px; height:14px; border:2px solid #5ab8e0; border-radius:5px; box-sizing:content-box; width:12px; height:12px; }
+  #hpGoals li.on { color:#9af0b0; } #hpGoals li.on::before { content:'✓'; background:#58e070; border-color:#58e070; color:#0c2a14; font:700 13px/12px sans-serif; text-align:center; } #hpGoals li i { font-style:normal; color:#ffe27a; }
+  #hpGoals li.end { opacity:.6; } #hpGoals li.go { opacity:1; color:#ffe27a; font-weight:700; }
+  .holoRes .pf { display:block; font-size:15px; color:#3a5a44; } .holoGrid em.pf { background:none; font-size:16px; }
+  #holoSecret { width:100%; margin-top:9px; border:2px dashed #8a7fa8; border-radius:16px; padding:11px 16px; background:#e8e0f0; color:#4a4060; font:500 15px/1.3 Fredoka, sans-serif; display:flex; align-items:center; justify-content:center; gap:14px; text-align:left; }
+  #holoSecret i { font-style:normal; font-size:30px; } #holoSecret b { display:block; font-size:18px; } #holoSecret.open { border:0; cursor:pointer; color:#fff; background:#8a1f78; box-shadow:0 4px 0 #5a1050; } #holoSecret.open:hover { background:#a02a8c; }
+  #holoPanel { pointer-events:auto; cursor:pointer; } #holoPanel.mini #hpSay, #holoPanel.mini #hpPar { display:none; }
+  #hpPar { margin-top:8px; padding-top:7px; border-top:1px solid #1f4d84; font-size:14px; color:#ffe27a; } #hpPar.lost { opacity:.5; text-decoration:line-through; }
+  @media (max-width:760px) { .actList { grid-template-columns:1fr; } .howGrid { grid-template-columns:1fr 1fr; } .holoGrid { grid-template-columns:repeat(3, 1fr); } .playTabs button { flex-direction:column; gap:2px; font-size:16px; } .card.how, .card.caseCard { padding:16px 14px; } }
+  @media (max-width:440px) { .howGrid { grid-template-columns:1fr; } .holoGrid { grid-template-columns:1fr 1fr; } }
+  @media (max-width:760px), (max-height:480px) { #holoPanel { font-size:14px; padding:9px 12px; width:min(270px, 62vw); } #holoPanel h3 { font-size:17px; } }
+  @media (prefers-reduced-motion:reduce) { #holoPanel.in { animation:none; } }
   #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#fff8ec; font-size:26px; font-weight:700; z-index:10; text-align:center; padding:20px; overflow:hidden;
     background:radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 32% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 52% 30%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 66% 9%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 34%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 40%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 44% 18%, #fff 50%, transparent 51%), linear-gradient(#141a33, #2a2550 70%, #3a2f5e); }
   #loading::before { content:''; position:absolute; left:74%; top:11%; width:64px; height:64px; border-radius:50%; background:#fff6d0; box-shadow:0 0 40px rgba(255,240,190,.5); }
@@ -287,6 +336,7 @@
 </div>
 <div class="hud" id="hudR"><button class="round" id="mapBtn" aria-label="Map" title="Map (Tab)"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6 L9 3 L15 6 L21 3 V18 L15 21 L9 18 L3 21Z" fill="none" stroke="#2b2340" stroke-width="2" stroke-linejoin="round"/><path d="M9 3 V18 M15 6 V21" stroke="#2b2340" stroke-width="2"/></svg></button><button class="round" id="camBtn" aria-label="Camera" title="Camera (V)"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="7" width="13" height="10" rx="2" fill="none" stroke="#2b2340" stroke-width="2"/><path d="M16 10 L21 7 V17 L16 14Z" fill="none" stroke="#2b2340" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="round" id="pauseBtn" aria-label="Pause">II</button></div>
 <div id="toast"></div>
+<div id="holoPanel"><div class="hpTop"><span id="hpNum"></span><b id="hpClock"></b><button id="hpSkip">Skip ›</button></div><h3 id="hpName"></h3><p id="hpSay"></p><ul id="hpGoals"></ul><div id="hpPar"></div></div>
 <div id="chapter"><small id="chapN"></small><b id="chapT"></b><span id="chapS"></span></div>
 
 <div id="stickHint">move</div>
@@ -318,9 +368,9 @@
   <div class="btns">
     <button class="big" id="playBtn">Play</button>
     <button class="big alt" id="testBtn" style="display:none">Test: pick any level</button>
-    <button class="big alt" id="caseBookBtn" style="display:none">📖 Case Book</button>
-    <button class="big soft" id="howBtn">? How to Play</button>
-    <button class="big home" id="clubBtn">‹ Game Clubhouse</button>
+    <div class="tri"><button id="caseBookBtn"><i>📖</i>Cases</button><button id="chalBtn"><i>🏆</i>Challenges</button><button id="funBtn"><i>🎈</i>Fun</button></div>
+    <button class="big holoBtn" id="trainBtn">🎯 Training Room</button>
+    <div class="duo"><button class="big soft" id="howBtn">? How to Play</button><button class="big home" id="clubBtn">‹ Clubhouse</button></div>
   </div>
   <p class="runs" id="storyRuns" style="display:none"></p>
   <div class="prof" id="titleProf"></div>
@@ -329,20 +379,23 @@
 
 <!-- how to play -->
 <div class="overlay" id="howto"><div class="card how">
-  <h1 style="text-align:center">How to Play</h1>
-  <div class="row"><div class="ic" style="background:#7a4fc4">★</div><div><b>Grab the loot, then escape.</b> Take the treasure (or enough of them) before the Shadow Paw does, then reach the glowing green exit.</div></div>
-  <div class="row"><div class="ic" style="background:#2aa8c8">🔍</div><div><b>Find the clue.</b> Every place hides one glowing clue. Find 5 and the Clock Tower opens for the big finale. Check your <b>case file</b> on the town map.</div></div>
-  <div class="row"><div class="ic" style="background:#8a6aa8">♥</div><div><b>Your crew.</b> <b>Pip</b> the pigeon (press <b>1</b>) shows every guard through walls. <b>Nibbles</b> the mouse (press <b>2</b>) sends a squeaky wind-up mouse that guards chase. <b>Hazel</b> the hamster opens locked chests full of golden fishbones.</div></div>
-  <div class="row"><div class="ic" style="background:#e3b52c">◣</div><div><b>Stay out of the light.</b> Guards and cameras see in coloured cones. If Callie stands in one, a <b>?</b> appears and their meter fills. Hide behind furniture and statues to break their line of sight.</div></div>
-  <div class="row"><div class="ic" style="background:#e24a3b">!</div><div><b>Spotted?</b> If the meter fills (or a guard bumps into you), Callie goes back to the last checkpoint. The level start is a checkpoint, and so is the prize once you have it.</div></div>
-  <div class="row"><div class="ic" style="background:#5d4b8a">≈</div><div><b>Sneak.</b> Sneaking is slower, but Callie is lower, quieter and harder to spot. If you run near a guard, they'll hear you and turn around.</div></div>
-  <div class="row"><div class="ic" style="background:#d7263d">—</div><div><b>Lasers!</b> Jump over low beams. Sneak under high beams. Blinking beams switch off for a moment, so wait for the gap.</div></div>
-  <div class="row"><div class="ic" style="background:#3f8a5a">✦</div><div><b>Cat tricks:</b> jump through open windows, sneak through cat flaps, climb ivy, sneak under beds and tablecloths to hide, and <b>paw</b> vases off tables (F key or Paw button) to send guards to look. Creaky floorboards wake sleepy guards, and cats hate water!</div></div>
-  <div class="row"><div class="ic" style="background:#c8955a">▣</div><div><b>More tricks:</b> <b>Pounce</b> (sneak + jump) for a long, silent leap. Hop into a <b>box</b> (F or Paw) and stand still to vanish: guards who see a box move will stare, so freeze! Shoeboxes are too small (your tail shows), paper bags rustle, laundry baskets are quick and guards love presents. A <b>lost kitten</b> hides in every heist: listen for its mew, find it and lead it home. Sneak onto a <b>vent</b> to crawl through to the other end. Glowing <b>paw prints</b> are checkpoints.</div></div>
-  <div class="row"><div class="ic" style="background:#8a6a3a">☁</div><div><b>Watch out for:</b> <b>sniffer hounds</b> that follow your scent (sneaking leaves none), <b>robo-vacuums</b> that beep if you bump them (jump on top and ride instead!), <b>sprinklers</b>, <b>sweeping lasers</b> the <b>tide</b> in Smugglers' Cove (it floods the sand, so wait on a crate till it goes out) <b>spilt flour</b> in the bakery (it leaves paw prints the bakers follow) and <b>jack-in-the-boxes</b> in the toy shop (sneak past them). Hop on a <b>toy train</b> to ride it. The library <b>owl</b> only watches the floor, and a <b>red book</b> opens a secret room. On the ship, <b>runaway barrels</b> roll with the waves: wait for them, then dash. Ride the fish market's <b>conveyor belts</b>, and mind the <b>seagull lookouts</b>. At the fair, ride the <b>carousel</b> and the <b>ferris wheel</b>. At Christmas, Callie helps instead of stealing: sort toys in the workshop, race a <b>reindeer sleigh</b>, and deliver presents down the chimneys.</div></div>
-  <div class="row"><div class="ic" style="background:#ff9a3c">❤</div><div><b>Three stars:</b> escape, collect every fish treat (or every treasure), and never get caught. Press <b>V</b> to change the camera.</div></div>
-  <p class="keys" id="howKeys" style="text-align:center"></p>
-  <div class="btns"><button class="big" id="howBack">Got it!</button></div>
+  <h1>How to Play</h1>
+  <div class="mapTabs" id="howTabs"></div>
+  <div class="howGrid" id="howGrid"></div>
+  <p class="keys" id="howKeys"></p>
+  <div class="btns row"><button class="big holoBtn" id="howTrain">🎯 Learn it in the Training Room</button><button class="big soft" id="howBack">Got it!</button></div>
+</div></div>
+
+<!-- the Holo-Den: pick a lesson -->
+<div class="overlay" id="holo"><div class="card holoCard">
+  <h1>The Holo-Den</h1>
+  <p>Pip and Nibbles built a training room out of holograms. The room changes, you don't get in trouble, and nothing really breaks.</p>
+  <div class="holoRes" id="holoRes"></div>
+  <div class="btns row"><button class="big" id="holoGo">Start training</button><button class="big alt" id="holoRun">Holo-Run</button></div>
+  <div class="holoGrid" id="holoGrid"></div>
+  <button id="holoSecret"></button>
+  <p class="keys" id="holoTally"></p>
+  <div class="btns"><button class="big soft" id="holoBack">‹ Back</button></div>
 </div></div>
 
 <!-- world select -->
@@ -372,11 +425,12 @@
 
 <!-- case book: pick a mystery, continue it or start it over -->
 <div class="overlay" id="cases"><div class="card caseCard">
-  <h1>📖 Case Book</h1>
-  <h2>Every case has a different Shadow Paw. Which one will you crack?</h2>
+  <div class="playTabs" role="tablist"><button id="pt_cases" role="tab"><i>📖</i>Cases</button><button id="pt_challenges" role="tab"><i>🏆</i>Challenges</button><button id="pt_fun" role="tab"><i>🎈</i>Fun</button></div>
+  <h2 id="casesSub"></h2>
   <div class="caseList" id="caseList"></div>
+  <div class="actList" id="actList"></div>
   <p class="runs" id="caseTally"></p>
-  <p class="keys">Each case keeps its own clues and crew. Your stars, best times, golden fishbones and fish treats are shared.</p>
+  <p class="keys" id="caseNote">Each case keeps its own clues and crew. Your stars, best times, golden fishbones and fish treats are shared.</p>
   <div class="btns"><button class="big soft" id="casesBack">Back</button></div>
 </div></div>
 
@@ -430,10 +484,13 @@
   <h2 id="pawsSub">Callie's having a little catnap.</h2>
   <div class="pawsStats" id="pawsStats"></div>
   <button class="big" id="resumeBtn">Wake up! Back to it</button>
+  <div class="tri"><button id="pz_cases"><i>📖</i>Cases</button><button id="pz_challenges"><i>🏆</i>Challenges</button><button id="pz_fun"><i>🎈</i>Fun</button></div>
   <div class="pawsGrid">
     <button class="big alt" id="restartBtn">Restart level</button>
     <button class="big soft" id="pauseTown">Back to town</button>
     <button class="big soft" id="pauseLevels">Pick a heist</button>
+    <button class="big soft" id="pauseTrain">🎯 Training Room</button>
+    <button class="big soft" id="pauseHow">? How to Play</button>
     <button class="big soft" id="camPause">Camera: Free</button>
     <button class="big soft" id="muteBtn">Sound: on</button>
     <button class="big soft" id="xmasBtn">🎄 Christmas town: on</button>
@@ -1573,9 +1630,9 @@ const LEVELS = [
       { at:[1, 4], game:'shelf', prop:'shelf' },
       { at:[9, 5], game:'fish', prop:'bowl' },
       { at:[6, 7], game:'mice', prop:'holes' },
+      { at:[3, 3], game:'holo', prop:'holo' },
     ],
     guards:[], cams:[] },
-  // ---------- Whiskerton: the town that joins every heist together ----------
   // ---------- The Night Express, heist 1: a roof run along the top of the speeding train ----------
   { world:17, name:'Roof Run', express:true, roofRun:true, checks:[[37, 2, 1], [28, 2, 1], [19, 2, 1], [10, 2, 1]], chests:[], open:true, indoor:true, need:3, house:[1, 1, 44, 3], prizeName:'Treasures',
     brief:'Callie has jumped onto the roof of the Night Express as it thunders through the countryside! Run along the carriage roofs from the caboose to the <b>hatch</b> on the luggage van, grabbing <b>at least 3 of the 5</b> treasures blown up there on the way.<br><b>Jump the gaps</b> between the carriages (fall and you go back to the last checkpoint), and when you hear the whistle, a <b>bridge</b> is coming: <b>duck!</b> (hold Shift, or tap Sneak).',
@@ -1617,6 +1674,10 @@ const LEVELS = [
       { at:[42, 1], face:'w', sleep:true },
     ],
     seals:[], cams:[] },
+  // ---------- the Holo-Den: the training room. Its set comes from HOLO, one lesson at a time ----------
+  { world:-3, training:true, name:'The Holo-Den', open:true, indoor:true, catwalks:true, noKitten:true, need:0, house:[1, 1, 14, 7], prizeName:'Lesson', loot:[], guards:[], cams:[],
+    floors:[['YYYYYYYYYYYYYYYY', 'YS............XY', 'YYYYYYYYYYYYYYYY']] },
+  // ---------- Whiskerton: the town that joins every heist together ----------
   { world:-1, hub:true, name:'Whiskerton',
     // a little harbour town: the museum and the clock tower up the middle, Callie's thatched cottage at the quiet west end,
     // painted terraces along the harbour road, and the Salty Whisker ferry out to Gull Island and its lighthouse
@@ -1727,6 +1788,7 @@ const LEVELS = [
 const TOWN_IDX = LEVELS.length - 1, HOME_IDX = LEVELS.findIndex(l => l.home);
 for (const lv of LEVELS) if (lv.floors && lv.floors.length === 1) lv.floors.push(lv.floors[0].map(r => ' '.repeat(r.length)));
 const HOME_WORLD = { id:'home', name:'Callie\'s cottage', clear:'#1a1020', hemi:'#ffe6c8', ground:'#4a3028', hemiI:.9, wall:'#d88a7a', dado:'#7a4a3a', trim:'#f2c440', frame:'#c99a2e', music:{ shift:0, tempo:.24 }, guard:'dog' };
+const HOLO_WORLD = { id:'holo', name:'The Holo-Den', clear:'#040a1c', hemi:'#cfe6ff', ground:'#1c2c58', hemiI:.95, wall:'#1a4a80', wallTex:() => holoWallTex(), dado:'#123a68', trim:'#7af0ff', frame:'#7af0ff', music:{ shift:5, tempo:.17 }, guard:'dog' };
 const TOWN_WORLD = { id:'town', name:'Whiskerton', clear:'#121c3c', hemi:'#e2e4ff', ground:'#3a3a52', hemiI:.86, music:{ shift:0, tempo:.165, mel:'jig' }, frame:'#c99a2e', trim:'#c99a34', wall:'#2f5a4a', dado:'#4a2c1c', guard:'dog' };
 const worldLevels = w => LEVELS.map((l, i) => i).filter(i => LEVELS[i].world === w);
 
@@ -1991,7 +2053,8 @@ FLOOR_TEX.fishmarket = (c, r, s) => {   // wet grey-blue tiles
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 90 + Math.floor(r() * 24); c.fillStyle = `rgb(${v - 10},${v + 8},${v + 18})`; c.fillRect(i * t + 2, j * t + 2, t - 4, t - 4); }
   c.fillStyle = 'rgba(200,230,255,.12)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(r() * s, r() * s, 10 + r() * 20, 5 + r() * 8, r() * 3, 0, 7); c.fill(); } };
 FLOOR_TEX.xmas = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
-for (const k of ['ship', 'fishmarket', 'xmas', 'express']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+FLOOR_TEX.holo = (c, r, s) => { c.fillStyle = '#0a1c3c'; c.fillRect(0, 0, s, s); c.strokeStyle = 'rgba(70,190,255,.2)'; c.lineWidth = 14; c.strokeRect(0, 0, s, s); c.strokeStyle = '#4ac8f0'; c.lineWidth = 4; c.strokeRect(0, 0, s, s); c.strokeStyle = 'rgba(74,200,240,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(s / 2, 0); c.lineTo(s / 2, s); c.moveTo(0, s / 2); c.lineTo(s, s / 2); c.stroke(); };
+for (const k of ['ship', 'fishmarket', 'xmas', 'express', 'holo']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
 // cut stone for the outside walls (one panel per repeat)
 const facadeTex = paintTex('facade', 256, 256, (c, r, w, h) => {
@@ -2087,7 +2150,7 @@ const ART = {
     (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.fillStyle = '#58e070'; for (let i = 0; i < 6; i++) c.fillRect(8 + i * 14, h - 10 - (i * 37 % 40) - 10, 9, (i * 37 % 40) + 10); },
   ],
 };
-ART.home = ART.mansion; ART.station = ART.museum; ART.express = ART.museum;
+ART.home = ART.mansion; ART.station = ART.museum; ART.express = ART.museum; ART.holo = ART.lab;
 const artMats = {};
 function artFor(world) {
   if (artMats[world.id]) return artMats[world.id];
@@ -3613,8 +3676,10 @@ function buildLevel(idx) {
   if (LEVELS[idx].hub) buildTown(idx); else if (LEVELS[idx].open) buildOpen(idx); else buildGrid(idx);
   if (XMAS_ROOFS) decorateTownXmas(); XMAS_ROOFS = false;
   sky.material = LEVELS[idx].hub ? duskSkyMat() : skyMat;
-  if (LEVELS[idx].hub) buildTownNpcs(); else if (!LEVELS[idx].home) buildStoryBits();
+  if (LEVELS[idx].hub) buildTownNpcs(); else if (!LEVELS[idx].home && !LEVELS[idx].training) buildStoryBits();
   if (!LEVELS[idx].hub) buildExtras(LEVELS[idx]);
+  if (LEVELS[idx].training) buildHolo(L.root, LEVELS[idx]);
+  document.body.classList.toggle('training', !!LEVELS[idx].training);
   afterBuild();
   return L;
 }
@@ -3659,7 +3724,7 @@ function afterBuild() {
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
   if (L.terrain === vH) thinStatics(dyn);
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
-  const amb = { xmas:'#e8f0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  const amb = { xmas:'#e8f0ff', holo:'#7af0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
 }
 function buildGrid(idx) {
@@ -3897,7 +3962,7 @@ function buildGrid(idx) {
 const STOREY = 3;
 function buildOpen(idx) {
   const def = LEVELS[idx], floors = def.floors, rows = floors[0].length, cols = floors[0][0].length;
-  W = def.home ? HOME_WORLD : WORLDS[def.world];
+  W = def.home ? HOME_WORLD : def.training ? HOLO_WORLD : WORLDS[def.world];
   if (W.fog) { scene.fogMode = BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity = W.fog.density; scene.fogColor = hex(W.fog.color); }
   scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
   hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
@@ -4575,7 +4640,7 @@ function buildHome(def, root, Wt) {
   const sign = MB.CreatePlane('csign', { width:5, height:.7 }, scene); sign.parent = cab; sign.position.set(0, .6, -.47);
   sign.material = signMat(got.length ? `Callie's treasures: ${got.length}` : 'Treasures you steal go here!', '#5a2f1e', '#ffe27a');
   // the game spots
-  const NAMES = { laser:'Laser Pounce', shelf:'Knock It Off!', fish:'Fish Bowl Dip', mice:'Mouse Holes' };
+  const NAMES = { laser:'Laser Pounce', shelf:'Knock It Off!', fish:'Fish Bowl Dip', mice:'Mouse Holes', holo:'The Holo-Den' };
   for (const sp of def.spots) {
     const [x, z] = Wt(...sp.at), n = node(root, x, 0, z);
     if (sp.prop === 'rug') {
@@ -4589,6 +4654,9 @@ function buildHome(def, root, Wt) {
       sph(tb, 1.0, mat('#9fe0ff', { alpha:.42, spec:1, emit:'#1a5a7a' }), 0, 1.38, 0, 1, .9, 1, 20);
       const f = node(tb, 0, 1.36, 0); sph(f, .2, LM.goldfish, 0, 0, 0, 1.5, .8, .5, 10); L.spin.push(f);
       addCol({ type:'cyl', x:x + 2, z, r:.6, top:1.85, bottom:0 });
+    } else if (sp.prop === 'holo') {
+      const hm = holoMats(); cyl(n, { diameter:1.5, height:.1, tessellation:28 }, hm.steel, 0, .05, 0); cyl(n, { diameter:1.2, height:.03, tessellation:28 }, hm.edge2, 0, .11, 0);
+      const bm = cyl(n, { diameterTop:1.6, diameterBottom:1.0, height:1.9, tessellation:20 }, hm.fence, 0, 1.05, 0); glow.addExcludedMesh(bm);
     } else if (sp.prop === 'holes') {
       for (const hx of [-1.6, 0, 1.6]) { const h = cyl(n, { diameter:.6, height:.06, tessellation:16, arc:.5 }, mat('#1a1014'), hx, .02, -.92); h.rotation.x = -Math.PI / 2; h.rotation.y = Math.PI; }
       const ms = node(n, .8, 0, -.4); sph(ms, .3, mat('#9a9aa8'), 0, .12, 0, 1.4, .8, 1, 10); sph(ms, .1, LM.velvet, -.2, .24, .1, 1, 1, .4, 8); sph(ms, .1, LM.velvet, -.2, .24, -.1, 1, 1, .4, 8);
@@ -8994,7 +9062,7 @@ function tryPounce(m) {
   if (!P.sneak || P.box || m.mag < .3) return false;
   P.vy = 6.6; P.grounded = false; P.onC = null; P.coyote = 0; P.jumpBuf = 0; P.bouncing = false;
   P.vx = Math.sin(P.face) * SNEAK_POUNCE_V; P.vz = Math.cos(P.face) * SNEAK_POUNCE_V; P.flingT = .38; callie.squash = .7;
-  tone(300, .1, 'triangle', .04, 620); hint('pounce', 'Pounce! A long, silent leap.');
+  tone(300, .1, 'triangle', .04, 620); TR.pounces++; hint('pounce', 'Pounce! A long, silent leap.');
   return true;
 }
 function stepVacs(dt) {
@@ -9063,7 +9131,7 @@ function stepExtras(dt) {
   // sweeping lasers
   for (const sw of L.sweeps) {
     const k = .5 - .5 * Math.cos((worldT * sw.speed + sw.ph) % (Math.PI * 2)); sw.x = lerp(sw.ax, sw.bx, k); sw.z = lerp(sw.az, sw.bz, k);
-    if (!(sw.h > P.y + .02 && sw.h < P.y + P.h)) continue;
+    if (P.ghostT > 0 || !(sw.h > P.y + .02 && sw.h < P.y + P.h)) continue;
     const across = sw.alongX ? Math.abs(P.x - sw.x) : Math.abs(P.z - sw.z), along = sw.alongX ? Math.abs(P.z - sw.z) : Math.abs(P.x - sw.x);
     if (across < .24 + PR * .4 && along < sw.span / 2) { sfx.zap(); return sw; }
     if (across < 3) hint('sweep' + sw.h, sw.h < .5 ? 'A sweeping laser! Jump over it as it passes.' : 'A sweeping laser! Sneak under it.');
@@ -9270,6 +9338,7 @@ addEventListener('keydown', e => {
   if (state === 'cases') { if (e.code === 'Escape') closeCases(); return; }
   if (e.code === 'Digit1') useCrew('pip');
   if (e.code === 'Digit2') useCrew('nibbles');
+  if (e.code === 'Digit3') useCrew('ghost');
   if (KEY_MOVE[e.code]) { keys[KEY_MOVE[e.code]] = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'KeyJ') { if (!input.jumpHeld) input.jumpPressed = true; input.jumpHeld = true; e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') keys.sneak = true;
@@ -9656,6 +9725,7 @@ function stepCam(cm, dt) {
 }
 function laserOn(l) { return !l.blink || ((worldT + l.ph) % 3.0) < 1.7; }
 function hitLaser(l) {
+  if (P.ghostT > 0) return false;
   if (!laserOn(l)) return false;
   if (!(l.h > P.y + .02 && l.h < P.y + P.h)) return false;
   return l.alongZ ? (Math.abs(P.x - l.x) < .24 + PR * .4 && Math.abs(P.z - l.z) < TS / 2) : (Math.abs(P.z - l.z) < .24 + PR * .4 && Math.abs(P.x - l.x) < TS / 2);
@@ -9678,6 +9748,7 @@ function step(dt, gp) {
   worldT += dt;
   if (L.trains.length) stepTrains(dt);
   stepVacs(dt);
+  if (state === 'play' && L.holo && L.holo.plats) movePlats(dt);
   if (state === 'ferry') { stepFerry(dt); return; }
   if (state === 'caught') {
     caughtT -= dt;
@@ -9741,7 +9812,7 @@ function step(dt, gp) {
   }
   if (P.climbing) { P.vy = 3.6; P.grounded = false; P.onC = null; P.bouncing = false; P.vx *= .5; P.vz *= .5; hint('climb', L.def.climbHint || 'Climbing the ivy!'); if (Math.random() < dt * 8) sfx.climb(); }
   else if (!P.grounded) {
-    P.vy = Math.max(P.vy - ((P.bouncing || (P.vy > 0 && (input.jumpHeld || input.gpJump))) ? 24 : 40) * dt, -30);
+    P.vy = Math.max(P.vy - ((P.bouncing || (P.vy > 0 && (input.jumpHeld || input.gpJump))) ? 24 : 40) * (L.def.grav || 1) * dt, -30);
     if (P.vy <= 0) P.bouncing = false;
   }
 
@@ -9771,6 +9842,7 @@ function step(dt, gp) {
   P.hidden = P.sneak && P.grounded && P.inPit || P.sneak && P.grounded && COL.some(c => c.under && inside(c, P.x, P.z, -.15) && P.y + P.h <= c.bottom + .02 && P.y > c.bottom - 1);
   if (P.box && P.grounded && P.speed < .3) P.hidden = true;
   if (P.hidden && !wasHidden && !P.box) hint('hide', P.inPit ? 'Hidden in the balls!' : 'Hidden! Nobody can see you under here.');
+  if (P.ghostT > 0) { P.ghostT -= dt; P.hidden = true; if (P.ghostT <= 0) { tone(1200, .4, 'sine', .05, 300); toast('You can be seen again!', 1.6); } }
   if (P.inPit && !P.hidden) hint('pit', isTouch ? 'Tap Sneak to duck down in the balls and hide.' : 'Hold Shift to duck down in the balls and hide.');
   if (L.floors && P.y < .12 && tileAt(P.x, P.z) === 'w') return splash();
   if (P.grounded && P.onC && P.onC.water) return splash();
@@ -9802,6 +9874,7 @@ function step(dt, gp) {
 
   if (L.def.hub) return stepTown();
   stepStory(dt);
+  if (L.holo) { if (L.toy) stepToy(dt); stepHolo(dt); if (state !== 'play') return; }
   if (L.def.home) return stepHome();
   // treats + prize + exit
   for (const t of L.treats) if (!t.got && Math.hypot(t.x - P.x, t.z - P.z) < .95 && Math.abs(P.y - (t.y - .7)) < 1.0) {
@@ -9827,7 +9900,8 @@ function step(dt, gp) {
   }
   const ex = L.exit;
   if (Math.hypot(ex.x - P.x, ex.z - P.z) < 1.0 && P.y < (ex.y0 || 0) + .5) {
-    if (hasPrize) return finishLevel();
+    if (hasPrize) return L.holo ? holoNext() : finishLevel();
+    if (L.holo && !ex.nagged) { ex.nagged = true; sfx.locked(); toast('Tick off the list first, then come back to this pad.', 2.4); return; }
     if (!ex.nagged) { ex.nagged = true; sfx.locked(); if (L.wk) toast(`Not yet! ${L.wk.toys.length - L.wk.sorted} toys to sort and ${L.wk.machines.length - L.wk.fixed} machines to fix.`); else if (W.id === 'xmas') toast(`Deliver to at least ${L.need} houses first (${lootGot} so far)`); else toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
   } else ex.nagged = false;
 
@@ -9952,6 +10026,7 @@ function stepTownLife(dt) {
   }
 }
 function setupTown(spot) {
+  P.ghostT = 0;
   gameT = 0; lootGot = 0; timesCaught = 0; hasPrize = false; alarm = false; doneT = 0; doorT = 0;
   L.treats.forEach((t, i) => { t.got = save.town.includes(i); t.t = t.got ? 1 : 0; t.n.setEnabled(!t.got); });
   fishGot = L.treats.filter(t => t.got).length;
@@ -9961,7 +10036,7 @@ function setupTown(spot) {
   resetFerry(!!e.b.island);
   P.face = Math.atan2(e.nx, e.nz); callie.root.rotation.y = P.face; callie.root.scaling.setAll(1);
   yaw = P.face + .5; pitch = .55; camDist = camDistWant; camTgt.set(P.x, .8, P.z); input.lastCam = performance.now() / 1000;   // look back at the building you just left
-  lastEnt = e; setupLurker(); setupTownLife();
+  lastEnt = e; setupLurker(); setupTownLife(); refreshCrewHud();
   $('hudName').textContent = 'Whiskerton'; $('hudFishChip').style.display = ''; lastHud = ''; $('flash').classList.remove('on');
 }
 function enterTown(spot) {
@@ -10004,7 +10079,7 @@ function stepTown() {
 }
 function stepHome() {
   const sp = L.spots.find(sp => Math.hypot(sp.x - P.x, sp.z - P.z) < 1.0 && P.y < .6);
-  if (sp && sp !== lastSpot) { lastSpot = sp; openMini(sp.game); return; }
+  if (sp && sp !== lastSpot) { lastSpot = sp; if (sp.game === 'holo') openHolo('home'); else openMini(sp.game); return; }
   if (!sp) lastSpot = null;
   if (Math.hypot(L.exit.x - P.x, L.exit.z - P.z) < 1.0 && P.y < .5) goTown(homeBi());
 }
@@ -10555,10 +10630,12 @@ $('miniBack').onclick = closeMini;
 save.story = save.story || {};
 const story = save.story;
 story.clues = story.clues || {}; story.crew = story.crew || []; story.seen = story.seen || {}; story.pending = story.pending || []; story.bones = story.bones || {}; story.solved = story.solved || [];
-const hasCrew = id => story.crew.includes(id);
+const hasCrew = id => id === 'ghost' ? !!(TEST_MODE || save.mini && save.mini.holo && save.mini.holo.ghost) && !!L && !L.def.training : story.crew.includes(id) || !!(L && L.def.training && L.def.crew && id !== 'hazel');
 const clueCount = () => Object.keys(story.clues).length;
 const CLUES_FOR_FINALE = 5;
+const GHOST_COOL = 30, GHOST_TIME = 5;
 const CREW = {
+  ghost:{ name:'Ghost Paws', who:'power', trick:'Ghost', key:'3', col:'#0e4a6a' },
   pip:{ name:'Pip', who:'pigeon lookout', trick:'Lookout', key:'1', col:'#8a9ab8' },
   nibbles:{ name:'Nibbles', who:'mouse inventor', trick:'Wind-up mouse', key:'2', col:'#a89888' },
   hazel:{ name:'Hazel', who:'lockpicking hamster', trick:'Lockpick', col:'#e8a860' },
@@ -11136,10 +11213,11 @@ function stepPaw(dt) {
   if (!L.def.noAlarm && !alarm) { alarm = true; sfx.alarm(); toast('The Shadow Paw set off the alarm! The guards are awake and hurrying!', 3.2); for (const g of L.guards) if (g.asleep) { g.asleep = false; g.awakeT = 99; } }
 }
 // ---------- crew tricks ----------
-const crewCool = { pip:0, nibbles:0 }; let lookT = 0, pipBird = null;
+const crewCool = { pip:0, nibbles:0, ghost:0 }; let lookT = 0, pipBird = null;
 function useCrew(id) {
   if (state !== 'play' || L.def.hub || L.def.home || !hasCrew(id)) return;
   if (crewCool[id] > 0) { toast(`${CREW[id].name} needs ${Math.ceil(crewCool[id])} more seconds.`, 1.4); return; }
+  if (id === 'ghost') { crewCool.ghost = GHOST_COOL; P.ghostT = GHOST_TIME; tone(300, .5, 'sine', .07, 1200); tone(600, .5, 'triangle', .04, 1800, .1); burst(P.x, P.y + .6, P.z, '#7af0ff', 36, { grav:0, col2:'#ffffff' }); toast('Ghost Paws! Nobody can see you for five seconds.', 2.2); return; }
   if (id === 'pip') {
     crewCool.pip = 20; lookT = 7; tone(900, .1, 'triangle', .06, 1300); toast('Pip: "Coo! I can see every guard from up here!"', 2.2);
     if (!pipBird) { pipBird = makePip(null); pipBird.root.scaling.setAll(.7); }
@@ -11172,15 +11250,15 @@ function tickCrew(dt) {
   const look = lookT > 0 && state !== 'title';
   for (const w of [...(L ? L.guards : []), ...((L && L.seals) || [])]) if (w.m.mark) { w.m.mark.setEnabled(look); if (look) w.m.mark.position.y = 3.6 + Math.sin(worldT * 5) * .15; }
   if (pipBird) { pipBird.root.setEnabled(look); if (look) { const a = worldT * 1.6; pipBird.root.position.set(P.x + Math.cos(a) * 3, P.y + 4.5 + Math.sin(worldT * 3) * .2, P.z + Math.sin(a) * 3); pipBird.root.rotation.y = -a; pipBird.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.sin(worldT * 18) * .8); } }
-  for (const id of ['pip', 'nibbles']) { const b = $('crew_' + id); if (!b) continue; const cd = crewCool[id], max = id === 'pip' ? 20 : 14; b.querySelector('.cd').style.height = (cd > 0 ? cd / max * 100 : 0) + '%'; b.classList.toggle('ready', cd <= 0); }
+  for (const id of ['pip', 'nibbles', 'ghost']) { const b = $('crew_' + id); if (!b) continue; const cd = crewCool[id], max = id === 'pip' ? 20 : id === 'ghost' ? GHOST_COOL : 14; b.querySelector('.cd').style.height = (cd > 0 ? cd / max * 100 : 0) + '%'; b.classList.toggle('ready', cd <= 0); }
 }
 function refreshCrewHud() {
   const bar = $('crewBar'); bar.innerHTML = '';
-  for (const id of ['pip', 'nibbles']) {
+  for (const id of ['pip', 'nibbles', 'ghost']) {
     if (!hasCrew(id)) continue;
     const b = document.createElement('button'); b.className = 'crewBtn ready'; b.id = 'crew_' + id; b.title = `${CREW[id].trick} (${CREW[id].key})`;
-    const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); c.fillStyle = CREW[id].col; c.beginPath(); c.arc(48, 48, 48, 0, 7); c.fill(); P2(c, FACES[id], 48, 54, .42);
-    b.appendChild(cv); const k = document.createElement('span'); k.className = 'k'; k.textContent = isTouch ? CREW[id].trick : CREW[id].key; b.appendChild(k);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); c.fillStyle = CREW[id].col; c.beginPath(); c.arc(48, 48, 48, 0, 7); c.fill(); if (id === 'ghost') { c.fillStyle = '#8af4ff'; c.beginPath(); c.ellipse(48, 58, 17, 14, 0, 0, 7); c.fill(); for (const [x, y] of [[25, 44], [39, 30], [57, 30], [71, 44]]) { c.beginPath(); c.arc(x, y, 7.5, 0, 7); c.fill(); } } else P2(c, FACES[id], 48, 54, .42);
+    b.appendChild(cv); const k = document.createElement('span'); k.className = 'k'; k.textContent = isTouch ? CREW[id].name.split(' ')[0] : CREW[id].key; b.appendChild(k);
     const cd = document.createElement('div'); cd.className = 'cd'; b.appendChild(cd);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); useCrew(id); });
     bar.appendChild(b);
@@ -11273,7 +11351,7 @@ function updateCamera(dt, gp) {
   let camWant = camDistWant;
   if (L && L.def && L.def.express && !L.def.roofRun) {   // inside the train: keep the camera in the carriage, in front of the walls and under the ceiling
     for (let sd = .7; sd < camWant; sd += .25) { const x = camTgt.x + dir.x * sd, y = camTgt.y + dir.y * sd, z = camTgt.z + dir.z * sd;
-      if (boxesAt(x, z).some(b => b !== WALLBOX && y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z))) { camWant = Math.max(1.2, sd - .35); break; } }
+      if (boxesAt(x, z).some(b => b !== WALLBOX && !b.seeThru && y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z))) { camWant = Math.max(1.2, sd - .35); break; } }
     camDist = lerp(camDist, camWant, Math.min(1, dt * (camWant < camDist ? 22 : 4)));
   } else camDist = lerp(camDist, camDistWant, Math.min(1, dt * 4));
   camera.position.copyFrom(camTgt.add(dir.scale(camDist)));
@@ -11341,7 +11419,7 @@ function updateCloseCam(dt, gp, mode) {
   let d = want;
   for (let sd = .7; sd < want; sd += .25) {
     const x = camTgt.x + dir.x * sd, y = camTgt.y + dir.y * sd, z = camTgt.z + dir.z * sd;
-    if (boxesAt(x, z).some(b => b !== WALLBOX && y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z))) { d = Math.max(1.3, sd - .35); break; }
+    if (boxesAt(x, z).some(b => b !== WALLBOX && !b.seeThru && y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z))) { d = Math.max(1.3, sd - .35); break; }
   }
   camDist = lerp(camDist, d, Math.min(1, dt * (d < camDist ? 22 : 4)));
   camera.position.copyFrom(camTgt.add(dir.scale(camDist)));
@@ -11434,6 +11512,8 @@ engine.runRenderLoop(() => {
     if (!blind && vis) updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, g.robot ? 9 : G_RANGE, caughtMe ? 1 : g.alert, g.y || 0);
   }
   animExtras(dt, t);
+  if (L.holo) animHolo(dt, t);
+  { const gh = P.ghostT > 0, v = gh ? (P.ghostT < 1.2 && Math.sin(t * 24) > 0 ? .75 : .32) : 1; if (callie.ghostV !== v) { callie.ghostV = v; callie.root.getChildMeshes().forEach(m => { m.visibility = v; }); } }
   { const inBasket = !!(P.box && P.box.kind === 'basket' && live);
     if (P.box && live) { if (inBasket) { callie.root.position.y = P.box.n.position.y - BASKET_SINK; callie.idleT = 0; } else callie.root.setEnabled(false); }
     setSockHat(inBasket); callie.tail.setEnabled(!inBasket); }
@@ -11528,14 +11608,480 @@ function frameFX(dt) {
 }
 
 /* ---------------- menus + flow ---------------- */
-const OVERLAYS = ['cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story'];
+/* ---------------- the Holo-Den: a training room whose hologram set rebuilds itself round Callie for every lesson ----------------
+   Every lesson is a tiny 16x9 map (Callie starts on the left, the way out is on the right). Going from one lesson to the next, the map is
+   mirrored every other time, so the pad she finishes on is the pad the next one starts from: she stands still and the room changes. */
+const HOLO_IDX = LEVELS.findIndex(l => l.training);
+const TR = { mode:'one', i:0, les:null, flip:false, s:{}, done:[], t:0, room:0, clock:0, pounces:0, from:'title', caught:0, tick:0 };
+const HOLO_KEYS = { move:['WASD', 'Drag on the left'], look:['Drag the mouse', 'Drag on the right'], jump:['Space', 'Jump'], sneak:['Shift', 'Sneak'], paw:['F', 'Paw'], pip:['1', 'Pip\'s button'], nib:['2', 'Nibbles\' button'], cam:['V', 'the camera button'] };
+const kb = k => `<kbd>${HOLO_KEYS[k][isTouch ? 1 : 0]}</kbd>`;
+const holoCol = () => TR.flip ? 15 - P.x / TS : P.x / TS;   // how far across the room Callie is, whichever way round it's built
+const HOLO_WALL = 'YYYYYYYYYYYYYYYY', HOLO_ROW = 'Y..............Y', HOLO_MID = 'YS............XY';
+const holoMap = (rows = {}) => [Array.from({ length:9 }, (_, r) => rows[r] || (r === 0 || r === 8 ? HOLO_WALL : r === 4 ? HOLO_MID : HOLO_ROW))];
+const HOLO = [
+  { id:'move', name:'Find your feet', icon:'🧶', say:() => `Move with ${kb('move')}. ${kb('look')} to look around.`,
+    floors:holoMap(), orbs:[[4, 2], [8, 6], [12, 2]], blocks:[[6, 4, 1], [10, 4, 1.6]],
+    goals:[{ t:'Look all around you', ok:() => TR.s.look > 1.4 }, { t:'Run through the glowing paws', n:3, ok:() => holoOrbs() }] },
+  { id:'jump', name:'Up, up, up', icon:'⬆️', say:() => `Press ${kb('jump')} to jump. Hold it for a higher one.`,
+    floors:holoMap(), orbs:[[4, 3, .9], [6, 3, 1.8], [8, 3, 2.7], [11, 5, 1.2]], blocks:[[4, 3, .9], [6, 3, 1.8], [8, 3, 2.7], [11, 5, 1.2]],
+    goals:[{ t:'Hop up and grab every paw', n:4, ok:() => holoOrbs() }] },
+  { id:'sneak', name:'Soft paws', icon:'🤫', say:() => `Hold ${kb('sneak')} to sneak. Pale boards creak if you walk on them, and creaks wake guards.`, touchSay:() => `Tap ${kb('sneak')} to sneak. Pale boards creak if you walk on them, and creaks wake guards.`, quiet:true,
+    floors:holoMap({ 1:'Y.....qqqq.....Y', 2:'Y.....qqqq.....Y', 3:'Y.....qqqq.....Y', 4:'YS....qqqq....XY', 5:'Y.....qqqq.....Y', 6:'Y.....qqqq.....Y', 7:'Y.....qqqq.....Y' }), guards:[{ at:[8, 1], face:'s', sleep:true }],
+    goals:[{ t:'Tiptoe over the creaky boards without waking him', ok:() => holoCol() > 10.4 }] },
+  { id:'pounce', name:'The pounce', icon:'🐆', say:() => `Move, hold ${kb('sneak')} and press ${kb('jump')} for a long, silent leap.`, quiet:true,
+    floors:holoMap(Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(r => [r, r === 4 ? 'YS...q..q..q..XY' : 'Y....q..q..q...Y']))), guards:[{ at:[8, 1], face:'s', sleep:true }],
+    goals:[{ t:'Pounce', n:3, ok:() => TR.pounces }, { t:'Get past all three creaky strips', ok:() => holoCol() > 12.4 }] },
+  { id:'light', name:'Stay out of the light', icon:'🔦', say:() => `Guards and cameras see in cones. If a <b>?</b> pops up, get behind something before it fills!`,
+    floors:holoMap({ 1:'Y....T.....c...Y', 3:'Y...c...T...T..Y', 5:'Y....T..c......Y', 7:'Y..........c...Y' }), guards:[[[9, 1], [9, 7]]], cams:[{ at:[12, 0], dir:'s', sweep:.75, speed:.5 }],
+    goals:[{ t:'Slip past the guard', ok:() => holoCol() > 10 }, { t:'Slip past the camera', ok:() => holoCol() > 13.2 }] },
+  { id:'laser', name:'Laser dance', icon:'🚨', say:() => `Jump (${kb('jump')}) over low beams, sneak (${kb('sneak')}) under high ones, and wait for blinking ones to go out. Glowing <b>paw prints</b> are checkpoints.`,
+    floors:holoMap(Object.fromEntries([1, 2, 3, 5, 6, 7].map(r => [r, 'Y...#...#...#..Y']))), lasers:[[4, 4, 'L'], [8, 4, 'H'], [12, 4, 'B']], checks:[[6, 4], [10, 4]],
+    goals:[{ t:'Jump the low beam', ok:() => holoCol() > 4.6 }, { t:'Sneak under the high beam', ok:() => holoCol() > 8.6 }, { t:'Time the blinking beam', ok:() => holoCol() > 12.6 }] },
+  { id:'doors', name:'Cat doors', icon:'🪟', say:() => `Jump through open windows, sneak through cat flaps, and walk into ladders and ivy to climb them.`,
+    floors:[holoMap({ 1:'Y...#...#......Y', 2:'Y...#...#......Y', 3:'Y...#...#..R...Y', 4:'YS..W...F.....XY', 5:'Y...#...#......Y', 6:'Y...#...#......Y', 7:'Y...#...#......Y' })[0],
+      Array.from({ length:9 }, (_, r) => r === 2 ? '           ...  ' : r === 3 ? '            ..  ' : ' '.repeat(16))], orbs:[[13, 2, 3]],
+    goals:[{ t:'Jump through the window', ok:() => holoCol() > 4.8 }, { t:'Sneak through the cat flap', ok:() => holoCol() > 8.8 }, { t:'Climb the ladder to the paw', n:1, ok:() => holoOrbs() }] },
+  { id:'hide', name:'Now you see me', icon:'📦', say:() => `Sneak under tables and beds to hide. Hop in a box with ${kb('paw')}, then keep still.`,
+    floors:holoMap({ 4:'YS...t........XY', 6:'Y...o......o...Y', 1:'Y..T.......T...Y' }), boxes:[[9, 5]], guards:[[[12, 2], [4, 2]]],
+    goals:[{ t:'Hide under the table', ok:() => (TR.s.under || 0) > .8 }, { t:'Hop in the box', ok:() => !!P.box }, { t:'Sit still in it for 3 seconds', ok:() => (TR.s.still || 0) > 3 }] },
+  { id:'paw', name:'Whoops!', icon:'🏺', say:() => `Stand by the vase and press ${kb('paw')} to knock it off. Guards always go and look, so be somewhere else.`,
+    floors:holoMap({ 1:'Y........#.....Y', 2:'Y.....k..#.....Y', 3:'Y........#.....Y', 5:'Y..T...TT#.....Y', 6:'Y........#.....Y', 7:'Y........#.....Y' }), guards:[[[10, 4]]],
+    goals:[{ t:'Paw the vase off the table', ok:() => L.knocks.some(k => k.done) }, { t:'Slip through the gap while he looks', ok:() => holoCol() > 11 }] },
+  { id:'vent', name:'Down the vent', icon:'🕳️', say:() => `No door? Look for a vent. Hold ${kb('sneak')} and step on it to crawl through.`,
+    floors:holoMap(Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(r => [r, r === 4 ? 'YS.....#......XY' : 'Y......#.......Y']))), vents:[[[5, 6], [10, 2]]], checks:[[4, 2]],
+    goals:[{ t:'Step on the glowing paw print', ok:() => L.checks.some(k => k.on) }, { t:'Crawl through the vent', ok:() => holoCol() > 7.6 }] },
+  { id:'ride', name:'Bounce and ride', icon:'🌀', say:() => `Trampolines fling you up high: steer in the air. Robo-vacs beep if you bump them, so jump on top.`,
+    floors:holoMap({ 3:'Y....B.........Y' }), blocks:[[6, 3, 2.4]], orbs:[[6, 3, 2.4]], vacs:[{ route:[[9, 2], [12, 2], [12, 6], [9, 6]] }],
+    goals:[{ t:'Bounce up to the paw', n:1, ok:() => holoOrbs() }, { t:'Ride the robo-vac for 3 seconds', ok:() => (TR.s.ride || 0) > 3 }] },
+  { id:'crew', name:'Call your crew', icon:'🐦', crew:true, say:() => `You'll meet Pip and Nibbles in the story. ${kb('pip')} sends Pip to spot guards through walls. ${kb('nib')} sends a squeaky mouse that guards chase. Send it through one gap and use the other!`,
+    floors:holoMap({ 1:'Y.......#......Y', 2:'Y..............Y', 3:'Y....T..#......Y', 4:'YS......#..T..XY', 5:'Y....T..#..T...Y', 6:'Y..............Y', 7:'Y.......#......Y' }), guards:[[[10, 3], [10, 5]], [[13, 6], [13, 2]]],
+    goals:[{ t:'Call Pip', ok:() => crewCool.pip > 0 }, { t:'Send out the wind-up mouse', ok:() => crewCool.nibbles > 0 }, { t:'Slip past while they chase it', ok:() => holoCol() > 11.2 }] },
+  { id:'exam', name:'Graduation heist', icon:'🎓', crew:true, exam:true, say:() => `Everything at once. Steal the practice Moonstone, get out, and don't get caught!`,
+    floors:holoMap({ 1:'Y...#....#..P..Y', 2:'Y...F....#..T..Y', 3:'Y...#....#.....Y', 4:'YS..#..c.W.c..XY', 5:'Y...#c...#.....Y', 6:'Y...F....#.T...Y', 7:'Y...#....#..k..Y' }), need:1, loot:[{ type:'gem', name:'Practice Moonstone' }], prizeName:'Practice Moonstone',
+    guards:[[[8, 1], [8, 7]], [[13, 6], [12, 3]]], checks:[[6, 2]],
+    goals:[{ t:'Steal the practice Moonstone', ok:() => lootGot > 0 }] },
+];
+// rooms that only turn up in the endless Holo-Run
+const HOLO_RUN = [
+  { id:'leap', name:'Leap of faith', icon:'💧', say:() => 'Don\'t touch the water!', floors:holoMap(Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(r => [r, r === 4 ? 'YS.wwwwwwwww..XY' : 'Y..wwwwwwwww...Y']))), blocks:[[4, 4, .7], [6, 3, 1.1], [8, 5, 1.1], [10, 4, .7]], goals:[] },
+  { id:'sweep', name:'Sweeping beams', icon:'🚨', say:() => 'Jump the low sweeper, sneak under the high one.', floors:holoMap(Object.fromEntries([1, 2, 6, 7].map(r => [r, 'Y..##########..Y']))), sweeps:[{ from:[4, 4], to:[7, 4], span:3, speed:1.1 }, { from:[9, 4], to:[12, 4], span:3, high:true, speed:1.1 }], goals:[] },
+  { id:'patrol', name:'Double patrol', icon:'🔦', say:() => 'Two guards. Pick your moment.', floors:holoMap({ 2:'Y...c..T..c....Y', 4:'YS...c..T..c..XY', 6:'Y...c..T..c....Y' }), guards:[[[6, 1], [6, 7]], [[12, 7], [12, 1]]], goals:[] },
+  { id:'spray', name:'Shower time', icon:'🚿', say:() => 'Wait for the sprinklers to stop, then dash.', floors:holoMap(Object.fromEntries([1, 2, 6, 7].map(r => [r, 'Y..##########..Y']))), sprinklers:[[5, 3], [5, 4], [5, 5], [8, 3], [8, 4], [8, 5], [11, 3], [11, 4], [11, 5]], goals:[] },
+];
+// how quick you need to be for a perfect score (never caught, never woke anyone, and inside this many seconds)
+const HOLO_PAR = { move:40, jump:40, sneak:30, pounce:30, light:40, laser:35, doors:35, hide:45, paw:45, vent:30, ride:50, crew:45, exam:90 };
+const holoPerfN = () => HOLO.filter(l => (holoSave().perf || {})[l.id]).length;
+const coreOpen = () => TEST_MODE || holoPerfN() >= HOLO.length;
+// the secret level: right inside the machine that draws the holograms. Low gravity, light-blocks floating up into the dark, and the Golden Paw at the top
+const HOLO_CORE = { id:'core', name:'Inside the machine', icon:'👾', machine:true, grav:.42, crew:false,
+  say:() => `Everything floats in here! Hold ${kb('jump')} for giant leaps, and aim for the ring under your paws. Climb to the Golden Paw.`,
+  floors:[Array.from({ length:13 }, (_, r) => r === 0 || r === 12 ? 'Y'.repeat(22) : r === 6 ? 'YS..................XY' : 'Y' + '.'.repeat(20) + 'Y')],
+  plats:[ { at:[4, 6, 1.4] }, { at:[7, 4, 3.2] }, { at:[10, 6, 5], s:3.6, check:true, bug:1.4 }, { at:[13, 6, 5.4], to:[13, 2, 6.6], per:7 }, { at:[17, 2, 7.4], s:3.6, check:true },
+    { at:[19, 5, 9], blink:0 }, { at:[18, 8, 10.8], blink:.5 }, { at:[15, 10, 12.4], s:3.6, check:true, bug:-1.6 }, { at:[12, 10, 12.8], to:[12, 10, 17.8], per:8 }, { at:[9, 10, 18.6], s:3.2, check:true },
+    { at:[6, 11, 20.2], blink:.2 }, { at:[3, 9, 21.8] }, { at:[3, 6, 22.8], to:[3, 3, 24], per:7 }, { at:[7, 2, 25.6], s:3.6, check:true, bug:1.8 }, { at:[11, 3, 27.4], blink:.4 }, { at:[14.5, 6, 29], s:6, core:true, check:true } ],
+  orbs:[[7, 4, 3.2], [13, 4, 6.4], [19, 5, 9], [15, 10, 13.4], [9, 10, 18.6], [3, 9, 21.8], [3, 4.5, 24], [11, 3, 27.4]],
+  goals:[{ t:'Reach the Golden Paw', ok:() => !!TR.s.core }, { t:'Extra: glowing paws', n:8, ok:() => holoOrbs() }] };
+const HOLO_POOL = HOLO.filter(l => ['sneak', 'light', 'laser', 'doors', 'paw', 'vent', 'crew'].includes(l.id)).concat(HOLO_RUN);
+const holoSave = () => { save.mini = save.mini || {}; return (save.mini.holo = save.mini.holo || { done:{} }); };
+const holoDoneN = () => HOLO.filter(l => holoSave().done[l.id]).length;
+const holoOrbs = () => L.holo ? L.holo.orbs.filter(o => o.got).length : 0;
+function holoMirror(l) {
+  const m = c => 15 - c, rev = r => [...r].reverse().join(''), sw = { e:'w', w:'e' }, first = a => [m(a[0]), ...a.slice(1)];
+  const o = { ...l, floors:l.floors.map(f => f.map(rev)) };
+  for (const k of ['orbs', 'blocks', 'lasers', 'checks', 'boxes', 'sprinklers']) if (l[k]) o[k] = l[k].map(first);
+  if (l.vents) o.vents = l.vents.map(p => p.map(first));
+  if (l.vacs) o.vacs = l.vacs.map(v => ({ ...v, route:v.route.map(first) }));
+  if (l.sweeps) o.sweeps = l.sweeps.map(s => ({ ...s, from:first(s.from), to:first(s.to) }));
+  if (l.guards) o.guards = l.guards.map(g => Array.isArray(g) ? g.map(first) : { ...g, at:first(g.at), face:sw[g.face] || g.face });
+  if (l.cams) o.cams = l.cams.map(c => ({ ...c, at:first(c.at), dir:sw[c.dir] || c.dir }));
+  return o;
+}
+// ----- what the holograms are made of -----
+let HM = null;
+function holoMats() {
+  if (HM) return HM;
+  const grid = (name, bg, line, n, glowLine) => { const t = paintTex(name, 256, 256, (c, r, s) => { c.fillStyle = bg; c.fillRect(0, 0, s, s); c.strokeStyle = glowLine; c.lineWidth = 7; for (let k = 0; k <= n; k++) { const q = k * s / n; c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke(); }
+    c.strokeStyle = line; c.lineWidth = 2; for (let k = 0; k <= n; k++) { const q = k * s / n; c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.moveTo(0, q); c.lineTo(s, q); c.stroke(); } }); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; return t; };
+  const domeT = grid('holoDome', '#040a1c', '#2f7ab8', 1, 'rgba(40,120,200,.25)'); domeT.uScale = 48; domeT.vScale = 24;
+  const domeM = new BABYLON.StandardMaterial('holoDomeM', scene); domeM.disableLighting = true; domeM.emissiveTexture = domeT; domeM.diffuseColor = C3.Black(); domeM.specularColor = C3.Black(); domeM.backFaceCulling = false; domeM.fogEnabled = false;
+  const outT = grid('holoOut', '#050c20', '#1c5a92', 2, 'rgba(40,120,200,.2)'); outT.uScale = outT.vScale = 30;
+  const outM = new BABYLON.StandardMaterial('holoOutM', scene); outM.disableLighting = true; outM.emissiveTexture = outT; outM.diffuseColor = C3.Black(); outM.specularColor = C3.Black();
+  const blockT = grid('holoBlock', '#14406e', '#7ae8ff', 2, 'rgba(90,220,255,.22)');
+  const domeM2 = domeM.clone('holoDomeM2'), dt2 = grid('holoDome2', '#12041c', '#b83a9a', 1, 'rgba(200,50,160,.25)'); dt2.uScale = 48; dt2.vScale = 30; domeM2.emissiveTexture = dt2;
+  return HM = { domeM, domeM2, outM, block:mat('#ffffff', { tex:blockT, emit:'#0c2c50' }), tall:mat('#2a5a9a', { emit:'#0c2448', spec:.4 }), edge:mat('#7af0ff', { unlit:true }), edge2:mat('#2f8ac8', { unlit:true }), fence:mat('#4ad8ff', { unlit:true, alpha:.1 }),
+    amber:mat('#ffc04a', { emit:'#c07a10' }), amberL:mat('#ffd98a', { emit:'#a87830' }), scan:mat('#8af4ff', { unlit:true, alpha:.22 }), steel:mat('#2a3248', { spec:.6 }), glass:mat('#ffe2a0', { unlit:true, alpha:.16 }), good:mat('#58e070', { emit:'#1a8a3a' }), orb:mat('#ffe27a', { emit:'#e0a020' }) };
+}
+let holoWallT = null;
+const holoWallTex = () => holoWallT || (holoWallT = paintTex('holoWall', 128, 128, (c, r, s) => { c.fillStyle = '#1a4a80'; c.fillRect(0, 0, s, s); c.strokeStyle = 'rgba(122,232,255,.55)'; c.lineWidth = 2; for (let k = 0; k <= 4; k++) { const q = k * s / 4; c.beginPath(); c.moveTo(0, q); c.lineTo(s, q); c.stroke(); } c.strokeStyle = 'rgba(122,232,255,.18)'; for (let k = 0; k <= 4; k++) { const q = k * s / 4; c.beginPath(); c.moveTo(q, 0); c.lineTo(q, s); c.stroke(); } }));
+function holoBlock(n, w, h, d, x = 0, z = 0) {   // a solid light-block with bright edges
+  const X = holoMats(), b = box(n, w, h, d, X.block, x, h / 2, z); b.receiveShadows = true;
+  for (const s of [-1, 1]) { box(n, w + .04, .05, .05, X.edge, x, h, z + s * d / 2); box(n, .05, .05, d + .04, X.edge, x + s * w / 2, h, z); for (const t of [-1, 1]) box(n, .05, h, .05, X.edge2, x + s * w / 2, h / 2, z + t * d / 2); }
+  return b;
+}
+PROPS.holo = {
+  c:n => holoBlock(n, 1.24, 1.0, 1.24), T:n => holoBlock(n, 1.44, 3.0, 1.44), p:n => holoBlock(n, 1.1, .86, 1.1), o:(n, r) => plant(n, r), b:n => holoBlock(n, 1.7, .47, .66),
+};
+function buildHolo(root, def) {
+  const X = holoMats(), dyn = L.dynamic, cols = L.cols, rows = L.rows, cx = (cols - 1) * TS / 2, cz = -(rows - 1) * TS / 2, hx = (cols - 2) * TS / 2, hz = (rows - 2) * TS / 2, keep = new Set();
+  const H = L.holo = { orbs:[], grow:[], t:0, out:0, scan:null };
+  L.floorMat.emissiveTexture = floorTex.holo; L.floorMat.emissiveTexture.level = .55;
+  for (const c of COL) if (c.ceil || c.type === 'box' && !c.ground && Math.abs(c.top - STOREY - 2.6) < .01) c.seeThru = true;   // the outside walls are only light, so the camera can sit beyond them
+  // the shell of the room: a dark dome with a light grid, and an energy fence instead of outside walls
+  L.faders = L.faders.filter(f => { const e = f.main.getBoundingInfo().boundingBox.extendSize.y; if (e < 2.4) return true; f.meshes.forEach(m => m.setEnabled(false)); return false; });
+  const dome = MB.CreateSphere('holoDome', { diameter:110, segments:24, slice:.5 }, scene); dome.parent = root; dome.position.set(cx, -.5, cz); dome.scaling.y = .62; dome.material = X.domeM; dome.isPickable = false; keep.add(dome); glow.addExcludedMesh(dome);
+  const out = MB.CreateDisc('holoOut', { radius:54, tessellation:48 }, scene); out.parent = root; out.rotation.x = Math.PI / 2; out.position.set(cx, -.06, cz); out.material = X.outM; out.isPickable = false; keep.add(out); glow.addExcludedMesh(out);
+  const shell = node(root, cx, 0, cz); keep.add(shell);
+  for (const s of [-1, 1]) {
+    const a = box(shell, hx * 2, 1.0, .04, X.fence, 0, .5, s * hz), b = box(shell, .04, 1.0, hz * 2, X.fence, s * hx, .5, 0); glow.addExcludedMesh(a); glow.addExcludedMesh(b);
+    box(shell, hx * 2, .06, .06, X.edge, 0, .03, s * hz); box(shell, .06, .06, hz * 2, X.edge, s * hx, .03, 0); box(shell, hx * 2, .04, .04, X.edge2, 0, 1.0, s * hz); box(shell, .04, .04, hz * 2, X.edge2, s * hx, 1.0, 0);
+    for (const t of [-1, 1]) { const p = node(shell, s * (hx + .5), 0, t * (hz + .5)); cyl(p, { diameterTop:.5, diameterBottom:.9, height:1.6, tessellation:8 }, X.steel, 0, .8, 0); const eye = sph(p, .5, X.edge, 0, 1.75, 0, 1, 1, 1, 12); eye.isPickable = false; }   // the projectors in the corners
+  }
+  // up behind the glass, the control booth, with Pip and Nibbles running the show
+  { const bt = node(root, cx, 5.2, hz + cz + 7); keep.add(bt); box(bt, 11, .5, 3.4, X.steel, 0, -1.7, 0); box(bt, 11, .5, 3.4, X.steel, 0, 1.9, 0); box(bt, 11, 3.6, .3, mat('#5a4630', { emit:'#3a2810' }), 0, .1, 1.5); for (const s of [-1, 1]) box(bt, .4, 3.8, 3.4, X.steel, s * 5.4, .1, 0);
+    const gl = box(bt, 10.6, 3.2, .06, X.glass, 0, .1, -1.6); glow.addExcludedMesh(gl); box(bt, 11, .08, .08, X.edge, 0, 1.62, -1.72); box(bt, 11, .08, .08, X.edge, 0, -1.42, -1.72);
+    box(bt, 7, .9, .8, X.steel, 0, -1.0, -.6); for (let k = 0; k < 9; k++) box(bt, .34, .06, .24, [X.amber, X.good, X.edge][k % 3], -2.8 + k * .7, -.52, -.7);
+    const pip = makePip(bt); pip.root.position.set(-1.6, -.9, .3); pip.root.rotation.y = Math.PI; pip.root.scaling.setAll(1.7); const nb = makeMouseNpc(bt); nb.root.position.set(1.5, -.9, .3); nb.root.rotation.y = Math.PI; nb.root.scaling.setAll(1.8);
+    for (const s of [-4, 4]) cyl(bt, { diameter:.5, height:9, tessellation:8 }, X.steel, s, -5.8, .6);
+    H.pip = pip; H.nib = nb; dyn.push(pip.root, nb.root); }
+  // this lesson's set
+  for (const [c, r, h] of def.blocks || []) { const n = node(root, c * TS, 0, -r * TS); holoBlock(n, 1.86, h, 1.86); addCol({ type:'box', x:c * TS, z:-r * TS, hw:.95, hd:.95, top:h, bottom:0 }); }
+  for (const [c, r, y = 0] of def.orbs || []) { const n = node(root, c * TS, y + .75, -r * TS); const pw = node(n); pw.rotation.x = -Math.PI / 2; cyl(pw, { diameter:.44, height:.14, tessellation:18 }, X.orb, 0, 0, -.08); for (const [tx, tz] of [[-.25, .12], [-.09, .26], [.09, .26], [.25, .12]]) cyl(pw, { diameter:.17, height:.14, tessellation:10 }, X.orb, tx, 0, tz);
+    const beam = cyl(root, { diameter:.7, height:9, tessellation:12 }, LM.beamPrize, c * TS, y + 4.5, -r * TS); glow.addExcludedMesh(beam); keep.add(beam); keep.add(n); dyn.push(n, beam); H.orbs.push({ n, beam, x:c * TS, z:-r * TS, y0:y, got:false, t:0 }); }
+  for (const [c, r, ch] of def.lasers || []) { const x = c * TS, z = -r * TS, h = { L:.32, H:.74, B:.42 }[ch], n = node(root, x, 0, z), beam = cyl(n, { diameter:.05, height:TS, tessellation:6 }, LM.laser, 0, h, 0); beam.rotation.x = Math.PI / 2;
+    for (const s of [-1, 1]) { box(n, .16, h + .2, .16, LM.emitter, 0, (h + .2) / 2, s * (TS / 2 - .05)); sph(n, .1, LM.laser, 0, h, s * (TS / 2 - .05), 1, 1, 1, 8); }
+    L.lasers.push({ beam, x, z, h, alongZ:true, blink:ch === 'B', ph:c * .37, on:true }); }
+  for (const cd of def.cams || []) { const n = node(root, cd.at[0] * TS, 0, -cd.at[1] * TS); cyl(n, { diameter:.2, height:2.5, tessellation:8 }, X.steel, DIRS[cd.dir][0] * .9, 1.25, DIRS[cd.dir][1] * .9); }
+  const sc = box(root, hx * 2, .05, hz * 2, X.scan, cx, 0, cz); sc.isPickable = false; glow.addExcludedMesh(sc); keep.add(sc); dyn.push(sc); H.scan = sc;
+  H.keep = keep;
+  if (def.plats) { buildCore(root, def); dome.scaling.y = 1.25; dome.material = X.domeM2; }
+}
+// ----- inside the machine -----
+function buildCore(root, def) {
+  const H = L.holo, X = holoMats(), dyn = L.dynamic, pink = mat('#ff7ae0', { unlit:true }), gold = mat('#ffd24a', { emit:'#e09a10', spec:.8 }), P1 = [], cx = (L.cols - 1) * TS / 2, cz = -(L.rows - 1) * TS / 2;
+  L.exit.n && L.exit.n.setEnabled(false); L.exit.beam.setEnabled(false); L.exit.ring.setEnabled(false); L.exit.x = 1e5;
+  for (const d of def.plats) {
+    const s = d.s || 2.6, [c, r, y] = d.at, n = node(root, c * TS, y, -r * TS), em = d.core ? gold : d.blink != null ? pink : d.to ? X.orb : X.edge;
+    box(n, s, .5, s, X.block, 0, -.25, 0).receiveShadows = true; for (const k of [-1, 1]) { box(n, s + .06, .07, .07, em, 0, 0, k * s / 2); box(n, .07, .07, s + .06, em, k * s / 2, 0, 0); box(n, s + .06, .05, .05, em, 0, -.5, k * s / 2); box(n, .05, .05, s + .06, em, k * s / 2, -.5, 0); }
+    const col = addCol({ type:'box', x:c * TS, z:-r * TS, hw:s / 2, hd:s / 2, top:y, bottom:y - .5, noLos:true, mover:{ dx:0, dz:0 } }), p = { ...d, n, col, s, x:c * TS, y, z:-r * TS, on:true };
+    if (d.check) { p.pad = tor(n, { diameter:1.1, thickness:.07, tessellation:24 }, X.edge2, 0, .04, 0); }
+    if (d.bug) { const b = node(root), red = mat('#ff4a5a', { emit:'#c01828' }); sph(b, .8, red, 0, 0, 0, 1, .8, 1.2, 12); for (const k of [-1, 1]) { sph(b, .2, X.edge, k * .18, .12, .4, 1, 1, .5, 8); for (let q = -1; q <= 1; q++) { const lg = box(b, .5, .06, .06, red, k * .5, -.18, q * .25); lg.rotation.z = -k * .5; } } p.bugN = b; dyn.push(b); }
+    dyn.push(n); P1.push(p);
+  }
+  H.plats = P1;
+  // the Golden Paw, turning in its beam at the very top
+  { const e = P1.find(p => p.core), n = node(root, e.x, e.y + 1.7, e.z), pw = node(n); pw.rotation.x = -Math.PI / 2; cyl(pw, { diameter:1.5, height:.4, tessellation:28 }, gold, 0, 0, -.25); for (const [tx, tz] of [[-.85, .4], [-.32, .9], [.32, .9], [.85, .4]]) cyl(pw, { diameter:.55, height:.4, tessellation:18 }, gold, tx, 0, tz);
+    const bm = cyl(root, { diameter:2.2, height:30, tessellation:20 }, LM.beamPrize, e.x, e.y + 15, e.z); glow.addExcludedMesh(bm); dyn.push(n, bm); H.core = { n, x:e.x, y:e.y, z:e.z }; }
+  // a gigantic hologram Callie, watching you climb
+  { const g = node(root, cx, 21, cz + 40), sk = mat('#ff9ae8', { unlit:true, alpha:.2 }), hot = mat('#ffc8f4', { unlit:true, alpha:.75 }), hd = node(g), add = m => { glow.addExcludedMesh(m); return m; };
+    add(sph(hd, 20, sk, 0, 0, 0, 1.08, .95, .8, 28)); for (const k of [-1, 1]) { const er = add(cyl(hd, { diameterTop:0, diameterBottom:8, height:9, tessellation:4 }, sk, k * 6.6, 10, 0)); er.rotation.z = -k * .35; }
+    const eyes = [-1, 1].map(k => { const e = node(hd, k * 4, 1.4, -7.4); add(sph(e, 4.2, hot, 0, 0, 0, 1, 1.15, .4, 18)); const pu = sph(e, 1.9, mat('#2a0a3a', { unlit:true }), 0, 0, -.9, .5, 1.3, .4, 12); return { e, pu }; });
+    add(sph(hd, 1.6, hot, 0, -2.4, -8.4, 1.3, .8, .7, 10)); for (const k of [-1, 1]) for (let q = -1; q <= 1; q++) { const w = add(box(hd, 9, .12, .12, hot, k * 8, -2.8 + q * 1.1, -6.6)); w.rotation.z = k * q * .12; }
+    dyn.push(g); H.big = { g, hd, eyes }; }
+  // where will she land? a ring on whatever is underneath
+  H.mark = tor(root, { diameter:.9, thickness:.07, tessellation:24 }, X.orb, 0, 0, 0); H.mark.setEnabled(false); dyn.push(H.mark);
+  H.plats.forEach(p => { H.keep.add(p.n); if (p.bugN) H.keep.add(p.bugN); }); H.keep.add(H.big.g); H.keep.add(H.mark); H.keep.add(H.core.n);
+}
+function movePlats(dt) {   // runs before Callie moves, so she's carried along
+  for (const p of L.holo.plats) {
+    const c = p.col;
+    if (p.to) { const k = .5 - .5 * Math.cos(gameT / p.per * Math.PI * 2), x = lerp(p.at[0], p.to[0], k) * TS, z = -lerp(p.at[1], p.to[1], k) * TS; c.mover.dx = x - c.x; c.mover.dz = z - c.z; c.x = x; c.z = z; c.top = lerp(p.at[2], p.to[2], k); c.bottom = c.top - .5; }
+    if (p.blink != null) { const ph = (gameT / 4.4 + p.blink) % 1; p.on = ph < .7; p.warn = ph > .5 && p.on; c.top = p.on ? p.y : -50; c.bottom = p.on ? p.y - .5 : -51; }
+    if (p.bugN) { const a = gameT * p.bug, r = p.s / 2 - .35; p.bx = p.x + Math.cos(a) * r; p.bz = p.z + Math.sin(a) * r; p.ba = a; }
+  }
+}
+function stepCore(dt) {
+  const H = L.holo;
+  for (const p of H.plats) {
+    if (p.check && P.grounded && P.onC === p.col && checkpoint.y !== p.y) { checkpoint = { x:p.x, z:p.z, y:p.y }; p.pad.material = LM.ventOn; if (!p.core) { tone(660, .1, 'triangle', .06); tone(990, .16, 'triangle', .06, null, .08); toast('Saved! If you fall, you\'ll start here.', 1.8); } }
+    if (p.bugN && !(P.flingT > 0) && Math.hypot(p.bx - P.x, p.bz - P.z) < .75 && P.y < p.y + .7 && P.y > p.y - .5) { const dx = P.x - p.bx, dz = P.z - p.bz, d = Math.hypot(dx, dz) || 1; P.vx = dx / d * 5; P.vz = dz / d * 5; P.vy = 4; P.grounded = false; P.onC = null; P.flingT = .35; sfx.boing(); hint('bug', 'Bzzt! A computer bug. Hop over it.'); }
+  }
+  if (P.y < checkpoint.y - 6 || P.grounded && P.y < .2 && P.x > 2.6 * TS || checkpoint.y && P.y < .3) { TR.falls = (TR.falls || 0) + 1; sfx.vent(); burst(P.x, P.y + .5, P.z, '#ff7ae0', 24, { grav:0 }); placeCat(checkpoint.x, checkpoint.z, checkpoint.y); burst(P.x, P.y + .5, P.z, '#7af0ff', 30, { grav:0 }); camTgt.set(P.x, P.y + .8, P.z); return; }
+  const q = H.core; if (!TR.s.core && Math.hypot(q.x - P.x, q.z - P.z) < 1.5 && Math.abs(P.y - q.y) < 3) {
+    TR.s.core = true; const sv = holoSave(), orbs = holoOrbs(); TR.time = gameT; TR.firstCore = !sv.ghost; sv.ghost = 1; if (!sv.core || gameT < sv.core) sv.core = +gameT.toFixed(1); sv.coreOrbs = Math.max(sv.coreOrbs || 0, orbs); persist();
+    state = 'vent'; P.vx = P.vz = 0; sfx.win(); q.n.setEnabled(false); for (let k = 0; k < 6; k++) setTimeout(() => { if (L && L.holo && L.holo.core) burst(q.x + (Math.random() - .5) * 5, q.y + 1 + Math.random() * 3, q.z + (Math.random() - .5) * 5, ['#ffd24a', '#ff7ae0', '#7af0ff'][k % 3], 50, { col2:'#ffffff', pmax:7, grav:-2 }); }, k * 260);
+    setTimeout(() => { if (L && L.holo && L.holo.core && state === 'vent') holoEnd(); }, 2300);
+  }
+}
+function animCore(dt, t) {
+  const H = L.holo;
+  for (const p of H.plats) { p.n.position.set(p.col.x, p.on ? p.col.top : p.y, p.col.z); if (p.blink != null) { p.n.setEnabled(p.on && !(p.warn && Math.sin(t * 26) > .2)); } if (p.bugN && p.bx != null) { p.bugN.position.set(p.bx, p.y + .38 + Math.abs(Math.sin(t * 9)) * .06, p.bz); p.bugN.rotation.y = -p.ba + (p.bug > 0 ? 0 : Math.PI); } }
+  H.core.n.rotation.y = t * 1.2; H.core.n.position.y = H.core.y + 1.7 + Math.sin(t * 2) * .2;
+  const B = H.big; B.g.position.y = lerp(B.g.position.y, Math.max(12, P.y + 5), Math.min(1, dt)); B.hd.rotation.z = Math.sin(t * .5) * .05; const lx = clamp((P.x - B.g.position.x) / 26, -1, 1); B.hd.rotation.y = -lx * .35; for (const e of B.eyes) { e.pu.position.x = lx * .8; e.e.scaling.y = Math.sin(t * .7) > .985 ? .1 : 1; }
+  const f = !P.grounded && state === 'play' ? support(P.x, P.z, P.y + .2) : null; H.mark.setEnabled(!!f && f.top > .5); if (f) H.mark.position.set(P.x, f.top + .05, P.z);
+}
+// once the set is built: everything in it grows up out of the floor, as the projectors draw it
+function holoGrow() {
+  const H = L.holo, skip = new Set([...H.keep, ...L.cones.map(c => c.m), L.exit && L.exit.beam, ...L.loot.map(l => l.beam), L.up]), kids = [...L.root.getChildren(), ...(L.up ? L.up.getChildren() : [])];
+  H.grow = kids.filter(n => !skip.has(n) && n.name !== 'floor' && !(L.exit && n === L.exit.n)).map(n => ({ n, s0:n.scaling.y, d:Math.random() * .35 + (n.position.x / 40) * .25, frozen:[] }));
+  for (const g of H.grow) for (const m of [g.n, ...g.n.getDescendants(false)]) if (m.freezeWorldMatrix && m.isWorldMatrixFrozen) { m.unfreezeWorldMatrix(); m.doNotSyncBoundingInfo = false; g.frozen.push(m); }
+  H.t = 0; H.growing = true;
+}
+function animHolo(dt, t) {
+  const H = L.holo; H.t += dt;
+  if (TR.turn) {   // swing the camera round to look into the new room, unless the player takes over
+    const want = (TR.flip ? -Math.PI / 2 : Math.PI / 2) + Math.PI, d = angDiff(yaw, want); yaw += d * Math.min(1, dt * 5);
+    if (Math.abs(d) < .03 || H.t > 1.6 || input.lastCam !== TR.turn) TR.turn = false;
+  }
+  if (H.growing || H.out) {
+    let busy = false;
+    for (const g of H.grow) { const k = H.out ? 1 - Math.min(1, H.t / .3) : clamp((H.t - g.d) / .45, 0, 1), e = H.out ? k : 1 - (1 - k) ** 3; g.n.scaling.y = g.s0 * Math.max(.001, e * (H.out ? 1 : 1 + Math.sin(k * Math.PI) * .12)); if (k < 1 && !H.out) busy = true; }
+    H.scan.setEnabled(true); H.scan.position.y = H.out ? 4 * (1 - Math.min(1, H.t / .3)) : Math.min(4.4, H.t * 4.4); H.scan.visibility = H.out ? 1 : Math.max(0, 1.1 - H.t);
+    if (!busy && !H.out) { H.growing = false; H.scan.setEnabled(false); for (const g of H.grow) { g.n.scaling.y = g.s0; for (const m of g.frozen) { m.computeWorldMatrix(true); m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } } }
+  }
+  for (const o of H.orbs) { if (o.got) { o.t += dt; o.n.scaling.setAll(Math.max(.01, 1 - o.t * 3)); o.n.position.y += dt * 4; if (o.t > .35) o.n.setEnabled(false); continue; } o.n.rotation.y = t * 1.8; o.n.position.y = o.y0 + .75 + Math.sin(t * 3 + o.x) * .1; }
+  if (H.plats) animCore(dt, t);
+  H.pip.head.rotation.y = Math.sin(t * 1.1) * .4; H.nib.head.rotation.x = Math.sin(t * 5) * .06; H.nib.body.position.y = Math.abs(Math.sin(t * 2.5)) * .05;
+}
+// ----- running a lesson -----
+function holoLoad(src, keep) {
+  const cam = keep ? { yaw, pitch, d:camDist } : null;
+  TR.flip = keep ? !TR.flip : false; TR.les = src;
+  const les = TR.flip ? holoMirror(src) : src, def = LEVELS[HOLO_IDX];
+  Object.assign(def, { guards:[], cams:[], boxes:[], vents:[], checks:[], vacs:[], sweeps:[], sprinklers:[], loot:[], lasers:[], blocks:[], orbs:[], need:0, crew:false, plats:null, grav:1, machine:false, prizeName:'Lesson', climbHint:'Up she goes!' }, les, { name:'The Holo-Den', goals:src.goals });
+  def.floors = les.floors.length > 1 ? les.floors : [les.floors[0], les.floors[0].map(r => ' '.repeat(r.length))];
+  def.house = [1, 1, def.floors[0][0].length - 2, def.floors[0].length - 2]; HOLO_WORLD.music.tempo = src.machine ? .13 : .17;
+  levelIdx = HOLO_IDX; buildLevel(HOLO_IDX); sky.setEnabled(false); moonDisc.setEnabled(false); resetRunState(); holoGrow();
+  P.face = callie.root.rotation.y = TR.flip ? -Math.PI / 2 : Math.PI / 2;
+  TR.turn = false; if (cam) { yaw = cam.yaw; pitch = cam.pitch; camDist = cam.d; TR.turn = input.lastCam = performance.now() / 1000; } else { yaw = P.face + Math.PI; pitch = .62; camDist = camDistWant; }
+  Object.assign(TR, { s:{ look:0, yaw }, done:src.goals.map(() => false), pounces:0, caught:0, slips:0, falls:0 });
+  if (TR.mode === 'run') holoOpen(true);
+  if (callie.xhat) callie.xhat.setEnabled(false);
+  ventBusy = false; lastSpot = null; state = 'play'; setPlaying(true); show(null); canvas.focus();
+  $('hudName').textContent = 'The Holo-Den'; tone(180, .5, 'sawtooth', .02, 520); tone(520, .4, 'triangle', .03, 1040, .15);
+  holoPanel(true);
+}
+function holoOpen(quiet) {   // the way out lights up
+  hasPrize = true; L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn;
+  if (!quiet) { [659, 784, 1047].forEach((f, k) => tone(f, .16, 'triangle', .06, null, k * .08)); burst(P.x, P.y + 1.2, P.z, '#7af0ff', 36, { col2:'#ffffff', grav:0 }); toast(TR.les.exam ? 'Got it! Now get to the green pad.' : 'Got it! Step onto the green pad.', 2.6); }
+}
+function stepHolo(dt) {
+  const s = TR.s, now = performance.now() / 1000; TR.t += dt;
+  if (now - input.lastCam < .12) s.look += Math.abs(angDiff(s.yaw, yaw)); if (turnStyle()) s.look += Math.abs(angDiff(s.face ?? P.face, P.face)) * .5; s.yaw = yaw; s.face = P.face;
+  if (P.hidden && !P.box) s.under = (s.under || 0) + dt;
+  s.still = P.box && P.speed < .3 ? (s.still || 0) + dt : 0;
+  if (P.grounded && P.onC && P.onC.vac) s.ride = (s.ride || 0) + dt;
+  for (const o of L.holo.orbs) if (!o.got && Math.hypot(o.x - P.x, o.z - P.z) < 1.0 && Math.abs(P.y - o.y0) < 1.1) { o.got = true; o.beam.setEnabled(false); sfx.fish(); burst(o.x, o.y0 + .8, o.z, '#ffe27a', 20, { col2:'#7af0ff' }); }
+  if (TR.les.quiet && L.guards.some(g => !g.asleep)) {   // he woke up: back to the start pad
+    TR.slips++; toast('Creak! He woke up. Try again, softly.', 2.4); sfx.wake(); burst(P.x, P.y + .6, P.z, '#7af0ff', 24, { grav:0 }); placeCat(L.start.x, L.start.z, 0); resetWatchers(); TR.pounces = 0; if (TR.mode === 'run') TR.clock -= 3; return;
+  }
+  if (TR.mode === 'run') {
+    if (timesCaught > TR.caught) { TR.clock -= 5 * (timesCaught - TR.caught); TR.caught = timesCaught; }
+    const w = Math.ceil(TR.clock); TR.clock -= dt; if (Math.ceil(TR.clock) !== w) { holoClock(); if (TR.clock < 6 && TR.clock > 0) sfx.tick(); }
+    if (TR.clock <= 0) return holoEnd();
+    return;
+  }
+  let changed = false;
+  TR.les.goals.forEach((g, k) => { const v = g.ok(), n = g.n || 1, ok = v === true || (typeof v === 'number' && v >= n); if (g.n && s['n' + k] !== v) { s['n' + k] = v; changed = true; } if (ok && !TR.done[k]) { TR.done[k] = true; changed = true; if (!TR.done.every(Boolean)) tone(880, .12, 'triangle', .05, 1175); } });
+  if (gameT > 9 && !TR.shrunk && (innerWidth < 760 || innerHeight < 480)) { TR.shrunk = true; $('holoPanel').classList.add('mini'); }   // on a phone, tuck the words away once they've been read (a tap brings them back)
+  if (Math.floor(gameT) !== TR.sec) { TR.sec = Math.floor(gameT); holoClock(); }
+  if (changed) holoPanel();
+  if (TR.les.machine) return stepCore(dt);
+  if (!hasPrize && TR.done.length && TR.done.every(Boolean)) holoOpen();
+}
+function holoNext() {   // stepped on the lit pad: the set folds away and the next one is drawn
+  const les = TR.les, H = L.holo; state = 'vent'; P.vx = P.vz = 0; sfx.vent();
+  if (TR.mode === 'run') { TR.room++; TR.clock += Math.max(6, 15 - TR.room * .6); }
+  else { holoSave().done[les.id] = 1; TR.took = gameT; TR.perfect = !timesCaught && !TR.slips && gameT <= HOLO_PAR[les.id]; TR.unlocked = false;
+    if (TR.perfect) { const sv = holoSave(); sv.perf = sv.perf || {}; const was = holoPerfN(); sv.perf[les.id] = 1; TR.unlocked = was < HOLO.length && holoPerfN() === HOLO.length; }
+    if (TR.mode === 'course' && !les.exam) { const why = timesCaught || TR.slips ? 'Next time, stay out of trouble for a perfect score.' : `Beat ${HOLO_PAR[les.id]} seconds for a perfect score.`, pf = TR.perfect; setTimeout(() => toast(pf ? '⭐ Perfect!' : `Done in ${Math.ceil(TR.took)}s. ${why}`, 2.6), 700); }
+    if (les.exam) { const sv = holoSave(); TR.lastBest = sv.exam || 0; TR.time = gameT; TR.clean = timesCaught === 0; if (!sv.exam || gameT < sv.exam) sv.exam = +gameT.toFixed(1); if (TR.clean) sv.clean = 1; } persist(); }
+  const last = TR.mode === 'one' || TR.mode !== 'run' && (les.exam || TR.unlocked); if (last) { sfx.win(); setTimeout(() => { if (L && L.holo && state === 'vent') holoEnd(); }, 500); return; }
+  for (const g of H.grow) for (const m of g.frozen) { m.unfreezeWorldMatrix(); m.doNotSyncBoundingInfo = false; }
+  H.out = 1; H.t = 0; H.growing = false;
+  setTimeout(() => { if (!L || !L.holo || state !== 'vent') return; holoLoad(TR.mode === 'run' ? holoPick() : HOLO[++TR.i], true); }, 330);
+}
+function holoPick() { if (!TR.bag || !TR.bag.length) { TR.bag = HOLO_POOL.slice(); for (let i = TR.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [TR.bag[i], TR.bag[j]] = [TR.bag[j], TR.bag[i]]; } } return TR.bag.pop(); }
+function holoStart(mode, i = 0) {
+  initAudio(); sfx.click(); heistEnd('quit'); clubPlay(); fade(() => { document.body.classList.remove('town', 'home'); vilHub = false; Object.assign(TR, { mode, i, t:0, room:0, clock:40, bag:null }); holoLoad(mode === 'run' ? holoPick() : mode === 'core' ? HOLO_CORE : HOLO[i], false); if (mode === 'run') toast('Reach as many green pads as you can. Every room adds time!', 3); });
+}
+function holoRestart() { holoStart(TR.mode === 'run' ? 'run' : TR.mode, TR.i); }
+function holoEnd() {
+  let html = '';
+  if (TR.mode === 'run') { const sv = holoSave(), nb = TR.room > (sv.run || 0); if (nb) { sv.run = TR.room; persist(); } sfx.win(); html = `<b>${TR.room} ${TR.room === 1 ? 'room' : 'rooms'} cleared</b>${nb ? 'A new best!' : `Your best is ${sv.run || 0}.`}`; }
+  else if (TR.les.exam) html = `<b>🎓 Graduated in ${TR.time.toFixed(1)}s</b>${TR.clean ? 'And nobody saw a whisker. Purrfect!' : 'Now try it without getting caught.'}${TR.lastBest && TR.lastBest <= TR.time ? ` Best: ${TR.lastBest}s.` : ''}`;
+  else if (TR.les.machine) html = `<b>🏆 You reached the Golden Paw in ${TR.time.toFixed(1)}s!</b>${TR.firstCore ? `Callie has learned <b>👻 Ghost Paws</b>In any heist, ${isTouch ? 'tap the Ghost button' : 'press <kbd>3</kbd>'} and for five seconds no guard, camera or laser can touch her.` : `${holoSave().coreOrbs} of 8 glowing paws found. Best time: ${holoSave().core}s.`}`;
+  else html = `<b>${TR.les.icon} ${TR.les.name}: got it!</b>`;
+  if (TR.mode !== 'run' && !TR.les.machine) { html += TR.perfect ? ' <b>⭐ Perfect!</b>' : `<span class="pf">For a perfect score: under ${HOLO_PAR[TR.les.id]} seconds, without getting caught. You took ${Math.ceil(TR.took)}.</span>`; if (TR.unlocked) html = '<b>👾 Every lesson perfect!</b>The machine hums. The lights go pink. A door you have never seen before slides open…'; }
+  openHolo(TR.from, html);
+}
+// ----- the panel beside the action -----
+function holoPanel(fresh) {
+  const les = TR.les, run = TR.mode === 'run', say = isTouch && les.touchSay ? les.touchSay : les.say;
+  $('hpNum').textContent = run ? `Holo-Run · room ${TR.room + 1}` : les.machine ? 'Secret level' : les.exam ? 'Final test' : `Lesson ${HOLO.indexOf(les) + 1} of ${HOLO.length - 1}`;
+  $('hpName').textContent = les.name; $('hpSay').innerHTML = say();
+  $('hpGoals').innerHTML = run ? '<li>Get to the green pad</li>' : les.goals.map((g, k) => `<li class="${TR.done[k] ? 'on' : ''}">${g.t}${g.n > 1 ? ` <i>${Math.min(g.n, TR.s['n' + k] || 0)}/${g.n}</i>` : ''}</li>`).join('') + (les.machine ? '' : `<li class="end${TR.done.every(Boolean) ? ' go' : ''}">Step on the green pad</li>`);
+  $('hpSkip').style.display = TR.mode === 'course' && !les.exam ? '' : 'none'; holoClock(); $('hpPar').style.display = run || les.machine ? 'none' : ''; $('hpPar').textContent = `⭐ Perfect: under ${HOLO_PAR[les.id]}s, never caught`;
+  if (fresh) { const p = $('holoPanel'); TR.shrunk = false; p.classList.remove('in', 'mini'); void p.offsetWidth; p.classList.add('in'); }
+}
+function holoClock() {
+  if (TR.mode !== 'run') { const par = HOLO_PAR[TR.les.id] || 1e9, bad = timesCaught > 0 || TR.slips > 0 || gameT > par; $('hpClock').textContent = `${Math.floor(gameT)}s`; $('hpClock').classList.remove('low'); $('hpPar').classList.toggle('lost', bad); return; }
+  const c = Math.max(0, Math.ceil(TR.clock)); $('hpClock').textContent = `⏱ ${c}`; $('hpClock').classList.toggle('low', c <= 8); }
+// ----- the Holo-Den's menu -----
+function openHolo(from, result = '') {
+  initAudio(); TR.from = from || 'title'; state = 'menu'; setPlaying(false); show('holo');
+  const sv = holoSave(), n = holoDoneN(), next = HOLO.findIndex(l => !sv.done[l.id]);
+  $('holoRes').innerHTML = result; $('holoRes').style.display = result ? '' : 'none';
+  $('holoGo').textContent = n === 0 ? 'Start training' : next < 0 ? 'Train again from the top' : `Carry on: ${HOLO[next].name}`;
+  $('holoGo').onclick = () => holoStart('course', Math.max(0, next));
+  $('holoRun').innerHTML = `Holo-Run<small>${sv.run ? `Best: ${sv.run} ${sv.run === 1 ? 'room' : 'rooms'}` : 'Endless rooms against the clock'}</small>`; $('holoRun').onclick = () => holoStart('run');
+  const pn = holoPerfN(); $('holoTally').textContent = `${n} of ${HOLO.length} done · ${pn} perfect${sv.exam ? ` · graduation best ${sv.exam}s${sv.clean ? ', never seen' : ''}` : ''}`;
+  const g = $('holoGrid'); g.innerHTML = '';
+  { const c = $('holoSecret'), open = coreOpen(); c.className = open ? 'open' : ''; c.disabled = !open; c.innerHTML = open ? `<i>👾</i><span><b>Inside the machine</b>${sv.core ? `Best: ${sv.core}s · ${sv.coreOrbs || 0} of 8 paws` : 'You weren\'t supposed to find this…'}</span>` : `<i>🔒</i><span><b>? ? ?</b>Get a perfect score on every lesson. ${pn} of ${HOLO.length} so far.</span>`; c.onclick = () => holoStart('core'); }
+  HOLO.forEach((l, i) => { const b = document.createElement('button'); b.className = sv.done[l.id] ? 'done' : ''; b.innerHTML = `<i>${l.icon}</i><span>${l.name}</span>${sv.done[l.id] ? `<em${(sv.perf || {})[l.id] ? ' class="pf" title="Perfect">⭐' : '>✓'}</em>` : ''}`; b.onclick = () => holoStart('one', i); g.appendChild(b); });
+}
+function closeHolo() {
+  sfx.click();
+  if (TR.from === 'pause' && !L.holo) { state = 'paused'; setPlaying(true); show('pause'); return; }
+  if (L && L.holo && TR.from !== 'title') { fade(TR.from === 'home' ? startHome : () => enterTown(townSpot)); return; }
+  if (TR.from === 'home') { lastSpot = L.spots.find(s => s.game === 'holo') || null; show(null); state = 'play'; setPlaying(true); canvas.focus(); return; }
+  if (TR.from !== 'title') { fade(() => enterTown(townSpot)); return; }
+  goTitle();
+}
+function holoSkip() { if (state !== 'play' || !L.holo || TR.mode !== 'course' || TR.i >= HOLO.length - 1) return; sfx.click(); TR.i++; holoLoad(HOLO[TR.i], true); canvas.focus(); }
+/* ---------------- the big menu: Cases, Challenges and Fun ---------------- */
+let playTab = 'cases';
+function setPlayTab(t) {
+  playTab = t; caseConfirm = -1;
+  for (const k of ['cases', 'challenges', 'fun']) { const b = $('pt_' + k); b.classList.toggle('on', k === t); b.setAttribute('aria-selected', k === t); }
+  $('casesSub').textContent = { cases:'Every case has a different Shadow Paw. Which one will you crack?', challenges:'Beat your best. Nobody else has to know how many goes it took.', fun:'No guards, no hurry. Just cat things.' }[t];
+  $('caseList').style.display = t === 'cases' ? '' : 'none'; $('actList').style.display = t === 'cases' ? 'none' : '';
+  $('caseTally').style.display = $('caseNote').style.display = t === 'cases' ? '' : 'none';
+  if (t === 'cases') renderCases(); else renderActs(t);
+  $('cases').scrollTop = 0;
+}
+// leave whatever is going on and set Callie down somewhere in town or in Snowpeak
+function visit(where, x, z, then) {
+  sfx.click(); initAudio(); heistEnd('quit');
+  fade(() => {
+    vilHub = false; if (where === 'town') enterTown(townSpot); else if (where === 'snow') { if (callie.xhat) callie.xhat.setEnabled(true); startSnowHub(); } else startHome();
+    if (x != null) { const [px, pz] = typeof x === 'function' ? x() : [x, z]; const f = support(px, pz, 60), y = where === 'snow' ? Math.max(vH(px, pz), 0) : L.terrain ? L.terrain(px, pz) : 0; placeCat(px, pz, y + .1); if (f && f.top > y && f.top < y + 1.5) P.y = f.top; camTgt.set(P.x, P.y + .8, P.z); }
+    if (then) then();
+  });
+}
+const xmasI = () => WORLDS.findIndex(w => w.id === 'xmas'), expI = () => WORLDS.findIndex(w => w.id === 'express');
+const fromHere = () => casesFrom === 'pause' ? 'pause' : 'title';
+const miniBest = id => save.mini[id] ? `Best: ${save.mini[id]}` : 'Not played yet';
+const quayStop = () => [L.pierSpot.x - .6, L.pierSpot.z + 3];
+let actsBack = null;   // the heist list was opened from the Challenges tab, so Back goes there
+const pickHeists = w => { const from = casesFrom; menuFromTitle = from !== 'pause'; showLevels(w); actsBack = from; };
+const ACTS = {
+  challenges:[
+    { icon:'🌐', col:'#1c5a92', name:'Holo-Run', text:'Endless training rooms against the clock. Every room you clear adds time.', best:() => holoSave().run ? `Best: ${holoSave().run} rooms` : 'Not tried yet', go:() => { TR.from = fromHere(); holoStart('run'); } },
+    { icon:'🎓', col:'#3a7ab8', name:'Graduation heist', text:'The Holo-Den\'s final test: steal the practice Moonstone, fast and unseen.', best:() => holoSave().exam ? `Best: ${holoSave().exam}s${holoSave().clean ? ' · never seen' : ''}` : 'Not passed yet', done:() => !!holoSave().clean, go:() => { TR.from = fromHere(); holoStart('one', HOLO.length - 1); } },
+    { icon:'🚂', col:'#8a2a2a', name:'The Night Express', text:'Two heists on a speeding train: one along the roof, one through the carriages.', best:() => `★ ${worldStars(expI())} of ${worldLevels(expI()).length * 3}`, done:() => worldStars(expI()) >= worldLevels(expI()).length * 3, go:() => pickHeists(expI()) },
+    { icon:'🎟️', col:'#b8661b', name:'Roof Run', text:'Jump on the town train at a crossing and grab the golden tickets before the tunnel.', best:() => save.mini.roofrun ? `Best: ${save.mini.roofrun} tickets` : 'Not tried yet', go:() => visit('town', 63.5, RAIL.z - 3.4, () => toast('Wait for the train, then jump on the roof as it goes by!', 3.5)) },
+    { icon:'✨', col:'#b8861b', name:'Golden gulls', text:'Eight golden gulls perch high up round Saltwhistle Quay.', best:() => `${(save.ggulls || []).length} of ${GG_TOTAL} found`, done:() => (save.ggulls || []).length >= GG_TOTAL, go:() => visit('town', quayStop) },
+    { icon:'🛷', col:'#2c6497', name:'Snowpeak sled race', text:'Race the village kids down the mountain.', best:() => save.mini.sledBest ? `Best win: ${save.mini.sledBest.toFixed(1)}s · ${save.mini.sledWins} ${save.mini.sledWins === 1 ? 'win' : 'wins'}` : 'No wins yet', done:() => !!save.mini.sledWins, go:() => visit('snow', SLED_RACE.ring[0], SLED_RACE.ring[1] + 3) },
+    { icon:'⛸️', col:'#4a8ac0', name:'Skating stars', text:'Collect every star on the frozen pond as fast as you can.', best:() => save.mini.skateBest ? `Best: ${save.mini.skateBest.toFixed(1)}s` : 'Not tried yet', done:() => !!save.mini.skateBest, go:() => visit('snow', () => { const p = L.fun.skate.ring.r.position; return [p.x - 3, p.z]; }) },
+    { icon:'📜', col:'#c8303a', name:'Callie\'s Christmas list', text:'Ten things to do round Snowpeak village.', best:() => `${XLIST.filter(([k]) => xlistDone()[k]).length} of ${XLIST.length} ticked`, done:() => XLIST.every(([k]) => xlistDone()[k]), go:() => visit('snow', null, null, () => { xlistDraw(); $('xlist').classList.add('on'); }) },
+    { icon:'🎄', col:'#2f7a4a', name:'Christmas adventures', text:'The toy workshop, the reindeer race and Father Christmas\'s big night.', best:() => `★ ${worldStars(xmasI())} of ${worldLevels(xmasI()).length * 3}`, done:() => worldStars(xmasI()) >= worldLevels(xmasI()).length * 3, go:() => visit('snow') },
+    { icon:'🐱', col:'#7a4fc4', name:'Lost kittens', text:'A kitten hides in every heist. Listen for a mew and lead it home.', best:() => `${kittensHome().length} of ${KITTENS.length} home`, done:() => kittensHome().length >= KITTENS.length, go:() => { menuFromTitle = false; visit('town'); } },
+  ],
+  fun:[
+    { icon:'🏠', col:'#c86a8a', name:'Callie\'s cottage', text:'See your treasures and the kittens you\'ve brought home.', best:() => `${kittensHome().length} ${kittensHome().length === 1 ? 'kitten' : 'kittens'} at home`, go:() => visit('home') },
+    { icon:'🔴', col:'#c8303a', name:'Laser Pounce', text:'Chase the red dot. You will never catch it. Well, maybe.', best:() => miniBest('laser'), go:() => visit('home', null, null, () => openMini('laser')) },
+    { icon:'🏺', col:'#7a4a2a', name:'Knock It Off!', text:'Shelves full of breakable things, and one paw.', best:() => miniBest('shelf'), go:() => visit('home', null, null, () => openMini('shelf')) },
+    { icon:'🐠', col:'#e9892f', name:'Fish Bowl Dip', text:'Quick paw in, quick paw out.', best:() => miniBest('fish'), go:() => visit('home', null, null, () => openMini('fish')) },
+    { icon:'🐭', col:'#6e6385', name:'Mouse Holes', text:'Bop the mice as they pop out.', best:() => miniBest('mice'), go:() => visit('home', null, null, () => openMini('mice')) },
+    { icon:'🎣', col:'#2a7a8a', name:'Pier fishing', text:'Sit on the end of the pier with a rod. Barnaby the seal likes a share.', best:() => miniBest('pier'), go:() => visit('town', quayStop, null, () => openMini('pier')) },
+    { icon:'🧊', col:'#3a9ac8', name:'Giant ice slide', text:'Up the tower, down the ice, round again.', go:() => visit('snow', VIL.slide[0] + 5, VIL.slide[1] - 3) },
+    { icon:'🏔️', col:'#4a6a9a', name:'Sledging hill', text:'Ride the tow up and whizz back down.', go:() => visit('snow', () => { const p = L.fun.tow.r.position; return [p.x, p.z + 3]; }) },
+    { icon:'⛄', col:'#5a8ab0', name:'Snowpeak village', text:'Build snowmen, hang baubles, ride the little train and roll in the snow.', go:() => visit('snow') },
+    { icon:'🏘️', col:'#5d4b8a', name:'Wander Whiskerton', text:'Chat to the neighbours, find fish treats and take the ferry to Gull Island.', best:() => `${save.town.length} fish treats found`, go:() => visit('town') },
+  ],
+};
+function renderActs(t) {
+  const el = $('actList'); el.innerHTML = '';
+  ACTS[t].forEach(a => {
+    const b = document.createElement('button'), done = a.done && a.done(); b.className = 'act' + (done ? ' done' : '');
+    b.innerHTML = `<i style="background:${a.col}">${a.icon}</i><span><b>${a.name}</b><small>${a.text}</small>${a.best ? `<em>${done ? '✓ ' : ''}${a.best()}</em>` : ''}</span>`;
+    b.onclick = a.go; el.appendChild(b);
+  });
+}
+/* ---------------- How to Play: a picture, the keys and one line each, with a button that drops you into the matching lesson ---------------- */
+// a little side-on Callie. pose: '' standing, 'low' sneaking, 'leap' stretched out
+function catPic(x, y, s = 1, pose = '', flip) {
+  const low = pose === 'low', leap = pose === 'leap', legs = leap ? '<path d="M-13 4 L-24 10 M-10 6 L-20 14 M12 4 L24 6 M10 6 L22 11"/>' : low ? '<path d="M-12 5 L-14 11 M-6 6 L-7 11 M7 6 L9 11 M12 5 L16 11"/>' : '<path d="M-12 5 L-12 17 M-6 7 L-6 17 M7 7 L7 17 M12 5 L12 17"/>', hy = low ? -5 : -12;
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})${leap ? ' rotate(-12)' : ''}"><path d="${low ? 'M-16 0 Q-28 4 -34 -2' : 'M-16 -2 Q-30 -4 -29 -20'}" stroke="#e98a2f" stroke-width="5" fill="none" stroke-linecap="round"/><g stroke="#efe6d8" stroke-width="5" stroke-linecap="round">${legs}</g><ellipse cx="0" cy="0" rx="18" ry="${low ? 8 : 9.5}" fill="#fff"/><ellipse cx="-7" cy="-5" rx="7" ry="4" fill="#e98a2f"/><ellipse cx="4" cy="-6" rx="4.5" ry="3" fill="#2a2426"/><g transform="translate(18 ${hy})"><path d="M-9 -5 L-8 -16 L-1 -8Z" fill="#e98a2f"/><path d="M9 -5 L8 -16 L1 -8Z" fill="#2a2426"/><circle r="10.5" fill="#fff"/><rect x="-10" y="-4" width="20" height="6" rx="3" fill="#1d1b2e"/><circle cx="-3" cy="-1" r="2.1" fill="#7ae88a"/><circle cx="5" cy="-1" r="2.1" fill="#7ae88a"/><circle cx="2" cy="4" r="1.4" fill="#f4a3b4"/></g></g>`;
+}
+const dogPic = (x, y, s = 1, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})"><rect x="-9" y="-10" width="18" height="24" rx="8" fill="#3a5a9a"/><path d="M-5 14 L-5 21 M5 14 L5 21" stroke="#26345a" stroke-width="6" stroke-linecap="round"/><circle cy="-19" r="10" fill="#b98a5a"/><ellipse cx="7" cy="-16" rx="6" ry="4.5" fill="#d8b080"/><circle cx="12" cy="-17" r="2" fill="#2b2340"/><circle cx="3" cy="-22" r="1.7" fill="#2b2340"/><path d="M-8 -26 Q-14 -18 -9 -11" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-10 -26 Q0 -36 10 -26Z" fill="#26345a"/></g>`;
+const boxPic = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#a87a4a"/><path d="M${x} ${y + 6} H${x + w}" stroke="#8a5f36" stroke-width="3"/>`;
+const HOW_PICS = {
+  move:() => catPic(74, 52, 1.1) + '<path d="M112 52 h24 m-8 -7 l8 7 l-8 7" stroke="#ffe27a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  jump:() => boxPic(104, 46, 40, 28) + '<path d="M26 64 Q52 8 78 34" stroke="#ffe27a" stroke-width="3" stroke-dasharray="5 6" fill="none"/>' + catPic(82, 40, .85, 'leap'),
+  sneak:() => catPic(56, 62, 1, 'low') + dogPic(128, 53, 1, false) + '<text x="138" y="20" font-size="15" font-weight="700" fill="#fff8ec">z z</text>',
+  pounce:() => '<path d="M52 72 H112" stroke="#d9c08a" stroke-width="5"/><path d="M26 64 Q80 10 134 64" stroke="#ffe27a" stroke-width="3" stroke-dasharray="5 6" fill="none"/>' + catPic(80, 41, .95, 'leap'),
+  paw:() => '<rect x="86" y="42" width="44" height="5" rx="2" fill="#a87a4a"/><path d="M92 47 V74 M124 47 V74" stroke="#8a5f36" stroke-width="4"/>' + catPic(48, 56, 1) + '<path d="M130 32 q12 0 10 16 l-12 -1z" fill="#7ab8e8" transform="rotate(28 136 40)"/><text x="122" y="24" font-size="22" font-weight="700" fill="#ff6a5a">!</text>',
+  look:() => '<rect x="58" y="22" width="44" height="32" rx="7" fill="#fff8ec"/><circle cx="80" cy="38" r="10" fill="#2b2340"/><circle cx="80" cy="38" r="5" fill="#7ae8ff"/><path d="M48 60 Q80 80 112 60 m-9 -2 l9 2 l-2 9" stroke="#ffe27a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  light:() => '<path d="M118 34 L30 8 L30 74Z" fill="#ffe27a" opacity=".38"/>' + dogPic(130, 53, 1, true) + boxPic(62, 40, 26, 34) + catPic(34, 60, .85, 'low'),
+  hear:() => dogPic(34, 53, 1, true) + catPic(116, 56, 1) + '<path d="M84 44 q-8 10 0 20 M76 40 q-11 14 0 28" stroke="#ff9a8a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  laser:() => '<path d="M0 64 H70" stroke="#ff4a4a" stroke-width="4"/><path d="M90 34 H160" stroke="#ff4a4a" stroke-width="4"/>' + catPic(38, 34, .9, 'leap') + catPic(122, 62, .95, 'low'),
+  caught:() => '<g transform="translate(80 44)" fill="#ffe27a"><ellipse cy="9" rx="14" ry="11"/><circle cx="-17" cy="-5" r="6"/><circle cx="-6" cy="-14" r="6"/><circle cx="6" cy="-14" r="6"/><circle cx="17" cy="-5" r="6"/></g><circle cx="80" cy="42" r="32" stroke="#c8a8ff" stroke-width="3" fill="none"/>',
+  door:() => '<rect x="60" y="0" width="16" height="22" fill="#d88a7a"/><rect x="60" y="46" width="16" height="28" fill="#d88a7a"/><rect x="126" y="0" width="16" height="48" fill="#d88a7a"/>' + catPic(68, 34, .8, 'leap') + catPic(130, 65, .7, 'low'),
+  climb:() => '<rect x="96" y="0" width="30" height="74" fill="#d88a7a"/><g fill="#4a9a4a"><circle cx="96" cy="12" r="7"/><circle cx="93" cy="26" r="7"/><circle cx="97" cy="40" r="7"/><circle cx="93" cy="54" r="7"/><circle cx="97" cy="68" r="7"/></g><g transform="rotate(-68 74 42)">' + catPic(74, 42, .9, 'low') + '</g>',
+  hide:() => '<rect x="30" y="30" width="100" height="6" rx="2" fill="#a87a4a"/><path d="M34 36 H126 V64 Q118 70 110 64 T94 64 T78 64 T62 64 T46 64 T34 64Z" fill="#c8483a"/><circle cx="72" cy="56" r="4" fill="#7ae88a"/><circle cx="88" cy="56" r="4" fill="#7ae88a"/>',
+  box:() => boxPic(52, 34, 56, 40) + '<rect x="66" y="46" width="28" height="9" rx="4" fill="#4a3018"/><circle cx="75" cy="50.5" r="3" fill="#7ae88a"/><circle cx="86" cy="50.5" r="3" fill="#7ae88a"/><text x="118" y="40" font-size="24" font-weight="700" fill="#ffe27a">?</text>',
+  vent:() => '<g fill="#58e070" opacity=".9"><ellipse cx="40" cy="62" rx="24" ry="9"/><ellipse cx="122" cy="62" rx="24" ry="9"/></g><g fill="#12202a"><ellipse cx="40" cy="62" rx="18" ry="6"/><ellipse cx="122" cy="62" rx="18" ry="6"/></g><path d="M40 46 Q81 2 122 46 m-11 -4 l11 4 l1 -12" stroke="#ffe27a" stroke-width="3" stroke-dasharray="5 5" fill="none"/>',
+  ride:() => '<rect x="46" y="58" width="60" height="16" rx="8" fill="#4a5468"/><circle cx="98" cy="64" r="3" fill="#ff6a5a"/>' + catPic(74, 40, 1) + '<path d="M118 64 h22 m-7 -6 l7 6 l-7 6" stroke="#ffe27a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  crew:() => '<g transform="translate(48 42)"><ellipse rx="17" ry="13" fill="#8a9ab8"/><circle cx="13" cy="-13" r="9" fill="#8a9ab8"/><path d="M21 -13 l9 3 l-9 3z" fill="#e9b23b"/><circle cx="15" cy="-15" r="2" fill="#2b2340"/></g><g transform="translate(110 48)"><ellipse rx="18" ry="13" fill="#a89888"/><circle cx="14" cy="-9" r="9" fill="#a89888"/><circle cx="8" cy="-18" r="7" fill="#f4a3b4"/><circle cx="17" cy="-10" r="2" fill="#2b2340"/><path d="M-17 4 q-14 2 -16 -10" stroke="#f4a3b4" stroke-width="3" fill="none"/></g>',
+  loot:() => '<path d="M80 12 L108 34 L80 70 L52 34Z" fill="#9fd8ff"/><path d="M52 34 H108 M80 12 L70 34 L80 70 L90 34Z" stroke="#fff" stroke-width="2.5" fill="none"/>',
+  clue:() => '<circle cx="72" cy="36" r="20" fill="#9ff0ff" opacity=".35"/><circle cx="72" cy="36" r="20" stroke="#fff8ec" stroke-width="6" fill="none"/><path d="M87 51 L106 70" stroke="#e98a2f" stroke-width="9" stroke-linecap="round"/><g fill="#ffe27a"><ellipse cx="72" cy="42" rx="7" ry="5"/><circle cx="64" cy="33" r="3"/><circle cx="72" cy="29" r="3"/><circle cx="80" cy="33" r="3"/></g>',
+  stars:() => '<g fill="#f2b62b" font-size="40"><text x="20" y="58">★</text><text x="60" y="48">★</text><text x="100" y="58">★</text></g>',
+  kitten:() => catPic(96, 50, 1) + catPic(42, 62, .55) + '<text x="22" y="32" font-size="14" font-weight="700" fill="#fff8ec">mew!</text>',
+};
+const HOW = {
+  moves:{ name:'Moves', cards:[
+    { pic:'move', name:'Run', k:['move'], text:'Guards nearby can hear running paws.', les:'move' },
+    { pic:'look', name:'Look around', k:['look'], text:'Look before you leap.', les:'move' },
+    { pic:'jump', name:'Jump', k:['jump'], text:'Hold it longer to jump higher.', les:'jump' },
+    { pic:'sneak', name:'Sneak', k:['sneak'], text:'Slow, low and silent. Pale floorboards creak unless you sneak.', les:'sneak' },
+    { pic:'pounce', name:'Pounce', k:['sneak', 'jump'], text:'Do both while moving for a long, quiet leap.', les:'pounce' },
+    { pic:'paw', name:'Paw', k:['paw'], text:'Knock a vase off its table. Guards go to look.', les:'paw' },
+  ] },
+  hiding:{ name:'Not getting caught', cards:[
+    { pic:'light', name:'Stay out of the light', text:'Guards and cameras see in cones. Get behind something solid and they can\'t see you.', les:'light' },
+    { pic:'hear', name:'Guards have ears', text:'Run up behind a guard and they\'ll spin round. Sneak instead.', les:'sneak' },
+    { pic:'laser', name:'Lasers', text:'Jump low beams, sneak under high ones, and wait for blinking ones to go out.', les:'laser' },
+    { pic:'hide', name:'Under the table', k:['sneak'], text:'Sneak under a tablecloth or a bed and nobody can see you.', les:'hide' },
+    { pic:'box', name:'In a box', k:['paw'], text:'Hop in, then keep still when a guard looks. Boxes don\'t walk!', les:'hide' },
+    { pic:'caught', name:'Caught?', text:'You go back to the last glowing paw print you touched. No harm done.', les:'laser' },
+  ] },
+  around:{ name:'Getting around', cards:[
+    { pic:'door', name:'Windows and cat flaps', text:'Jump through open windows. Sneak through cat flaps.', les:'doors' },
+    { pic:'climb', name:'Climbing', text:'Walk into ivy, a ladder or a net to climb it.', les:'doors' },
+    { pic:'vent', name:'Vents', k:['sneak'], text:'Sneak onto a vent to crawl out of the other one.', les:'vent' },
+    { pic:'ride', name:'Robo-vacs', text:'Bump one and it beeps for a guard. Jump on top and it\'s a taxi.', les:'ride' },
+    { pic:'crew', name:'Your crew', k:['pip', 'nib'], text:'You meet them in the story. Pip spots guards through walls. Nibbles sends a toy mouse for guards to chase.', les:'crew' },
+  ] },
+  heist:{ name:'Winning a heist', cards:[
+    { pic:'loot', name:'Grab the loot, get out', text:'Take the treasure, then run for the glowing green way out.', les:'exam' },
+    { pic:'clue', name:'Find the clue', text:'Each place hides one glowing clue. Find five to open the Clock Tower and unmask the Shadow Paw.' },
+    { pic:'stars', name:'Three stars', text:'One for escaping, one for every fish treat or treasure, and one for never being caught.' },
+    { pic:'kitten', name:'Lost kittens', text:'Hear a mew? Find the kitten and lead it to the way out.' },
+  ] },
+};
+let howTab = 'moves', howFrom = 'title';
+function openHow(from) { sfx.click(); howFrom = from; show('howto'); setHowTab(howTab); }
+function setHowTab(t) {
+  howTab = t; const tabs = $('howTabs'), g = $('howGrid'); tabs.innerHTML = ''; g.innerHTML = '';
+  for (const k in HOW) { const b = document.createElement('button'); b.textContent = HOW[k].name; b.className = k === t ? 'on' : ''; b.onclick = () => { sfx.click(); setHowTab(k); }; tabs.appendChild(b); }
+  HOW[t].cards.forEach(c => {
+    const d = document.createElement('div'); d.className = 'howCard';
+    d.innerHTML = `<svg viewBox="0 0 160 84" aria-hidden="true"><rect width="160" height="84" fill="#2b2a55"/><rect y="74" width="160" height="10" fill="#453f7a"/>${HOW_PICS[c.pic]()}</svg><div><b>${c.name}</b>${c.k ? `<span class="ks">${c.k.map(kb).join(' + ').replace(/ \+ (?=<kbd>2|<kbd>Nib)/, ' ')}</span>` : ''}<p>${c.text}</p></div>`;
+    if (c.les) { const b = document.createElement('button'); b.textContent = 'Practise'; b.setAttribute('aria-label', 'Practise: ' + c.name); b.onclick = () => { TR.from = howFrom === 'pause' ? 'pause' : 'title'; holoStart('one', HOLO.findIndex(l => l.id === c.les)); }; d.appendChild(b); }
+    g.appendChild(d);
+  });
+  $('howto').scrollTop = 0;
+}
+const OVERLAYS = ['holo', 'cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
   const k = isTouch
     ? 'Drag on the left to move · <b>Jump</b> and <b>Sneak</b> buttons on the right<br>Drag on the right side to look around'
     : '<b>WASD</b> / <b>arrows</b> move · <b>Space</b> jump · hold <b>Shift</b> to sneak<br>Drag the mouse or <b>Q</b>/<b>E</b> to look · <b>V</b> camera · <b>P</b> pause · <b>R</b> restart · <b>M</b> mute';
-  $('howKeys').innerHTML = k; $('briefKeys').innerHTML = k;
+  $('briefKeys').innerHTML = k;
+  $('howKeys').innerHTML = isTouch ? 'Your crew\'s buttons, the map, the camera and pause are along the top.' : '<kbd>Q</kbd> <kbd>E</kbd> also turn the camera · <kbd>V</kbd> camera style · <kbd>Tab</kbd> town map · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute';
   $('titleKeys').innerHTML = isTouch ? '' : 'Press <b>Enter</b> to play · <b>M</b> mutes sound';
 }
 setKeyText();
@@ -11557,7 +12103,7 @@ function showWorlds() {
   show('worlds');
 }
 function showLevels(w = worldIdx) {
-  heistEnd('quit'); sfx.click(); worldIdx = w;
+  heistEnd('quit'); sfx.click(); worldIdx = w; actsBack = null;
   const list = $('lvList'); list.innerHTML = '';
   $('lvTitle').textContent = WORLDS[w].name;
   worldLevels(w).forEach((i, k) => {
@@ -11576,7 +12122,7 @@ function resetRunState() {
   L.loot.forEach(p => { p.got = false; p.t = 0; p.beam.setEnabled(true); });
   L.knocks.forEach(k => { k.done = false; k.crashed = false; k.t = 0; k.item.position.set(0, 1, 0); k.item.rotation.set(0, 0, 0); k.item.scaling.setAll(1); });
   L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOff; L.exit.nagged = false;
-  if (L.paw) { L.paw.m.root.dispose(); L.paw = null; } if (L.toy) { L.toy.n.dispose(); L.toy = null; } lookT = 0; crewCool.pip = crewCool.nibbles = 0; refreshCrewHud();
+  if (L.paw) { L.paw.m.root.dispose(); L.paw = null; } if (L.toy) { L.toy.n.dispose(); L.toy = null; } lookT = 0; crewCool.pip = crewCool.nibbles = crewCool.ghost = P.ghostT = 0; refreshCrewHud();
   for (const t of L.trains) { t.s = 0; t.dir = 1; t.wait = 0; t.c.x = t.ax; t.c.z = t.az; }
   checkpoint = { x:L.start.x, z:L.start.z, y:L.start.y || 0 }; resetExtras(true);
   placeCat(L.start.x, L.start.z, L.start.y || 0);
@@ -11616,9 +12162,10 @@ function fillBrief(i, wl) {
   $('briefLoot').innerHTML = (loot || []).map(l => `<span><i>${LOOT_EMOJI[l.type] || '✨'}</i>${l.name}</span>`).join('');
 }
 function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && worldLevels(LEVELS[levelIdx].world)[0] === levelIdx) chapterCard(LEVELS[levelIdx].world); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
-function restartLevel() { startLevel(levelIdx); beginPlay(); }
+function restartLevel() { if (L && L.holo) return holoRestart(); startLevel(levelIdx); beginPlay(); }
 const PAWS_SUBS = ['Callie\'s having a little catnap.', 'Purr... five more minutes.', 'Dreaming of sardines.', 'Even master thieves need a nap.', 'Curled up in a sunny spot.'];
 function fillPaws() {
+  $('restartBtn').textContent = L && L.holo ? 'Start again' : 'Restart level'; $('pauseTrain').textContent = L && L.holo ? '🎯 Lesson list' : '🎯 Training Room';
   const stars = save.stars.reduce((a, s) => a + (s || 0), 0), gg = (save.ggulls || []).length, rows = [];
   if (L && L.def && L.def.hub && L.treats) rows.push([`${fishGot}/${L.treats.length}`, '🐟 fish treats']);
   else if (L && L.loot && L.loot.length) rows.push([`${L.loot.filter(l => l.got).length}/${L.loot.length}`, '💎 treasures']);
@@ -11700,12 +12247,13 @@ function drawCaseFace(cv, i) {
   }
 }
 let casesFrom = 'title', caseConfirm = -1;
-function openCases(from) {
-  initAudio(); sfx.click(); casesFrom = from; caseConfirm = -1; state = 'cases'; setPlaying(false); show('cases'); renderCases();
+function openCases(from, tab = 'cases') {
+  initAudio(); sfx.click(); casesFrom = from; state = 'cases'; setPlaying(false); show('cases'); setPlayTab(tab);
 }
 function closeCases() {
   sfx.click();
-  if (casesFrom === 'map') { state = 'play'; setPlaying(true); openMap('case'); } else goTitle();
+  if (casesFrom === 'map') { state = 'play'; setPlaying(true); openMap('case'); }
+  else if (casesFrom === 'pause') { state = 'paused'; setPlaying(true); show('pause'); } else goTitle();
 }
 function renderCases() {
   const box = $('caseList'); box.innerHTML = '';
@@ -11737,24 +12285,28 @@ function playCase(i, fresh) {
   if (!story.seen.intro) playScene('intro', () => goTown()); else goTown();
 }
 function refreshTitleCases() {
-  $('caseBookBtn').style.display = MYSTERIES.some((_, i) => caseStarted(i) || caseSolved(i)) ? '' : 'none';
+  $('trainBtn').innerHTML = holoDoneN() ? `🎯 Training Room <small>${holoDoneN()} of ${HOLO.length} done</small>` : '🎯 Training Room <small>New here? Start with this</small>';
   const t = storyTally(); $('storyRuns').textContent = t; $('storyRuns').style.display = t ? '' : 'none';
 }
-$('caseBookBtn').onclick = () => openCases('title');
+$('caseBookBtn').onclick = () => openCases('title'); $('chalBtn').onclick = () => openCases('title', 'challenges'); $('funBtn').onclick = () => openCases('title', 'fun');
+for (const k of ['cases', 'challenges', 'fun']) { $('pt_' + k).onclick = () => { sfx.click(); setPlayTab(k); }; $('pz_' + k).onclick = () => openCases('pause', k); }
+$('trainBtn').onclick = () => { sfx.click(); openHolo('title'); }; $('pauseTrain').onclick = () => { sfx.click(); if (L.holo) openHolo(TR.from); else openHolo('pause'); }; $('pauseHow').onclick = () => openHow('pause');
+$('holoPanel').onclick = () => $('holoPanel').classList.toggle('mini'); $('holoBack').onclick = closeHolo; $('hpSkip').onclick = e => { e.stopPropagation(); holoSkip(); };
 $('casesBack').onclick = closeCases;
 const goClub = () => { heistEnd('quit'); location.href = CLUBHOUSE_URL; };
 $('playBtn').onclick = () => { initAudio(); sfx.click(); if (!story.seen.intro) playScene('intro', () => goTown()); else goTown(); };
-$('howBtn').onclick = () => { sfx.click(); show('howto'); };
+$('howBtn').onclick = () => openHow('title');
 if (TEST_MODE) {
   $('testBtn').style.display = ''; $('testBtn').onclick = () => { initAudio(); showWorlds(); };
   const tb = document.createElement('div'); tb.textContent = 'TEST MODE'; tb.style.cssText = 'position:fixed;right:10px;bottom:10px;background:#e9b23b;color:#2b2340;font:700 13px Fredoka,sans-serif;padding:4px 12px;border-radius:12px;z-index:20;pointer-events:none;opacity:.85';
   document.body.appendChild(tb);
 }
-$('howBack').onclick = () => { sfx.click(); show('title'); };
+$('howBack').onclick = () => { sfx.click(); show(howFrom); };
+$('howTrain').onclick = () => { sfx.click(); openHolo(howFrom === 'pause' ? 'pause' : 'title'); };
 $('clubBtn').onclick = goClub; $('pauseClub').onclick = goClub; $('finalClub').onclick = goClub;
 const backToTownPlay = () => { sfx.click(); document.body.classList.add('town'); show(null); state = 'play'; setPlaying(true); };
 $('wBack').onclick = () => { if (L && L.def.hub && !menuFromTitle) backToTownPlay(); else { sfx.click(); goTitle(); } };
-$('lvBack').onclick = () => { if (L && L.def.hub && !menuFromTitle) backToTownPlay(); else showWorlds(); };
+$('lvBack').onclick = () => { if (actsBack) openCases(actsBack, 'challenges'); else if (L && L.def.hub && !menuFromTitle) backToTownPlay(); else showWorlds(); };
 $('goBtn').onclick = beginPlay;
 $('briefBack').onclick = () => goTown(spotForWorld(worldIdx));
 $('pauseBtn').onclick = () => { initAudio(); togglePause(); };
@@ -11770,7 +12322,7 @@ $('pauseLevels').onclick = () => showLevels(worldIdx);
 $('nextBtn').onclick = () => startLevel(levelIdx + 1);
 $('replayBtn').onclick = () => startLevel(levelIdx);
 $('doneTown').onclick = () => goTown(spotForWorld(worldIdx));
-$('pauseTown').onclick = () => goTown(L && L.def.home ? homeBi() : spotForWorld(worldIdx), L && L.vilHub);
+$('pauseTown').onclick = () => goTown(L && L.def.home ? homeBi() : L && L.holo ? townSpot : spotForWorld(worldIdx), L && L.vilHub);
 $('finalNext').onclick = () => goTown(spotForWorld(worldIdx));
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
