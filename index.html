@@ -8011,11 +8011,12 @@ function vMore() {
     const tw = node(root, sx, y0, sz), ps = [box(tw, 3.4, H + 2, 3.4, iceDk, 0, H / 2 - 1, 0)]; for (const [cx, cz] of [[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]]) ps.push(cyl(tw, { diameter:.6, height:1.2, tessellation:8 }, ice, cx, H + .6, cz)); vMerge(ps);
     addCol({ type:'box', x:sx, z:sz, hw:1.7, hd:1.7, top:y0 + H, bottom:y0 - 2 });
     for (let k = 1; k <= 14; k++) { const top = y0 + H - k * .5, z = sz + 1.7 + k * .8 - .4, st = box(root, 1.8, top - y0 + 2, .8, k % 2 ? ice : iceDk, sx, (top + y0 - 2) / 2, z); st.receiveShadows = true; addCol({ type:'box', x:sx, z, hw:.9, hd:.4, top, bottom:y0 - 2 }); }
-    const ctrl = [[0, -1.5, 6.95], [0, -6, 5.9], [4, -11.5, 4.7], [10, -13, 3.6], [15, -9, 2.6], [16.5, -2.5, 1.7], [16, 4, 1], [18, 9, .45], [21, 12, .3]].map(([x, z, h]) => new V3(sx + x, vH(sx + x, sz + z) + h, sz + z));
+    // the run-out curls back beside the tower, clear of the lane
+    const ctrl = [[0, -1.5, 6.95], [0, -6, 5.9], [4, -11.5, 4.7], [10, -13, 3.6], [15, -9, 2.6], [16.5, -2.5, 1.7], [14, 1, .9], [11.5, 1, .45], [9, 0, .3]].map(([x, z, h]) => new V3(sx + x, vH(sx + x, sz + z) + h, sz + z));
     const cur = BABYLON.Curve3.CreateCatmullRomSpline(ctrl, 24, false).getPoints(), cum = [0]; for (let i = 1; i < cur.length; i++) cum.push(cum[i - 1] + V3.Distance(cur[i], cur[i - 1]));
     const prof = [[-.95, .6], [-.75, .05], [0, -.12], [.75, .05], [.95, .6]], paths = prof.map(() => []);
     cur.forEach((p, i) => { const q = cur[Math.min(cur.length - 1, i + 1)], o = cur[Math.max(0, i - 1)], dx = q.x - o.x, dz = q.z - o.z, dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl; prof.forEach(([l, u], k) => paths[k].push(new V3(p.x + nx * l, p.y + u, p.z + nz * l))); });
-    const ch = MB.CreateRibbon('vchute', { pathArray:paths }, scene); ch.parent = root; ch.material = ice; ch.material.backFaceCulling = false; ch.receiveShadows = true; ch.isPickable = false; shadows.addShadowCaster(ch);
+    const ch = MB.CreateRibbon('vchute', { pathArray:paths }, scene); ch.parent = root; ch.material = ice; ch.material.backFaceCulling = false; ch.receiveShadows = true; ch.isPickable = false; shadows.addShadowCaster(ch); glow.addExcludedMesh(ch);   // ice, not a neon tube
     for (let i = 8; i < cur.length - 6; i += 9) { const p = cur[i], g = vH(p.x, p.z), hgt = p.y - g - .1; if (hgt > .4) cyl(root, { diameter:.3, height:hgt, tessellation:8 }, iceDk, p.x, g + hgt / 2, p.z); }
     F.slide = { cur, cum, len:cum[cum.length - 1], start:cur[0], top:y0 + H }; }
   // the northern lights rippling across the sky, and now and then fireworks over the village
