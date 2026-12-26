@@ -24,7 +24,13 @@ A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calic
 - **The mission table:** the first set of missions, opened in order at the table in the Hideout. Each has an animated briefing before it and an animated debrief after it, and up to three stars.
 - **Operation Crossed Wires** (Barkhaven Telephone Exchange): plug in to three switchboards and stay close until each call has been heard, while the night porters stroll past.
 - **Operation Copycat** (Port Purrson's night market): follow the Collector's Courier through the streets or over the rooftops without being seen and without losing them, then grab the notebook they drop. A purple marker shows where they are.
-- **Operation Magpie** (the Collector's ship): find the code, swing up to the bridge, crack the safe with three well-timed taps, then get off before the fifty seconds run out. The ending sets up the next chapter, around the world, which is not built yet.
+- **Operation Magpie** (the Collector's ship): find the code, swing up to the bridge, crack the safe with three well-timed taps, then get off before the fifty seconds run out. The ending sets up the world tour.
+- **The world tour**, four more missions that open one after another on the mission table once the coast is done. Each has a briefing, an animated journey there (a map with a dotted route and a passport stamp, then the arrival) and a debrief:
+  - **Operation Moustache** (a Paris museum): find the postcard that describes the real Moustache Lisa, then pick it out from three fakes. The order changes every time, and a wrong pick buzzes. Jump on an empty stand and keep still, and Callie passes for a statue.
+  - **Operation Sunbeam** (a tomb near Cairo): turn four mirrors so a sunbeam reaches the golden sun, which slides a stone door open, and take the Golden Scarab. Mummies do the night shift.
+  - **Operation Lucky Cat** (a sushi bar in Tokyo): find two tokens, then play back a tune by stepping on four coloured pads. Three rounds, each a note longer. The camera looks down on all four pads while the tune is on. Ride the sushi belts among the plates.
+  - **Operation Carnival** (Rio): scratch through three mooring ropes by tapping Paw quickly, climb to the roof and open the Magpie's balloon valve with three well-timed turns. Riding on a parade float, or keeping close to one, hides Callie. The ending shows who the Collector really is.
+  - Each city leaves a souvenir on a shelf in the Hideout, and finishing all four earns the Golden Bow Tie, which Callie then wears everywhere.
 
 - **The Clock Tower**, the finale: spinning gears to ride, swinging pendulums, a lift up to a secret vault, clockwork guards and a final unmasking.
 
@@ -87,7 +93,7 @@ One static `index.html`, no build step. 3D with [Babylon.js](https://www.babylon
 
 Training lessons are small maps in the `HOLO` array (with `HOLO_PAR` for perfect times, `HOLO_RUN` for extra Holo-Run rooms and `HOLO_CORE` for the secret level); every other lesson is mirrored so its start is where the last one ended.
 
-Animated films live in `FILMS`: each is a list of shots with a `draw(c, t)` canvas function and optional lines to say. A film with the same id as a scene in `SCENES` plays instead of it. The lift rides are skipped for anyone who asks their device for reduced motion. Agent levels use `den`, `mission` and `hooks` (yarn swings) in `LEVELS`. A mission is a list of `jobs` (`swap`, `phone`, `tap`, `safe`, `grab`, `tail`), each with a place, a status line and an optional `after` (the job that must come first). `look` borrows another world's style, `out`, `res` and `ending` hold its words, and `tail` is the Courier's route. A mission's briefing and debrief are the films `den_missionN` and `den_debriefN`.
+Animated films live in `FILMS`: each is a list of shots with a `draw(c, t)` canvas function and optional lines to say. A film with the same id as a scene in `SCENES` plays instead of it. The lift rides are skipped for anyone who asks their device for reduced motion. Agent levels use `den`, `mission` and `hooks` (yarn swings) in `LEVELS`. A mission is a list of `jobs` (`swap`, `phone`, `tap`, `safe`, `grab`, `tail`, and for the tour `pick`, `sun`, `tune`, `rope`), each with a place, a status line and an optional `after` (the job that must come first). `look` borrows another world's style, `out`, `res` and `ending` hold its words, and `tail` is the Courier's route. A mission's briefing and debrief are the films `den_missionN` and `den_debriefN`.
 
 Run locally with any static server, e.g. `python3 -m http.server`.
 

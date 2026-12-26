@@ -120,7 +120,7 @@
   .btns.row { flex-direction:row; flex-wrap:wrap; justify-content:center; margin-top:10px; }
   .btns.row .big { min-width:190px; }
   #story { background:rgba(6,6,18,.82); }
-  #msList { display:flex; flex-direction:column; gap:8px; margin:14px 0 4px; }
+  #missions .card { max-width:880px; } #msList { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:14px 0 4px; } .msCol { display:flex; flex-direction:column; gap:8px; min-width:0; } .msCol h3 { margin:0; font-size:19px; text-align:left; padding-left:6px; } @media (max-width:720px) { #msList { grid-template-columns:1fr; } }
   .msRow { display:flex; align-items:center; gap:14px; width:100%; border:none; border-radius:18px; padding:10px 16px; background:#1f4a66; color:#fff; font:600 18px Fredoka, sans-serif; text-align:left; cursor:pointer; box-shadow:0 4px 0 #143246; }
   .msRow b { flex:none; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.16); display:grid; place-items:center; font-size:18px; } .msRow span { flex:1; min-width:0; } .msRow strong, .msRow small { display:block; } .msRow small { font-weight:500; font-size:14px; color:#cfe6f2; } .msRow i { font-style:normal; color:#ffe27a; font-size:20px; white-space:nowrap; }
   .msRow.next { background:#7a4fc4; box-shadow:0 4px 0 #573593; } .msRow:disabled, .msRow.world { background:#e9e1d2; color:#5a4f6a; box-shadow:none; cursor:default; } .msRow:disabled small, .msRow.world small { color:#6a5f7a; } .msRow:disabled b, .msRow.world b { background:rgba(43,35,64,.1); }
@@ -488,7 +488,7 @@
 <!-- the mission table -->
 <div class="overlay" id="missions"><div class="card">
   <h1>Secret missions</h1>
-  <h2>The Collector's trail along the coast</h2>
+  <h2>On the trail of the Collector</h2>
   <div id="msList"></div>
   <div class="btns"><button class="big soft" id="msBack">‹ Back</button></div>
 </div></div>
@@ -1944,6 +1944,128 @@ const LEVELS = [
       { at:[18, 13], face:'w', sleep:true },
       { route:[[2, 11], [7, 11]] },
     ], cams:[] },
+  // ---------- the world tour, stop 1: Operation Moustache, in a Paris museum ----------
+  { world:18, mission:true, tour:true, city:'paris', place:'Paris', name:'Operation Moustache', noKitten:true, look:{ id:'paris', color:'#4a6ab8', guard:'gendarme', wall:'#6a80c0', dado:'#e8dcc4', trim:'#e9b23b', frame:'#c99a2e', hemi:'#fff0dc', ground:'#3a3a52', hemiI:.88, clear:'#0c1230' }, boxes:[[2, 12, 0, 'basket'], [23, 11]], checks:[[5, 6], [14, 6], [24, 6]], open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 26, 14], goal:'🖼️ Find the real painting',
+    brief:'The Collector wants the <b>Moustache Lisa</b>, the most famous moustache in the world. The Shadow Paws have hung <b>three fakes</b> beside it, so nobody can tell which is which. <b>Find the postcard</b>, then <b>rescue the real one</b>.<br><b>Strike a pose:</b> jump on an empty stand and keep still. Everybody will think you\'re a statue! <b>Look closely:</b> check the bow, the eyes and the moustache. Pick a fake and it buzzes.',
+    loot:[], lookAt:[14, 4],
+    floors:[[
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y..........................Y',
+        'Y..........................Y',
+        'Y..T....................T..Y',
+        'Y..........................Y',
+        'Y..........................Y',
+        'Y####.########..########.##Y',
+        'Y..........................Y',
+        'Y..T....T.........T.....T..Y',
+        'Y..........................Y',
+        'Y##.########..########.####Y',
+        'Y........#........#........Y',
+        'Y..c..b..#........#..b..c..Y',
+        'Y........#........#........Y',
+        'YS.......#........#.......XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+    ]],
+    poses:[[6, 8], [11, 8], [16, 8], [21, 8], [9.5, 3], [14.5, 3], [19.5, 3], [11, 12]],
+    jobs:[ { kind:'grab', at:[16, 13], hud:'Find the postcard', item:'ticket', stand:true, say:'The real one has a BLUE bow, GREEN eyes and a moustache that curls UP!' },
+      { kind:'pick', at:[14.5, 1], spots:[[7, 1], [12, 1], [17, 1], [22, 1]], after:0, hud:'Blue bow, green eyes, curls up', say:'That\'s the one! You leave a drawing of a fish in its place.' } ],
+    out:'Out through the gift shop!', res:{ sub:'the real Moustache Lisa is safe', jobs:'✔ Found the real Moustache Lisa', neat:'✔ Picked it first time', slip:'Picked a fake' },
+    ending:['Callie strolled out through the gift shop with the most famous moustache in the world rolled up under one arm.', 'In the morning, a long queue of people stared at a drawing of a fish. They all agreed that it was the artist\'s best work yet.'],
+    guards:[ { route:[[2, 7], [25, 7]] }, { route:[[25, 9], [2, 9]] }, { route:[[23, 4], [4, 4]] }, { at:[11, 14], face:'n', sleep:true } ], cams:[] },
+  // ---------- stop 2: Operation Sunbeam, in a tomb near Cairo ----------
+  { world:18, mission:true, tour:true, city:'cairo', place:'Cairo', name:'Operation Sunbeam', noKitten:true, look:{ id:'cairo', color:'#c8862a', guard:'mummy', wall:'#ffffff', wallTex:() => glyphTex, dado:'#9a6a34', trim:'#2a8a9a', frame:'#c99a2e', hemi:'#ffe2b0', ground:'#4a3420', hemiI:.78, clear:'#140c08', music:{ shift:-5, tempo:.23 } }, boxes:[[12, 14, 0, 'basket'], [2, 9], [25, 8]], checks:[[9, 11], [24, 11], [20, 6]], open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 26, 16], goal:'☀️ Turn the mirrors',
+    brief:'The <b>Golden Scarab</b> is sealed inside the tomb of <b>King Purramses</b>, and only sunlight opens the door. <b>Turn the mirrors</b> until the sunbeam reaches the golden sun, take the scarab, and leave.<br><b>Mirrors:</b> press Paw beside one to turn it, and watch where the light goes. <b>Mummies</b> wander the halls. They\'re only the night staff in bandages, but they take it very seriously. <b>Long cloths:</b> sneak under a table to hide.',
+    loot:[], lookAt:[9, 10],
+    floors:[[
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y..........#....#..........Y',
+        'Y..T....T..#....#......T...Y',
+        'Y..........#....#..........Y',
+        'Y..p....p..#...........p...Y',
+        'Y..........#....#..........Y',
+        'Y###.###############.###.##Y',
+        'Y..........................Y',
+        'Y..........................Y',
+        'Y..b....................b..Y',
+        'Y..........................Y',
+        'Y##.#####.##############.##Y',
+        'Y............#.............Y',
+        'Y............#.............Y',
+        'Y...t....c...#..t....t..c..Y',
+        'Y............#.............Y',
+        'YS...........#............XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+    ]],
+    gate:[16, 4], sun:{ from:[1, 13], dir:[1, 0], target:[16, 3], mirrors:[[9, 13, 1], [9, 8, 1], [20, 8, 1], [20, 3, 0]] },
+    jobs:[ { kind:'sun', at:[9, 13], hud:'Turn the mirrors', say:'The sun lights up! Rrrrumble… the stone door slides away.' },
+      { kind:'grab', at:[13, 2], after:0, hud:'Take the Golden Scarab', item:'scarab', stand:true, say:'The Golden Scarab! It winks. Did it just wink?' } ],
+    out:'Out into the sunshine!', res:{ sub:'the Golden Scarab is safe', jobs:'✔ Lit the golden sun and found the scarab', neat:'✔ Hardly wasted a turn', slip:'Turned one mirror too many' },
+    ending:['Callie blinked in the bright desert sun with a golden beetle sitting on her head like a hat.', 'King Purramses has slept for four thousand years. Callie thought that sounded like a very good start.'],
+    guards:[ { route:[[2, 7], [25, 7]] }, { route:[[25, 10], [2, 10]] }, { route:[[2, 5], [10, 5]] }, { route:[[25, 1], [18, 1]] }, { route:[[11, 12], [4, 12]] }, { at:[21, 13], face:'w', sleep:true } ], cams:[] },
+  // ---------- stop 3: Operation Lucky Cat, behind a sushi bar in Tokyo ----------
+  { world:18, mission:true, tour:true, city:'tokyo', place:'Tokyo', name:'Operation Lucky Cat', noKitten:true, look:{ id:'tokyo', color:'#c83a7a', guard:'robot', wall:'#5a4a8a', dado:'#33285a', trim:'#ff5aa8', frame:'#3ad0ff', hemi:'#ece4ff', ground:'#4a3a70', hemiI:1, clear:'#08061a', music:{ shift:5, tempo:.16 } }, boxes:[[2, 12], [15, 14, 0, 'basket']], checks:[[4, 5], [23, 5], [13, 5], [3, 11]], open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 26, 14], goal:'🎵 Play the secret tune', belts:[[3, 7, 24, 7], [24, 9, 3, 9]], sushi:true,
+    brief:'Behind the <b>Spinning Sushi Bar</b> sits the <b>Golden Lucky Cat</b>, locked in a glass case that only opens to a secret tune. <b>Find two tokens</b>, start the machine and <b>play the tune back</b>.<br><b>The tune:</b> watch the pads light up, then step on them in the same order. There are three rounds, and each is one note longer. A wrong note wakes the chef! <b>Robot waiters</b> stop now and then to wind themselves up. That\'s your chance. <b>Sushi belts:</b> hop on, lie down among the plates and ride.',
+    loot:[], lookAt:[14, 6],
+    floors:[[
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y......#............#......Y',
+        'Y..T.T.#............#.T.T..Y',
+        'Y......#............#......Y',
+        'Y......#............#......Y',
+        'Y###.#######....#######.###Y',
+        'Y..........................Y',
+        'Y..........................Y',
+        'Y..........................Y',
+        'Y..........................Y',
+        'Y..........................Y',
+        'Y##.########..########.####Y',
+        'Y........#........#........Y',
+        'Y..c..b..#.c....c.#..b..c..Y',
+        'YS.......#........#.......XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+    ]],
+    jobs:[ { kind:'grab', at:[1.6, 1], hud:'Find two tokens', item:'coin', say:'One token! It smells of soy sauce.' }, { kind:'grab', at:[25.4, 1], hud:'Find two tokens', item:'coin', say:'Clink! A shiny token.' },
+      { kind:'tune', at:[13.5, 1], pads:[[10.6, 1.9], [12, 3.7], [15, 3.7], [16.4, 1.9]], after:[0, 1], hud:'Play the tune', say:'Ta-daaa! The glass case slides open.' },
+      { kind:'grab', at:[13.5, 1], after:2, hud:'Take the Golden Lucky Cat', item:'luckycat', high:true, say:'The Golden Lucky Cat waves at you. You wave back.' } ],
+    out:'Out past the bins!', res:{ sub:'the Golden Lucky Cat is safe', jobs:'✔ Played the secret tune', neat:'✔ Not one wrong note', slip:'Played a wrong note' },
+    ending:['Callie slipped into the neon rain with the Golden Lucky Cat under one arm and a salmon roll under the other.', 'The chef found an empty glass case, eleven empty plates, and a tip: two shiny tokens and a paw print in soy sauce.'],
+    guards:[ { route:[[2, 6], [25, 6]] }, { route:[[25, 10], [2, 10]] }, { route:[[1, 4], [6, 4]] }, { route:[[21, 4], [21, 1]] }, { at:[18.6, 1], face:'w', sleep:true, style:'itamae' } ], cams:[] },
+  // ---------- stop 4: Operation Carnival, and the last of the Magpie ----------
+  { world:18, mission:true, tour:true, city:'rio', place:'Rio de Janeiro', name:'Operation Carnival', noKitten:true, litWindows:true, look:{ id:'market', color:'#1f9a6a', guard:'dog', wall:'#ffffff', wallTex:() => rioTex, wallW:16, dado:'#2a6a8a', trim:'#ffd24a', hemi:'#ffd8d0', ground:'#3a2a4a', hemiI:.92, clear:'#1a1040', music:{ shift:4, tempo:.14 } }, boxes:[[4, 13], [24, 13, 0, 'gift'], [10, 1]], checks:[[7, 12], [22, 7], [22, 12]], open:true, noHouse:true, catwalks:true, floorTile:'cobble', need:0, house:[0, 0, -1, -1], goal:'🎭 Stop the Magpie',
+    brief:'It\'s Carnival, and the <b>Magpie</b> is tied up over the rooftops, packed with stolen treasure. <b>Scratch through all three ropes</b>, then climb up and <b>open the balloon valve</b>.<br><b>The parade:</b> hop on a float, or dance along beside one, and nobody will look twice at you. <b>Ropes:</b> tap Paw as fast as you can. Stop and the knot pulls tight again. <b>Shadow Paws</b> are watching every street. <b>The roof:</b> climb the ivy or use your yarn.',
+    loot:[], lookAt:[14, 8], startPitch:.5,
+    floors:[
+      [
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y............................Y',
+        'Y.#####....########....#####.Y',
+        'Y.#####....########....#####.Y',
+        'Y.#####....I#######....#####.Y',
+        'Y............................Y',
+        'Y............................Y',
+        'Y............................Y',
+        'Y.#####....########....#####.Y',
+        'Y.####I....########....I####.Y',
+        'Y.#####....########....#####.Y',
+        'Y............................Y',
+        'Y............................Y',
+        'Y............................Y',
+        'Y.#####....########....#####.Y',
+        'Y.#####....########....#####.Y',
+        'Y.#####....########....#####.Y',
+        'Y.S..........................Y',
+        'Y...........................XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      Array(20).fill(' '.repeat(30)),
+    ],
+    hooks:[ { at:[17, 5], y:6.4, a:[17, 6, 0], b:[17, 3.4, 3] } ],
+    parade:{ pts:[[8.7, 6], [20.8, 6], [20.8, 12], [8.7, 12]], n:3, speed:1.5 },
+    jobs:[ { kind:'rope', at:[28, 6], hud:'Scratch the ropes', say:'TWANG! One rope gone. "Did anybody else feel a wobble?"' }, { kind:'rope', at:[1, 6], hud:'Scratch the ropes', say:'TWANG! "Who is scratching my beautiful ship?"' }, { kind:'rope', at:[15, 18], hud:'Scratch the ropes', say:'TWANG! "It\'s that CAT! Stop that cat!"' },
+      { kind:'safe', valve:true, at:[13, 3, 1], after:[0, 1, 2], hud:'Climb up and open the valve', say:'PFFFFFFFFT! The Magpie is coming down… very… slowly…' } ],
+    out:'Down to the beach!', res:{ sub:'the Magpie is grounded for good', jobs:'✔ Brought down the Magpie', neat:'✔ Opened the valve first time', slip:'Fumbled the valve' },
+    ending:['The Magpie sank down over Rio with a long, rude noise, and landed on the beach as softly as a sofa.', 'Everybody at the Carnival cheered. They thought it was the best float they had ever seen.'],
+    guards:[ { route:[[3, 7], [26, 7]], paw:true }, { route:[[26, 11], [3, 11]], paw:true }, { route:[[24, 1], [5, 1]], paw:true }, { route:[[28, 2], [28, 11]], paw:true }, { route:[[1, 12], [1, 3]], paw:true }, { route:[[24, 17], [10, 17]], paw:true } ], cams:[] },
   // ---------- the Holo-Den: the training room. Its set comes from HOLO, one lesson at a time ----------
   { world:-3, training:true, name:'The Holo-Den', open:true, indoor:true, catwalks:true, noKitten:true, need:0, house:[1, 1, 14, 7], prizeName:'Lesson', loot:[], guards:[], cams:[],
     floors:[['YYYYYYYYYYYYYYYY', 'YS............XY', 'YYYYYYYYYYYYYYYY']] },
@@ -2424,6 +2546,26 @@ const ART = {
   ],
 };
 ART.home = ART.mansion; ART.station = ART.museum; ART.express = ART.museum; ART.holo = ART.lab; ART.den = ART.lab; ART.agent = ART.mansion;
+FLOOR_TEX.paris = (c, r, s) => { c.fillStyle = '#b07a48'; c.fillRect(0, 0, s, s); const q = s / 4; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = ['#b88450', '#a8703e', '#c08c58', '#9e683a'][(x * 3 + y * 5) % 4]; c.save(); c.translate(x * q + q / 2, y * q + q / 2); c.rotate((x + y) % 2 ? Math.PI / 2 : 0); for (let k = 0; k < 4; k++) { c.fillRect(-q / 2 + 1, -q / 2 + k * q / 4 + 1, q - 2, q / 4 - 2); } c.restore(); } };
+FLOOR_TEX.cairo = (c, r, s) => { c.fillStyle = '#c89a5a'; c.fillRect(0, 0, s, s); for (let i = 0; i < 700; i++) { c.fillStyle = r() < .5 ? 'rgba(90,50,20,.12)' : 'rgba(255,235,190,.16)'; c.fillRect(r() * s, r() * s, 2 + r() * 3, 2); } c.strokeStyle = 'rgba(80,45,20,.5)'; c.lineWidth = 3; c.strokeRect(0, 0, s, s); c.beginPath(); c.moveTo(0, s / 2); c.lineTo(s, s / 2); c.moveTo(s * .5, 0); c.lineTo(s * .5, s / 2); c.moveTo(s * .25, s / 2); c.lineTo(s * .25, s); c.moveTo(s * .75, s / 2); c.lineTo(s * .75, s); c.stroke(); };
+FLOOR_TEX.tokyo = (c, r, s) => { c.fillStyle = '#231c38'; c.fillRect(0, 0, s, s); for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { c.fillStyle = (x + y) % 2 ? '#2c2448' : '#33294f'; c.fillRect(x * s / 2 + 3, y * s / 2 + 3, s / 2 - 6, s / 2 - 6); } c.fillStyle = 'rgba(255,90,168,.10)'; c.fillRect(0, 0, s / 2, s / 2); c.fillStyle = 'rgba(58,208,255,.10)'; c.fillRect(s / 2, s / 2, s / 2, s / 2); };
+ART.paris = ART.museum; ART.cairo = ART.museum; ART.tokyo = ART.lab;
+for (const k of ['paris', 'cairo', 'tokyo']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+// lay a picture along a wall at the same size however long the wall is
+function wallUV(m, x, z, wide) {
+  const p = m.getVerticesData('position'), nr = m.getVerticesData('normal'), uv = m.getVerticesData('uv');
+  for (let i = 0; i < p.length / 3; i++) { const side = Math.abs(nr[i * 3]) > .5; uv[i * 2] = (side ? (z + p[i * 3 + 2]) * -Math.sign(nr[i * 3]) : (x + p[i * 3]) * Math.sign(nr[i * 3 + 2] || 1)) / wide; uv[i * 2 + 1] = p[i * 3 + 1] / STOREY + .5; }
+  m.setVerticesData('uv', uv);
+}
+// sandstone carved with cats, fish and suns
+const glyphTex = paintTex('glyphs', 256, 256, (c, r, w, h) => {
+  c.fillStyle = '#c0904e'; c.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { c.fillStyle = r() < .5 ? 'rgba(90,50,20,.12)' : 'rgba(255,230,180,.14)'; c.fillRect(r() * w, r() * h, 3, 2); } c.strokeStyle = 'rgba(90,50,20,.45)'; c.lineWidth = 3; for (const y of [0, 64, 128, 192]) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  const G = [(x, y) => { c.beginPath(); c.arc(x, y, 9, 0, 7); c.stroke(); for (let k = 0; k < 8; k++) { const a = k * .785; c.beginPath(); c.moveTo(x + Math.cos(a) * 13, y + Math.sin(a) * 13); c.lineTo(x + Math.cos(a) * 19, y + Math.sin(a) * 19); c.stroke(); } }, (x, y) => { c.beginPath(); c.ellipse(x - 3, y, 14, 8, 0, 0, 7); c.moveTo(x + 11, y); c.lineTo(x + 20, y - 8); c.lineTo(x + 20, y + 8); c.closePath(); c.stroke(); }, (x, y) => { c.beginPath(); c.moveTo(x - 10, y + 20); c.lineTo(x - 8, y - 4); c.lineTo(x - 8, y - 20); c.lineTo(x - 2, y - 13); c.lineTo(x + 4, y - 20); c.lineTo(x + 4, y - 4); c.quadraticCurveTo(x + 14, y + 6, x + 12, y + 20); c.closePath(); c.stroke(); }, (x, y) => { for (const k of [-8, 0, 8]) { c.beginPath(); for (let q = -18; q <= 18; q += 6) c.lineTo(x + q, y + k + (q / 6 % 2 ? 4 : -4)); c.stroke(); } }, (x, y) => { c.beginPath(); c.ellipse(x, y, 16, 9, 0, 0, 7); c.stroke(); c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); }];
+  c.strokeStyle = c.fillStyle = 'rgba(80,42,14,.75)'; c.lineWidth = 3.5; for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) if ((x + y * 2) % 4) G[(x * 2 + y * 3) % 5](26 + x * 51, 32 + y * 64);
+});
+// painted house fronts in carnival colours
+const rioTex = paintTex('riowall', 256, 256, (c, r, w, h) => { const C = ['#ff8a7a', '#ffd06a', '#6ad0b8', '#7ab0f0']; C.forEach((k, i) => { c.fillStyle = k; c.fillRect(i * 64, 0, 64, h); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(i * 64, 0, 4, h); }); for (let i = 0; i < 260; i++) { c.fillStyle = 'rgba(80,40,60,.05)'; c.fillRect(r() * w, r() * h, 14 * r() + 2, 5); } });
+for (const t of [glyphTex, rioTex]) t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
 const artMats = {};
 function artFor(world) {
   if (artMats[world.id]) return artMats[world.id];
@@ -3319,6 +3461,7 @@ const GSTYLE = {
   butler:{ suit:'#26262e', dk:'#1a1a20', fur:'#b4b4c2', muz:'#ececf2', ear:'#6a6a7c' },
   parka:{ suit:'#e9892f', dk:'#3a4250', fur:'#d8dce6', muz:'#ffffff', ear:'#5a6070' },
   keeper:{ suit:'#1f7a8a', dk:'#174c58', fur:'#8a5a3a', muz:'#e0c09a', ear:'#5a3a22' },   // night keepers are otters
+  gendarme:{ suit:'#26366a', dk:'#1a2448', fur:'#a87850', muz:'#ecd8b8', ear:'#5a3a28' }, mummy:{ suit:'#e8dcc0', dk:'#cbbb98', fur:'#e8dcc0', muz:'#f4ecd8', ear:'#d8c8a4' }, itamae:{ suit:'#f4f4f8', dk:'#2a3a6a', fur:'#d8a868', muz:'#f4e4c8', ear:'#a87040' },
   hound:{ suit:'#8a6a3a', dk:'#5a4220', fur:'#b8783a', muz:'#e8c89a', ear:'#6a3a1a' },    // sniffer hounds in detective coats
   smuggler:{ suit:'#ece4d2', dk:'#2a3a5a', fur:'#8a6a4a', muz:'#dcc4a0', ear:'#4a3020' },  // sea dogs in striped shirts
   fairhand:{ suit:'#f4f0e8', dk:'#c8303a', fur:'#d8b48a', muz:'#f4e4cc', ear:'#8a5a3a' },   // fairhands in striped waistcoats
@@ -3459,6 +3602,12 @@ function makeGuard(parent, style) {
     sph(head, .14, GM.eye, .14, .08, .315, 1, 1.1, .4, 10);
     const strap = cyl(head, { diameter:.025, height:.62, tessellation:4 }, GM.eye, .02, .2, .27); strap.rotation.z = 1.0; strap.rotation.x = -.25;
     tor(head, { diameter:.12, thickness:.025, tessellation:12 }, GM.gold, -.37, -.22, .02);
+  } else if (style === 'gendarme') {   // a flat-topped kepi and a curly moustache
+    cyl(head, { diameterTop:.5, diameterBottom:.6, height:.34, tessellation:20 }, suit, 0, .42, -.02); cyl(head, { diameter:.61, height:.09, tessellation:20 }, mat('#d8303a'), 0, .3, -.02); const br = cyl(head, { diameter:.5, height:.04 }, dk, 0, .26, .24); br.scaling.z = .7; for (const sx of [-1, 1]) { const ms = sph(head, .2, mat('#3a2418'), sx * .11, -.12, .46, 1.3, .4, .5, 8); ms.rotation.z = sx * .35; }
+  } else if (style === 'mummy') {   // bandages round and round, and one loose end
+    const wr = mat('#cbb98e'); for (const [y, k] of [[.2, .1], [-.02, -.12], [-.2, .08]]) { const b = tor(head, { diameter:.68, thickness:.05, tessellation:20 }, wr, 0, y, 0); b.rotation.z = k; } for (const [y, k] of [[.8, .1], [1.0, -.1], [1.2, .12], [1.4, -.08]]) { const b = tor(body, { diameter:.93, thickness:.05, tessellation:22 }, wr, 0, y, 0); b.rotation.z = k; b.scaling.z = .85; } const e = box(head, .1, .6, .03, wr, .3, -.2, -.3); e.rotation.z = .3;
+  } else if (style === 'itamae') {   // a sushi chef's headband
+    cyl(head, { diameter:.73, height:.13, tessellation:20 }, mat('#ffffff'), 0, .2, 0); sph(head, .12, mat('#d8303a'), 0, .2, .35, 1, 1, .4, 8); for (const sx of [-1, 1]) { const k = box(head, .1, .24, .04, mat('#ffffff'), sx * .08, .14, -.4); k.rotation.z = sx * .5; }
   } else if (style === 'butler') {
     sph(head, .32, GM.eye, 0, .3, -.02, 1.1, .35, 1.1);   // slicked-down hair
   } else {
@@ -3892,7 +4041,21 @@ ART.xmas = ART.toys;
 PROPS.express = null;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
+PROPS.paris = PROPS.museum;
+PROPS.cairo = {
+  c:(n, r) => { const g = mat('#c99a2e', { spec:.5 }), b = mat('#2a6a8a'); box(n, 1.25, .85, 1.25, mat('#b07c3c'), 0, .42, 0); box(n, 1.32, .14, 1.32, g, 0, .92, 0); for (const y of [.25, .6]) box(n, 1.28, .08, 1.28, b, 0, y, 0); },
+  p:(n, r) => { const m = mat('#b0683a'); sph(n, 1, m, 0, .45, 0, 1, .9, 1, 14); cyl(n, { diameterTop:.62, diameterBottom:.4, height:.25 }, m, 0, .9, 0); tor(n, { diameter:.94, thickness:.07, tessellation:20 }, mat('#2a8a9a'), 0, .5, 0); },
+  T:(n, r) => { const s = mat('#3a3444', { spec:.5 }), g = mat('#e9b23b', { spec:.7, emit:'#3a2404' }); box(n, 1.4, .6, 1.4, mat('#b07c3c'), 0, .3, 0); const m = node(n, 0, .6, 0); sph(m, 1, s, 0, .6, -.1, .8, 1.3, .9, 14); sph(m, .7, s, 0, 1.55, .1, 1, 1, 1, 14); for (const k of [-1, 1]) { const e = cyl(m, { diameterTop:0, diameterBottom:.26, height:.42, tessellation:4 }, s, k * .2, 1.95, .05); cyl(m, { diameter:.2, height:.9 }, s, k * .2, .45, .35); sph(m, .1, g, k * .13, 1.6, .42, 1, .7, .5, 8); } tor(m, { diameter:.62, thickness:.12, tessellation:20 }, g, 0, 1.18, .02); },
+  o:(n, r) => plant(n, r), b:(n) => { const m = mat('#b07c3c'); box(n, 1.7, .16, .62, m, 0, .4, 0); for (const s of [-.65, .65]) box(n, .26, .4, .5, m, s, .2, 0); },
+};
+PROPS.tokyo = {
+  c:(n, r) => { box(n, 1.2, .8, 1.2, mat('#5a3a2a'), 0, .4, 0); box(n, 1.26, .1, 1.26, mat('#c8303a'), 0, .85, 0); for (let k = 0; k < 3; k++) { cyl(n, { diameter:.4, height:.05 }, mat(['#ff8ab0', '#8ad0ff', '#ffe27a'][k]), -.36 + k * .36, .93, (k % 2) * .3 - .15); box(n, .22, .08, .12, mat('#fff8ec'), -.36 + k * .36, .99, (k % 2) * .3 - .15); box(n, .23, .05, .13, mat('#ff8a5a'), -.36 + k * .36, 1.05, (k % 2) * .3 - .15); } },
+  p:PROPS.lab.p,
+  T:(n, r) => { const col = ['#ff5aa8', '#3ad0ff', '#ffd24a', '#58e070'][Math.floor(r() * 4)], m = mat('#2a2440', { spec:.4 }), nm = mat(col, { emit:col }); box(n, 1.2, 1.2, 1.1, m, 0, .6, 0); box(n, 1.2, 1.2, .7, m, 0, 1.8, .2); box(n, .95, .75, .05, mat('#0a1a2a', { emit:'#1a4a6a' }), 0, 1.75, -.18); box(n, 1.24, .32, .76, nm, 0, 2.5, .18); box(n, 1.1, .08, .4, nm, 0, 1.24, -.35); sph(n, .14, mat('#ff3a3a'), -.25, 1.36, -.36, 1, 1, 1, 8); for (const k of [.1, .3]) sph(n, .1, mat('#ffe27a'), k, 1.3, -.36, 1, .6, 1, 8); for (const s of [-1, 1]) box(n, .05, 2.2, .06, nm, s * .6, 1.2, -.12); },
+  o:(n, r) => { const g = mat('#4a9a4a'); cyl(n, { diameter:.6, height:.45 }, mat('#8a4a3a'), 0, .22, 0); for (let k = 0; k < 5; k++) { cyl(n, { diameter:.07, height:1.3 }, g, Math.cos(k * 1.26) * .16, 1, Math.sin(k * 1.26) * .16); sph(n, .4, g, Math.cos(k * 1.26) * .25, 1.5 + (k % 2) * .2, Math.sin(k * 1.26) * .25, 1, .4, 1, 8); } }, b:PROPS.museum.b,
+};
 function buildPrize(item, type) {
+  if (type === 'scarab') { const g = mat('#e9b23b', { spec:.8, emit:'#5a3a06' }); sph(item, .8, g, 0, 0, 0, .85, .5, 1.1, 16); sph(item, .42, mat('#c99a2e', { spec:.7 }), 0, 0, -.5, 1.1, .7, .8); sph(item, .3, mat('#2a9ab0', { spec:.9, emit:'#0a4a5a' }), 0, .16, 0, 1, .5, 1.3); for (const s of [-1, 1]) for (const z of [-.25, 0, .25]) box(item, .4, .05, .06, g, s * .45, -.05, z).rotation.z = -s * .4; return; }
   if (type === 'keycard' || type === 'frostcard') { box(item, .62, .4, .05, type === 'keycard' ? LM.card : LM.frostcard, 0, 0, 0); box(item, .62, .08, .06, CM.whisker, 0, .1, 0); box(item, .14, .11, .07, GM.gold, -.17, -.06, 0); }
   else if (type === 'key') { tor(item, { diameter:.3, thickness:.07 }, GM.gold, 0, .2, 0).rotation.x = Math.PI / 2; cyl(item, { diameter:.07, height:.5 }, GM.gold, 0, -.12, 0); box(item, .14, .06, .05, GM.gold, .07, -.3, 0); box(item, .1, .06, .05, GM.gold, .05, -.18, 0); }
   else if (type === 'gem') { const g = part(MB.CreateIcoSphere('gem', { radius:.42, subdivisions:1, flat:true }, scene), item, LM.gem, 0, 0, 0); g.scaling.set(1, 1.25, 1); }
@@ -4302,6 +4465,7 @@ function buildOpen(idx) {
         for (const [g, m] of [[lit, mat('#ffd98a', { emit:'#c8862a' })], [dim, mat('#26304c', { spec:.6 })], [fr, trimM]]) if (g.length) { const mm = g.length > 1 ? BABYLON.Mesh.MergeMeshes(g, true) : g[0]; if (g.length > 1) mm.setParent(n); mm.material = m; mm.isPickable = false; meshes.push(mm); if (g === lit) glow.addExcludedMesh(mm); }
       }
     }
+    if (def.tour && W.wallTex && !hedge) wallUV(meshes[0], x, z, W.wallW || 4);
     meshes[0].receiveShadows = true;
     L.faders.push({ main:meshes[0], meshes, vis:1 });
     addCol({ type:'box', x, z, hw:w / 2, hd:d / 2, top:y0 + hgt, bottom:y0 });
@@ -4349,7 +4513,7 @@ function buildOpen(idx) {
     if (ch !== '#' || !indoor(c, r)) continue;
     for (const [dx, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nb = at(s, c + dx, r + dr);
-      if (WALLY.includes(nb) || nb === ' ' || !indoor(c + dx, r + dr) || R() > .22) continue;
+      if (WALLY.includes(nb) || nb === ' ' || !indoor(c + dx, r + dr) || R() > .22) continue; if (def.city === 'cairo') continue;
       if (!WALLY.includes(at(s, c + dr, r + dx)) && !WALLY.includes(at(s, c - dr, r - dx))) continue;
       const run = runOf[s][r * cols + c]; if (!run) continue;
       const [x, z] = Wt(c, r), ddz = -dr;
@@ -9223,7 +9387,7 @@ function buildExtras(def) {
     for (const sz of [-.52, .52]) box(n, len, .22, .08, XM.beltSide, 0, .5, sz);
     for (let x = -len / 2 + .3; x <= len / 2; x += 2) for (const sz of [-.4, .4]) box(n, .08, .45, .08, XM.beltSide, x, .22, sz);
     for (const ex of [-len / 2, len / 2]) { const rl = cyl(n, { diameter:.4, height:1.04, tessellation:12 }, XM.beltSide, ex, .4, 0); rl.rotation.x = Math.PI / 2; }
-    const tins = []; for (let k = 0; k < Math.floor(len / 2.2); k++) { const t = node(n, 0, .55, (k % 2 ? .25 : -.25)); cyl(t, { diameter:.3, height:.22, tessellation:12 }, XM.tin, 0, .11, 0); cyl(t, { diameter:.31, height:.1, tessellation:12 }, XM.tinLbl, 0, .11, 0); tins.push(t); dyn.push(t); }
+    const tins = []; for (let k = 0; k < Math.floor(len / 2.2); k++) { const t = node(n, 0, .55, (k % 2 ? .25 : -.25)); if (def.sushi) { cyl(t, { diameter:.44, height:.05, tessellation:16 }, mat(['#ff8ab0', '#8ad0ff', '#ffe27a'][k % 3]), 0, .03, 0); box(t, .26, .09, .14, mat('#fff8ec'), 0, .1, 0); box(t, .28, .06, .15, mat(['#ff8a5a', '#e84a4a', '#f4c84a'][(k + bi) % 3]), 0, .17, 0); } else { cyl(t, { diameter:.3, height:.22, tessellation:12 }, XM.tin, 0, .11, 0); cyl(t, { diameter:.31, height:.1, tessellation:12 }, XM.tinLbl, 0, .11, 0); } tins.push(t); dyn.push(t); }
     caster(n);
     const col = addCol({ type:'box', x:cx, z:cz, hw:alongX ? len / 2 : .5, hd:alongX ? .5 : len / 2, top:.55, bottom:0, noLos:true, mover:{ dx:0, dz:0 }, ride:true, belt:true });
     return { n, col, ux, uz, len, sgn, tins, tex, s:0, speed:2.4 };
@@ -9454,7 +9618,7 @@ function stepExtras(dt) {
   // conveyor belts carry Callie (and the tins) along
   for (const bt of L.belts || []) { bt.s += bt.speed * dt; bt.col.mover.dx = bt.ux * bt.speed * dt; bt.col.mover.dz = bt.uz * bt.speed * dt; }
   if (L.belts && L.belts.length) {
-    if (P.grounded && P.onC && P.onC.belt) hint('belt', 'Riding the conveyor belt! A cat lying among the tins is very hard to spot.');
+    if (P.grounded && P.onC && P.onC.belt) hint('belt', L.def.sushi ? 'Riding the sushi belt! A cat lying among the plates is very hard to spot.' : 'Riding the conveyor belt! A cat lying among the tins is very hard to spot.');
     else if (L.belts.some(bt => Math.abs((P.x - bt.col.x) * bt.uz - (P.z - bt.col.z) * bt.ux) < 2 && Math.abs((P.x - bt.col.x) * bt.ux + (P.z - bt.col.z) * bt.uz) < bt.len / 2)) hint('beltnear', 'A conveyor belt! Jump on and ride it.');
   }
   // runaway barrels roll across the deck as the ship rocks: get bowled over and Callie goes back to the last checkpoint
@@ -10134,7 +10298,8 @@ function step(dt, gp) {
   const wasHidden = P.hidden;
   P.hidden = P.sneak && P.grounded && P.inPit || P.sneak && P.grounded && COL.some(c => c.under && inside(c, P.x, P.z, -.15) && P.y + P.h <= c.bottom + .02 && P.y > c.bottom - 1);
   if (P.box && P.grounded && P.speed < .3) P.hidden = true;
-  if (P.hidden && !wasHidden && !P.box) hint('hide', P.inPit ? 'Hidden in the balls!' : 'Hidden! Nobody can see you under here.');
+  if (L.mission) { if (posingAt()) { P.hidden = true; if (!wasHidden) { hint('pose', 'Strike a pose! Keep still and everybody will think you\'re a statue.'); tone(880, .1, 'triangle', .04); } } if (L.mission.parade) stepParade(dt); }
+  if (P.hidden && !wasHidden && !P.box) if (L.mission && (posingAt() || L.mission.parade && L.mission.parade.near)) {} else hint('hide', P.inPit ? 'Hidden in the balls!' : 'Hidden! Nobody can see you under here.');
   if (P.ghostT > 0) { P.ghostT -= dt; P.hidden = true; if (P.ghostT <= 0) { tone(1200, .4, 'sine', .05, 300); toast('You can be seen again!', 1.6); } }
   if (P.inPit && !P.hidden) hint('pit', isTouch ? 'Tap Sneak to duck down in the balls and hide.' : 'Hold Shift to duck down in the balls and hide.');
   if (L.floors && P.y < .12 && tileAt(P.x, P.z) === 'w') return splash();
@@ -10267,7 +10432,7 @@ function resetWatchers() {
   if (L.lamp) { L.lamp.alert = 0; L.lamp.face = Math.atan2(P.x - L.lamp.x, P.z - L.lamp.z) + Math.PI; }
   for (const sl of L.seals || []) { sl.alert = 0; sl.cool = 0; sl.face = sl.base; sl.wasSus = false; sl.barkT = 0; }
   doorT = 0; lastSqueak = -1;
-  if (L.mission) { const M = L.mission; if (M.tail) tailReset(); for (const j of M.jobs) if (j.on) { j.on = false; j.prog = 0; j.bar.setEnabled(false); } }
+  if (L.mission) { const M = L.mission; if (M.tail) tailReset(); for (const j of M.jobs) { if (j.on) { j.on = false; j.prog = 0; j.bar.setEnabled(false); } if (j.pads) j.phase = null; } }
   caughtBy = null;
   resetExtras(false);
 }
@@ -11238,7 +11403,7 @@ const chapterOf = wi => WORLDS[wi].secret ? 97 : WORLDS[wi].id === 'clock' ? 99 
 const chapterLabel = wi => WORLDS[wi].secret ? 'Top secret' : WORLDS[wi].id === 'clock' ? 'The finale' : WORLDS[wi].special ? 'Christmas special' : WORLDS[wi].bonus ? 'Bonus heist' : `Chapter ${chapterOf(wi)}`;
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id + (L && L.mission ? L.idx : ''); if (story.seen[key]) return; story.seen[key] = true; persist();
-  $('chapN').textContent = chapterLabel(wi); $('chapT').textContent = L && L.def.place || w.name; $('chapS').textContent = w.blurb;
+  $('chapN').textContent = L && L.def.tour ? 'World tour' : chapterLabel(wi); $('chapT').textContent = L && L.def.place || w.name; $('chapS').textContent = L && L.def.tour ? 'Pack light. Bring snacks.' : w.blurb;
   const el = $('chapter'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
 function cine(secs) { document.body.classList.add('cine'); clearTimeout(cine.t); cine.t = setTimeout(() => document.body.classList.remove('cine'), secs * 1000); }
@@ -11632,6 +11797,7 @@ function updateCamera(dt, gp) {
   }
   if (state === 'story' && sceneOpts.npc) return talkCam(dt);
   if (L.race) return raceCam(dt);
+  if (state === 'play' && L.mission && tuneCam(dt)) return;
   const mode = state === 'done' ? 'free' : camMode;
   if (mode !== 'free') return updateCloseCam(dt, gp, mode);
   let manual = false;
@@ -12312,6 +12478,188 @@ function buildAgent(root, def) {
   if (def.mission) buildMission(root, def, Wt);
   if (def.den) buildDen(root, def, Wt);
 }
+// ---------- the world tour: what makes each city different ----------
+const spotsOf = q => q.pts || [[q.x, q.z]], jobDist = q => Math.min(...spotsOf(q).map(p => Math.hypot(p[0] - P.x, p[1] - P.z))), showsBeam = q => !['tail', 'pick', 'sun'].includes(q.d.kind);
+const SHIP_Y = 5.5, TUNE = [523, 659, 784, 1047], TUNE_COL = ['#ff5a7a', '#ffd24a', '#58e070', '#4ab8ff'];
+// four portraits of a cat with a splendid moustache. Only the first is real.
+const LISA = [['#2a6ae0', '#3ac85a', 1], ['#e03a4a', '#3ac85a', 1], ['#2a6ae0', '#e8a020', 1], ['#2a6ae0', '#3ac85a', -1]];
+function paintLisa(c, [bow, eye, up]) {
+  const g = c.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, '#8aa88a'); g.addColorStop(1, '#4a5a3a'); c.fillStyle = g; c.fillRect(0, 0, 256, 320); c.fillStyle = 'rgba(60,80,90,.5)'; c.beginPath(); c.moveTo(0, 170); c.lineTo(60, 120); c.lineTo(110, 160); c.lineTo(180, 110); c.lineTo(256, 160); c.lineTo(256, 210); c.lineTo(0, 210); c.fill();
+  ell(c, 128, 300, 100, 96, '#4a2a3a'); ell(c, 128, 236, 40, 34, '#d8b088'); tri(c, [68, 100, 78, 34, 122, 78], '#8a5a3a'); tri(c, [188, 100, 178, 34, 134, 78], '#8a5a3a'); ell(c, 128, 136, 68, 66, '#a87048'); ell(c, 128, 164, 38, 30, '#f0dcc0');
+  for (const s of [-1, 1]) { ell(c, 128 + s * 28, 120, 16, 13, '#fff'); ell(c, 128 + s * 28, 121, 11, 11, eye); ell(c, 128 + s * 28, 121, 4, 8, '#14101a'); }
+  tri(c, [118, 146, 138, 146, 128, 158], '#e07a8a'); c.strokeStyle = '#2a1810'; c.lineCap = 'round'; for (const s of [-1, 1]) { c.lineWidth = 13; c.beginPath(); c.moveTo(128, 164); c.quadraticCurveTo(128 + s * 26, 176, 128 + s * 50, 164); c.stroke(); c.lineWidth = 7; c.beginPath(); c.moveTo(128 + s * 50, 164); c.quadraticCurveTo(128 + s * 78, 164 - up * 4, 128 + s * 70, 164 - up * 34); c.stroke(); }
+  for (const s of [-1, 1]) tri(c, [128, 240, 128 + s * 58, 208, 128 + s * 58, 272], bow); ell(c, 128, 240, 13, 15, bow); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 3; c.beginPath(); c.arc(128, 240, 14, 0, 7); c.stroke();
+}
+function paintFish(c) { c.fillStyle = '#fff8ec'; c.fillRect(0, 0, 256, 320); c.strokeStyle = '#4a7ad0'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.ellipse(114, 160, 74, 44, 0, 0, 7); c.moveTo(186, 160); c.lineTo(232, 122); c.lineTo(232, 198); c.lineTo(186, 160); c.moveTo(76, 146); c.arc(74, 146, 4, 0, 7); c.moveTo(60, 176); c.quadraticCurveTo(76, 190, 92, 178); c.stroke(); }
+let lisaMats = null;
+function lisaMat(i) { if (!lisaMats) lisaMats = [...LISA.map((v, k) => c => paintLisa(c, v)), paintFish].map((f, k) => mat('#ffffff', { tex:paintTex('lisa' + k, 256, 320, f), emit:'#4a4a4a' })); return lisaMats[i]; }
+const dressPaw = m => { m.root.getChildMeshes().forEach(k => { k.isVisible = false; k.metadata = { hush:1 }; }); const sp = makeShadowPaw(m.root); sp.root.scaling.setAll(1.25); for (const q of ['bq', 'bx']) if (m[q]) [m[q], ...(m[q].getChildMeshes ? m[q].getChildMeshes() : [])].forEach(k => { if (k.isVisible !== undefined) k.isVisible = true; }); return sp; };
+function buildTourJob(root, jd, Wt, j, n, x, y, z) {
+  const dyn = L.dynamic, def = L.def, k = jd.kind, dark = mat('#2a2030', { spec:.4 }), gold = mat('#e9b23b', { spec:.7, emit:'#4a3008' });
+  if (k === 'pick') {
+    n.position.set(0, 0, 0); j.pts = jd.spots.map(p => Wt(...p)); j.order = [0, 1, 2, 3];
+    j.pics = j.pts.map(([px, pz]) => { const f = node(n, px, 2.05, pz + TS / 2 - .06); box(f, 2.06, 2.5, .1, gold, 0, 0, .02); const pl = MB.CreatePlane('lisa', { width:1.76, height:2.2 }, scene); pl.parent = f; pl.position.z = -.05; pl.isPickable = false; const lamp = box(f, 1.2, .1, .2, dark, 0, 1.4, -.2); dyn.push(pl); box(n, 2.4, .05, .05, mat('#a02a3a'), px, .8, pz - .1); return pl; });
+    for (const [px, pz] of j.pts) for (const s of [-1.2, 1.2]) { cyl(n, { diameter:.09, height:.85 }, gold, px + s, .42, pz - .1); sph(n, .16, gold, px + s, .88, pz - .1, 1, 1, 1, 8); }
+    n.getChildMeshes().forEach(q => glow.addExcludedMesh(q));
+  } else if (k === 'sun') {
+    const S = def.sun, beamM = mat('#fff0a0', { emit:'#ffd040', alpha:.85 }), glassM = mat('#b8dcec', { spec:1, emit:'#1a3a48' }); n.position.set(0, 0, 0);
+    j.pts = S.mirrors.map(([a, b]) => Wt(a, b));
+    j.mir = S.mirrors.map(([a, b, s0]) => { const [mx, mz] = Wt(a, b), m = node(n, mx, 0, mz); cyl(m, { diameterTop:.7, diameterBottom:1, height:.5, tessellation:8 }, mat('#b8843c'), 0, .25, 0); const g = node(m, 0, 1.15, 0); box(g, 1.3, 1.3, .1, gold, 0, 0, 0); box(g, 1.12, 1.12, .14, glassM, 0, 0, 0); cyl(m, { diameter:.12, height:.4 }, gold, 0, .6, 0); const r = tor(m, { diameter:1.3, thickness:.06, tessellation:28 }, mat('#ffe27a', { emit:'#c09020' }), 0, .06, 0); g.getChildMeshes().forEach(q => glow.addExcludedMesh(q)); dyn.push(g, r); addCol({ type:'cyl', x:mx, z:mz, r:.5, top:1.2, bottom:0, noLos:true }); return { g, s0, s:s0, ring:r }; });
+    j.segs = Array.from({ length:9 }, () => { const b = cyl(n, { diameter:.16, height:1, tessellation:8 }, beamM, 0, 1.15, 0); b.rotation.order = 0; dyn.push(b); return b; });
+    { const [sx, sz] = Wt(...S.from); const w = node(n, sx - TS / 2 + .05, 1.6, sz); w.rotation.y = Math.PI / 2; const disc = cyl(w, { diameter:1.3, height:.08, tessellation:28 }, mat('#fff6c8', { emit:'#ffe080' }), 0, -.45, 0); disc.rotation.x = Math.PI / 2; }
+    { const [tx, tz] = Wt(...S.target), t = node(n, tx + TS / 2 + .06, 1.2, tz); j.tg = node(t); const m = j.tgM = mat('#c8862a', { emit:'#3a2004', spec:.6 }); const d = cyl(j.tg, { diameter:.9, height:.14, tessellation:28 }, m, 0, 0, 0); d.rotation.z = Math.PI / 2; for (let q = 0; q < 8; q++) { const a = q / 8 * 6.283, ry = box(j.tg, .08, .34, .12, m, 0, Math.cos(a) * .68, Math.sin(a) * .68); ry.rotation.x = a; } dyn.push(j.tg); }
+  } else if (k === 'tune') {
+    j.pads = jd.pads.map((p, i) => { const [px, pz] = Wt(...p), col = TUNE_COL[i], off = mat(['#a83048', '#a88020', '#2f8a40', '#2a6ca8'][i], { spec:.2 }), on = mat('#ffffff', { emit:col }), pn = node(root, px, 0, pz); cyl(pn, { diameter:1.9, height:.1, tessellation:32 }, dark, 0, .05, 0); const d = cyl(pn, { diameter:1.66, height:.1, tessellation:32 }, off, 0, .09, 0); const paw = node(pn, 0, .15, 0); ell3(paw, .5, 0, -.12, dark); for (const [a, b] of [[-.32, .14], [-.12, .32], [.12, .32], [.32, .14]]) ell3(paw, .2, a, b, dark); dyn.push(d); return { x:px, z:pz, d, off, on, lit:0 }; });
+    const cs = node(n); box(cs, 1.5, .9, 1.2, mat('#c8303a'), 0, .45, 0); box(cs, 1.6, .1, 1.3, gold, 0, .92, 0); j.glass = box(cs, 1.3, 1.5, 1.05, mat('#cfeaff', { alpha:.2, spec:1 }), 0, 1.7, 0); j.cat = node(cs, 0, 1.45, 0); buildPrize(j.cat, 'luckycat'); j.cat.scaling.setAll(.9); dyn.push(j.glass, j.cat); addCol({ type:'box', x, z, hw:.8, hd:.65, top:y + .97, bottom:y });
+  } else if (k === 'rope') {
+    cyl(n, { diameterTop:.7, diameterBottom:.55, height:.9, tessellation:16 }, dark, 0, .45, 0); tor(n, { diameter:.62, thickness:.16, tessellation:20 }, mat('#d8b878'), 0, .5, 0); cyl(n, { diameter:.16, height:3.4 }, LM.woodDk, 0, 2.2, 0); cyl(n, { diameter:.07, height:2.7 }, mat('#d8b878'), .12, 2.1, -.06); tor(n, { diameter:.3, thickness:.1, tessellation:16 }, mat('#d8b878'), 0, 3.7, 0); addCol({ type:'cyl', x, z, r:.4, top:.95, bottom:0, noLos:true });
+    j.rope = cyl(root, { diameter:.12, height:1, tessellation:6 }, mat('#d8b878'), 0, 0, 0); dyn.push(j.rope);
+    j.bar = node(root, x, 2.5, z); box(j.bar, 2.3, .3, .1, dark, 0, 0, 0); j.fill = box(j.bar, 2.16, .18, .14, mat('#ff8a4a', { emit:'#c04a10' }), 0, 0, 0); glow.addExcludedMesh(j.fill); j.bar.setEnabled(false); dyn.push(j.bar, j.fill);
+  } else return false;
+  return true;
+}
+const ell3 = (p, d, x, z, m) => sph(p, d, m, x, 0, z, 1, .12, 1, 10);
+function buildValve(n, j, x, y, z) {   // a brass pipe with a big red wheel, for letting the air out of a very large balloon
+  const brass = mat('#c99a34', { spec:.7 }), red = mat('#d8303a', { spec:.5 }); cyl(n, { diameterTop:.7, diameterBottom:1, height:1.1, tessellation:16 }, brass, 0, .55, 0); cyl(n, { diameter:.4, height:1.3 }, brass, .5, .65, .4); j.dial = node(n, 0, 1.25, 0); tor(j.dial, { diameter:1.1, thickness:.13, tessellation:28 }, red, 0, 0, 0); for (let k = 0; k < 2; k++) box(j.dial, k ? .1 : 1, .08, k ? 1 : .1, red, 0, 0, 0);
+  j.lamp = tor(n, { diameter:1.5, thickness:.12, tessellation:28 }, LM.ventOff, 0, 1.6, 0); L.dynamic.push(j.dial, j.lamp); addCol({ type:'cyl', x, z, r:.55, top:y + 1.3, bottom:y });
+}
+// ----- the light puzzle -----
+function traceSun(j) {
+  const S = L.def.sun, pts = [[S.from[0] - .5, S.from[1]]]; let [c, r] = S.from, [dc, dr] = S.dir, lit = false;
+  for (let k = 0; k < 90; k++) {
+    c += dc; r += dr; const m = S.mirrors.findIndex(q => q[0] === c && q[1] === r);
+    if (m >= 0) { pts.push([c, r]); [dc, dr] = j.mir[m].s ? [dr, dc] : [-dr, -dc]; if (pts.length > 9) break; continue; }
+    if (c === S.target[0] && r === S.target[1]) { lit = true; pts.push([c - dc * .5, r - dr * .5]); break; }
+    if ('#Y'.includes((L.map[r] || '')[c] || '#') || 'TcpbtO'.includes(L.map[r][c])) { pts.push([c - dc * .5, r - dr * .5]); break; }
+  }
+  j.segs.forEach((s, i) => { const a = pts[i], b = pts[i + 1]; s.setEnabled(!!b); if (!b) return; const ax = a[0] * TS, az = -a[1] * TS, bx = b[0] * TS, bz = -b[1] * TS, h = Math.hypot(bx - ax, bz - az); s.position.set((ax + bx) / 2, 1.15, (az + bz) / 2); s.scaling.y = Math.max(.01, h); s.rotation.set(0, 0, 0); if (Math.abs(bx - ax) > Math.abs(bz - az)) s.rotation.z = Math.PI / 2; else s.rotation.x = Math.PI / 2; });
+  j.lit = lit; j.tgM.emissiveColor = hex(lit ? '#ffd040' : '#3a2004'); return lit;
+}
+function setGate(open) { const G = L.mission.gate; if (!G) return; G.open = open; G.col.top = open ? -50 : 3; G.col.bottom = open ? -51 : 0; blockTile(...L.def.gate, !open); if (!open) G.n.position.y = 0; }
+// guards plan their way round mirrors, stands, belts and the stone door
+const blockTile = (c, r, on = true) => { if (L.walk && L.walk[0]) L.walk[0][Math.round(r) * L.cols + Math.round(c)] = on ? 0 : 1; };
+// ----- the secret tune -----
+function tuneRound(j) { if (!j.seq || j.seq.length !== j.step + 3) { j.seq = j.seq || []; while (j.seq.length < j.step + 3) { let q; do q = Math.floor(Math.random() * 4); while (q === j.seq[j.seq.length - 1]); j.seq.push(q); } } j.phase = 'show'; j.t = -.7; j.k = 0; j.lastK = -1; }
+function padHit(j, i, v = .09) { const p = j.pads[i]; p.lit = .38; tone(TUNE[i], .34, 'triangle', v); tone(TUNE[i] * 2, .2, 'sine', v * .4); }
+// while the tune is on, look down on all four pads at once, whatever shape the screen is
+const tcTgt = new V3(); let tcOn = false;
+function tuneCam(dt) {
+  const j = L.mission.jobs.find(q => q.pads && q.phase); if (!j) { tcOn = false; return false; }
+  const xs = j.pads.map(p => p.x), zs = j.pads.map(p => p.z).concat(j.z), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2, half = (Math.max(...xs) - Math.min(...xs)) / 2 + 1.5;
+  const dist = clamp(half / (Math.tan(camera.fov / 2) * engine.getAspectRatio(camera)), 10, 36), up = 1, k = Math.min(1, dt * 3.5);
+  if (!tcOn) { tcOn = true; tcTgt.copyFrom(camTgt); }
+  yaw += angDiff(yaw, Math.PI) * k; pitch = lerp(pitch, up, k); camDist = lerp(camDist, dist, k); tcTgt.x = lerp(tcTgt.x, cx, k); tcTgt.y = lerp(tcTgt.y, .6, k); tcTgt.z = lerp(tcTgt.z, cz, k); camTgt.copyFrom(tcTgt);
+  camera.position.set(tcTgt.x + Math.sin(yaw) * Math.cos(pitch) * camDist, tcTgt.y + Math.sin(pitch) * camDist, tcTgt.z + Math.cos(yaw) * Math.cos(pitch) * camDist); camera.setTarget(tcTgt); return true;
+}
+function stepTune(j, dt) {
+  if (j.done || !j.phase) return;
+  if (Math.hypot(P.x - j.x, P.z - j.z) > 15) { j.phase = null; return; }
+  if (j.phase === 'show') { j.t += dt; const k = Math.floor(j.t / .58); if (j.t >= 0 && k !== j.lastK) { j.lastK = k; if (k < j.seq.length) padHit(j, j.seq[k], .07); else { j.phase = 'play'; j.k = 0; j.on1 = j.pads.findIndex(p => Math.hypot(P.x - p.x, P.z - p.z) < .85); if (j.on1 === j.seq[0]) j.on1 = -1; toast('Your turn!', 1.2); } } return; }
+  if (j.phase === 'wait') { j.t -= dt; if (j.t <= 0) tuneRound(j); return; }
+  const on = P.grounded ? j.pads.findIndex(p => Math.hypot(P.x - p.x, P.z - p.z) < .85) : -1; if (on === j.on1) return; if (on < 0) { j.on1 = -1; return; } j.on1 = on; if (j.k && on === j.seq[j.k - 1]) return;
+  if (on === j.seq[j.k]) {
+    padHit(j, on); burst(j.pads[on].x, .3, j.pads[on].z, TUNE_COL[on], 14, { col2:'#ffffff', grav:-2 }); j.k++; if (j.k < j.seq.length) return;
+    j.step++; if (j.step >= 3) { j.phase = null; sfx.prize(); toast(j.d.say, 3); jobDone(j); return; }
+    toast(j.step === 1 ? 'Purrfect! One more note this time…' : 'Brilliant! Last round…', 2); j.phase = 'wait'; j.t = 1.6;
+  } else { L.mission.slips++; sfx.locked(); noiseAt(P.x, P.z, P.y, 11, true); toast('Plonk! Wrong note. Watch it again…', 2); j.phase = 'wait'; j.t = 2; }
+}
+// ----- city scenery -----
+const CITY = {
+  paris(root, Wt, M) {
+    const iron = mat('#6a5240', { spec:.4 }), bulb = mat('#ffe9a0', { emit:'#ffc040' }), [x, z] = Wt(14.6, 12), n = node(root, x, 0, z);   // a little iron tower for the courtyard
+    box(n, 2.6, .2, 2.6, LM.marble, 0, .1, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let k = 0; k < 9; k++) { const y0 = k / 9, y1 = (k + 1) / 9, f = u => 1.05 * Math.pow(1 - u, 1.9) + .05, a = new V3(sx * f(y0), .2 + y0 * 4.8, sz * f(y0)), b = new V3(sx * f(y1), .2 + y1 * 4.8, sz * f(y1)), tb = MB.CreateTube('leg', { path:[a, b], radius:.075 - k * .005, tessellation:5 }, scene); part(tb, n, iron); if (k % 2 && sx === sz) glow.addExcludedMesh(sph(n, .09, bulb, a.x, a.y, a.z, 1, 1, 1, 6)); }
+    for (const [y, w] of [[1.35, 1.25], [2.6, .75], [4.3, .34]]) box(n, w, .1, w, iron, 0, y, 0); cyl(n, { diameterTop:.02, diameterBottom:.06, height:.6 }, iron, 0, 5.2, 0); addCol({ type:'box', x, z, hw:1.3, hd:1.3, top:3, bottom:0, noLos:true });
+    for (const c of [4, 9, 20, 24]) { const [px, pz] = Wt(c, 11), v = node(root, px, 0, pz + .55); cyl(v, { diameterTop:.5, diameterBottom:.36, height:.6 }, mat('#4a5a8e'), 0, .3, 0); for (let k = 0; k < 7; k++) sph(v, .26, mat(['#e84a5a', '#ffffff', '#4a7ae0'][k % 3]), Math.cos(k * .9) * .24, .8 + (k % 3) * .1, Math.sin(k * .9) * .24, 1, 1, 1, 8); }
+  },
+  cairo(root, Wt, M) {
+    const fire = mat('#ffb040', { emit:'#ff7a10' }), bz = mat('#8a5a2a', { spec:.4 }); M.fires = [];
+    for (const [c, r] of [[5, 1], [9, 1], [18, 5], [25, 5], [5, 9], [14, 9], [21, 9], [3, 12], [11, 15], [16, 12], [22, 12]]) { const [x, z] = Wt(c, r), n = node(root, x, 0, z + (r === 1 || r === 12 ? .7 : -.7)); cyl(n, { diameterTop:.5, diameterBottom:.2, height:.25 }, bz, 0, 1.25, 0); cyl(n, { diameter:.09, height:1.2 }, bz, 0, .6, 0); const f = cyl(n, { diameterTop:0, diameterBottom:.34, height:.55, tessellation:8 }, fire, 0, 1.6, 0); L.dynamic.push(f); M.fires.push(f); addCol({ type:'cyl', x, z:n.position.z, r:.22, top:1.4, bottom:0, noLos:true }); }
+  },
+  tokyo(root, Wt, M) {
+    const red = mat('#d8303a', { spec:.3, emit:'#400a0c' }), blk = mat('#1a1420'), [x0, z0] = Wt(11.5, 5), [x1] = Wt(15.5, 5), cx = (x0 + x1) / 2; M.neon = [];
+    for (const x of [x0 + .1, x1 - .1]) cyl(root, { diameter:.34, height:3.5 }, red, x, 1.75, z0 - 1.1); box(root, x1 - x0 + 1.8, .3, .4, red, cx, 3.6, z0 - 1.1); box(root, x1 - x0 + 2.2, .14, .5, blk, cx, 3.82, z0 - 1.1); box(root, x1 - x0 + .4, .2, .26, red, cx, 3.0, z0 - 1.1);
+    const sign = (t, c, r, w, bg, fg, up = 2) => { const [x, z] = Wt(c, r), m = signMat(t, bg, fg, 512, 128), p = MB.CreatePlane('neon', { width:w, height:w / 4 }, scene); part(p, root, m, x, up, z + TS / 2 - .05 - TS - .03); p.isPickable = false; const f = box(root, w + .16, w / 4 + .16, .05, mat(fg, { emit:fg }), x, up, z + TS / 2 - TS + .0); glow.addExcludedMesh(p); };
+    sign('寿司  SUSHI', 9.4, 5, 3.4, '#2a0a24', '#ff5aa8'); sign('ねこ  NEKO', 18.4, 5, 3.4, '#0a1a34', '#3ad0ff'); sign('ラーメン', 5.8, 11, 3, '#2a1404', '#ffb040', 1.9); sign('ゲーム', 18, 11, 3, '#0a2414', '#58e070', 1.9);
+    for (let k = 0; k < 8; k++) { const [x, z] = Wt(3 + k * 3, 8), l = node(root, x, 3.6, z); sph(l, .7, mat(k % 2 ? '#ff6a4a' : '#ffe0a0', { emit:k % 2 ? '#c0300c' : '#c08020' }), 0, 0, 0, 1, 1.15, 1, 12); cyl(l, { diameter:.3, height:.08 }, blk, 0, .4, 0); cyl(l, { diameter:.3, height:.08 }, blk, 0, -.4, 0); cyl(l, { diameter:.02, height:2 }, blk, 0, 1.4, 0); l.getChildMeshes().forEach(m => glow.addExcludedMesh(m)); }
+  },
+  rio(root, Wt, M) {
+    const dyn = L.dynamic, hull = mat('#2a1a36', { spec:.3 }), gold = mat('#e9b23b', { spec:.6, emit:'#5a3a08' }), bal = mat('#5a2a6a', { spec:.4 }), bal2 = mat('#e9b23b', { spec:.4 }), win = mat('#ffe09a', { emit:'#d09030' }), [x, z] = Wt(14.5, -15), S = M.ship = { n:node(root, x, SHIP_Y, z), x, z, y:SHIP_Y, puff:1 }, n = S.n;
+    const b = cyl(n, { diameter:4.4, height:17, tessellation:20 }, hull, 0, 0, 0); b.rotation.z = Math.PI / 2; b.scaling.x = .62; for (const s of [-1, 1]) { const e = sph(n, 4.4, hull, s * 8.5, 0, 0, 1.1, .62, 1, 16); } box(n, 20, .3, 4.6, gold, 0, 1.2, 0); box(n, 7, 1.5, 3, hull, 1, 2, 0); for (let k = 0; k < 9; k++) glow.addExcludedMesh(sph(n, .6, win, -8 + k * 2, .2, -2, 1, 1, .5, 10));
+    S.bags = [-6, 0, 6].map((bx, i) => { const g = node(n, bx, 6.4, 0); sph(g, 6, i % 2 ? bal2 : bal, 0, 0, 0, 1.05, .85, .95, 18); tor(g, { diameter:6.1, thickness:.14, tessellation:28 }, gold, 0, 0, 0).rotation.x = Math.PI / 2; for (const s of [-1, 1]) cyl(n, { diameter:.08, height:4 }, gold, bx + s * 1.8, 3.2, 0); return g; }); dyn.push(...S.bags);
+    S.props = [-1, 1].map(s => { const p = node(n, s * 11, 0, 0); for (let k = 0; k < 2; k++) box(p, .1, k ? .5 : 3.6, k ? 3.6 : .5, gold, 0, 0, 0); dyn.push(p); return p; });
+    { const c = S.col = node(n, -5, 1.4, -1.7), blk = mat('#14101e'), wh = mat('#f2f0f6'); cyl(c, { diameterTop:.7, diameterBottom:1.7, height:2.2, tessellation:18 }, blk, 0, 1.1, 0); sph(c, 1, blk, 0, 2.5, 0); const bk = cyl(c, { diameterTop:0, diameterBottom:.34, height:.8, tessellation:8 }, mat('#4a4658'), .1, 2.45, -.7); bk.rotation.x = -Math.PI / 2; cyl(c, { diameter:1.3, height:.08 }, blk, 0, 2.95, 0); cyl(c, { diameter:.8, height:.9 }, blk, 0, 3.4, 0); cyl(c, { diameter:.82, height:.16 }, mat('#8a1f4a'), 0, 3.05, 0); sph(c, .3, wh, -.22, 2.62, -.42, 1, 1, .5); const mo = tor(c, { diameter:.36, thickness:.06 }, gold, .24, 2.62, -.46); mo.rotation.x = Math.PI / 2; dyn.push(c); }
+    dyn.push(n);
+    // the parade: three floats going round and round, each with dancers
+    const PD = L.def.parade, pts = PD.pts.map(p => Wt(...p)), segs = pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return { p, q, len:Math.hypot(q[0] - p[0], q[1] - p[1]) }; }), len = segs.reduce((a, s) => a + s.len, 0), COLS = ['#ff5a8a', '#ffb020', '#2ab8a8'];
+    M.parade = { segs, len, speed:PD.speed, u:0, floats:Array.from({ length:PD.n }, (_, i) => {
+      const f = node(root), m = mat(COLS[i], { emit:'#201010' }), m2 = mat(COLS[(i + 1) % 3]); cyl(f, { diameter:2.9, height:.42, tessellation:28 }, m, 0, .24, 0); tor(f, { diameter:2.9, thickness:.14, tessellation:32 }, gold, 0, .46, 0); for (let k = 0; k < 12; k++) sph(f, .2, k % 2 ? win : m2, Math.cos(k / 12 * 6.283) * 1.46, .24, Math.sin(k / 12 * 6.283) * 1.46, 1, 1, 1, 8);
+      const top = node(f, 0, .45, -.75); if (i === 0) { sph(top, 1.5, mat('#ffd24a', { emit:'#8a5a08' }), 0, 1.5, 0, 1, 1, .4, 16); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, r = cyl(top, { diameterTop:0, diameterBottom:.34, height:.7, tessellation:6 }, mat('#ff8a2a'), Math.cos(a) * 1.0, 1.5 + Math.sin(a) * 1.0, 0); r.rotation.z = a - Math.PI / 2; } } else if (i === 1) { sph(top, 1.2, mat('#17151f'), 0, 1.1, 0, .9, 1.2, .9); sph(top, .8, mat('#ffffff'), 0, 1.3, .25, .9, 1, .8); const bk = sph(top, .7, mat('#ff9a2a'), 0, 1.9, .7, .5, .55, 1.5); sph(top, .75, mat('#17151f'), 0, 1.95, 0); for (const s of [-1, 1]) sph(top, .16, mat('#4ac8ff'), s * .27, 2.05, .22, 1, 1, 1, 8); } else { const fs = sph(top, 1.3, mat('#3a8ae0', { spec:.6 }), 0, 1.3, 0, .55, .9, 1.4); cyl(top, { diameterTop:.9, diameterBottom:0, height:.8, tessellation:3 }, mat('#ffd24a'), 0, 1.3, -1.1).rotation.x = -Math.PI / 2; for (const s of [-1, 1]) sph(top, .22, mat('#ffffff', { emit:'#606060' }), s * .33, 1.5, .55, 1, 1, 1, 8); }
+      const dn = [[-2, .4], [2, -.4]].map(([dx, dz], k) => { const g = makeGuard(f, ['fairhand', 'baker', 'sailor', 'captain', 'toymaker', 'ringmaster'][i * 2 + k]); g.root.position.set(dx, 0, dz); L.casters.push(...g.casters); g.arms.forEach((a, s) => { a.rotation.x = -.4; a.rotation.z = s ? 2.2 : -2.2; }); for (let q = -2; q <= 2; q++) { const fe = sph(g.head, .3, mat(COLS[(q + 5 + k) % 3], { emit:'#201010' }), q * .17, .75 - Math.abs(q) * .07, -.1, .45, 2, .3, 8); fe.rotation.z = -q * .28; } ['bq', 'bx', 'bz', 'bw', 'bh'].forEach(b => g[b] && g[b].setEnabled(false)); return g; });
+      f.getChildMeshes().forEach(k => glow.addExcludedMesh(k)); dyn.push(f); const col = addCol({ type:'cyl', x:-99, z:99, r:1.35, top:.46, bottom:0, noLos:true, mover:{ dx:0, dz:0 }, ride:true }); return { n:f, dn, col, x:0, z:0, ph:i / PD.n }; }) };
+    // bunting over the avenues
+    for (let k = 0; k < 7; k++) { const [bx, bz] = Wt(2.5 + k * 4, 4.4), sp = node(root, bx, 3.7, bz); part(MB.CreateTube('string', { path:Array.from({ length:9 }, (_, q) => new V3(0, .28 - Math.sin(q / 8 * Math.PI) * .9, -.4 - q / 8 * 6)), radius:.02, tessellation:4 }, scene), sp, mat('#f4efe4')); for (let q = 0; q < 7; q++) { const f = cyl(sp, { diameterTop:.5, diameterBottom:0, height:.55, tessellation:3 }, mat(COLS[(q + k) % 3]), 0, -Math.sin((q + .5) / 7 * Math.PI) * .9, -.8 - q * .85); f.scaling.x = .2; } }
+  },
+};
+function stepParade(dt) {
+  const D = L.mission.parade; D.u += D.speed * dt; let near = false;
+  for (const f of D.floats) {
+    let u = (D.u + f.ph * D.len) % D.len, s = D.segs[0]; for (const q of D.segs) { if (u <= q.len) { s = q; break; } u -= q.len; } const k = u / s.len, x = lerp(s.p[0], s.q[0], k), z = lerp(s.p[1], s.q[1], k), dx = x - f.x, dz = z - f.z, jump = Math.hypot(dx, dz) > 1;
+    f.col.mover.dx = jump ? 0 : dx; f.col.mover.dz = jump ? 0 : dz; f.x = f.col.x = x; f.z = f.col.z = z; f.face = Math.atan2(s.q[0] - s.p[0], s.q[1] - s.p[1]); if (Math.hypot(P.x - x, P.z - z) < 2.7 && P.y < 1.8) near = true;
+  }
+  if (near && !D.near) hint('parade', 'You\'re in the parade! Stay close to the float and nobody will look twice.'); D.near = near; if (near) P.hidden = true;
+}
+function posingAt() { const M = L && L.mission; return M && M.poses && P.grounded && P.speed < .3 && P.y > .3 ? M.poses.find(p => Math.hypot(P.x - p[0], P.z - p[1]) < .75) : null; }
+function buildCity(root, def, Wt, M) {
+  if (def.poses) { M.poses = def.poses.map(p => Wt(...p)); const lit = mat('#ffe9b0', { emit:'#6a5018' }); for (const [x, z] of M.poses) { const n = node(root, x, 0, z); cyl(n, { diameterTop:1.2, diameterBottom:1.4, height:.42, tessellation:24 }, LM.marble, 0, .21, 0); cyl(n, { diameter:1.32, height:.08, tessellation:24 }, mat(W.trim), 0, .46, 0); glow.addExcludedMesh(tor(n, { diameter:1.0, thickness:.05, tessellation:28 }, lit, 0, .51, 0)); addCol({ type:'cyl', x, z, r:.66, top:.5, bottom:0, noLos:true }); } }
+  if (def.gate) { const [x, z] = Wt(...def.gate), n = node(root, x, 0, z), st = mat('#b8843c'); box(n, 1.3, 2.96, TS - .02, st, 0, 1.48, 0); for (const s of [-1, 1]) { box(n, 1.4, .16, TS - .1, mat('#2a8a9a'), 0, 1.5 + s * 1.1, 0); const e = sph(n, .5, mat('#ffd24a', { emit:'#6a4a08' }), s * .62, 1.5, 0, .3, .7, 1.2); } L.dynamic.push(n); M.gate = { n, col:addCol({ type:'box', x, z, hw:.7, hd:TS / 2, top:3, bottom:0 }), open:false }; }
+  def.guards.forEach((g, i) => { if (g.paw) { const G = L.guards[i]; G.paw = dressPaw(G.m); L.dynamic.push(G.paw.root); } });
+  if (CITY[def.city]) CITY[def.city](root, Wt, M);
+}
+function animCity(dt, t) {
+  const M = L.mission;
+  if (M.gate) { const n = M.gate.n; n.position.y += ((M.gate.open ? -3.05 : 0) - n.position.y) * Math.min(1, dt * 1.6); }
+  if (M.fires) M.fires.forEach((f, i) => f.scaling.set(1 + Math.sin(t * 13 + i) * .1, 1 + Math.sin(t * 9 + i * 2) * .18, 1));
+  for (const g of L.guards) if (g.paw) { g.paw.body.position.y = g.walking ? Math.abs(Math.sin(t * 9)) * .07 : Math.sin(t * 2) * .02; g.paw.cape.rotation.x = -.5 + Math.sin(t * (g.walking ? 7 : 1.6)) * .08; }
+  if (M.parade) for (const f of M.parade.floats) { f.n.position.set(f.x, Math.abs(Math.sin(t * 4)) * .03, f.z); f.n.rotation.y += angDiff(f.n.rotation.y, f.face || 0) * Math.min(1, dt * 3); f.dn.forEach((g, i) => { g.root.position.y = Math.abs(Math.sin(t * 5 + i)) * .18; g.root.rotation.y = Math.sin(t * 2.5 + i) * .6; g.body.rotation.z = Math.sin(t * 5 + i) * .1; }); }
+  if (M.ship) {
+    const S = M.ship, cut = M.jobs.filter(j => j.d.kind === 'rope' && j.done).length, down = M.jobs.some(j => j.d.valve && j.done);
+    S.y += ((down ? 1.5 : SHIP_Y + cut * .5) - S.y) * Math.min(1, dt * (down ? .35 : 1)); S.puff += ((down ? .35 : 1) - S.puff) * Math.min(1, dt * .4); S.n.position.set(S.x + Math.sin(t * .4) * .5, S.y + Math.sin(t * .8) * .25, S.z); S.n.rotation.z = Math.sin(t * .6) * (.02 + cut * .025); S.bags.forEach((b, i) => { b.scaling.set(1, S.puff, S.puff * (1 + Math.sin(t * 3 + i) * (1 - S.puff) * .1)); b.position.y = 6.4 - (1 - S.puff) * 4; }); S.props.forEach(p => { p.rotation.x += dt * (down ? 2 : 9); }); S.col.rotation.y = Math.sin(t * 2) * .3; S.col.position.y = 1.4 + (cut ? Math.abs(Math.sin(t * 6)) * .25 : 0);
+    M.jobs.filter(j => j.rope).forEach((j, i) => { j.rope.setEnabled(!j.done); if (j.done) return; const ax = j.x, ay = 3.7, az = j.z, bx = S.n.position.x + [8, -8, 0][i], by = S.n.position.y - 1, bz = S.n.position.z - 2, h = Math.hypot(bx - ax, by - ay, bz - az); j.rope.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); j.rope.scaling.y = h; j.rope.rotationQuaternion = null; j.rope.rotation.set(Math.acos(clamp((by - ay) / h, -1, 1)), Math.atan2(bx - ax, bz - az), 0); });
+  }
+  for (const j of M.jobs) {
+    if (j.mir) { j.mir.forEach((m, i) => { const w = m.s ? Math.PI / 4 : -Math.PI / 4; m.g.rotation.y += (w - m.g.rotation.y) * Math.min(1, dt * 10); m.ring.setEnabled(!j.done); }); j.tg.rotation.x += dt * (j.lit ? 2 : .2); }
+    if (j.pads) { j.pads.forEach((p, i) => { p.lit = Math.max(0, p.lit - dt); const m = p.lit > 0 ? p.on : p.off; if (p.d.material !== m) p.d.material = m; p.d.position.y = p.lit > 0 ? .06 : .09; }); j.glass.position.y += ((j.done ? 4.6 : 1.7) - j.glass.position.y) * Math.min(1, dt * 2); j.glass.setEnabled(j.glass.position.y < 4.3); j.cat.setEnabled(!j.done); j.cat.rotation.y = Math.sin(t) * .3; }
+    if (j.rope && j.bar.isEnabled()) { j.fill.scaling.x = Math.max(.01, j.prog); j.fill.position.x = -(1 - j.prog) * 1.08; j.bar.rotation.y = Math.atan2(j.x - camera.position.x, j.z - camera.position.z); }
+  }
+}
+function resetTour(M) {
+  for (const j of M.jobs) {
+    if (j.pics) { j.order = [0, 1, 2, 3].sort(() => Math.random() - .5); j.pics.forEach((p, i) => { p.material = lisaMat(j.order[i]); }); j.out = {}; }
+    if (j.mir) { j.mir.forEach(m => { m.s = m.s0; }); j.turns = 0; traceSun(j); }
+    if (j.pads) { j.seq = null; j.phase = null; j.on1 = -1; j.glass.position.y = 1.7; }
+    if (j.rope) j.prog = 0;
+  }
+  if (M.gate) setGate(false); if (M.ship) { M.ship.y = SHIP_Y; M.ship.puff = 1; }
+}
+function tourInput(j, k, paw, key) {
+  const M = L.mission;
+  if (k === 'pick') {
+    const i = j.pts.findIndex(p => Math.hypot(p[0] - P.x, p[1] - P.z) < 2.3); hint('pick', `Only one is real: blue bow, green eyes, and a moustache that curls up. ${key} to choose this one.`); if (!paw || M.lock > 0) return true;
+    if (j.order[i] === 0) { sfx.prize(); burst(j.pts[i][0], 2, j.pts[i][1], '#ffe27a', 40, { col2:'#ffffff', pmax:4 }); j.pics[i].material = lisaMat(4); toast(j.d.say, 3.4); jobDone(j); }
+    else { M.slips++; M.lock = 1.2; sfx.zap(); noiseAt(P.x, P.z, P.y, 14, true); toast(['', 'BZZZT! Fake. That bow is RED.', 'BZZZT! Fake. Those eyes are ORANGE.', 'BZZZT! Fake. That moustache droops DOWN.'][j.order[i]], 2.8); }
+  } else if (k === 'sun') {
+    hint('sun', `${key} to turn the mirror. Follow the light to the next one!`); if (!paw) return true;
+    let b = 0, bd = 9; j.pts.forEach((p, i) => { const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d < bd) { bd = d; b = i; } }); const m = j.mir[b]; m.s = m.s ? 0 : 1; j.turns++; if (j.turns > 7) M.slips++; tone(300, .12, 'triangle', .06, 420); tone(900, .2, 'sine', .04, null, .08);
+    if (traceSun(j)) { sfx.prize(); tone(60, 1.6, 'sawtooth', .05, 45); setGate(true); toast(j.d.say, 3.4); jobDone(j); }
+  } else if (k === 'tune') {
+    hint('tune', `${key} to start the machine. Watch the pads, then step on them in the same order.`); if (!paw || j.phase) return true; j.step = Math.min(j.step, 2); toast('Whirrr… watch closely!', 1.4); tuneRound(j);
+  } else if (k === 'rope') {
+    hint('rope', isTouch ? 'Tap Paw as fast as you can to scratch through the rope!' : 'Press F as fast as you can to scratch through the rope!'); if (!paw) return true;
+    j.prog += .13; j.bar.setEnabled(true); tone(180 + Math.random() * 90, .06, 'sawtooth', .04); burst(j.x, 1, j.z, '#d8b878', 5, { grav:-6 }); if (j.prog >= 1) { j.bar.setEnabled(false); tone(700, .5, 'triangle', .09, 90); noise(.2, .05); toast(j.d.say, 3); jobDone(j); }
+  }
+  return true;
+}
+const tourLevels = () => missionLevels().filter(i => LEVELS[i].tour), tourDone = () => tourLevels().every(i => (save.stars[i] || 0) > 0);
 // Every mission is a list of jobs. Kinds: swap (a gem, on the green light), phone (bug it), tap (stay close and listen), safe (three quick greens), grab (pick it up), tail (follow somebody).
 const swapGreen = () => worldT % 1.9 < .8;
 const safeGreen = j => { const p = [1.7, 1.25, .95][j.step] || .95; return worldT % p < p * .44; };
@@ -12334,13 +12682,15 @@ function buildJob(root, jd, Wt) {
     for (const sx of [-1, 1]) sph(n, .2, dark, sx * .12 + 1, .98, -.6, 1, 1, .8, 8);
     addCol({ type:'box', x, z:z + .55, hw:1.5, hd:.4, top:y + 2.5, bottom:y });
     j.bar = node(root, x, y + 2.95, z); box(j.bar, 2.3, .3, .1, dark, 0, 0, 0); j.fill = box(j.bar, 2.16, .18, .14, mat('#58e070', { emit:'#30b050' }), 0, 0, 0); glow.addExcludedMesh(j.fill); j.bar.setEnabled(false); dyn.push(j.bar, j.fill);
+  } else if (buildTourJob(root, jd, Wt, j, n, x, y, z)) {   // the world tour's own puzzles
+  } else if (jd.valve) { buildValve(n, j, x, y, z);
   } else if (jd.kind === 'safe') {
     const st = mat('#4a5668', { spec:.8 }); box(n, 1.5, 1.7, 1.2, st, 0, .85, 0); box(n, 1.56, .1, 1.26, mat('#3a4454', { spec:.8 }), 0, 1.7, 0); box(n, 1.24, 1.4, .02, mat('#120e18'), 0, .85, -.605); box(n, 1.1, .04, .03, st, 0, .95, -.61); j.door = node(n, -.65, .85, -.62); box(j.door, 1.3, 1.45, .1, mat('#5e6c82', { spec:.9 }), .65, 0, 0); j.dial = node(j.door, .65, .1, -.09); cyl(j.dial, { diameter:.5, height:.08, tessellation:24 }, gold, 0, 0, 0).rotation.x = Math.PI / 2; box(j.dial, .06, .2, .06, dark, 0, .13, -.04);
     for (let k = 0; k < 4; k++) { const sp = box(j.door, .5, .05, .05, gold, 1.02, -.35, -.08); sp.rotation.z = k * Math.PI / 4; sp.scaling.x = .7; }
     j.lamp = tor(n, { diameter:1.1, thickness:.12, tessellation:28 }, LM.ventOff, 0, 1.95, 0); dyn.push(j.door, j.dial, j.lamp); addCol({ type:'box', x, z, hw:.75, hd:.6, top:y + 1.75, bottom:y });
   } else if (jd.kind === 'grab') {
     if (jd.stand) { cyl(n, { diameterTop:.8, diameterBottom:1, height:.8, tessellation:20 }, LM.woodDk, 0, .4, 0); addCol({ type:'cyl', x, z, r:.5, top:y + .8, bottom:y }); }
-    j.it = node(n, 0, jd.stand ? 1.35 : .7, 0); buildPrize(j.it, jd.item || 'book'); j.it.scaling.setAll(.8); dyn.push(j.it);
+    j.it = node(n, 0, jd.high ? 1.5 : jd.stand ? 1.35 : .7, 0); buildPrize(j.it, jd.item || 'book'); j.it.scaling.setAll(.8); dyn.push(j.it);
   }
   return j;
 }
@@ -12353,6 +12703,7 @@ function buildMission(root, def, Wt) {
     const T = M.tail = { g:tg, sp, pts:def.tail.pts.map(([c, r]) => Wt(c, r)), stops:def.tail.stops, i:1, last:-1, wait:0, glance:0, next:4, lost:0, hot:false, on:false }; tg.tail = T; dyn.push(sp.root);
     const mk = T.mark = cyl(root, { diameterTop:.6, diameterBottom:0, height:.6, tessellation:4 }, mat('#c86aff', { emit:'#a03ae0' }), 0, 3.6, 0); mk.renderingGroupId = 1; glow.addExcludedMesh(mk); dyn.push(mk);   // shows through walls, so you always know where they went
   }
+  buildCity(root, def, Wt, M);
   if (!def.dancers) return;
   // the gala: couples waltzing under the chandeliers, far too happy to notice a cat
   const STY = ['captain', 'librarian', 'ringmaster', 'sailor', 'toymaker', 'baker'], GOWN = ['#e86a9a', '#6a8ae8', '#58b88a'];
@@ -12363,26 +12714,28 @@ function buildMission(root, def, Wt) {
   const rug = mat('#8a1f38'); box(root, 2.4, .02, 20, rug, 15 * TS, .015, -9.5 * TS); for (const sx of [-1, 1]) box(root, .1, .025, 20, gold, 15 * TS + sx * 1.1, .016, -9.5 * TS);
   for (const [a, b] of [[8.6, 14.1], [15.9, 20.3]]) { const w = (b - a) * TS, x = (a + b) / 2 * TS, z = -3.45 * TS; box(L.up, w, .07, .09, gold, x, STOREY + .62, z); for (let k = 0; k <= Math.round(w); k++) cyl(L.up, { diameter:.05, height:.6, tessellation:6 }, gold, x - w / 2 + k * w / Math.round(w), STOREY + .3, z); }
 }
-const jobReady = j => !j.done && (j.d.after == null || L.mission.jobs[j.d.after].done), jobNow = () => L.mission.jobs.find(jobReady), jobsDone = () => L.mission.jobs.every(j => j.done);
+const jobReady = j => !j.done && (j.d.after == null || [].concat(j.d.after).every(a => L.mission.jobs[a].done)), jobNow = () => L.mission.jobs.find(jobReady), jobsDone = () => L.mission.jobs.every(j => j.done);
 function missionHud() {
-  const M = L.mission, j = jobNow(), left = M.jobs.filter(q => q.d.kind === 'tap' && !q.done).length;
-  $('hudPrizeTxt').textContent = M.bolt > 0 ? `${L.def.out} ${Math.ceil(M.bolt)}` : !j ? L.def.out : j.d.kind === 'tap' ? `Listen in: ${left} to go` : j.d.kind === 'tail' && M.tail.far ? 'Too far! Catch up!' : j.d.hud; $('hudPrize').classList.toggle('dim', !!j); $('hudPrize').classList.toggle('got', !j);
+  const M = L.mission, j = jobNow(), left = M.jobs.filter(q => q.d.kind === 'tap' && !q.done).length, same = j ? M.jobs.filter(q => q.d.hud === j.d.hud && !q.done).length : 0;
+  $('hudPrizeTxt').textContent = M.bolt > 0 ? `${L.def.out} ${Math.ceil(M.bolt)}` : !j ? L.def.out : j.d.kind === 'tap' ? `Listen in: ${left} to go` : j.d.kind === 'tail' && M.tail.far ? 'Too far! Catch up!' : same > 1 ? `${j.d.hud}: ${same} to go` : j.d.hud; $('hudPrize').classList.toggle('dim', !!j); $('hudPrize').classList.toggle('got', !j);
 }
 function resetMission() {
   const M = L.mission; if (!M) return; Object.assign(M, { slips:0, lock:0, rung:0, bolt:0 });
   for (const j of M.jobs) { j.done = false; j.step = 0; j.prog = 0; j.on = false; if (j.it) { j.it.setEnabled(true); j.it.scaling.setAll(j.d.kind === 'swap' ? .62 : .8); } if (j.bar) j.bar.setEnabled(false); if (j.door) j.door.rotation.y = 0; }
-  if (M.tail) { M.tail.last = -1; tailReset(); } for (const j of M.jobs) { j.beam.setEnabled(jobReady(j) && j.d.kind !== 'tail'); if (j.d.kind === 'grab' && !jobReady(j)) j.n.setEnabled(false); else j.n.setEnabled(true); }
+  if (M.tail) { M.tail.last = -1; tailReset(); } for (const j of M.jobs) { j.beam.setEnabled(jobReady(j) && showsBeam(j)); if (j.d.kind === 'grab' && !jobReady(j)) j.n.setEnabled(false); else j.n.setEnabled(true); }
+  if (L.def.city) { const D = L.def; (D.poses || []).concat(D.sun ? D.sun.mirrors : []).forEach(p => blockTile(p[0], p[1])); for (const [c0, r0, c1, r1] of D.belts || []) for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) blockTile(c, r0); resetTour(M); }
   if (L.hemi0) { hemi.diffuse.copyFrom(L.hemi0); } L.hemi0 = hemi.diffuse.clone(); missionHud();
 }
 function jobDone(j) {
-  const M = L.mission; j.done = true; j.beam.setEnabled(false); for (const q of M.jobs) if (jobReady(q)) { q.n.setEnabled(true); q.beam.setEnabled(q.d.kind !== 'tail'); }
+  const M = L.mission; j.done = true; j.beam.setEnabled(false); for (const q of M.jobs) if (jobReady(q)) { q.n.setEnabled(true); q.beam.setEnabled(showsBeam(q)); }
   if (jobsDone() && !hasPrize) { hasPrize = true; L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; }
   if (P.grounded && j.d.kind !== 'tail') checkpoint = { x:P.x, z:P.z, y:P.y };   // work that's done stays done
   missionHud();
 }
 function jobInput() {
-  const M = L.mission, key = isTouch ? 'Tap Paw' : 'Press F', at = q => jobReady(q) && q.d.kind !== 'tail' && Math.hypot(q.x - P.x, q.z - P.z) < (q.d.kind === 'tap' ? 2.7 : 2.3) && Math.abs(q.y - P.y) < 1.2, j = M.jobs.find(at); if (!j) return false;
+  const M = L.mission, key = isTouch ? 'Tap Paw' : 'Press F', at = q => jobReady(q) && q.d.kind !== 'tail' && jobDist(q) < (q.mir || q.pads || q.d.high ? 2.9 : q.d.kind === 'tap' || q.rope ? 2.7 : 2.3) && Math.abs(q.y - P.y) < 1.2, j = M.jobs.find(at); if (!j) return false;
   const k = j.d.kind, paw = input.paw; if (paw) { input.paw = false; callie.swipe = 1; }
+  if (['pick', 'sun', 'tune', 'rope'].includes(k)) return tourInput(j, k, paw, key);
   if (k === 'swap') {
     hint('swap', `The case has an alarm. ${key} when the ring glows green!`); if (!paw || M.lock > 0) return true;
     if (swapGreen()) { sfx.prize(); burst(j.x, j.y + 1.4, j.z, '#7ab8ff', 40, { col2:'#ffffff', pmax:4.5 }); j.it.scaling.set(.5, .46, .5); toast('Swapped! The fake is made of boiled sweets. Nobody will ever know.', 3); jobDone(j); }
@@ -12394,9 +12747,9 @@ function jobInput() {
     hint('tap', `${key} to plug in, then stay close and listen until the bar is full.`); if (!paw || j.on) return true;
     j.on = true; j.prog = 0; j.bar.setEnabled(true); sfx.paw(); tone(880, .08, 'square', .03); tone(1174, .1, 'square', .03, null, .09); toast('Plugged in. Shh… stay close.', 1.6);
   } else if (k === 'safe') {
-    hint('safe', `Three numbers. ${key} each time the ring glows green. It gets quicker!`); if (!paw || M.lock > 0) return true;
-    if (!safeGreen(j)) { M.slips++; M.lock = 1; j.step = 0; sfx.locked(); noiseAt(P.x, P.z, P.y, 9, true); toast('Clonk! Wrong number. Start again.', 2); return true; }
-    j.step++; M.lock = .35; tone(500 + j.step * 180, .1, 'triangle', .08); if (j.step < 3) { toast(`Click! ${3 - j.step} to go.`, 1.2); return true; }
+    hint(j.d.valve ? 'valve' : 'safe', `${j.d.valve ? 'A stiff valve! Three good turns.' : 'Three numbers.'} ${key} each time the ring glows green. It gets quicker!`); if (!paw || M.lock > 0) return true;
+    if (!safeGreen(j)) { M.slips++; M.lock = 1; j.step = 0; sfx.locked(); noiseAt(P.x, P.z, P.y, 9, true); toast(j.d.valve ? 'Squeeeak! It spun back. Start again.' : 'Clonk! Wrong number. Start again.', 2); return true; }
+    j.step++; M.lock = .35; tone(500 + j.step * 180, .1, 'triangle', .08); if (j.step < 3) { toast(`${j.d.valve ? 'Creak!' : 'Click!'} ${3 - j.step} to go.`, 1.2); return true; }
     sfx.prize(); burst(j.x, j.y + 1.2, j.z, '#ffe27a', 40, { col2:'#ffffff', pmax:4 }); toast(j.d.say, 3.4); jobDone(j);
     if (j.d.bolt) { M.bolt = j.d.bolt; alarm = true; sfx.alarm(); for (const g of L.guards) if (g.asleep) { g.asleep = false; g.awakeT = 99; } missionHud(); }
   } else if (k === 'grab') {
@@ -12437,17 +12790,18 @@ function stepMission(dt) {
     const a = Math.floor(j.prog * 12); j.prog += dt / 4.2; if (Math.floor(j.prog * 12) !== a) tone(260 + Math.random() * 260, .05, 'sawtooth', .012);
     if (j.prog >= 1) { j.on = false; j.bar.setEnabled(false); sfx.prize(); toast(j.d.say, 4.2); jobDone(j); }
   }
+  for (const j of M.jobs) { if (j.pads) stepTune(j, dt); if (j.rope && !j.done && j.prog > 0) { j.prog -= dt * .12; if (j.prog <= 0) { j.prog = 0; j.bar.setEnabled(false); } } }
   if (M.bolt > 0) { const a = Math.ceil(M.bolt); M.bolt -= dt; if (Math.ceil(M.bolt) !== a) { missionHud(); tone(a % 2 ? 620 : 480, .16, 'square', a < 12 ? .05 : .022); } if (M.bolt <= 0) { M.bolt = L.def.jobs.find(d => d.bolt).bolt; getCaught({ tooSlow:1 }); return true; } }
   return false;
 }
 function animMission(dt, t) {
-  const M = L.mission;
+  const M = L.mission; if (L.def.city) animCity(dt, t);
   for (const j of M.jobs) {
     if (j.d.kind === 'swap') { j.it.rotation.y = t; const lm = j.done ? LM.ventOff : swapGreen() ? LM.ventOn : LM.laser; if (j.lamp.material !== lm) j.lamp.material = lm; }
     else if (j.d.kind === 'phone') j.h.position.y = .27 + (M.rung > 0 ? Math.abs(Math.sin(t * 30)) * .08 : 0);
     else if (j.d.kind === 'grab') { j.it.rotation.y = t * 1.2; }
     else if (j.d.kind === 'tap') { const k = Math.floor(t * (j.on ? 9 : 2)); j.bulbs.forEach((b, i) => b.setEnabled((k * 5 + i * 7) % 9 > (j.done ? 7 : 3))); if (j.on) { j.fill.scaling.x = Math.max(.01, j.prog); j.fill.position.x = -(1 - j.prog) * 1.08; j.bar.rotation.y = Math.atan2(j.x - camera.position.x, j.z - camera.position.z); } }
-    else if (j.d.kind === 'safe') { const lm = j.done ? LM.ventOff : !jobReady(j) ? LM.laser : safeGreen(j) ? LM.ventOn : LM.laser; if (j.lamp.material !== lm) j.lamp.material = lm; j.dial.rotation.z += ((j.step * 2.1 * (j.step % 2 ? 1 : -1)) - j.dial.rotation.z) * Math.min(1, dt * 8); if (j.done) j.door.rotation.y += (1.9 - j.door.rotation.y) * Math.min(1, dt * 4); }
+    else if (j.d.kind === 'safe') { const lm = j.done ? LM.ventOff : !jobReady(j) ? LM.laser : safeGreen(j) ? LM.ventOn : LM.laser; if (j.lamp.material !== lm) j.lamp.material = lm; if (j.d.valve) { j.dial.rotation.y += ((j.done ? 9 : j.step * 2.1) - j.dial.rotation.y) * Math.min(1, dt * 5); continue; } j.dial.rotation.z += ((j.step * 2.1 * (j.step % 2 ? 1 : -1)) - j.dial.rotation.z) * Math.min(1, dt * 8); if (j.done) j.door.rotation.y += (1.9 - j.door.rotation.y) * Math.min(1, dt * 4); }
   }
   for (const d of M.dancers) { d.n.rotation.y = t * .7 + d.ph; d.n.position.y = Math.abs(Math.sin(t * 2.6 + d.ph)) * .06; }
   if (M.tail) { const T = M.tail; T.mark.setEnabled(T.on && !T.done); T.mark.position.set(T.g.x, 3.7 + Math.sin(t * 4) * .15, T.g.z); T.mark.rotation.y = t * 2; T.sp.body.position.y = T.g.walking ? Math.abs(Math.sin(t * 9)) * .07 : Math.sin(t * 2) * .02; T.sp.cape.rotation.x = -.5 + Math.sin(t * (T.g.walking ? 7 : 1.6)) * .08; }
@@ -12460,14 +12814,17 @@ function missionResult() {
 // ----- the mission table -----
 const missionOpen = k => TEST_MODE || k === 0 || (save.stars[missionLevels()[k - 1]] || 0) > 0;
 function openMissions() {
-  state = 'menu'; setPlaying(false); show('missions'); const box = $('msList'); box.innerHTML = ''; let next = -1;
+  state = 'menu'; setPlaying(false); show('missions'); const box = $('msList'); box.innerHTML = ''; let next = -1; const STAMP = { paris:'🗼', cairo:'🪲', tokyo:'🍣', rio:'🎭' };
+  const cols = ['The coast', 'Around the world'].map(h => { const d = document.createElement('div'); d.className = 'msCol'; d.innerHTML = `<h3>${h}</h3>`; box.appendChild(d); return d; });
   missionLevels().forEach((i, k) => {
     const lv = LEVELS[i], ok = missionOpen(k), st = save.stars[i] || 0, b = document.createElement('button'); b.className = 'msRow'; b.disabled = !ok; if (ok && !st && next < 0) { next = k; b.classList.add('next'); }
-    b.innerHTML = `<b>${k + 1}</b><span><strong>${ok ? lv.name : 'Top secret'}</strong><small>${ok ? lv.place : 'Finish the mission before this one'}</small></span><i aria-label="${ok ? st + ' of 3 stars' : 'Locked'}">${ok ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}</i>`; b.onclick = () => { sfx.click(); goMission(k); }; box.appendChild(b);
+    b.innerHTML = `<b>${lv.tour && st ? STAMP[lv.city] : lv.tour ? k - 3 : k + 1}</b><span><strong>${ok ? lv.name : lv.tour ? lv.place : 'Top secret'}</strong><small>${ok ? lv.place : 'Finish the mission before this one'}</small></span><i aria-label="${ok ? st + ' of 3 stars' : 'Locked'}">${ok ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}</i>`; b.onclick = () => { sfx.click(); goMission(k); }; cols[lv.tour ? 1 : 0].appendChild(b);
   });
-  const all = missionsDone() >= missionLevels().length, w = document.createElement('div'); w.className = 'msRow world'; w.innerHTML = `<b>🌍</b><span><strong>Around the world</strong><small>${all ? 'The ledger is being decoded. Coming soon.' : 'Finish every mission on the coast first'}</small></span><i>${all ? '✈️' : '🔒'}</i>`; box.appendChild(w);
 }
-function goMission(k) { playScene('den_mission' + (k + 1), () => { document.body.classList.remove('home', 'den'); startLevel(missionLevels()[k]); }); }
+function goMission(k) {   // the briefing, then for the world tour the journey there
+  const go = () => { document.body.classList.remove('home', 'den'); startLevel(missionLevels()[k]); }, id = 'trip_' + (k + 1);
+  playScene('den_mission' + (k + 1), () => FILMS[id] && !CALM.matches ? playFilm(id, go) : go());
+}
 function agentInput() {   // the Paw button, for mission jobs and the cottage fireplace
   const M = L.mission, key = isTouch ? 'Tap Paw' : 'Press F';
   if (L.fire && hasAgent() && !L.fire.open && Math.hypot(P.x - 19.9, P.z + 6.6) < 2) {
@@ -12486,7 +12843,8 @@ function stepAgent(dt) {
 }
 function animAgent(dt, t) {
   const c = callie, duty = !!(L && L.def && (L.def.mission || L.def.den)) && state !== 'title', on = P.disg > 0;
-  if (c.bowtie.isEnabled(false) !== duty) c.bowtie.setEnabled(duty); if (c.disguise.isEnabled(false) !== on) c.disguise.setEnabled(on);
+  const gt = !!(L && hasAgent() && tourDone()), bt = duty || gt && state !== 'title'; if (c.bowtie.isEnabled(false) !== bt) c.bowtie.setEnabled(bt); if (c.goldTie !== gt) { c.goldTie = gt; c.bowtie.getChildMeshes().forEach(m => { m.material = gt ? mat('#f2c440', { spec:.8, emit:'#6a4a08' }) : mat('#17151f', { spec:.5 }); }); }
+  { const ps = state === 'play' && !!posingAt(); if (!c.wreath) { const w = c.wreath = node(c.head, 0, .3, 0); for (let k = 0; k < 14; k++) { const a = -1.2 + k / 13 * 5.5, l = sph(w, .17, mat('#6ab05a'), Math.sin(a) * .36, 0, Math.cos(a) * .32, .5, .4, 1, 6); l.rotation.y = a + .5; } } if (c.wreath.isEnabled(false) !== ps) c.wreath.setEnabled(ps); } if (c.disguise.isEnabled(false) !== on) c.disguise.setEnabled(on);
   if (on) c.disguise.rotation.z = P.disg < 3 ? Math.sin(t * 14) * .07 : 0;
   if (!L) return;
   if (L.fire) { const F = L.fire; if (F.open) F.t = Math.min(1.2, F.t + dt); else if (F.shut) F.t = Math.max(0, F.t - dt * .7); const k = F.t / 1.2; F.n.position.z = -6.6 + k * k * (3 - 2 * k) * 3; F.eye.setEnabled(hasAgent()); F.eye.scaling.setAll(1 + Math.sin(t * 4) * .15); }
@@ -12518,7 +12876,7 @@ function buildDen(root, def, Wt) {
   // mission control: a huge screen with the Chief on the line, and a desk of buttons under it
   { const n = node(root, 13, 0, -1.15); box(n, 7.8, 4.1, .2, dk, 0, 2.7, 0); for (const s of [-1, 1]) box(n, .1, 4.1, .26, cy, s * 3.95, 2.7, 0);
     liveScreen(n, 7.4, 3.7, 1024, 512, 0, 2.75, -.13, (c, t, w, h) => { scrBack(c, w, h, t); fRect(c, 40, 40, 390, 432, 'rgba(6,20,34,.7)', 18); c.save(); c.beginPath(); c.rect(40, 40, 390, 432); c.clip(); P2(c, FACES.chief, 236, 276 + Math.sin(t * 2) * 5, 2.1); c.fillStyle = 'rgba(122,240,255,.13)'; c.fillRect(40, 40 + (t * 90) % 432, 390, 26); c.restore(); ell(c, 72, 70, 9, 9, Math.sin(t * 5) > 0 ? '#ff4a4a' : '#5a1a1a'); fText(c, 'LIVE', 92, 79, 26, '#fff8ec', 'left');
-      const done = missionsDone(); fText(c, 'WELCOME, AGENT', 470, 100, 32, '#7af0ff', 'left'); let sz = 62; c.font = `700 ${sz}px Fredoka, sans-serif`; while (c.measureText(agentName()).width > 510 && sz > 28) { sz -= 3; c.font = `700 ${sz}px Fredoka, sans-serif`; } fText(c, agentName(), 470, 172, sz, '#fff8ec', 'left'); fText(c, done ? `Missions complete: ${done} of ${missionLevels().length}` : 'New mission waiting', 470, 236, 34, '#fff8ec', 'left', undefined, 500); fText(c, done >= missionLevels().length ? 'Next stop: the world!' : 'Step up to the table.', 470, 282, 34, '#ffe27a', 'left', undefined, 500);
+      const done = missionsDone(); fText(c, 'WELCOME, AGENT', 470, 100, 32, '#7af0ff', 'left'); let sz = 62; c.font = `700 ${sz}px Fredoka, sans-serif`; while (c.measureText(agentName()).width > 510 && sz > 28) { sz -= 3; c.font = `700 ${sz}px Fredoka, sans-serif`; } fText(c, agentName(), 470, 172, sz, '#fff8ec', 'left'); fText(c, done ? `Missions complete: ${done} of ${missionLevels().length}` : 'New mission waiting', 470, 236, 34, '#fff8ec', 'left', undefined, 500); fText(c, done >= missionLevels().length ? 'Every treasure is safe!' : done >= 4 ? 'Next stop: the world!' : 'Step up to the table.', 470, 282, 34, '#ffe27a', 'left', undefined, 500);
       c.strokeStyle = '#58e070'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i < 64; i++) c.lineTo(470 + i * 8, 390 + Math.sin(i * .55 + t * 7) * 44 * Math.abs(Math.sin(i * .13 + t * 1.7))); c.stroke(); });
     const d = node(n, 0, 0, -1.5); box(d, 6.4, .8, .8, dk, 0, .4, 0); const top = box(d, 6.6, .1, 1.1, white, 0, .86, -.06); top.rotation.x = -.16; noGlow(box(d, 6.4, .05, .04, cy, 0, .2, -.42)); const cols = ['#ff6a6a', '#ffd24a', '#58e070', '#7af0ff']; for (let i = 0; i < 22; i++) { const b = box(d, .14, .06, .14, mat(cols[i % 4], { emit:cols[i % 4] }), -2.9 + i * .276, .93 - (i % 2) * .04, -.2 - (i % 2) * .22); noGlow(b); D.blink.push(b); dyn.push(b); } addCol({ type:'box', x:13, z:-2.65, hw:3.3, hd:.55, top:.95, bottom:0 }); cast(d);
     const pip = D.pip = makePip(n); pip.root.position.set(-2.6, 4.75, 0); pip.root.rotation.y = Math.PI; dyn.push(pip.root); }
@@ -12548,6 +12906,12 @@ function buildDen(root, def, Wt) {
   { const [x, z] = Wt(5.4, 7), n = node(root, x, 0, z - .1), g = mat('#3a4a6a'), g2 = mat('#506690'); box(n, 4, .5, 1.3, g, 0, .35, 0); box(n, 4.2, .9, .4, g, 0, .75, -.6); for (const s of [-1, 1]) { box(n, .4, .8, 1.4, g, s * 2, .5, 0); box(n, 1.7, .2, 1.1, g2, s * .88, .66, .08); } noGlow(box(n, 4, .05, .04, cy, 0, .1, .66)); const cu = box(n, .6, .5, .2, mat('#ff9a3c'), -1.3, .95, -.2); cu.rotation.set(-.3, .2, .3); addCol({ type:'box', x, z:z - .1, hw:2.1, hd:.7, top:.76, bottom:0 }); cast(n); }
   // the glass lift tube up to the cottage, over the way out
   { const [x, z] = Wt(1, 7), n = node(root, x, 0, z); noGlow(cyl(n, { diameter:1.7, height:6, tessellation:28 }, glassM, 0, 5.2, 0)); for (const y of [2.2, 3.7, 5.2]) tor(n, { diameter:1.74, thickness:.1, tessellation:32 }, steel, 0, y, 0); const r = D.lift = noGlow(tor(n, { diameter:1.6, thickness:.06, tessellation:32 }, cy, 0, 3, 0)); dyn.push(r); for (const s of [-1, 1]) box(n, .12, 2.2, .12, steel, s * .84, 1.1, -.3); }
+  // souvenirs from round the world, one for each city
+  { const n = node(root, 1.45, 0, -10.8), got = tourLevels().map(i => (save.stars[i] || 0) > 0), g = mat('#e9b23b', { spec:.7, emit:'#3a2404' }); n.rotation.y = -Math.PI / 2; box(n, 2.9, .1, .7, white, 0, 1.0, 0); box(n, 2.7, .96, .6, dk, 0, .48, 0); noGlow(box(n, 2.7, .05, .04, cy, 0, .86, -.32)); addCol({ type:'box', x:1.45, z:-10.8, hw:.4, hd:1.45, top:1.05, bottom:0 }); for (let k = 0; k < 4; k++) noGlow(cyl(n, { diameter:.56, height:.03 }, cy, -1.05 + k * .7, 1.06, 0));
+    if (got[0]) { const q = node(n, -1.05, 1.08, 0), im = mat('#8a6a50', { spec:.5 }); for (const a of [-1, 1]) for (const b of [-1, 1]) { const l = MB.CreateTube('t', { path:[new V3(a * .2, 0, b * .2), new V3(a * .08, .3, b * .08), new V3(0, .85, 0)], radius:.025, tessellation:5 }, scene); part(l, q, im); } box(q, .24, .03, .24, im, 0, .22, 0); box(q, .13, .03, .13, im, 0, .46, 0); }
+    if (got[1]) { const q = node(n, -.35, 1.08, 0), p = cyl(q, { diameterTop:0, diameterBottom:.66, height:.5, tessellation:4 }, mat('#e0a850'), 0, .25, 0); p.rotation.y = Math.PI / 4; const s = node(q, 0, .62, 0); buildPrize(s, 'scarab'); s.scaling.setAll(.38); s.rotation.x = -.5; }
+    if (got[2]) { const q = node(n, .35, 1.42, 0); buildPrize(q, 'luckycat'); q.scaling.setAll(.55); }
+    if (got[3]) { const q = node(n, 1.05, 1.42, 0); sph(q, .42, mat('#fff8ec'), 0, 0, 0, 1, 1.1, .4, 14); for (const s of [-1, 1]) sph(q, .12, mat('#1a1420'), s * .09, .04, -.075, 1.3, .8, .4, 8); for (let k = -2; k <= 2; k++) { const f = sph(q, .2, mat(['#ff5a8a', '#4ab8ff', '#ffd24a', '#58e070', '#c86aff'][k + 2]), k * .1, .3, .02, .4, 1.8, .3, 8); f.rotation.z = -k * .3; } cyl(q, { diameter:.04, height:.4 }, g, 0, -.2, .05); } cast(n); }
   // a small round drone that likes to see what Callie is up to
   { const n = D.drone = node(root, 9, 2.6, -10); sph(n, .46, white, 0, 0, 0, 1, .86, 1, 16); sph(n, .24, dk, 0, .02, .17, 1, 1, .6, 12); D.eye = noGlow(sph(n, .13, cy, 0, .02, .24, 1, 1, .5, 8)); for (const s of [-1, 1]) { box(n, .3, .03, .08, steel, s * .32, .1, 0); D['rot' + s] = cyl(n, { diameter:.34, height:.02 }, glassM, s * .46, .14, 0); } dyn.push(n); }
   const spots = [['mission', 6.5, 4.7, 'Mission table'], ['bench', 10.2, 3.9, 'Gadgets'], ['holo', 3, 2.4, 'The Holo-Den'], ['name', 3, 4.6, 'Codename']];
@@ -12622,7 +12986,7 @@ Object.assign(SCENES, {
     ['chief', 'Swap the sapphire for this fake, slip a bug into the manager\'s telephone, and leave by the laundry. Nobody must know you were there.', 'den'],
     ['callie', 'A party I\'m not invited to? My favourite kind.', 'den'],
   ],
-  ...Object.fromEntries(['den_mission2', 'den_mission3', 'den_mission4', 'den_debrief2', 'den_debrief3', 'den_debrief4'].map(id => [id, () => FILMS[id]().flatMap(q => q.say.map(l => [l[0], l[1], 'den']))])),
+  ...Object.fromEntries(['den_mission5', 'den_mission6', 'den_mission7', 'den_mission8', 'den_debrief5', 'den_debrief6', 'den_debrief7', 'den_debrief8', 'den_mission2', 'den_mission3', 'den_mission4', 'den_debrief2', 'den_debrief3', 'den_debrief4'].map(id => [id, () => FILMS[id]().flatMap(q => q.say.map(l => [l[0], l[1], 'den']))])),
   den_debrief1:() => [
     ['chief', `Splendid work, ${agentName()}. The bug is already picking something up. Listen…`, 'den'],
     ['collector', '"…boiled sweets? BOILED SWEETS? Somebody has swapped my sapphire!"', 'den'],
@@ -12707,6 +13071,36 @@ const rideWorld = (c, t, up) => {
   fRect(c, X - 48, cy + 78, 96, 12, '#e9b23b', 5); fGlow(c, X, cy + 92, 90, '#7af0ff', .7);
   c.save(); c.translate(X, cy - 4); c.scale(1 - sp * .07, 1 + sp * .16); c.scale(.42, .42); c.translate(-X, -cy); fCat(c, X, cy, 1, { look:[0, up ? -5 : 5], nod:-sp * 8 }); c.restore(); c.globalAlpha = .22; fRect(c, X - 40, 505, 14, 2055, '#fff'); c.globalAlpha = 1;
 };
+// ----- the world tour's scenery, on film -----
+const LANDS = [   // very roughly, the world: [longitude, latitude] round each coast
+  [[-165, 62], [-130, 70], [-95, 72], [-80, 64], [-60, 54], [-66, 45], [-76, 36], [-81, 27], [-90, 30], [-97, 24], [-90, 17], [-80, 9], [-95, 15], [-108, 24], [-122, 36], [-125, 49], [-145, 60]], [[-55, 82], [-25, 80], [-24, 70], [-44, 60], [-54, 70]],
+  [[-80, 9], [-62, 10], [-50, 0], [-35, -7], [-41, -22], [-55, -35], [-66, -46], [-70, -54], [-75, -48], [-71, -20], [-81, -4]],
+  [[-17, 15], [-10, 30], [-5, 36], [11, 37], [32, 31], [43, 12], [51, 11], [40, -8], [34, -24], [20, -35], [12, -16], [8, 4], [-8, 5]],
+  [[-9, 37], [-9, 43], [-2, 44], [2, 51], [9, 55], [6, 60], [14, 68], [28, 71], [45, 67], [70, 73], [105, 77], [140, 73], [178, 68], [162, 58], [140, 54], [130, 43], [121, 38], [121, 27], [108, 18], [104, 9], [99, 14], [90, 22], [80, 14], [77, 8], [72, 20], [58, 25], [50, 29], [57, 18], [44, 13], [35, 29], [36, 36], [27, 38], [19, 41], [12, 45], [16, 39], [8, 44], [0, 40]],
+  [[131, 32], [136, 35], [140, 36], [142, 43], [145, 44], [141, 39], [137, 37]], [[114, -22], [130, -12], [137, -12], [142, -11], [153, -27], [148, -38], [135, -33], [116, -35]], [[95, 5], [105, -6], [119, -9], [140, -8], [130, -2], [117, 6]], [[-6, 50], [1, 51], [-2, 58], [-6, 57]], [[44, -14], [50, -15], [46, -25]] ];
+const HOME_LL = [-34, 44], CITY_LL = { paris:[3, 48], cairo:[31, 30], tokyo:[139, 35], rio:[-43, -23] }, ll = ([a, b]) => [(a + 180) / 360 * FW, (84 - b) / 145 * FH];
+const fPlane = (c, x, y, s, a) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); ell(c, 0, 0, 34, 8, '#fff8ec'); tri(c, [6, 0, -14, -34, -20, 0], '#ff7ab0'); tri(c, [6, 0, -14, 34, -20, 0], '#ff7ab0'); tri(c, [-26, 0, -38, -14, -38, 14], '#ff7ab0'); c.restore(); };
+function fMap(c, t, city, name) {
+  const g = c.createLinearGradient(0, 0, 0, FH); g.addColorStop(0, '#2a6a94'); g.addColorStop(1, '#174460'); c.fillStyle = g; c.fillRect(0, 0, FW, FH); const [hx, hy] = ll(HOME_LL), [tx, ty] = ll(CITY_LL[city]), k = at01(t, .5, 3), z = 1 + .55 * k, fx = lerp(FW / 2, (hx + tx) / 2, k), fy = lerp(FH / 2, (hy + ty) / 2, k);
+  c.save(); c.translate(FW / 2, FH / 2); c.scale(z, z); c.translate(-fx, -fy); c.strokeStyle = 'rgba(255,255,255,.09)'; c.lineWidth = 2; for (let x = 0; x <= FW; x += 106) { c.beginPath(); c.moveTo(x, -200); c.lineTo(x, FH + 200); c.stroke(); } for (let y = 0; y <= FH; y += 90) { c.beginPath(); c.moveTo(-200, y); c.lineTo(FW + 200, y); c.stroke(); }
+  for (const [dy, col] of [[7, 'rgba(8,30,46,.45)'], [0, '#e8d6a0']]) { c.fillStyle = c.strokeStyle = col; c.lineJoin = 'round'; c.lineWidth = 9; for (const L_ of LANDS) { c.beginPath(); L_.forEach((p, i) => { const [x, y] = ll(p); i ? c.lineTo(x, y + dy) : c.moveTo(x, y + dy); }); c.closePath(); c.fill(); c.stroke(); } }
+  const mx = (hx + tx) / 2, my = Math.min(hy, ty) - Math.abs(tx - hx) * .22 - 30, at = u => [(1 - u) * (1 - u) * hx + 2 * u * (1 - u) * mx + u * u * tx, (1 - u) * (1 - u) * hy + 2 * u * (1 - u) * my + u * u * ty]; ell(c, hx, hy, 14, 10, '#8ac07a'); ell(c, hx, hy, 6, 6, '#7a4fc4'); fText(c, 'Whiskerton', hx, hy + 30, 18, '#fff8ec');
+  c.setLineDash([12, 10]); c.strokeStyle = '#ff7ab0'; c.lineWidth = 5; c.beginPath(); for (let i = 0; i <= 40 * k; i++) c.lineTo(...at(i / 40)); c.stroke(); c.setLineDash([]); if (k > .97) { ell(c, tx, ty, 10 + Math.sin(t * 6) * 2, 10 + Math.sin(t * 6) * 2, '#ff3a6a'); ell(c, tx, ty, 4, 4, '#fff'); } const [px, py] = at(k), [qx, qy] = at(Math.min(1, k + .02)); if (k < .99) fPlane(c, px, py, .9, Math.atan2(qy - py, qx - px)); c.restore();
+  if (t < 3.3) cue('zoom', .5, () => tone(160, 2.4, 'sawtooth', .02, 260)); const p = popK((t - 3) / .3); if (t > 3) { cue('stamp', 3.05, () => { tone(110, .16, 'square', .09, 60); noise(.08, .06); }); c.save(); c.translate(980, 560); c.rotate(-.14); c.scale(2 - p, 2 - p); c.globalAlpha = clamp(p, 0, 1); fRect(c, -210, -62, 420, 124, 'rgba(255,248,236,.94)', 8); c.strokeStyle = '#d02a5a'; c.lineWidth = 9; c.strokeRect(-210, -62, 420, 124); c.lineWidth = 3; c.strokeRect(-196, -48, 392, 96); fText(c, name, 0, 22, 66, '#d02a5a'); c.restore(); c.globalAlpha = 1; }
+}
+const fTower = (c, x, y, h, col, t = 0, lights = true) => { c.save(); c.translate(x, y); const s = h / 400; c.scale(s, s); c.strokeStyle = c.fillStyle = col; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(k * 110, 0); c.quadraticCurveTo(k * 26, -150, k * 7, -372); c.lineTo(0, -372); c.quadraticCurveTo(k * 10, -160, k * 58, 0); c.closePath(); c.fill(); } c.lineWidth = 6; for (const [yy, w] of [[-92, 66], [-196, 36], [-350, 13]]) c.fillRect(-w, yy, w * 2, 11); c.fillRect(-2.5, -410, 5, 44); c.beginPath(); c.arc(0, 0, 58, Math.PI, 0); c.stroke(); if (lights) for (let i = 0; i < 26; i++) { const u = i / 26, w = 100 * Math.pow(1 - u, 2.1) + 7, a = Math.sin(t * 9 + i * 7.3); if (a > .1) fSpark(c, (i % 2 ? 1 : -1) * w * (.7 + .3 * Math.sin(i * 3)), -u * 370, 11 * a, '#fff2b0'); } c.restore(); };
+const fPyr = (c, x, y, s, a = '#e0a050', b = '#a8683a') => { tri(c, [x, y - 200 * s, x - 210 * s, y, x + 50 * s, y], a); tri(c, [x, y - 200 * s, x + 50 * s, y, x + 190 * s, y], b); };
+const fFuji = (c, x, y, s, col = '#4a4a8a') => { c.fillStyle = col; c.beginPath(); c.moveTo(x - 400 * s, y); c.quadraticCurveTo(x - 130 * s, y - 90 * s, x - 50 * s, y - 260 * s); c.lineTo(x + 50 * s, y - 260 * s); c.quadraticCurveTo(x + 130 * s, y - 90 * s, x + 400 * s, y); c.fill(); c.fillStyle = '#f6f4ff'; c.beginPath(); c.moveTo(x - 50 * s, y - 260 * s); c.lineTo(x + 50 * s, y - 260 * s); c.lineTo(x + 96 * s, y - 168 * s); c.lineTo(x + 50 * s, y - 190 * s); c.lineTo(x + 18 * s, y - 156 * s); c.lineTo(x - 20 * s, y - 190 * s); c.lineTo(x - 60 * s, y - 160 * s); c.lineTo(x - 94 * s, y - 170 * s); c.fill(); };
+const fLoaf = (c, x, y, s, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - 130 * s, y); c.bezierCurveTo(x - 90 * s, y - 330 * s, x + 50 * s, y - 330 * s, x + 110 * s, y); c.fill(); };
+const fWaves = (c, y, cols, t, amp = 8) => cols.forEach((k, r) => { c.fillStyle = k; c.beginPath(); c.moveTo(0, FH); for (let x = 0; x <= FW; x += 20) c.lineTo(x, y + r * 36 + Math.sin(x * .013 + t * (1.2 + r * .3) + r) * amp); c.lineTo(FW, FH); c.fill(); });
+const fNeon = (c, x, y, w, h, s, col, t) => { const on = Math.sin(t * 7 + x) > -.93; fRect(c, x - w / 2, y - h / 2, w, h, '#0a0618', 10); c.strokeStyle = on ? col : '#3a3050'; c.lineWidth = 5; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 10); c.stroke(); if (on) fGlow(c, x, y, w * .8, col, .28); fText(c, s, x, y + 13, 38, on ? col : '#5a5070'); };
+// the Collector without the coat: a small, embarrassed magpie
+const fMagpie = (c, x, y, s, o = {}) => { c.save(); c.translate(x, y); c.scale(o.flip ? -s : s, s); tri(c, [-20, 40, -110, 96, -40, 70], '#1a2a4a'); c.strokeStyle = '#3a3438'; c.lineWidth = 6; for (const k of [-14, 14]) { c.beginPath(); c.moveTo(k, 88); c.lineTo(k, 124); c.moveTo(k - 12, 124); c.lineTo(k + 14, 124); c.stroke(); } ell(c, 0, 40, 56, 54, '#17151f'); ell(c, 8, 54, 38, 38, '#fbf8f2'); c.save(); c.translate(-34, 34); c.rotate((o.flap || 0) + .2); ell(c, 0, 24, 18, 40, '#1f3a6a'); c.restore(); ell(c, 4, -28, 42, 40, '#17151f'); tri(c, [38, -36, 98, -20, 38, -10], '#3a3a44'); if (o.sad) { tri(c, [38, -14, 84, -10, 38, -6], '#24242c'); } ell(c, 18, -36, 13, 14, '#fff'); ell(c, 21 + (o.lx || 0), -34 + (o.ly || 0), 6.5, 8, '#111'); if (o.sad) { c.strokeStyle = '#17151f'; c.lineWidth = 7; c.beginPath(); c.moveTo(2, -54); c.lineTo(32, -46); c.stroke(); } if (o.mono) { c.strokeStyle = '#c99a34'; c.lineWidth = 4; c.beginPath(); c.arc(18, -36, 18, 0, 7); c.stroke(); } if (o.hat) { ell(c, 0, -64, 46, 8, '#0a0812'); fRect(c, -28, -112, 56, 48, '#0a0812', 4); } c.restore(); };
+const fLucky = (c, x, y, s, t) => { c.save(); c.translate(x, y); c.scale(s, s); ell(c, 0, 84, 74, 82, '#f2c440'); ell(c, 0, 0, 70, 62, '#f8d45a'); for (const k of [-1, 1]) { tri(c, [k * 62, -20, k * 56, -82, k * 18, -52], '#f2c440'); tri(c, [k * 54, -34, k * 51, -66, k * 30, -50], '#e86a5a'); c.strokeStyle = '#3a2408'; c.lineWidth = 6; c.beginPath(); c.arc(k * 26, 0, 12, Math.PI + .2, -.2); c.stroke(); } ell(c, 0, 14, 7, 5, '#e86a5a'); c.lineWidth = 4; c.beginPath(); c.arc(-9, 20, 9, .2, 2.6); c.arc(9, 20, 9, .5, 2.9); c.stroke(); fRect(c, -52, 46, 104, 14, '#d8303a', 7); ell(c, 0, 62, 13, 13, '#ffe9a0'); c.save(); c.translate(66, 78); c.rotate(.42 + Math.sin(t * 5) * .2); fRect(c, -16, -124, 32, 128, '#e9b23b', 15); ell(c, 0, -124, 23, 21, '#ffe27a'); c.restore(); c.restore(); };
+const fScarab = (c, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = '#a87818'; c.lineWidth = 9; for (const k of [-1, 1]) for (const q of [-30, 6, 42]) { c.beginPath(); c.moveTo(k * 40, q); c.lineTo(k * 84, q - 16); c.lineTo(k * 100, q + 12); c.stroke(); } ell(c, 0, 14, 62, 76, '#e9b23b'); ell(c, 0, -62, 40, 30, '#c99a2e'); c.beginPath(); c.moveTo(0, -46); c.lineTo(0, 90); c.stroke(); ell(c, 0, 4, 20, 26, '#2a9ab0'); ell(c, -6, -4, 6, 9, '#bff2ff'); for (const k of [-1, 1]) ell(c, k * 16, -70, 6, 7, '#1a1008'); c.restore(); };
+const fPortrait = (c, i, x, y, h, rot = 0) => { const w = h * .8; c.save(); c.translate(x, y); c.rotate(rot); fRect(c, -w / 2 - 14, -h / 2 - 14, w + 28, h + 28, '#c99a34', 6); c.translate(-w / 2, -h / 2); c.scale(w / 256, h / 320); c.beginPath(); c.rect(0, 0, 256, 320); c.clip(); i > 3 ? paintFish(c) : paintLisa(c, LISA[i]); c.restore(); };
+const fConfetti = (c, t, n = 60) => { const R = rng(9), C = ['#ff5a8a', '#ffd24a', '#58e070', '#4ab8ff', '#c86aff']; for (let i = 0; i < n; i++) { const x = R() * FW, v = 60 + R() * 110, y = (R() * FH + t * v) % (FH + 40) - 20; c.save(); c.translate(x + Math.sin(t * 2 + i) * 24, y); c.rotate(t * 3 + i); fRect(c, -7, -4, 14, 8, C[i % 5]); c.restore(); } };
+const trip = (city, name, arrive) => Object.assign([{ dur:4.1, draw:(c, t) => fMap(c, t, city, name) }, { dur:4.6, draw:arrive }], { ride:true });
 const FILMS = {
   ride_down:Object.assign([{ dur:3.7, draw:(c, t) => rideWorld(c, t, false) }], { ride:true }), ride_up:Object.assign([{ dur:3.7, draw:(c, t) => rideWorld(c, t, true) }], { ride:true }),
   // ----- the recruitment -----
@@ -12824,6 +13218,79 @@ const FILMS = {
       fScreen(c, t); fGlow(c, 640, 290, 420, '#3ad0ff', .4); ell(c, 640, 290, 230, 230, '#164a78'); c.save(); c.beginPath(); c.arc(640, 290, 230, 0, 7); c.clip(); for (let k = 0; k < 2; k++) { const o = ((t * 46) % 920) - k * 920; for (const [x, y, w, h, r] of [[470, 190, 90, 60, .3], [520, 330, 50, 90, -.2], [720, 180, 70, 44, 0], [740, 310, 66, 96, .15], [900, 210, 130, 74, .1], [990, 390, 58, 38, 0], [1120, 250, 60, 70, .4]]) ell(c, x + o, y, w, h, '#58b878', r); } c.restore(); c.strokeStyle = '#7af0ff'; c.lineWidth = 5; c.beginPath(); c.arc(640, 290, 232, 0, 7); c.stroke(); [['Paris', 330, 130], ['Cairo', 940, 150], ['Tokyo', 990, 380], ['Rio', 310, 410]].forEach(([n, x, y], i) => { const a = .5 + i * .45, k = popK((t - a) / .3); if (t < a) return; cue('p' + i, a, () => tone(440 + i * 110, .14, 'triangle', .07)); c.strokeStyle = '#ff7ab0'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(lerp(x, 640, .55), lerp(y, 290, .55)); c.stroke(); c.save(); c.translate(x, y); c.scale(k, k); fRect(c, -84, -30, 168, 60, '#ff7ab0', 30); fText(c, n, 0, 12, 34, '#2b1030'); c.restore(); }); } },
     { say:[['chief', 'Then you\'d better pack a bag, agent. As soon as we\'ve decoded that ledger, you\'re going round the world.']], draw(c, t) {
       fSky(c, '#1a2a5a', '#ff9a7a', 60); fRect(c, 0, 590, FW, 130, '#22304a'); for (let x = -(t * 90) % 160; x < FW; x += 160) fRect(c, x, 648, 90, 10, '#ffe9b0'); c.save(); c.translate(860, 420 + Math.sin(t * 2) * 5); ell(c, 0, 0, 250, 62, '#f4f7fb'); tri(c, [-240, -10, -300, -130, -170, -46], '#3a7ab8'); ell(c, 200, -14, 34, 22, '#2a4a7a'); for (let i = 0; i < 6; i++) ell(c, -120 + i * 46, -12, 12, 12, '#2a4a7a'); tri(c, [-40, 20, 80, 20, -80, 110], '#c8d4e4'); ell(c, 262, 0, 10, 62 * Math.abs(Math.sin(t * 26)), '#8a94a8'); c.restore(); const p = at01(t, .3, 2); fCat(c, lerp(-140, 330, p), 400, 1, { tie:1, look:[4, -2], nod:p < 1 ? -Math.abs(Math.sin(t * 9)) * 10 : 0 }); fRect(c, lerp(-140, 330, p) + 74, 510, 120, 84, '#8a4a2a', 10); fRect(c, lerp(-140, 330, p) + 114, 494, 40, 20, '#5a2f1e', 6); c.save(); c.translate(lerp(-140, 330, p) + 134, 552); c.rotate(-.15); fRect(c, -34, -16, 68, 32, '#ffe27a', 4); fText(c, 'FISH', 0, 9, 22, '#2b2340'); c.restore(); } },
+  ],
+  // ----- the journeys -----
+  trip_5:() => trip('paris', 'PARIS', (c, t) => {   // over the clouds by little plane
+    fSky(c, '#14204a', '#ff9a8a', 60); ell(c, 1040, 180, 54, 54, '#fff2c8'); fRoofs(c, 640, '#2a2a5a', 21, t * 8); fTower(c, 640, 650, 430 + t * 12, '#1a1838', t); fRoofs(c, 700, '#17163a', 44, t * 18); for (let i = 0; i < 6; i++) { const x = ((i * 270 - t * 150) % 1620 + 1620) % 1620 - 170; ell(c, x, 560 + (i % 3) * 56, 170, 40, 'rgba(255,214,214,.28)'); }
+    const x = lerp(-200, 430, ease(t / 3)), y = 250 + Math.sin(t * 2) * 12; c.save(); c.translate(x, y); c.rotate(-.05); ell(c, 0, 0, 170, 46, '#e8503a'); tri(c, [-150, -10, -210, -84, -120, -30], '#c03a28'); fRect(c, -60, -78, 170, 12, '#fff8ec', 6); fRect(c, -50, 26, 160, 12, '#fff8ec', 6); fRect(c, -20, -70, 6, 100, '#8a5a32'); fRect(c, 70, -70, 6, 100, '#8a5a32'); ell(c, 176, 0, 10, 68 * Math.abs(Math.sin(t * 30)), '#5a4a5a'); c.save(); c.translate(26, -46); c.scale(.62, .62); FACES.callie(c); c.restore(); tri(c, [0, -26, -110 - Math.sin(t * 12) * 12, -40, -100, -14], '#ff7ab0'); c.restore(); }),
+  trip_6:() => trip('cairo', 'CAIRO', (c, t) => {   // up the river at sunset
+    const g = c.createLinearGradient(0, 0, 0, FH); g.addColorStop(0, '#e8603a'); g.addColorStop(.7, '#ffc85a'); c.fillStyle = g; c.fillRect(0, 0, FW, FH); fGlow(c, 400, 380, 420, '#fff2a0', .7); ell(c, 400, 380, 90, 90, '#fff6c8'); const o = t * 14; fPyr(c, 860 - o, 500, 1.7); fPyr(c, 1160 - o, 500, 1.1, '#d8944a', '#9a5c34'); fPyr(c, 600 - o, 500, .7, '#d8944a', '#9a5c34'); fRect(c, 0, 496, FW, 40, '#d8a050'); for (let i = 0; i < 7; i++) { const x = ((i * 240 - t * 60) % 1680 + 1680) % 1680 - 160; c.strokeStyle = '#6a3a1a'; c.lineWidth = 12; c.beginPath(); c.moveTo(x, 530); c.quadraticCurveTo(x + 14, 450, x + 4, 400); c.stroke(); for (let k = 0; k < 6; k++) ell(c, x + 4 + Math.cos(k * 1.05) * 36, 398 + Math.sin(k * 1.05) * 14, 36, 8, '#3a6a3a', k * 1.05); }
+    fWaves(c, 540, ['#c87a4a', '#a85a4a', '#7a3a4a'], t, 5); const x = lerp(-240, 560, ease(t / 3.6)), y = 590 + Math.sin(t * 2) * 5; c.save(); c.translate(x, y); c.fillStyle = '#5a2e1a'; c.beginPath(); c.moveTo(-190, -20); c.quadraticCurveTo(0, 90, 210, -34); c.lineTo(180, 14); c.quadraticCurveTo(0, 100, -160, 24); c.fill(); fRect(c, -6, -330, 10, 340, '#5a2e1a'); c.fillStyle = '#fff4dc'; c.beginPath(); c.moveTo(-150, -40); c.quadraticCurveTo(80 + Math.sin(t * 2) * 12, -160, 140, -390); c.lineTo(8, -40); c.fill(); fCat(c, 84, -130, .62, { tie:1, look:[5, -2] }); c.restore(); }),
+  trip_7:() => trip('tokyo', 'TOKYO', (c, t) => {   // past the mountain by bullet train
+    fSky(c, '#1a1450', '#ff7aa8', 60); ell(c, 980, 190, 80, 80, '#ffe0d0'); fFuji(c, 620 - t * 10, 540, 1.35); for (let i = 0; i < 16; i++) { const x = ((i * 110 - t * 120) % 1760 + 1760) % 1760 - 120; fRect(c, x, 540 - (i * 53) % 150 - 40, 84, 260, '#1a1440'); for (let k = 0; k < 6; k++) if ((i + k) % 3) fRect(c, x + 12 + (k % 2) * 36, 420 + (i * 53) % 60 + k * 22, 20, 10, ['#ff5aa8', '#3ad0ff', '#ffe27a'][(i + k) % 3]); }
+    fRect(c, 0, 640, FW, 80, '#120e2a'); fRect(c, 0, 632, FW, 10, '#5a5078'); const x = lerp(1500, 180, ease(t / 2.6)); c.save(); c.translate(x, 540); c.fillStyle = '#f4f7fb'; c.beginPath(); c.moveTo(-160, 90); c.quadraticCurveTo(-100, -20, 80, -30); c.lineTo(1500, -30); c.lineTo(1500, 90); c.fill(); fRect(c, -120, 58, 1700, 14, '#ff5aa8'); tri(c, [-40, 14, 50, -14, 60, 22], '#1a2a4a'); for (let i = 0; i < 9; i++) { fRect(c, 130 + i * 140, -6, 90, 46, '#1a2a4a', 10); if (i === 2) { c.save(); c.beginPath(); c.rect(130 + i * 140, -6, 90, 46); c.clip(); c.translate(175 + i * 140, 30); c.scale(.5, .5); FACES.callie(c); c.restore(); } } c.restore(); for (let i = 0; i < 22; i++) { const q = (t * .25 + i * .13) % 1; ell(c, (i * 137 + q * 260) % FW, q * FH, 9, 6, '#ffc0d8', t * 2 + i); } }),
+  trip_8:() => trip('rio', 'RIO', (c, t) => {   // down into the bay by balloon
+    fSky(c, '#3a1a6a', '#ff8a5a', 50); ell(c, 300, 430, 80, 80, '#ffe9a0'); fGlow(c, 300, 430, 300, '#ffd880', .5); fLoaf(c, 880, 560, 1.3, '#3a2a5a'); fLoaf(c, 1080, 560, .8, '#4a3268'); fLoaf(c, 520, 560, .5, '#5a3a72'); fRect(c, 0, 540, FW, 30, '#2a1a4a'); for (let i = 0; i < 60; i++) ell(c, (i * 67) % FW, 546 + (i * 13) % 20, 3, 3, ['#ffe27a', '#ff8ac8', '#7af0ff'][i % 3]); fWaves(c, 572, ['#5a3a8a', '#3a2a6a', '#24184a'], t, 6);
+    for (let i = 0; i < 4; i++) { const a = (t * .8 + i * .25) % 1, x = 620 + i * 160, y = 420 - (i % 2) * 120; for (let k = 0; k < 12; k++) { c.globalAlpha = 1 - a; ell(c, x + Math.cos(k * .5236) * a * 90, y + Math.sin(k * .5236) * a * 90, 6, 6, ['#ffd24a', '#ff5a8a', '#58e070', '#4ab8ff'][i]); } } c.globalAlpha = 1;
+    const y = lerp(80, 300, ease(t / 4.4)), x = 420 + Math.sin(t) * 30; for (let k = -3; k <= 3; k++) ell(c, x + k * 30, y - 40, 34, 130 - Math.abs(k) * 6, k % 2 ? '#ff7ab0' : '#fff8ec'); c.strokeStyle = '#8a5a32'; c.lineWidth = 4; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * 76, y + 50); c.lineTo(x + k * 44, y + 170); c.stroke(); } c.save(); c.translate(x, y + 152); c.scale(.6, .6); FACES.callie(c); c.restore(); fRect(c, x - 54, y + 168, 108, 62, '#a8683a', 12); for (let k = 0; k < 4; k++) fRect(c, x - 54, y + 180 + k * 13, 108, 3, '#7a4422'); }),
+  // ----- Paris -----
+  den_mission5:() => [
+    { say:[['chief', 'The ledger is decoded, agent. First on the Collector\'s list: Paris, and the Moustache Lisa. The most famous moustache in the world.']], draw(c, t) {
+      fScreen(c, t); const k = popK((t - .3) / .4); if (t > .3) { c.save(); c.translate(640, 270); c.scale(k, k); fPortrait(c, 0, 0, 0, 360, Math.sin(t * .8) * .015); c.restore(); } fTower(c, 220, 470, 330, '#7af0ff', t); fChief(c, 1070, 290, .85); } },
+    { say:[['nibbles', 'The Shadow Paws have hung three fakes beside the real one. Only one has a blue bow, green eyes AND a moustache that curls up!'], ['callie', 'And if a guard walks past?'], ['nibbles', 'Stand on something and keep still. You\'ll be ART!']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#4a5a8e'); fRect(c, 0, 470, FW, 250, '#b07a48'); for (let i = 0; i < 4; i++) { const p = at01(t, .2 + i * .25, .7 + i * .25); fPortrait(c, [2, 0, 3, 1][i], 190 + i * 210, lerp(-240, 210, p), 230); } fRect(c, 960, 430, 220, 90, '#e8dcc4', 8); fRect(c, 940, 420, 260, 22, '#c99a34', 6); const blink = t % 3 > 2.7; fCat(c, 1070, 240, 1, { tie:1, arm:-2.4, look:blink ? null : [0, -5], shut:blink }); const g = ((t * 190) % 1700) - 200; P2(c, FACES.chief, g, 560, .9); for (const k of [-1, 1]) ell(c, 1070 + k * 40, 150, 30, 9, '#7ab86a', k * .5); } },
+  ],
+  den_debrief5:() => [
+    { say:[['collector', 'At last! The Moustache Lisa! Mine! …Why is it a drawing of a FISH?']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#24102e'); fGlow(c, 640, 300, 620, '#8a4ab8', .5); fCollector(c, 860, 250, 1.05, t); const p = at01(t, .5, 1.2); fPortrait(c, 4, 400, lerp(700, 280, p), 330, Math.sin(t * 9) * .03 * p); if (t > 1.6) for (let i = 0; i < 5; i++) { const a = -2.4 + i * .4; c.strokeStyle = '#ffe27a'; c.lineWidth = 7; c.beginPath(); c.moveTo(860 + Math.cos(a) * 190, 200 + Math.sin(a) * 190); c.lineTo(860 + Math.cos(a) * 230, 200 + Math.sin(a) * 230); c.stroke(); } } },
+    { say:[['pip', 'I followed one of the Shadow Paws to the station. They dropped this ticket!'], ['chief', 'One way, to Cairo. Pack a sun hat, agent.']], draw(c, t) {
+      fScreen(c, t); P2(c, FACES.pip, 250, 300 + Math.abs(Math.sin(t * 4)) * -14, 1.6); const p = popK((t - .5) / .4); if (t > .5) { c.save(); c.translate(760, 280); c.rotate(-.08); c.scale(p, p); fRect(c, -250, -110, 500, 220, '#ffe9b0', 14); fRect(c, -250, -110, 500, 50, '#c8862a', 14); fText(c, 'ONE WAY', 0, -74, 30, '#fff8ec'); fText(c, 'CAIRO', -40, 40, 92, '#5a2e14'); fPyr(c, 170, 70, .4); c.setLineDash([10, 9]); c.strokeStyle = '#a8804a'; c.lineWidth = 4; c.beginPath(); c.moveTo(100, -54); c.lineTo(100, 108); c.stroke(); c.setLineDash([]); c.restore(); } } },
+  ],
+  // ----- Cairo -----
+  den_mission6:() => [
+    { say:[['chief', 'The Golden Scarab. It has been sealed inside the tomb of King Purramses for four thousand years.']], draw(c, t) {
+      fSky(c, '#100c34', '#a85a4a', 90); ell(c, 1040, 130, 52, 52, '#fff2c8'); fPyr(c, 620, 560, 2.2); fPyr(c, 1020, 560, 1, '#c8884a', '#8a5434'); fRect(c, 0, 550, FW, 170, '#c8904a'); fRect(c, 520, 440, 130, 122, '#1a0c08', 6); fGlow(c, 585, 500, 150, '#ffb040', .5 + Math.sin(t * 7) * .06); const k = at01(t, .8, 2); c.globalAlpha = k; fGlow(c, 585, 260, 240, '#ffe27a', .7); fScarab(c, 585, 260 + Math.sin(t * 2) * 8, 1.1); c.globalAlpha = 1; } },
+    { say:[['nibbles', 'The door only opens when sunlight hits the golden sun. So turn the mirrors, and bounce the light all the way there!'], ['callie', 'I chase dots of light every day. This is what I was born for.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#5a3420'); for (let y = 0; y < 6; y++) for (let x = 0; x < 9; x++) { c.strokeStyle = 'rgba(30,14,6,.4)'; c.lineWidth = 4; c.strokeRect(x * 160 - (y % 2) * 80, y * 90, 160, 90); } const P_ = [[0, 420], [330, 420], [330, 130], [840, 130], [840, 330]], T = clamp(t * 1.1, 0, 4); for (const [w, a] of [[34, .25], [12, 1]]) { c.strokeStyle = `rgba(255,232,130,${a})`; c.lineWidth = w; c.beginPath(); c.moveTo(...P_[0]); for (let i = 0; i < 4; i++) { const k = clamp(T - i, 0, 1); if (k > 0) c.lineTo(lerp(P_[i][0], P_[i + 1][0], k), lerp(P_[i][1], P_[i + 1][1], k)); } c.stroke(); } [[330, 420, .785], [330, 130, .785], [840, 130, -.785]].forEach(([x, y, a], i) => { cue('m' + i, .91 * (i + 1), () => tone(600 + i * 200, .18, 'triangle', .06)); c.save(); c.translate(x, y); c.rotate(a); fRect(c, -64, -11, 128, 22, '#c99a34', 8); fRect(c, -56, -6, 112, 9, '#d8f4ff', 4); c.restore(); }); const lit = t > 3.6; if (lit) { fGlow(c, 840, 380, 240, '#ffe060', .8); cue('lit', 3.6, () => sfx.prize()); } ell(c, 840, 380, 50, 50, lit ? '#ffe27a' : '#8a5a2a'); for (let k = 0; k < 8; k++) { c.save(); c.translate(840, 380); c.rotate(k * .785 + (lit ? t : 0)); tri(c, [-10, -58, 10, -58, 0, -86], lit ? '#ffe27a' : '#8a5a2a'); c.restore(); } fCat(c, 1110, 300, 1.05, { tie:1, look:[-5, -3], tilt:-.1 }); } },
+  ],
+  den_debrief6:() => [
+    { say:[['nibbles', 'Funny thing. There was a crown in that tomb worth ten times more. But the ledger only says "beetle, very SHINY".'], ['callie', 'Shiny. The sapphire was shiny. The gold frame was shiny…']], draw(c, t) {
+      fScreen(c, t); P2(c, FACES.nibbles, 200, 300, 1.5); fRect(c, 400, 90, 460, 380, '#f4ecd8', 10); fText(c, 'LEDGER', 630, 145, 36, '#5a3a2a'); ['Sapphire: SHINY', 'Gold frame: SHINY', 'Beetle: VERY shiny'].forEach((s, i) => { const a = .5 + i * .6; if (t > a) { cue('l' + i, a, () => tone(420 + i * 90, .1, 'triangle', .06)); fText(c, s, 630, 220 + i * 84, 36, '#2a4a8a', 'center', '"Bradley Hand", "Segoe Print", cursive'); if (i === 2) fSpark(c, 830, 380, 24 + Math.sin(t * 6) * 8, '#ffb020'); } }); fCat(c, 1080, 300, 1, { tie:1, look:[-5, 0], tilt:.1 }); } },
+    { say:[['chief', 'The next page says "cat, gold, WAVES". That can only be the Lucky Cat of Tokyo.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#8a1a2a'); for (let k = 0; k < 18; k++) { c.save(); c.translate(640, 300); c.rotate(k / 18 * 6.283 + t * .08); tri(c, [0, 0, -80, -900, 80, -900], k % 2 ? '#a82434' : '#8a1a2a'); c.restore(); } fGlow(c, 640, 290, 380, '#ffd880', .6); fLucky(c, 640, 240, 1.35, t); } },
+  ],
+  // ----- Tokyo -----
+  den_mission7:() => [
+    { say:[['chief', 'The Lucky Cat lives behind the Spinning Sushi Bar. The waiters are robots, and the chef is a very light sleeper.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#120c28'); fRoofs(c, 400, '#1e1640', 61, t * 10); fNeon(c, 640, 130, 420, 86, '寿司  SUSHI', '#ff5aa8', t); fNeon(c, 220, 210, 200, 70, 'ねこ', '#3ad0ff', t); fNeon(c, 1060, 210, 220, 70, 'ゲーム', '#58e070', t); fRect(c, 0, 420, FW, 60, '#5a5a6a'); fRect(c, 0, 412, FW, 12, '#c8ccd8'); for (let i = 0; i < 9; i++) { const x = ((i * 180 + t * 90) % 1620) - 120; ell(c, x, 408, 66, 13, ['#ff8ab0', '#8ad0ff', '#ffe27a'][i % 3]); if (i === 4) { c.save(); c.translate(x, 370); c.scale(.62, .62); FACES.callie(c); c.restore(); } else { fRect(c, x - 34, 376, 68, 26, '#fff8ec', 10); fRect(c, x - 38, 366, 76, 18, i % 2 ? '#ff8a5a' : '#e84a4a', 9); } } fRect(c, 0, 480, FW, 240, '#2a1a3a'); } },
+    { say:[['nibbles', 'The case opens to a tune. Watch the pads light up, then step on them in the same order!'], ['callie', 'I usually do my singing at three in the morning.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#1a1236'); fGlow(c, 480, 300, 520, '#6a3ab8', .4); const seq = [0, 2, 1, 3], k = Math.floor(t / .6) % 6; TUNE_COL.forEach((col, i) => { const on = seq[k] === i, x = 170 + i * 205, y = 360; if (on) fGlow(c, x, y, 190, col, .7); ell(c, x, y + 8, 88, 40, '#0a0618'); ell(c, x, y, 84, 36, on ? '#ffffff' : col); ell(c, x, y + 4, 22, 11, '#2a2030'); for (const [a, b] of [[-26, -4], [-10, -14], [10, -14], [26, -4]]) ell(c, x + a, y + b, 8, 6, '#2a2030'); }); if (k < 4) cue('n' + Math.floor(t / .6), t, () => { if (t < 5) tone(TUNE[seq[k]], .3, 'triangle', .06); }); for (let i = 0; i < 4; i++) { const q = (t * .5 + i * .25) % 1; c.globalAlpha = 1 - q; fText(c, i % 2 ? '♪' : '♫', 240 + i * 180 + Math.sin(t * 3 + i) * 20, 260 - q * 180, 60, TUNE_COL[i]); } c.globalAlpha = 1; fCat(c, 1080, 270 - Math.abs(Math.sin(t * 5)) * 12, 1.1, { tie:1, shut:1, tilt:Math.sin(t * 5) * .08 }); } },
+  ],
+  den_debrief7:() => [
+    { say:[['nibbles', 'I found this caught in the window of the sushi bar. A feather. Black and white, and shiny.'], ['callie', 'The Collector\'s coat has never once blown open in the wind. And they waddle.']], draw(c, t) {
+      fScreen(c, t); c.save(); c.translate(560, 270); c.rotate(-.5 + Math.sin(t) * .08); fGlow(c, 0, 0, 300, '#7af0ff', .4); c.fillStyle = '#17151f'; c.beginPath(); c.moveTo(0, 210); c.bezierCurveTo(-90, 80, -70, -130, 0, -210); c.bezierCurveTo(70, -130, 90, 80, 0, 210); c.fill(); c.fillStyle = '#fbf8f2'; c.beginPath(); c.moveTo(0, -60); c.bezierCurveTo(-60, -90, -44, -150, 0, -206); c.bezierCurveTo(44, -150, 60, -90, 0, -60); c.fill(); c.strokeStyle = '#4a6a9a'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 260); c.lineTo(0, -190); c.stroke(); c.restore(); P2(c, FACES.nibbles, 200, 330, 1.3); fCat(c, 1060, 300, 1.05, { tie:1, look:[-5, 0] }); } },
+    { say:[['chief', 'The Magpie has been spotted over Rio, stuffed to the portholes with treasure. This is it, agent. The big one.']], draw(c, t) {
+      fSky(c, '#2a1458', '#ff7a5a', 60); fLoaf(c, 930, 560, 1.4, '#3a2454'); fLoaf(c, 1130, 560, .8, '#4a2c62'); fWaves(c, 550, ['#5a3a8a', '#3a2a6a', '#24184a'], t, 6); const x = 480 + Math.sin(t * .5) * 40, y = 270 + Math.sin(t) * 10; c.save(); c.translate(x, y); for (const [bx, r] of [[-130, 1], [0, 1.2], [130, 1]]) { ell(c, bx, -130, 108 * r, 80 * r, '#1c1630'); ell(c, bx - 26, -158, 42 * r, 20 * r, '#4a3a6a'); } c.fillStyle = '#0a0818'; c.beginPath(); c.moveTo(-290, 0); c.lineTo(290, 0); c.lineTo(230, 96); c.lineTo(-240, 96); c.fill(); for (let i = 0; i < 7; i++) { ell(c, -200 + i * 66, 38, 11, 11, '#ffd98a'); fSpark(c, -200 + i * 66, 38, 20 * Math.max(0, Math.sin(t * 4 + i * 2)), '#fff2b0'); } c.restore(); } },
+  ],
+  // ----- Rio, and the end of the Collector -----
+  den_mission8:() => [
+    { say:[['chief', 'It\'s Carnival, so the streets are packed. The Shadow Paws are watching everybody. But who looks twice at a cat in a parade?']], draw(c, t) {
+      fSky(c, '#2a1458', '#ff8a5a', 40); fRoofs(c, 480, '#4a2a6a', 71, t * 12); fRect(c, 0, 560, FW, 160, '#3a2a4a'); fConfetti(c, t, 80); const x = lerp(1500, 640, ease(t / 2.4)), y = 500 - Math.abs(Math.sin(t * 5)) * 8; fRect(c, x - 230, y, 460, 100, '#ff5a8a', 26); for (let i = 0; i < 9; i++) ell(c, x - 200 + i * 50, y + 50, 14, 14, Math.sin(t * 8 + i * 2) > 0 ? '#ffe27a' : '#a83a5a'); for (let k = 0; k < 12; k++) { c.save(); c.translate(x, y - 130); c.rotate(k / 12 * 6.283 + t * .5); tri(c, [-20, -120, 20, -120, 0, -190], k % 2 ? '#ffd24a' : '#2ab8a8'); c.restore(); } ell(c, x, y - 130, 124, 124, '#ffd24a'); fCat(c, x, y - 190, .95, { tie:1, arm:-2.6 + Math.sin(t * 8) * .3, tilt:Math.sin(t * 5) * .1 }); for (let q = -2; q <= 2; q++) ell(c, x + q * 24, y - 290 + Math.abs(q) * 8, 13, 46, ['#ff5a8a', '#4ab8ff', '#ffd24a', '#58e070', '#c86aff'][q + 2], q * .32); } },
+    { say:[['nibbles', 'Three ropes hold the Magpie. Scratch through them all, then turn the big red valve on the roof. Pfffffft!'], ['callie', 'Scratching things to bits. At last, someone understands me.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#24406a'); fGlow(c, 480, 300, 560, '#4a8ad0', .4); const cut = clamp(t / 3, 0, 1); for (let i = 0; i < 3; i++) { const x = 300 + i * 190, gone = cut > (i + 1) / 3.2; c.strokeStyle = '#d8b878'; c.lineWidth = 26; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + (gone ? Math.sin(t * 8) * 26 : 0), gone ? 170 : 470); c.stroke(); c.strokeStyle = '#a88848'; c.lineWidth = 5; for (let y = 10; y < (gone ? 160 : 460); y += 28) { c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x + 12, y + 16); c.stroke(); } if (gone) { cue('cut' + i, t, () => { tone(700, .4, 'triangle', .08, 90); }); for (let k = -2; k <= 2; k++) { c.lineWidth = 5; c.strokeStyle = '#d8b878'; c.beginPath(); c.moveTo(x + k * 5, 470); c.lineTo(x + k * 12, 420); c.stroke(); } } fRect(c, x - 40, 460, 80, 60, '#2a2030', 10); } P2(c, FACES.nibbles, 110, 420, .9); fCat(c, 1060, 300, 1.1, { tie:1, arm:-1.6 + Math.sin(t * 16) * .5, look:[-5, 0] }); } },
+  ],
+  den_debrief8:() => [
+    { say:[['narrator', 'The Magpie settled on the beach. The big black coat climbed out, tripped over its own hem… and fell in half.']], draw(c, t) {
+      fSky(c, '#2a1458', '#ff9a6a', 50); fLoaf(c, 1040, 470, 1, '#3a2454'); fWaves(c, 440, ['#6a4a9a', '#4a3a7a'], t, 5); c.fillStyle = '#f0d090'; c.beginPath(); c.moveTo(0, 520); c.quadraticCurveTo(640, 470, FW, 530); c.lineTo(FW, FH); c.lineTo(0, FH); c.fill(); c.save(); c.translate(230, 470); c.rotate(-.06); c.fillStyle = '#0a0818'; c.beginPath(); c.moveTo(-230, 0); c.lineTo(230, 0); c.lineTo(190, 80); c.lineTo(-190, 80); c.fill(); for (let i = 0; i < 5; i++) ell(c, -140 + i * 70, 32, 9, 9, '#ffd98a'); ell(c, 0, -40, 200, 50 + Math.sin(t * 3) * 6, '#4a2a5a'); c.restore();
+      const k = at01(t, 1.6, 2.5); cue('fall', 1.7, () => { tone(400, .6, 'triangle', .07, 90); noise(.2, .04); }); if (k < 1) { c.save(); c.translate(740, 560); c.rotate(k * 1.45 + Math.sin(t * 6) * .04); c.translate(0, -300); c.scale(.8, .8); fCollector(c, 0, 0, 1, t); c.restore(); } else { ell(c, 930, 590, 170, 26, '#0a0812'); ell(c, 1110, 580, 60, 9, '#0a0812'); fRect(c, 1076, 520, 70, 60, '#0a0812', 4); fMagpie(c, 700, 480, 1.05, { flip:1, mono:1, lx:Math.sin(t * 2) * 3 }); for (const x of [780, 830]) { c.save(); c.translate(x, 600); c.rotate(1.3); fRect(c, -6, -90, 12, 150, '#a8683a', 5); c.restore(); } if (t > 3) fText(c, '!', 740, 380, 80, '#ffe27a'); } } },
+    { say:[['collector', 'All right, all right! I\'m a magpie. I can\'t HELP it. I see something shiny and my feet just go.'], ['callie', 'All of that, because you like shiny things?'], ['collector', 'Nobody ever GAVE me one. So I had to take them.']], draw(c, t) {
+      fSky(c, '#2a1458', '#ff9a6a', 50); fWaves(c, 420, ['#6a4a9a', '#4a3a7a'], t, 5); fRect(c, 0, 500, FW, 220, '#f0d090'); const R = rng(12); for (let i = 0; i < 26; i++) { const x = 820 + R() * 420, y = 520 - R() * 150 * (1 - Math.abs(x - 1030) / 260); ell(c, x, y, 22, 16, ['#ffd24a', '#e9b23b', '#7ab8ff', '#ff8ac8'][i % 4]); if (Math.sin(t * 3 + i * 2) > .7) fSpark(c, x, y, 16); } fMagpie(c, 640, 380, 1.35, { flip:1, sad:1, ly:3, flap:Math.sin(t * 3) * .1 }); fCat(c, 270, 330, 1.15, { tie:1, look:[5, 1], tilt:.08 }); } },
+    { say:[['narrator', 'Callie thought about it. Then she took the shiniest thing she owned, the lid of a sardine tin, and held it out.'], ['collector', '…For me? To KEEP?']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#3a1a5a'); fGlow(c, 640, 330, 600, '#ff9a6a', .6); const p = at01(t, .5, 1.6); fCat(c, 330, 280, 1.3, { tie:1, look:[5, 2], arm:-1.3 * p }); const x = lerp(450, 640, p), y = 400 - Math.sin(p * Math.PI) * 40; fGlow(c, x, y, 190 + Math.sin(t * 4) * 20, '#fff2b0', .8); fRect(c, x - 62, y - 40, 124, 80, '#d8e0ea', 26); fRect(c, x - 50, y - 30, 100, 60, '#eef4fa', 20); fText(c, 'SARDINES', x, y + 7, 18, '#5a7a9a'); fSpark(c, x + 40, y - 24, 40 * Math.abs(Math.sin(t * 3)), '#fff'); cue('gift', 1.6, () => sfx.prize()); fMagpie(c, 920, 330, 1.5, { flip:1, ly:4, flap:-Math.abs(Math.sin(t * 7)) * .5 }); if (t > 2.4) for (let i = 0; i < 4; i++) { const q = (t * .5 + i / 4) % 1; c.globalAlpha = 1 - q; fText(c, '♥', 900 + Math.sin(i * 2 + t) * 80, 240 - q * 170, 46, '#ff7ab0'); } c.globalAlpha = 1; } },
+    { say:[['chief', 'Every treasure is on its way home. The Magpie flies the mail now, and its captain has never been happier.']], draw(c, t) {
+      fSky(c, '#4a9ad8', '#ffe0c0', 0); for (let i = 0; i < 6; i++) { const x = ((i * 280 - t * 40) % 1680 + 1680) % 1680 - 180; ell(c, x, 140 + (i % 3) * 150, 130, 34, 'rgba(255,255,255,.75)'); } fRoofs(c, 690, '#c87a5a', 31, t * 16); const x = lerp(-300, 640, ease(t / 3)), y = 270 + Math.sin(t * 1.4) * 12; c.save(); c.translate(x, y); for (const [bx, r, k] of [[-130, 1, '#ff7ab0'], [0, 1.2, '#ffd24a'], [130, 1, '#7ad0ff']]) { ell(c, bx, -130, 108 * r, 80 * r, k); ell(c, bx - 26, -158, 42 * r, 20 * r, 'rgba(255,255,255,.5)'); } c.fillStyle = '#7a4a9a'; c.beginPath(); c.moveTo(-290, 0); c.lineTo(290, 0); c.lineTo(230, 96); c.lineTo(-240, 96); c.fill(); fText(c, 'AIR MAIL', 0, 62, 46, '#fff8ec'); fMagpie(c, 190, -84, .62, { lx:2 }); fRect(c, 170, -138, 46, 16, '#2a4a8a', 6); fRect(c, 208, -126, 22, 6, '#1a2a5a', 3); c.restore(); for (let i = 0; i < 6; i++) { const q = (t * .3 + i / 6) % 1, px = x - 200 + i * 80 + Math.sin(t * 2 + i) * 20, py = y + 110 + q * 340; tri(c, [px - 30, py - 30, px + 30, py - 30, px, py + 14], ['#ff8ac8', '#ffe27a', '#8ad0ff'][i % 3]); fRect(c, px - 16, py + 14, 32, 26, '#a8683a', 4); } } },
+    { say:[['chief', 'And for services to sapphires, scarabs, moustaches and lucky cats… the Golden Bow Tie. The highest honour a spy can wear.'], ['callie', 'Does it come with a biscuit?'], ['chief', 'Agent. It comes with the TIN.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#1a1a4a'); for (let k = 0; k < 16; k++) { c.save(); c.translate(560, 330); c.rotate(k / 16 * 6.283 + t * .12); tri(c, [0, 0, -90, -1000, 90, -1000], k % 2 ? 'rgba(255,226,122,.16)' : 'rgba(255,226,122,.05)'); c.restore(); } fCat(c, 560, 290, 1.5, { look:t < 2 ? [0, 5] : null }); const p = at01(t, .5, 1.5); cue('tie', 1.5, () => { sfx.win(); }); c.save(); c.translate(560, lerp(-60, 390, p)); c.scale(1.6, 1.6); for (const s of [-1, 1]) tri(c, [0, 0, s * 38, -21, s * 38, 21], '#f2c440'); ell(c, 0, 0, 9, 10, '#ffe9a0'); c.restore(); if (p >= 1) fSpark(c, 610, 366, 46 * Math.abs(Math.sin(t * 2.4)), '#fff'); fChief(c, 960, 300, 1); P2(c, FACES.nibbles, 200, 460, .85); P2(c, FACES.pip, 180, 230 - Math.abs(Math.sin(t * 4)) * 16, .85); if (p >= 1) fConfetti(c, t, 70); } },
   ],
   den_debrief1:() => [
     { say:[['chief', `Splendid work, ${agentName()}. The bug is already picking something up. Listen…`]], draw(c, t) {
@@ -13048,9 +13515,9 @@ function startLevel(i) {
 }
 const LOOT_EMOJI = { compass:'🧭', coin:'🪙', bottle:'⛵', pearl:'⚪', ring:'💍', crown:'👑', trophy:'🏆', gem:'💎', crystal:'💎', book:'📖', feather:'🪶', globe:'🔮', bell:'🔔', marble:'🔮', goldfish:'🐟', koi:'🐟', starfish:'⭐', conch:'🐚', lens:'🔍', key:'🗝️', keycard:'💳', frostcard:'💳', necklace:'📿', collar:'📿', yoyo:'🪀', bone:'🦴', helmet:'⛑️', whisk:'🥄', fan:'🪭', luckycat:'🐱', dragon:'🐉', catnip:'🌿', mousetoy:'🐭', bowl:'🥣', train:'🚂', lantern:'🏮', gift:'🎁', teapot:'🫖', ticket:'🎟️', watch:'⌚', whistle:'📯' };
 function fillBrief(i, wl) {
-  const lv = LEVELS[i], w = WORLDS[worldIdx], k = wl.indexOf(i) + 1, dk = c => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.round(v * .62)).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
-  $('briefHead').style.background = `linear-gradient(135deg, ${w.color}, ${dk(w.color)})`;
-  $('briefNum').textContent = chapterLabel(worldIdx) + (wl.length > 1 ? ` · ${w.special ? 'adventure' : lv.mission ? 'mission' : 'heist'} ${k} of ${wl.length}` : '');
+  const lv = LEVELS[i], w = WORLDS[worldIdx], set = lv.mission ? wl.filter(q => !!LEVELS[q].tour === !!lv.tour) : wl, k = set.indexOf(i) + 1, dk = c => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.round(v * .62)).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
+  $('briefHead').style.background = `linear-gradient(135deg, ${lv.look && lv.look.color || w.color}, ${dk(lv.look && lv.look.color || w.color)})`;
+  $('briefNum').textContent = (lv.tour ? 'World tour' : chapterLabel(worldIdx)) + (wl.length > 1 ? ` · ${w.special ? 'adventure' : lv.mission ? 'mission' : 'heist'} ${k} of ${set.length}` : '');
   $('goBtn').textContent = w.special ? 'Let\'s go!' : 'Let\'s sneak!';
   $('briefName').textContent = lv.name; $('briefBlurb').textContent = lv.place || (lv.name === w.name ? w.blurb : w.name);
   // the job, then the tricks and dangers as a list: a new point starts at each sentence with something in bold
