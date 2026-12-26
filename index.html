@@ -7838,7 +7838,7 @@ function snowY(x, z) {
   return L.outTop ? L.outTop(x, z) : null;
 }
 // paw prints go in snow only: not on boards, stones or anything else she's standing on, unless it's up on a snowy roof
-function snowPrintOK(gy) { if (!P.onC) return true; return P.onC.top > gy + 2.2; }
+function snowPrintOK(gy) { if (!P.onC) return true; return Math.abs(P.onC.top - gy) < .25 || P.onC.top > gy + 2.2; }   // snowy ground (even when it's a collider) and snowy roofs, but not decks, docks and crates
 function vSnowStep(dt) {
   const F = L.vfx; if (!F) return;
   const gy = snowY(P.x, P.z), onSnow = gy != null && P.grounded && Math.abs(P.y - gy) < .15 && snowPrintOK(gy), spd = Math.hypot(P.vx || 0, P.vz || 0);
