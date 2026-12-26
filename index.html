@@ -7059,8 +7059,15 @@ function stepElves(dt) {
       if (e.wait > 0) e.wait -= dt;
       else { const [tx, tz] = e.pts[e.i], dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
         if (d < .08) { e.i = (e.i + 1) % e.pts.length; e.wait = e.stroll ? (e.i === 0 || e.i === e.turn ? 2 + Math.random() * 4 : 0) : 1.2 + Math.random() * 1.5; }
-        else { e.face += angDiff(e.face, Math.atan2(dx, dz)) * Math.min(1, dt * (e.stroll ? 5 : 8)); const st = Math.min(d, (e.speed || 1.5) * dt); e.x += dx / d * st; e.z += dz / d * st; e.walking = true; } }
+        else {   // look before you step: veer round Callie, other folk and anything solid, or wait politely
+          const want = Math.atan2(dx, dz), st = Math.min(d, (e.speed || 1.5) * dt); let go = null;
+          for (const da of [0, .6, -.6, 1.2, -1.2]) { const a = want + da; if (!walkBlocked(e, e.x + Math.sin(a) * .6, e.z + Math.cos(a) * .6)) { go = a; break; } }
+          if (go != null) { e.face += angDiff(e.face, go) * Math.min(1, dt * (e.stroll ? 5 : 8)); e.x += Math.sin(go) * st; e.z += Math.cos(go) * st; e.walking = true; e.blockT = 0; }
+          else { e.blockT = (e.blockT || 0) + dt; if (e.blockT > 1.2 && Math.hypot(P.x - e.x, P.z - e.z) < 1.4 && e.talkCd <= 0 && state === 'play') { e.talkCd = 8; toast(['Excuse me, little kitty!', 'Pardon me, puss!', 'After you, Callie!'][Math.floor(Math.random() * 3)], 2); } }
+        } }
     }
+    // and Callie can't walk through people either
+    if (e.stroll || e.ground) { const ddx = P.x - e.x, ddz = P.z - e.z, dd = Math.hypot(ddx, ddz); if (dd < .62 && dd > 1e-3 && Math.abs(P.y - e.y) < 1.2) { P.x = e.x + ddx / dd * .62; P.z = e.z + ddz / dd * .62; } }
     if (e.roll) {   // rolling a big snowball round in a circle; it grows, then starts again
       const rl = e.roll; rl.a += dt * .45 / rl.r; rl.k = (rl.k + dt / 10) % 1; const bs = .35 + rl.k * .6;
       e.x = rl.cx + Math.sin(rl.a) * rl.r; e.z = rl.cz + Math.cos(rl.a) * rl.r; e.face = rl.a + Math.PI / 2; e.walking = true;
@@ -7075,6 +7082,17 @@ function stepElves(dt) {
   }
 }
 
+// what's in a walker's way: Callie, the other folk, and solid things (from a coarse grid of the colliders, built once per level)
+function walkBlocked(e, x, z) {
+  const y = e.y;
+  if (Math.hypot(P.x - x, P.z - z) < .85 && Math.abs(P.y - y) < 1.5) return true;
+  for (const o of L.elves) if (o !== e && Math.abs(o.x - x) < .7 && Math.abs(o.z - z) < .7 && Math.hypot(o.x - x, o.z - z) < .7) return true;
+  if (!L.walkGrid || L.walkGrid.n !== COL.length) { const g = new Map(); for (const c of COL) { if (c.sea || c.ground || c.mover || c.train) continue; const hw = c.type === 'cyl' ? c.r : c.hw, hd = c.type === 'cyl' ? c.r : c.hd; if (!(hw < 30 && hd < 30)) continue;
+      for (let gx = Math.floor((c.x - hw) / 4); gx <= Math.floor((c.x + hw) / 4); gx++) for (let gz = Math.floor((c.z - hd) / 4); gz <= Math.floor((c.z + hd) / 4); gz++) { const k = gx * 10007 + gz; if (!g.has(k)) g.set(k, []); g.get(k).push(c); } }
+    L.walkGrid = { g, n:COL.length }; }
+  for (const c of L.walkGrid.g.get(Math.floor(x / 4) * 10007 + Math.floor(z / 4)) || []) if (c.top > y + .35 && (c.bottom ?? -99) < y + 1.4 && inside(c, x, z, .3)) return true;
+  return false;
+}
 /* ----- the toy workshop: sort the toys into the right bins, and pull the levers to fix three broken machines ----- */
 const TOY_KINDS = { teddy:'teddy bear', drum:'toy drum', duck:'rubber duck', train:'toy train' };
 function toyModel(n, kind, s = 1) {
