@@ -4890,7 +4890,11 @@ function buildRailway(root) {
   for (const [px, dir] of [[X0, 1], [X1, -1]]) { const hgt = Math.max(4.2, (L.extH0 ? L.extH0(px - dir * 3, Z) : Y + 4) - Y + .5);
     box(root, .9, hgt, 2.2, stone, px, Y + hgt / 2, Z - 2.55); box(root, .9, hgt, 2.2, stone, px, Y + hgt / 2, Z + 2.55); box(root, .9, hgt - 3.4, 2.9, stone, px, Y + 3.4 + (hgt - 3.4) / 2, Z);
     { const ap = []; for (let k = 0; k <= 16; k++) { const a = Math.PI * k / 16; ap.push(new V3(px + dir * .47, Y + 2.1 + Math.sin(a) * 1.5, Z + Math.cos(a) * 1.5)); } const ar = MB.CreateTube('arch', { path:ap, radius:.2, tessellation:8 }, scene); ar.parent = root; ar.material = mat('#c8c0b0'); }
-    box(root, 14, 3.5, 3, dark, px - dir * 7.4, Y + 1.75, Z);   // the inside of the tunnel
+    // the inside of the tunnel: pitch black and deep, so all you see past the arch is darkness
+    { const blk = new BABYLON.StandardMaterial('tunnelBlack', scene); blk.diffuseColor = blk.specularColor = new BABYLON.Color3(0, 0, 0); blk.emissiveColor = new BABYLON.Color3(.004, .004, .008); blk.disableLighting = true; blk.backFaceCulling = false; blk.fogEnabled = false;
+      const inner = box(root, 40, 4.2, 3.4, blk, px - dir * 20.45, Y + 1.9, Z); inner.receiveShadows = false; glow.addExcludedMesh && glow.addExcludedMesh(inner); (L.dynamic = L.dynamic || []).push(inner);
+      // and no wandering in: an invisible wall across the mouth
+      addCol({ type:'box', x:px - dir * .7, z:Z, hw:.35, hd:1.7, top:Y + 30, bottom:Y - 5 }); }
     box(root, 1.1, .3, 7.6, mat('#b8b2a6'), px, Y + hgt + .15, Z);
     for (const sd of [-1, 1]) { const w = box(root, 4, Math.max(1, hgt - 1.5), .6, stone, px + dir * 2, Y + (hgt - 1.5) / 2, Z + sd * 3.4); w.rotation.y = sd * dir * .2; } }
   // level crossings where the lanes cross: timber boards over the rails, and red and white gates that drop when a train's coming
@@ -4921,7 +4925,8 @@ function buildRailway(root) {
       sph(b, .34, mat('#ffe9a0', { emit:'#e0b040' }), l / 2 - .02, 1.05, 0, .5, 1, 1, 10); box(b, .2, .5, 1.45, mat('#c8403a'), l / 2 + .06, .3, 0);
       const cc = cyl(b, { diameterTop:0, diameterBottom:1.3, height:.7, tessellation:4 }, blk, l / 2 + .25, .05, 0); cc.rotation.z = -Math.PI / 2; cc.scaling.x = .5; }
     const col = addCol({ type:'box', x:-999, z:Z, hw:l / 2, hd:.8, top:-50, bottom:-51, noLos:true, mover:{ dx:0, dz:0 }, train:true });
-    T.cars.push({ n, b, l, col, h:k ? 1.71 : 2.13 }); (L.dynamic = L.dynamic || []).push(n);
+    const tix = []; if (k) for (const [o, hy] of [[-l * .3, .5], [l * .3, 1.35]]) { const tk = node(n, o, (k ? 1.71 : 2.13) + hy, 0); const p = box(tk, .55, .32, .03, mat('#ffd23a', { emit:'#8a6010', spec:.9 }), 0, 0, 0); box(tk, .4, .05, .035, mat('#c8302a'), 0, .06, 0); tk.setEnabled(false); tix.push({ n:tk, got:false }); }
+    T.cars.push({ n, b, l, col, h:k ? 1.71 : 2.13, tix }); (L.dynamic = L.dynamic || []).push(n);
   });
   const puff = XC.puff; if (puff) { const sm = new BABYLON.ParticleSystem('tsmoke', 200, scene); sm.particleTexture = puff; sm.emitter = new V3(0, -50, 0); sm.minEmitBox = sm.maxEmitBox = V3.Zero();
     sm.color1 = new BABYLON.Color4(.85, .85, .88, .6); sm.color2 = new BABYLON.Color4(.7, .7, .74, .5); sm.colorDead = new BABYLON.Color4(.7, .7, .75, 0); sm.minSize = .5; sm.maxSize = 1; sm.addSizeGradient(0, .5); sm.addSizeGradient(1, 2.6);
@@ -4953,7 +4958,20 @@ function stepRailway(dt) {
   for (const c of T.cars) { const col = c.col; if (col.top < 0) continue;
     if (Math.abs(P.x - col.x) < col.hw + .25 && Math.abs(P.z - RAIL.z) < col.hd + .3 && P.y < col.top - .35 && P.y > RAIL.y - 1) {
       P.z = RAIL.z + (P.z < RAIL.z ? -1 : 1) * (col.hd + .45); if (!T.warned || t - T.warned > 6) { T.warned = t; toast('Toot toot! Mind the train, Callie!', 2.2); trainWhistle(); } } }
-  if (P.grounded && P.onC && P.onC.train && !T.rode) { T.rode = true; toast('All aboard! Callie rides on the roof of the train.', 3); }
+  // Roof Run: land on the roof and grab the golden tickets before the train dives into the tunnel
+  const onRoof = P.onC && P.onC.train && P.grounded;
+  if (onRoof && !T.run) { T.run = { got:0, t:0 }; T.cars.forEach(c => c.tix.forEach(q => { q.got = false; q.n.setEnabled(true); })); toast('Roof Run! Grab the golden tickets before the tunnel!', 3); sfx.click(); }
+  if (T.run) { const R = T.run, tot = T.cars.reduce((a, c) => a + c.tix.length, 0); R.t += dt;
+    for (const c of T.cars) for (const q of c.tix) { if (q.got) continue; q.n.rotation.y = t * 3; const p = q.n.getAbsolutePosition();
+      if (Math.hypot(P.x - p.x, P.z - p.z) < .8 && Math.abs(P.y + .45 - p.y) < .75) { q.got = true; q.n.setEnabled(false); R.got++; sfx.fish(); burst(p.x, p.y, p.z, '#ffd23a', 14, { up:1 });
+        if (R.got >= tot) { sfx.win(); toast(`Every ticket! ${tot} of ${tot}. First class, Callie! ★`, 3.5); } else toast(`Golden ticket ${R.got} of ${tot}`, 1.4); } }
+    const hasRoofCol = T.cars.some(c => c.col.top > 0);
+    const offTrain = !onRoof && P.grounded && R.t > .5, tunnel = !hasRoofCol;
+    if (offTrain || tunnel) { save.mini = save.mini || {}; const best = save.mini.roofrun || 0; if (R.got > best) { save.mini.roofrun = R.got; persist(); }
+      if (R.got < tot) toast(R.got ? `Roof Run over: ${R.got} of ${tot} tickets${R.got > best ? ' (a new best!)' : ''}. Best: ${Math.max(best, R.got)}` : 'Roof Run over. Hop back on and try again!', 3);
+      T.cars.forEach(c => c.tix.forEach(q => q.n.setEnabled(false))); T.run = null; } }
+  // and off she gets before the tunnel: if she's still up there as the train goes in, she hops down beside the track
+  for (const c of T.cars) if (P.onC === c.col && (c.col.x > RAIL.x1 - c.l / 2 - .6 || c.col.x < RAIL.x0 + c.l / 2 + .6)) { P.z = RAIL.z - 1.9; P.y = RAIL.y + .1; P.vy = 2; P.onC = null; P.grounded = false; toast('Whoa! Callie leaps off before the tunnel.', 2.4); }
 }
 function buildQuayFun(root, Y) {
   save.quay = save.quay || {}; save.ggulls = save.ggulls || [];
