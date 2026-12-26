@@ -120,6 +120,15 @@
   .btns.row { flex-direction:row; flex-wrap:wrap; justify-content:center; margin-top:10px; }
   .btns.row .big { min-width:190px; }
   #story { background:rgba(6,6,18,.82); }
+  #film { background:#05060f; padding:0; overflow:hidden; flex-direction:column; cursor:pointer; z-index:4; }
+  #filmCanvas { display:block; width:min(100vw, 177.78vh); height:auto; aspect-ratio:16/9; }
+  #filmCap { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(860px, calc(100vw - 32px)); background:#fff8ec; color:#2b2340; border-radius:22px; padding:20px 46px 16px 24px; box-shadow:0 8px 0 rgba(0,0,0,.35); display:none; font-size:22px; line-height:1.35; min-height:92px; }
+  #filmCap.on { display:block; }
+  #filmCap .who { position:absolute; top:-16px; left:20px; background:#7a4fc4; color:#fff; font-weight:700; font-size:17px; padding:4px 14px; border-radius:14px; }
+  .filmGo { position:absolute; right:18px; bottom:12px; color:#7a4fc4; font-size:24px; }
+  #filmSkip { position:absolute; right:calc(16px + env(safe-area-inset-right)); top:calc(16px + env(safe-area-inset-top)); width:auto; min-width:0; padding:8px 24px; font-size:18px; margin:0; }
+  @media (max-width:760px) { #filmCap { font-size:18px; min-height:80px; } }
+  @media (orientation:portrait) and (max-width:760px) { #filmCap { position:relative; left:auto; transform:none; bottom:auto; margin-top:28px; } }
   .storyWrap { width:100%; max-width:900px; margin:auto; position:relative; }
   #storyCanvas { width:100%; height:auto; aspect-ratio:900 / 420; border-radius:24px; display:block; box-shadow:0 10px 40px rgba(0,0,0,.5); cursor:pointer; }
   .storyBox { position:relative; margin:-46px 18px 0; background:#fff8ec; color:#2b2340; border-radius:22px; padding:18px 22px 14px; box-shadow:0 8px 0 rgba(0,0,0,.25); min-height:120px; }
@@ -142,11 +151,12 @@
   .chip.goal { display:none; background:#ffe9b0; max-width:46vw; font-size:14px; font-weight:600; white-space:normal; line-height:1.2; }
   body.town #hudGoal { display:flex; }
   #crewBar { position:fixed; left:calc(14px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top)); display:none; flex-direction:column; gap:8px; z-index:3; }
-  body.playing:not(.town):not(.home) #crewBar { display:flex; }
+  body.playing:not(.town):not(.home) #crewBar, body.playing.den #crewBar { display:flex; }
   .crewBtn { position:relative; width:58px; height:58px; border-radius:50%; border:3px solid #fff8ec; padding:0; background:#2b2340; overflow:hidden; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.3); }
   .crewBtn canvas { width:100%; height:100%; display:block; }
   .crewBtn .k { position:absolute; right:-2px; bottom:-2px; background:#fff8ec; color:#2b2340; font:700 12px Fredoka, sans-serif; border-radius:10px; padding:1px 6px; }
   body.touch .crewBtn .k { left:0; right:0; bottom:0; border-radius:0; padding:0 0 4px; text-align:center; font-size:11px; }
+  .cnRow { display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; } #cnOwn { font:500 20px Fredoka, sans-serif; padding:10px 16px; border-radius:16px; border:3px solid #dccfb8; background:#fff; color:#2b2340; width:240px; } .cnRow .big { width:auto; min-width:120px; }
   .crewBtn .cd { position:absolute; left:0; right:0; bottom:0; background:rgba(10,10,30,.65); }
   .crewBtn:not(.ready) canvas { filter:grayscale(.8); }
   #caseFile { text-align:left; margin-top:8px; background:#f3ead9; border-radius:16px; padding:14px 18px; }
@@ -464,6 +474,20 @@
 </div></div>
 <div id="crewBar"></div>
 
+<!-- animated story films -->
+<div class="overlay" id="film" role="dialog" aria-label="Story film"><canvas id="filmCanvas" width="1280" height="720" aria-hidden="true"></canvas>
+  <div id="filmCap"><div class="who" id="filmWho"></div><div id="filmText"></div><span class="filmGo" aria-hidden="true">▸</span></div>
+  <button class="big soft" id="filmSkip">Skip</button></div>
+
+<!-- choosing an agent codename -->
+<div class="overlay" id="codename"><div class="card">
+  <h1>Choose your codename</h1>
+  <h2>Only the Hideout will ever know it</h2>
+  <div class="btns" id="cnList"></div>
+  <p class="keys">Or make up your own:</p>
+  <div class="cnRow"><input id="cnOwn" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Your codename" aria-label="Your own codename"><button class="big" id="cnGo">Use it</button></div>
+</div></div>
+
 <!-- pause -->
 <div class="overlay" id="pause"><div class="card pawsCard">
   <div class="pawsCat"><svg viewBox="0 0 200 110" aria-hidden="true">
@@ -509,7 +533,7 @@
 
 <!-- end of a place -->
 <div class="overlay" id="final"><div class="card">
-  <h1>Heist complete!</h1>
+  <h1 id="finalTitle">Heist complete!</h1>
   <h2 id="finalSub">Callie got the Moonstone</h2>
   <div class="stars" id="finalStars"></div>
   <p id="finalP1"></p>
@@ -594,6 +618,9 @@ const WORLDS = [
   { id:'express', name:'The Night Express', color:'#8a2a2a', guard:'dog', blurb:'A heist on a moving train: sliding trunks, sleeper bunks and conductor dogs', bonus:true,
     clear:'#0a1020', hemi:'#ffe6c0', ground:'#2a1a18', hemiI:.85, wall:'#8a2424', dado:'#5a3420', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:-2, tempo:.18 },
     ending:['Callie hopped off the Night Express as it slowed past Whiskerton, landed in a hedge, and strolled home with the golden ticket in her teeth.', 'The conductor counted his passengers at the end of the line. Two hundred and twelve, and one very small set of muddy paw prints on the luggage rack.'] },
+  { id:'agent', name:'Secret Missions', color:'#1f5a78', guard:'butler', blurb:'Top secret. Swallow after reading', secret:true,
+    clear:'#0c0a1a', hemi:'#fff0dc', ground:'#3a2a3a', hemiI:.85, wall:'#5a2a48', dado:'#2e1a30', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:-3, tempo:.18 },
+    ending:['Callie slid out of the laundry chute in a basket of warm towels, with the real Star Sapphire tucked in her bow tie.', 'At the hotel, the band played on. The doorman told everyone about the charming gentleman with the marvellous moustache.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -1674,6 +1701,78 @@ const LEVELS = [
       { at:[42, 1], face:'w', sleep:true },
     ],
     seals:[], cams:[] },
+  // ---------- the hideout: Callie's secret agent base, down the stairs behind the cottage fireplace ----------
+  { world:-2, home:true, den:true, name:'The Hideout', open:true, indoor:true, catwalks:true, noKitten:true, need:0, house:[1, 1, 12, 7], loot:[], lookAt:[6, 2], startPitch:.5,
+    floors:[[
+        'YYYYYYYYYYYYYY',
+        'Y............Y',
+        'Y............Y',
+        'Y............Y',
+        'Y............Y',
+        'Y............Y',
+        'Y............Y',
+        'YXS..........Y',
+        'YYYYYYYYYYYYYY',
+    ]],
+    hooks:[ { at:[9, 6.4], y:4.4, a:[7.4, 6.4, 0], b:[11, 6.4, 2.6] } ],
+    guards:[], cams:[] },
+  // ---------- secret mission 1: Operation Paw Swap, at the Grand Purr Hotel ----------
+  { world:18, mission:true, name:'Operation Paw Swap', noKitten:true, boxes:[[24, 14, 0, 'basket'], [5, 15]], checks:[[9, 8], [15, 3, 1], [24, 6, 1]], open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 28, 16], prize:'gem', prizeName:'Star Sapphire', goal:'🕶️ Swap, bug, vanish',
+    brief:'The mysterious <b>Collector</b> is buying a stolen sapphire at the Grand Purr Hotel gala tonight. <b>Swap it for a fake</b>, <b>bug the telephone</b> in the manager\'s office, then slip out through the laundry.<br><b>Disguise:</b> guards wave a disguised cat straight through, as long as she strolls and keeps a little way off. Sneaking in a false moustache looks very odd. <b>Yarn grapple:</b> stand by a glowing chandelier marker and swing up to the balcony. <b>Dancing guests</b> are lovely cover. They haven\'t noticed anything since the band started.',
+    loot:[], lookAt:[12, 9],
+    floors:[
+      [ // kitchens, the doorman's hall, the ballroom, and the laundry in the east
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y..b.b..#.............#......Y',
+        'Yc.........t.....t....#.T..T.Y',
+        'Y..b.b..#.............#......Y',
+        'Y.......#.............#......Y',
+        'Yo.....o#t.o.......o.t#.c..c.Y',
+        'Y########.............#......Y',
+        'Y.......#.............#......Y',
+        'Y.....................#.c..c.Y',
+        'Y.......#.............#......Y',
+        'Y#..#####t.o.......o.t#......Y',
+        'Y.......#.............#......Y',
+        'Y.cc.cc.#t...........t#......Y',
+        'Y.......#.............#......Y',
+        'Y.cc.k..#t.o.......o.t#...k..Y',
+        'Y.......#.............#....X.Y',
+        'YS....o.#..b...b...b..#......Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the balcony, and the manager's office over the laundry
+        '                              ',
+        '         .............        ',
+        '         ..T.....T....        ',
+        '         ....t.....t..        ',
+        '                              ',
+        '                       o....o ',
+        '                       ...... ',
+        '                       ...... ',
+        '                       ...... ',
+        '                       ...... ',
+        '                       ...... ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    hooks:[ { at:[15, 4.6], y:6.2, a:[15, 6.2, 0], b:[15, 3, 3] }, { at:[22.5, 4.2], y:6.4, a:[21, 3, 3], b:[24, 6, 3] }, { at:[25.5, 11.8], y:6.2, a:[25.5, 13, 0], b:[25.5, 10, 3] } ],
+    gem:[9, 2, 1], phone:[27, 6, 1], dancers:[[12.5, 8], [17.5, 8], [15, 12]],
+    guards:[
+      { route:[[7, 7]], stand:'w' },
+      { route:[[10, 4], [20, 4]] },
+      { route:[[20, 13], [10, 13]] },
+      { route:[[20, 1, 1], [16, 1, 1]] },
+      { at:[26, 9, 1], face:'s', sleep:true },
+      { route:[[27, 12], [24, 12]] },
+    ],
+    seals:[], cams:[] },
   // ---------- the Holo-Den: the training room. Its set comes from HOLO, one lesson at a time ----------
   { world:-3, training:true, name:'The Holo-Den', open:true, indoor:true, catwalks:true, noKitten:true, need:0, house:[1, 1, 14, 7], prizeName:'Lesson', loot:[], guards:[], cams:[],
     floors:[['YYYYYYYYYYYYYYYY', 'YS............XY', 'YYYYYYYYYYYYYYYY']] },
@@ -1789,6 +1888,7 @@ const TOWN_IDX = LEVELS.length - 1, HOME_IDX = LEVELS.findIndex(l => l.home);
 for (const lv of LEVELS) if (lv.floors && lv.floors.length === 1) lv.floors.push(lv.floors[0].map(r => ' '.repeat(r.length)));
 const HOME_WORLD = { id:'home', name:'Callie\'s cottage', clear:'#1a1020', hemi:'#ffe6c8', ground:'#4a3028', hemiI:.9, wall:'#d88a7a', dado:'#7a4a3a', trim:'#f2c440', frame:'#c99a2e', music:{ shift:0, tempo:.24 }, guard:'dog' };
 const HOLO_WORLD = { id:'holo', name:'The Holo-Den', clear:'#040a1c', hemi:'#cfe6ff', ground:'#1c2c58', hemiI:.95, wall:'#1a4a80', wallTex:() => holoWallTex(), dado:'#123a68', trim:'#7af0ff', frame:'#7af0ff', music:{ shift:5, tempo:.17 }, guard:'dog' };
+const DEN_WORLD = { id:'den', name:'The Hideout', clear:'#060c16', hemi:'#e4f2ff', ground:'#3c4a68', hemiI:1.1, wall:'#3a4c6a', wallTex:() => denWallTex(), dado:'#1f2b40', trim:'#7af0ff', frame:'#5a7a98', music:{ shift:-5, tempo:.2 }, guard:'dog' };
 const TOWN_WORLD = { id:'town', name:'Whiskerton', clear:'#121c3c', hemi:'#e2e4ff', ground:'#3a3a52', hemiI:.86, music:{ shift:0, tempo:.165, mel:'jig' }, frame:'#c99a2e', trim:'#c99a34', wall:'#2f5a4a', dado:'#4a2c1c', guard:'dog' };
 const worldLevels = w => LEVELS.map((l, i) => i).filter(i => LEVELS[i].world === w);
 
@@ -2054,7 +2154,9 @@ FLOOR_TEX.fishmarket = (c, r, s) => {   // wet grey-blue tiles
   c.fillStyle = 'rgba(200,230,255,.12)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(r() * s, r() * s, 10 + r() * 20, 5 + r() * 8, r() * 3, 0, 7); c.fill(); } };
 FLOOR_TEX.xmas = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
 FLOOR_TEX.holo = (c, r, s) => { c.fillStyle = '#0a1c3c'; c.fillRect(0, 0, s, s); c.strokeStyle = 'rgba(70,190,255,.2)'; c.lineWidth = 14; c.strokeRect(0, 0, s, s); c.strokeStyle = '#4ac8f0'; c.lineWidth = 4; c.strokeRect(0, 0, s, s); c.strokeStyle = 'rgba(74,200,240,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(s / 2, 0); c.lineTo(s / 2, s); c.moveTo(0, s / 2); c.lineTo(s, s / 2); c.stroke(); };
-for (const k of ['ship', 'fishmarket', 'xmas', 'express', 'holo']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+FLOOR_TEX.den = (c, r, s) => { c.fillStyle = '#263246'; c.fillRect(0, 0, s, s); c.fillStyle = '#2d3b52'; c.fillRect(6, 6, s - 12, s - 12); c.strokeStyle = 'rgba(122,240,255,.16)'; c.lineWidth = 3; c.strokeRect(6, 6, s - 12, s - 12); c.fillStyle = 'rgba(255,255,255,.1)'; for (const x of [22, s - 22]) for (const y of [22, s - 22]) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); } };
+FLOOR_TEX.agent = (c, r, s) => { for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { c.fillStyle = (x + y) % 2 ? '#e8dcc8' : '#8a6a7a'; c.fillRect(x * s / 2, y * s / 2, s / 2, s / 2); c.strokeStyle = (x + y) % 2 ? 'rgba(160,130,110,.35)' : 'rgba(255,235,240,.18)'; c.lineWidth = 1.5; const a = (x + .2 + r() * .6) * s / 2, b = (y + .15) * s / 2; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(a + s * .09, b + s * .1, a - s * .04, b + s * .26); c.stroke(); } };
+for (const k of ['ship', 'fishmarket', 'xmas', 'express', 'holo', 'den', 'agent']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
 // cut stone for the outside walls (one panel per repeat)
 const facadeTex = paintTex('facade', 256, 256, (c, r, w, h) => {
@@ -2150,7 +2252,7 @@ const ART = {
     (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.fillStyle = '#58e070'; for (let i = 0; i < 6; i++) c.fillRect(8 + i * 14, h - 10 - (i * 37 % 40) - 10, 9, (i * 37 % 40) + 10); },
   ],
 };
-ART.home = ART.mansion; ART.station = ART.museum; ART.express = ART.museum; ART.holo = ART.lab;
+ART.home = ART.mansion; ART.station = ART.museum; ART.express = ART.museum; ART.holo = ART.lab; ART.den = ART.lab; ART.agent = ART.mansion;
 const artMats = {};
 function artFor(world) {
   if (artMats[world.id]) return artMats[world.id];
@@ -2648,7 +2750,7 @@ function kittenSpot(def) {
 function freeAt(x, z, y) { return !boxesAt(x, z).some(b => b.top > y + .35 && (b.bottom ?? -99) < y + .3 && inBox(b, x, z)) && !!support(x, z, y + .3); }
 function buildKittens(def) {
   L.kits = []; L.ktrail = [];
-  if (def.home) {
+  if (def.home && !def.den) {
     // every rescued kitten lives at home now
     const spots = []; for (let r = 1; r < L.rows - 1; r++) for (let c = 1; c < L.cols - 1; c++) { const x = c * TS, z = -r * TS; if (freeAt(x, z, 0) && !(L.spots || []).some(sp => Math.hypot(sp.x - x, sp.z - z) < 1.2)) spots.push([x, z]); }
     L.homeSpots = spots;
@@ -3679,6 +3781,8 @@ function buildLevel(idx) {
   if (LEVELS[idx].hub) buildTownNpcs(); else if (!LEVELS[idx].home && !LEVELS[idx].training) buildStoryBits();
   if (!LEVELS[idx].hub) buildExtras(LEVELS[idx]);
   if (LEVELS[idx].training) buildHolo(L.root, LEVELS[idx]);
+  if (!LEVELS[idx].hub) buildAgent(L.root, LEVELS[idx]);
+  document.body.classList.toggle('den', !!LEVELS[idx].den);
   document.body.classList.toggle('training', !!LEVELS[idx].training);
   afterBuild();
   return L;
@@ -3724,7 +3828,7 @@ function afterBuild() {
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
   if (L.terrain === vH) thinStatics(dyn);
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
-  const amb = { xmas:'#e8f0ff', holo:'#7af0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0' }[W.id] || '#fff2a0';
+  const amb = { xmas:'#e8f0ff', holo:'#7af0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0', den:'#7af0ff', agent:'#ffe2a0' }[W.id] || '#fff2a0';
   setAmbience(amb); sky.setEnabled(!W.fog); moonDisc.setEnabled(!W.fog);
 }
 function buildGrid(idx) {
@@ -3962,7 +4066,7 @@ function buildGrid(idx) {
 const STOREY = 3;
 function buildOpen(idx) {
   const def = LEVELS[idx], floors = def.floors, rows = floors[0].length, cols = floors[0][0].length;
-  W = def.home ? HOME_WORLD : def.training ? HOLO_WORLD : WORLDS[def.world];
+  W = def.den ? DEN_WORLD : def.home ? HOME_WORLD : def.training ? HOLO_WORLD : WORLDS[def.world];
   if (W.fog) { scene.fogMode = BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity = W.fog.density; scene.fogColor = hex(W.fog.color); }
   scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
   hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
@@ -3989,7 +4093,7 @@ function buildOpen(idx) {
   addCol({ type:'box', x:floor.position.x, z:floor.position.z, hw:fw / 2, hd:fh / 2, top:0, bottom:-1, ground:true });
   const src = (name, h, m) => { const b = MB.CreateBox(name, { width:TS, height:h, depth:TS }, scene); b.material = m; b.receiveShadows = true; b.isPickable = false; b.parent = root; b.position.y = -50; return b; };
   const plankM = mat('#ffffff', { tex:floorTex.planks });
-  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'xmas' && !def.indoor ? xmasMats().snow : W.id === 'xmas' ? mat('#ffffff', { tex:paintTex('xdeck', 64, 64, (c, r, w, h) => { c.fillStyle = '#5a3420'; c.fillRect(0, 0, w, h); c.fillStyle = '#4a2a18'; for (let y = 0; y < h; y += 8) c.fillRect(0, y, w, 1); c.fillStyle = '#b8202a'; c.fillRect(10, 0, 44, h); c.fillStyle = '#e8c040'; c.fillRect(10, 0, 3, h); c.fillRect(51, 0, 3, h); c.fillStyle = 'rgba(255,255,255,.1)'; for (let y = 4; y < h; y += 16) c.fillRect(20, y, 24, 2); }) }) : W.id === 'play' ? LM.deck : def.catwalks && !['cove', 'bakery', 'ship', 'fair', 'fishmarket', 'xmas'].includes(W.id) ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
+  const S_FLOOR = src('fl', .04, plankM), S_SLAB = src('slab', .2, W.id === 'xmas' && !def.indoor ? xmasMats().snow : W.id === 'xmas' ? mat('#ffffff', { tex:paintTex('xdeck', 64, 64, (c, r, w, h) => { c.fillStyle = '#5a3420'; c.fillRect(0, 0, w, h); c.fillStyle = '#4a2a18'; for (let y = 0; y < h; y += 8) c.fillRect(0, y, w, 1); c.fillStyle = '#b8202a'; c.fillRect(10, 0, 44, h); c.fillStyle = '#e8c040'; c.fillRect(10, 0, 3, h); c.fillRect(51, 0, 3, h); c.fillStyle = 'rgba(255,255,255,.1)'; for (let y = 4; y < h; y += 16) c.fillRect(20, y, 24, 2); }) }) : W.id === 'play' ? LM.deck : def.catwalks && !['cove', 'bakery', 'ship', 'fair', 'fishmarket', 'xmas', 'agent'].includes(W.id) ? LM.grating : plankM), S_PATH = src('path', .03, LM.stonePath), S_WATER = src('water', .05, LM.water);
   const inst = (s, parent, x, y, z) => { const i = s.createInstance('i'); i.parent = parent; i.position.set(x, y, z); i.isPickable = false; return i; };
 
   // indoors there is a ceiling: walls go all the way up, unless the floor above sits on them (catwalks, upstairs)
@@ -4496,13 +4600,13 @@ function buildOpen(idx) {
   }
   // guards
   for (const gd0 of def.guards) {
-    const gd = Array.isArray(gd0) ? { route:gd0 } : gd0, sleeper = !!gd.sleep;
+    const gd = Array.isArray(gd0) ? { route:gd0 } : gd0, sleeper = !!gd.sleep, stand = gd.stand;
     const route = sleeper ? [gd.at] : gd.route, wp = route.map(([c, r]) => Wt(c, r));
     const style = gd.style || W.guard, g = makeGuard(root, style);
     L.casters.push(...g.casters);
     const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
-    const face0 = sleeper ? Math.atan2(...DIRS[gd.face || 's']) : 0;
-    L.guards.push({ m:g, wp, cone, robot:style === 'robot' || style === 'soldier', ghost:style === 'ghost', sniff:!!gd.sniff, sleep:sleeper, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
+    const face0 = sleeper || stand ? Math.atan2(...DIRS[stand || gd.face || 's']) : 0;
+    L.guards.push({ m:g, wp, cone, robot:style === 'robot' || style === 'soldier', ghost:style === 'ghost', sniff:!!gd.sniff, sleep:sleeper, stand, face0, s0:route[0][2] || 0, x:wp[0][0], z:wp[0][1], y:0, face:0, i:0, wait:0, base:0, alert:0, look:null });
   }
   for (const sd of def.seals || []) {
     const [x, z] = Wt(...sd.at), base = Math.atan2(...DIRS[sd.face]), kind = sd.kind || 'seal', m = kind === 'parrot' ? makeParrot(root) : kind === 'puppy' ? makePuppy(root) : kind === 'owl' ? makeOwl(root) : kind === 'gull' ? makeGull(root) : makeSeal(root);
@@ -4523,7 +4627,7 @@ function buildOpen(idx) {
     const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
     L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
-  if (def.home) buildHome(def, root, Wt);
+  if (def.home && !def.den) buildHome(def, root, Wt);
   if (def.ocean) { const sea = MB.CreateGround('ocean', { width:500, height:500 }, scene); sea.parent = root; sea.position.set(fw / 2, -.05, -fh / 2); sea.material = oceanMat(); sea.isPickable = false; }
   L.gears = []; L.lifts = []; L.pends = [];
   for (const gd of def.gears || []) {
@@ -4642,6 +4746,7 @@ function buildHome(def, root, Wt) {
   // the game spots
   const NAMES = { laser:'Laser Pounce', shelf:'Knock It Off!', fish:'Fish Bowl Dip', mice:'Mouse Holes', holo:'The Holo-Den' };
   for (const sp of def.spots) {
+    if (sp.game === 'holo' && agentOn()) continue;   // it moves down to the hideout
     const [x, z] = Wt(...sp.at), n = node(root, x, 0, z);
     if (sp.prop === 'rug') {
       cyl(n, { diameter:3.4, height:.03, tessellation:32 }, mat('#c8483a'), 0, .015, 0); cyl(n, { diameter:2.6, height:.035, tessellation:32 }, mat('#f2c440'), 0, .02, 0); cyl(n, { diameter:1.8, height:.04, tessellation:32 }, mat('#3a7ab8'), 0, .025, 0);
@@ -4672,6 +4777,11 @@ function buildHome(def, root, Wt) {
   box(fp, .6, 2.2, 2.6, mat('#8a4a3a'), 0, 1.1, 0); box(fp, .62, .5, 1.4, mat('#1a1014'), -.02, .55, 0); box(fp, .8, .14, 3.0, LM.wood, -.1, 2.25, 0);
   for (const k of [-.3, 0, .3]) sph(fp, .32, mat('#ff9a3c', { emit:'#ff7a1a' }), -.2, .35 + Math.abs(k) * -.3 + .1, k, .8, 1.4, .8, 8);
   caster(fp);
+  // the secret: a brass cat on the mantelpiece, and stairs behind the fireplace
+  { const bc = node(fp, -.12, 2.32, 0); sph(bc, .34, LM.brass, 0, .16, 0, .8, 1.1, .9, 10); sph(bc, .26, LM.brass, 0, .42, 0, 1, .9, 1, 10); for (const s of [-1, 1]) cyl(bc, { diameterTop:0, diameterBottom:.1, height:.13, tessellation:6 }, LM.brass, 0, .56, s * .08);
+    const eye = sph(bc, .07, mat('#8affa0', { emit:'#40e060' }), -.12, .44, .05, 1, 1, 1, 8); bc.setEnabled(hasAgent());
+    if (hasAgent()) { const sw = node(root, 20.94, 0, -6.6), nk = mat('#05080e', { spec:0 }), bl = mat('#7af0ff', { emit:'#38b8d8' }); box(sw, .06, 2.1, 1.9, nk, 0, 1.05, 0); for (let k = 0; k < 5; k++) box(sw, .05, .05, 1.7 - k * .2, bl, -.04, .25 + k * .34, 0); }
+    L.fire = { n:fp, eye, t:0, open:false }; }
 }
 /* ---------------- Whiskerton: the town map ---------------- */
 const TOWN_STYLES = {
@@ -8786,7 +8896,7 @@ function buildExtras(def) {
     return v;
   });
   // cardboard boxes
-  const boxDefs = def.home ? HOME_BOXES.filter(d => save.boxKinds[d[3]]) : (def.boxes || []);
+  const boxDefs = def.home && !def.den ? HOME_BOXES.filter(d => save.boxKinds[d[3]]) : (def.boxes || []);
   L.boxes = boxDefs.map(([c, r, s = 0, kind = 'card']) => {
     const [x, z] = Wt(c, r), y = yOf(x, z, s), n = node(root, x, y, z), b = node(n);
     const { eyes, ex } = buildBox(n, b, kind);
@@ -9036,6 +9146,7 @@ function leaveBox(quiet) {
 }
 // before the paw: hop into a box or out again
 function extrasInput(m) {
+  if (agentInput()) return;
   if (!L.boxes) return;
   if (L.wk && xmasInput()) return;
   const sc = L.secret;
@@ -9335,10 +9446,13 @@ addEventListener('keydown', e => {
   initAudio();
   if (state === 'mini') { miniKey(e, true); return; }
   if (state === 'story') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) nextLine(); } else if (e.code === 'Escape') { sfx.click(); endScene(); } return; }
+  if (state === 'film') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) filmNext(); } else if (e.code === 'Escape') { sfx.click(); endFilm(); } return; }
   if (state === 'cases') { if (e.code === 'Escape') closeCases(); return; }
   if (e.code === 'Digit1') useCrew('pip');
   if (e.code === 'Digit2') useCrew('nibbles');
   if (e.code === 'Digit3') useCrew('ghost');
+  if (e.code === 'Digit4') useCrew('yarn');
+  if (e.code === 'Digit5') useCrew('tache');
   if (KEY_MOVE[e.code]) { keys[KEY_MOVE[e.code]] = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'KeyJ') { if (!input.jumpHeld) input.jumpPressed = true; input.jumpHeld = true; e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') keys.sneak = true;
@@ -9569,6 +9683,7 @@ function catSeenBy(ex, ey, ez, face, fov, range) {
   const tailOut = P.box && P.box.kind === 'shoe' && P.speed < .3;   // a shoebox is too small: her tail sticks out
   if (!tailOut && (P.hidden || (P.box && P.speed < .3))) return 0;
   const dx = P.x - ex, dz = P.z - ez, d = Math.hypot(dx, dz);
+  if (d > DISG_SEE && disguised()) return 0;
   if (d > (tailOut ? 3.2 : range) || d < .01) return 0;
   if (Math.abs(angDiff(face, Math.atan2(dx, dz))) > fov / 2) return 0;
   const cy = P.y + (P.sneak ? .28 : .5);
@@ -9656,7 +9771,7 @@ function stepGuard(g, dt) {
       else { const want = Math.atan2(dx, dz), ad = angDiff(g.face, want); g.face += ad * Math.min(1, dt * 8); if (Math.abs(ad) < .8) { const st = Math.min(d, guardSpeed(g) * 1.15 * dt); g.x += dx / d * st; g.z += dz / d * st; g.walking = true; } }
     }
   } else {
-    if (g.wp.length === 1) { g.face = g.base + Math.sin(worldT * .7 + g.x) * .9; }
+    if (g.wp.length === 1) { g.face = g.base + Math.sin(worldT * .7 + g.x) * (g.stand ? .3 : .9); }
     else if (g.wait > 0) {
       g.wait -= dt;
       g.face = g.base + Math.sin((1 - g.wait / 1.8) * Math.PI * 2) * .75;
@@ -9761,6 +9876,7 @@ function step(dt, gp) {
   if (P.sled) { stepSled(dt, gp); stepExtras(dt); return; }
   if (P.ride) { stepRide(dt); stepExtras(dt); return; }
   if (P.chute) { stepChute(dt); stepExtras(dt); return; }
+  if (P.zip) return stepZip(dt);
   if (P.slideT != null) {
     P.slideT += dt / 1.3; const k = Math.min(1, P.slideT), e = k * k * (3 - 2 * k), a = L.slide.curve(e), b = L.slide.curve(Math.min(1, e + .02));
     P.x = a.x; P.y = a.y; P.z = a.z; P.face = Math.atan2(b.x - a.x, b.z - a.z); P.vx = P.vz = P.vy = 0;
@@ -9783,7 +9899,7 @@ function step(dt, gp) {
   else if (P.belly && (!P.sneak || !P.grounded && P.y < (snowY(P.x, P.z) ?? P.y) - .3 || P.speed < .9 || !onSnowGround && P.grounded)) P.belly = false;
   const m = moveInput(gp);
   P.inPit = tile === 'm' && P.y < .3;
-  const maxv = (P.belly ? RUN_V * 1.1 : P.box ? SNEAK_V * (P.box.kind === 'basket' ? 1.05 : .85) : P.sneak ? SNEAK_V : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = P.belly ? 2.2 : onIce ? 5 : P.grounded ? 50 : 24;
+  const maxv = (P.belly ? RUN_V * 1.1 : P.box ? SNEAK_V * (P.box.kind === 'basket' ? 1.05 : .85) : P.sneak ? SNEAK_V : P.disg > 0 ? STROLL_V : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = P.belly ? 2.2 : onIce ? 5 : P.grounded ? 50 : 24;
   let dvx = m.x * maxv - P.vx, dvz = m.z * maxv - P.vz; const dl = Math.hypot(dvx, dvz), mx = acc * dt;
   if (dl > mx) { dvx *= mx / dl; dvz *= mx / dl; }
   if (P.flingT > 0) P.flingT -= dt; else { P.vx += dvx; P.vz += dvz; }
@@ -9874,6 +9990,7 @@ function step(dt, gp) {
 
   if (L.def.hub) return stepTown();
   stepStory(dt);
+  if (stepAgent(dt)) return;
   if (L.holo) { if (L.toy) stepToy(dt); stepHolo(dt); if (state !== 'play') return; }
   if (L.def.home) return stepHome();
   // treats + prize + exit
@@ -9902,7 +10019,7 @@ function step(dt, gp) {
   if (Math.hypot(ex.x - P.x, ex.z - P.z) < 1.0 && P.y < (ex.y0 || 0) + .5) {
     if (hasPrize) return L.holo ? holoNext() : finishLevel();
     if (L.holo && !ex.nagged) { ex.nagged = true; sfx.locked(); toast('Tick off the list first, then come back to this pad.', 2.4); return; }
-    if (!ex.nagged) { ex.nagged = true; sfx.locked(); if (L.wk) toast(`Not yet! ${L.wk.toys.length - L.wk.sorted} toys to sort and ${L.wk.machines.length - L.wk.fixed} machines to fix.`); else if (W.id === 'xmas') toast(`Deliver to at least ${L.need} houses first (${lootGot} so far)`); else toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
+    if (!ex.nagged) { ex.nagged = true; sfx.locked(); if (L.mission) toast(L.mission.gem.done ? 'Not yet! The telephone still needs a bug.' : 'Not yet! The sapphire hasn\'t been swapped.'); else if (L.wk) toast(`Not yet! ${L.wk.toys.length - L.wk.sorted} toys to sort and ${L.wk.machines.length - L.wk.fixed} machines to fix.`); else if (W.id === 'xmas') toast(`Deliver to at least ${L.need} houses first (${lootGot} so far)`); else toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
   } else ex.nagged = false;
 
   for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
@@ -9956,14 +10073,15 @@ function splash() {
   placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
 }
 function placeCat(x, z, y = 0) {
-  Object.assign(P, { x, y, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0, bouncing:false, hidden:false, climbing:false, slideT:null, inPit:false });
+  Object.assign(P, { x, y, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0, bouncing:false, hidden:false, climbing:false, slideT:null, inPit:false, zip:null });
   { const s = support(x, z, y + .6); if (s) { P.y = s.top; P.onC = s; } }
   callie.root.position.set(P.x, P.y, P.z);
 }
 function resetWatchers() {
+  P.disg = 0;
   for (const g of L.guards) {
     g.x = g.wp[0][0]; g.z = g.wp[0][1]; g.i = g.wp.length > 1 ? 1 : 0; g.wait = 0; g.alert = 0; g.look = null; g.wasSus = false;
-    g.face = g.base = g.sleep ? g.face0 : g.wp.length > 1 ? Math.atan2(g.wp[1][0] - g.x, g.wp[1][1] - g.z) : Math.atan2(L.cols * TS / 2 - g.x, -L.rows * TS / 2 - g.z);
+    g.face = g.base = g.sleep || g.stand ? g.face0 : g.wp.length > 1 ? Math.atan2(g.wp[1][0] - g.x, g.wp[1][1] - g.z) : Math.atan2(L.cols * TS / 2 - g.x, -L.rows * TS / 2 - g.z);
     g.asleep = g.sleep && !alarm; g.awakeT = alarm ? 99 : 6;
     g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null; g.boxStare = null; g.shrugT = 0;
     { const f = support(g.x, g.z, (g.s0 || 0) * STOREY + .6); g.y = f ? f.top : 0; }
@@ -9980,7 +10098,7 @@ function resetWatchers() {
 save.town = save.town || [];
 if (save.townV !== 8) { save.town = []; save.townV = 8; }   // new fish on Gull Island and at Saltwhistle Quay
 let townSpot = save.spot != null ? save.spot : 1, lastEnt = null;
-const spotForWorld = w => Math.max(0, LEVELS[TOWN_IDX].buildings.findIndex(b => b.world === w));
+const spotForWorld = w => { const i = LEVELS[TOWN_IDX].buildings.findIndex(b => b.world === w); return i < 0 ? Math.max(0, homeBi()) : i; };
 function fade(fn) { const f = $('fade'); f.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => f.classList.remove('on'), 80); }, 380); }
 function refreshEntrances() {
   for (const e of L.entrances) {
@@ -10026,7 +10144,7 @@ function stepTownLife(dt) {
   }
 }
 function setupTown(spot) {
-  P.ghostT = 0;
+  P.ghostT = P.disg = 0; P.zip = null;
   gameT = 0; lootGot = 0; timesCaught = 0; hasPrize = false; alarm = false; doneT = 0; doorT = 0;
   L.treats.forEach((t, i) => { t.got = save.town.includes(i); t.t = t.got ? 1 : 0; t.n.setEnabled(!t.got); });
   fishGot = L.treats.filter(t => t.got).length;
@@ -10046,12 +10164,14 @@ function enterTown(spot) {
   document.body.classList.add('town');
   show(null); state = 'play'; setPlaying(true); canvas.focus(); clubPlay();
   $('hudGoal').textContent = goalText();
+  if (agentDue() && !story.pending.includes('agent_note')) { story.seen.agent_note = false; story.pending.push('agent_note'); persist(); }
   if (story.pending.length) setTimeout(() => runPending(() => { refreshEntrances(); $('hudGoal').textContent = goalText(); show(null); state = 'play'; setPlaying(true); canvas.focus(); }), 450);
   else if (!save.seenTown) { save.seenTown = true; persist(); toast('Welcome to Whiskerton! Walk into a glowing door to start a heist. Talk to Chief Barkley in the square, and take the ferry from the pier to Gull Island.', 5); }
 }
 function goTown(spot = townSpot, force) {
   // after a Christmas adventure, go back to Snowpeak village rather than all the way to town
   if (!force && state !== 'title' && L && !L.vilHub && L.def && L.def.world != null && WORLDS[L.def.world] && WORLDS[L.def.world].id === 'xmas') { heistEnd('quit'); fade(startSnowHub); return; }
+  if (!force && state !== 'title' && L && L.def.mission) { heistEnd('quit'); fade(startDen); return; }   // after a secret mission, back to the hideout
   heistEnd('quit'); fade(() => enterTown(spot)); }
 // fell in the harbour? splash, and paddle back to the last dry spot
 let townSafe = null;
@@ -10079,9 +10199,10 @@ function stepTown() {
 }
 function stepHome() {
   const sp = L.spots.find(sp => Math.hypot(sp.x - P.x, sp.z - P.z) < 1.0 && P.y < .6);
+  if (sp && sp !== lastSpot && L.def.den) { lastSpot = sp; return useDenSpot(sp.game); }
   if (sp && sp !== lastSpot) { lastSpot = sp; if (sp.game === 'holo') openHolo('home'); else openMini(sp.game); return; }
   if (!sp) lastSpot = null;
-  if (Math.hypot(L.exit.x - P.x, L.exit.z - P.z) < 1.0 && P.y < .5) goTown(homeBi());
+  if (Math.hypot(L.exit.x - P.x, L.exit.z - P.z) < 1.0 && P.y < .5) { if (L.def.den) { if (!L.den.left) { L.den.left = true; sfx.vent(); leaveDen(); } } else goTown(homeBi()); }
 }
 let lastSpot = null;
 const homeBi = () => LEVELS[TOWN_IDX].buildings.findIndex(b => b.home);
@@ -10630,11 +10751,13 @@ $('miniBack').onclick = closeMini;
 save.story = save.story || {};
 const story = save.story;
 story.clues = story.clues || {}; story.crew = story.crew || []; story.seen = story.seen || {}; story.pending = story.pending || []; story.bones = story.bones || {}; story.solved = story.solved || [];
-const hasCrew = id => id === 'ghost' ? !!(TEST_MODE || save.mini && save.mini.holo && save.mini.holo.ghost) && !!L && !L.def.training : story.crew.includes(id) || !!(L && L.def.training && L.def.crew && id !== 'hazel');
+const hasCrew = id => id === 'yarn' ? !!L && hasAgent() && !!(L.hooks && L.hooks.length) : id === 'tache' ? !!L && hasAgent() && !L.def.training && !L.def.hub : id === 'ghost' ? !!(TEST_MODE || save.mini && save.mini.holo && save.mini.holo.ghost) && !!L && !L.def.training : story.crew.includes(id) || !!(L && L.def.training && L.def.crew && id !== 'hazel');
 const clueCount = () => Object.keys(story.clues).length;
 const CLUES_FOR_FINALE = 5;
 const GHOST_COOL = 30, GHOST_TIME = 5;
 const CREW = {
+  yarn:{ name:'Yarn grapple', who:'gadget', trick:'Yarn grapple', key:'4', col:'#7a2450', icon:'🧶' },
+  tache:{ name:'Disguise', who:'gadget', trick:'Disguise', key:'5', col:'#4a4458', icon:'🥸' },
   ghost:{ name:'Ghost Paws', who:'power', trick:'Ghost', key:'3', col:'#0e4a6a' },
   pip:{ name:'Pip', who:'pigeon lookout', trick:'Lookout', key:'1', col:'#8a9ab8' },
   nibbles:{ name:'Nibbles', who:'mouse inventor', trick:'Wind-up mouse', key:'2', col:'#a89888' },
@@ -10933,8 +11056,8 @@ const LURK = {
 for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LURK[id][0], 'town'], ['callie', '(whispering) ' + LURK[id][1], 'town'], ['paw', 'Hm? Who\'s there?!', 'town']];
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
 const CHAP_NO = { cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14, fair:15 };
-const chapterOf = wi => WORLDS[wi].id === 'clock' ? 99 : WORLDS[wi].special ? 0 : WORLDS[wi].bonus ? 98 : CHAP_NO[WORLDS[wi].id] || wi + 1;
-const chapterLabel = wi => WORLDS[wi].id === 'clock' ? 'The finale' : WORLDS[wi].special ? 'Christmas special' : WORLDS[wi].bonus ? 'Bonus heist' : `Chapter ${chapterOf(wi)}`;
+const chapterOf = wi => WORLDS[wi].secret ? 97 : WORLDS[wi].id === 'clock' ? 99 : WORLDS[wi].special ? 0 : WORLDS[wi].bonus ? 98 : CHAP_NO[WORLDS[wi].id] || wi + 1;
+const chapterLabel = wi => WORLDS[wi].secret ? 'Top secret' : WORLDS[wi].id === 'clock' ? 'The finale' : WORLDS[wi].special ? 'Christmas special' : WORLDS[wi].bonus ? 'Bonus heist' : `Chapter ${chapterOf(wi)}`;
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
   $('chapN').textContent = chapterLabel(wi); $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
@@ -11068,6 +11191,7 @@ function playScene(id, done, opts = {}) {
   $('story').classList.toggle('inworld', !!opts.inworld);
   story.seen[id] = true; persist();
   if (!lines.length) { if (SCENE_END[id]) SCENE_END[id](); return done && done(); }
+  if (FILMS[id]) return playFilm(id, () => { if (SCENE_END[id]) SCENE_END[id](); show(null); if (done) done(); else { state = 'play'; setPlaying(true); canvas.focus(); } });
   initAudio(); sceneQ = lines; sceneI = 0; sceneDone = done; sceneId = id;
   state = 'story'; setPlaying(false); show('story'); showLine();
 }
@@ -11108,6 +11232,7 @@ applyMystery();
 $('storyNext').onclick = nextLine; $('storySkip').onclick = () => { sfx.click(); endScene(); }; sceneCv.onclick = nextLine;
 // what to do next, shown in town
 function goalText() {
+  if (agentOn() && !(agentSave().seen || {}).den) return 'Go home and pat the brass cat on the mantelpiece';
   if (story.seen.ending) return story.solved.length < MYSTERIES.length ? 'Case closed! Open the Case Book for a new mystery.' : 'Every case solved! Collect every star and golden fishbone.';
   if (clueCount() >= CLUES_FOR_FINALE) return 'Break into the Clock Tower and unmask the Shadow Paw!';
   if (!story.clues.museum) return 'Get to the Moonstone in the museum before the Shadow Paw does';
@@ -11213,10 +11338,11 @@ function stepPaw(dt) {
   if (!L.def.noAlarm && !alarm) { alarm = true; sfx.alarm(); toast('The Shadow Paw set off the alarm! The guards are awake and hurrying!', 3.2); for (const g of L.guards) if (g.asleep) { g.asleep = false; g.awakeT = 99; } }
 }
 // ---------- crew tricks ----------
-const crewCool = { pip:0, nibbles:0, ghost:0 }; let lookT = 0, pipBird = null;
+const crewCool = { pip:0, nibbles:0, ghost:0, yarn:0, tache:0 }; let lookT = 0, pipBird = null;
 function useCrew(id) {
-  if (state !== 'play' || L.def.hub || L.def.home || !hasCrew(id)) return;
+  if (state !== 'play' || L.def.hub || L.def.home && !L.def.den || !crewHere(id)) return;
   if (crewCool[id] > 0) { toast(`${CREW[id].name} needs ${Math.ceil(crewCool[id])} more seconds.`, 1.4); return; }
+  if (id === 'yarn') return useYarn(); if (id === 'tache') return useDisguise();
   if (id === 'ghost') { crewCool.ghost = GHOST_COOL; P.ghostT = GHOST_TIME; tone(300, .5, 'sine', .07, 1200); tone(600, .5, 'triangle', .04, 1800, .1); burst(P.x, P.y + .6, P.z, '#7af0ff', 36, { grav:0, col2:'#ffffff' }); toast('Ghost Paws! Nobody can see you for five seconds.', 2.2); return; }
   if (id === 'pip') {
     crewCool.pip = 20; lookT = 7; tone(900, .1, 'triangle', .06, 1300); toast('Pip: "Coo! I can see every guard from up here!"', 2.2);
@@ -11250,14 +11376,14 @@ function tickCrew(dt) {
   const look = lookT > 0 && state !== 'title';
   for (const w of [...(L ? L.guards : []), ...((L && L.seals) || [])]) if (w.m.mark) { w.m.mark.setEnabled(look); if (look) w.m.mark.position.y = 3.6 + Math.sin(worldT * 5) * .15; }
   if (pipBird) { pipBird.root.setEnabled(look); if (look) { const a = worldT * 1.6; pipBird.root.position.set(P.x + Math.cos(a) * 3, P.y + 4.5 + Math.sin(worldT * 3) * .2, P.z + Math.sin(a) * 3); pipBird.root.rotation.y = -a; pipBird.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.sin(worldT * 18) * .8); } }
-  for (const id of ['pip', 'nibbles', 'ghost']) { const b = $('crew_' + id); if (!b) continue; const cd = crewCool[id], max = id === 'pip' ? 20 : id === 'ghost' ? GHOST_COOL : 14; b.querySelector('.cd').style.height = (cd > 0 ? cd / max * 100 : 0) + '%'; b.classList.toggle('ready', cd <= 0); }
+  for (const id of CREW_IDS) { const b = $('crew_' + id); if (!b) continue; const cd = crewCool[id], max = CREW_MAX[id]; b.querySelector('.cd').style.height = (cd > 0 ? cd / max * 100 : 0) + '%'; b.classList.toggle('ready', cd <= 0); }
 }
 function refreshCrewHud() {
   const bar = $('crewBar'); bar.innerHTML = '';
-  for (const id of ['pip', 'nibbles', 'ghost']) {
-    if (!hasCrew(id)) continue;
+  for (const id of CREW_IDS) {
+    if (!crewHere(id)) continue;
     const b = document.createElement('button'); b.className = 'crewBtn ready'; b.id = 'crew_' + id; b.title = `${CREW[id].trick} (${CREW[id].key})`;
-    const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); c.fillStyle = CREW[id].col; c.beginPath(); c.arc(48, 48, 48, 0, 7); c.fill(); if (id === 'ghost') { c.fillStyle = '#8af4ff'; c.beginPath(); c.ellipse(48, 58, 17, 14, 0, 0, 7); c.fill(); for (const [x, y] of [[25, 44], [39, 30], [57, 30], [71, 44]]) { c.beginPath(); c.arc(x, y, 7.5, 0, 7); c.fill(); } } else P2(c, FACES[id], 48, 54, .42);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d'); c.fillStyle = CREW[id].col; c.beginPath(); c.arc(48, 48, 48, 0, 7); c.fill(); if (CREW[id].icon) { c.font = '52px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(CREW[id].icon, 48, 46); } else if (id === 'ghost') { c.fillStyle = '#8af4ff'; c.beginPath(); c.ellipse(48, 58, 17, 14, 0, 0, 7); c.fill(); for (const [x, y] of [[25, 44], [39, 30], [57, 30], [71, 44]]) { c.beginPath(); c.arc(x, y, 7.5, 0, 7); c.fill(); } } else P2(c, FACES[id], 48, 54, .42);
     b.appendChild(cv); const k = document.createElement('span'); k.className = 'k'; k.textContent = isTouch ? CREW[id].name.split(' ')[0] : CREW[id].key; b.appendChild(k);
     const cd = document.createElement('div'); cd.className = 'cd'; b.appendChild(cd);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); useCrew(id); });
@@ -11513,6 +11639,7 @@ engine.runRenderLoop(() => {
   }
   animExtras(dt, t);
   if (L.holo) animHolo(dt, t);
+  animAgent(dt, t);
   { const gh = P.ghostT > 0, v = gh ? (P.ghostT < 1.2 && Math.sin(t * 24) > 0 ? .75 : .32) : 1; if (callie.ghostV !== v) { callie.ghostV = v; callie.root.getChildMeshes().forEach(m => { m.visibility = v; }); } }
   { const inBasket = !!(P.box && P.box.kind === 'basket' && live);
     if (P.box && live) { if (inBasket) { callie.root.position.y = P.box.n.position.y - BASKET_SINK; callie.idleT = 0; } else callie.root.setEnabled(false); }
@@ -11932,12 +12059,445 @@ function openHolo(from, result = '') {
 function closeHolo() {
   sfx.click();
   if (TR.from === 'pause' && !L.holo) { state = 'paused'; setPlaying(true); show('pause'); return; }
-  if (L && L.holo && TR.from !== 'title') { fade(TR.from === 'home' ? startHome : () => enterTown(townSpot)); return; }
-  if (TR.from === 'home') { lastSpot = L.spots.find(s => s.game === 'holo') || null; show(null); state = 'play'; setPlaying(true); canvas.focus(); return; }
+  if (L && L.holo && TR.from !== 'title') { fade(TR.from === 'den' ? startDen : TR.from === 'home' ? startHome : () => enterTown(townSpot)); return; }
+  if (TR.from === 'home' || TR.from === 'den') { lastSpot = L.spots.find(s => s.game === 'holo') || null; show(null); state = 'play'; setPlaying(true); canvas.focus(); return; }
   if (TR.from !== 'title') { fade(() => enterTown(townSpot)); return; }
   goTitle();
 }
 function holoSkip() { if (state !== 'play' || !L.holo || TR.mode !== 'course' || TR.i >= HOLO.length - 1) return; sfx.click(); TR.i++; holoLoad(HOLO[TR.i], true); canvas.focus(); }
+/* ---------------- Callie, secret agent: gadgets, the hideout and secret missions ---------------- */
+save.agent = save.agent || {};
+const agentSave = () => (save.agent = save.agent || {});
+const agentOn = () => !!agentSave().on, hasAgent = () => TEST_MODE || agentOn();
+const agentName = () => agentSave().name || 'Agent Whiskers';
+const agentDue = () => !agentOn() && story.solved.length > 0;
+const AGENT_WI = WORLDS.findIndex(w => w.id === 'agent'), DEN_IDX = LEVELS.findIndex(l => l.den);
+const DISG_TIME = 14, DISG_COOL = 32, DISG_SEE = 1.7, STROLL_V = 2.95;
+const CREW_IDS = ['pip', 'nibbles', 'ghost', 'yarn', 'tache'], CREW_MAX = { pip:20, nibbles:14, ghost:GHOST_COOL, yarn:1.4, tache:DISG_COOL };
+const crewHere = id => hasCrew(id) && (!L.def.den || id === 'yarn' || id === 'tache');
+const disguised = () => P.disg > 0 && !P.sneak && !P.box;
+// ----- the outfit: a bow tie on duty, and the disguise on top -----
+{ const c = callie, blk = mat('#17151f', { spec:.5 }), felt = mat('#4a4458', { spec:.05 }), band = mat('#c8303a'), hair = mat('#3a2418', { spec:.2 });
+  const bt = node(c.head, 0, -.33, .2); for (const s of [-1, 1]) { const w = cyl(bt, { diameterTop:.17, diameterBottom:.05, height:.15, tessellation:10 }, blk, s * .085, 0, 0); w.rotation.z = -s * Math.PI / 2; w.scaling.z = .5; } sph(bt, .075, blk, 0, 0, .01, 1, 1, .8, 8);
+  const ds = node(c.head), hat = node(ds, 0, .27, -.04); hat.rotation.x = -.12; hat.rotation.z = .1;
+  cyl(hat, { diameter:.74, height:.025, tessellation:28 }, felt, 0, 0, 0); cyl(hat, { diameterTop:.36, diameterBottom:.46, height:.24, tessellation:24 }, felt, 0, .12, 0); cyl(hat, { diameter:.475, height:.06, tessellation:24 }, band, 0, .05, 0);
+  const ms = node(ds, 0, -.085, .4); for (const s of [-1, 1]) { sph(ms, .16, hair, s * .07, 0, 0, 1.15, .5, .5, 10); const tp = sph(ms, .1, hair, s * .17, .03, -.02, 1.1, .45, .5, 8); tp.rotation.z = s * .7; }
+  for (const n of [bt, ds]) { n.getChildMeshes().forEach(m => { shadows.addShadowCaster(m); glow.addExcludedMesh(m); }); n.setEnabled(false); }
+  c.bowtie = bt; c.disguise = ds; }
+// ----- gadget use -----
+function hookNear(r = 2.6) {
+  let best = null, bd = r;
+  for (const h of L.hooks || []) for (const k of ['a', 'b']) { const e = h[k], d = Math.hypot(e.x - P.x, e.z - P.z); if (d < bd && Math.abs(e.y - P.y) < 1.3) { bd = d; best = { h, to:h[k === 'a' ? 'b' : 'a'] }; } }
+  return best;
+}
+function useYarn() {
+  if (P.zip || P.box) return;
+  const n = hookNear(); if (!n) { sfx.locked(); toast('Nothing to hook on to here. Stand by a glowing yarn marker.', 2); return; }
+  crewCool.yarn = CREW_MAX.yarn; tone(500, .25, 'triangle', .06, 1500); tone(180, .1, 'square', .03, null, .22);
+  P.zip = { h:n.h, to:n.to, x0:P.x, y0:P.y, z0:P.z, t:0 }; P.vx = P.vy = P.vz = 0; P.grounded = false; P.onC = null; P.face = Math.atan2(n.to.x - P.x, n.to.z - P.z); callie.squash = .6;
+  L.yarn.setEnabled(true);
+}
+function stepZip(dt) {
+  const z = P.zip, h = z.h; z.t += dt; P.hidden = true; P.speed = 0; P.sneak = false; input.jumpPressed = false; input.paw = false;
+  const k = clamp((z.t - .22) / .95, 0, 1), e = k * k * (3 - 2 * k), u = 1 - e, cy = Math.max(h.y - 1.2, z.to.y + 1.4);   // a swing up under the hook and down onto the marker
+  P.x = u * u * z.x0 + 2 * u * e * h.x + e * e * z.to.x; P.z = u * u * z.z0 + 2 * u * e * h.z + e * e * z.to.z; P.y = u * u * z.y0 + 2 * u * e * cy + e * e * (z.to.y + .05);
+  if (k >= 1) { P.zip = null; P.hidden = false; P.vy = -1; L.yarn.setEnabled(false); sfx.land(); burst(P.x, P.y + .2, P.z, '#ff7ab0', 14, { grav:-3 }); }
+  for (const g of L.guards) stepGuard(g, dt);
+}
+function useDisguise() {
+  if (P.box) { toast('Hop out of the box first.', 1.6); return; }
+  crewCool.tache = DISG_COOL; P.disg = DISG_TIME; tone(400, .12, 'triangle', .06, 700); tone(700, .16, 'triangle', .05, 500, .12); burst(P.x, P.y + 1, P.z, '#d8d0e8', 26, { grav:0, pmax:2 });
+  toast(L.def.den ? 'Very distinguished. Nobody would ever know.' : 'Disguised! Stroll about as if you own the place. Don\'t sneak, and don\'t get too close.', 3);
+}
+function stepDisguise(dt) {
+  if (!(P.disg > 0)) return; const was = P.disg; P.disg -= dt;
+  if (P.sneak && !P.box && L.guards.length) hint('disgsneak', 'Sneaking in a moustache looks very suspicious! Stand tall.');
+  if (was > 3 && P.disg <= 3) { toast('The moustache is slipping…', 1.8); tone(500, .2, 'triangle', .05, 380); }
+  if (P.disg <= 0) { P.disg = 0; tone(420, .25, 'triangle', .05, 200); toast('The moustache fell off!', 1.8); burst(P.x, P.y + .9, P.z, '#4a3428', 8, { grav:-6 }); }
+}
+// ----- building: hooks, the mission's props and the hideout -----
+function buildAgent(root, def) {
+  const dyn = L.dynamic, Wt = (c, r) => [c * TS, -r * TS]; L.hooks = []; L.mission = null; P.disg = 0; P.zip = null;
+  if (L.fire) dyn.push(L.fire.n, L.fire.eye);
+  if (def.hooks) {
+    const gold = mat('#e9b23b', { spec:.7, emit:'#5a3c08' }), pink = mat('#ff7ab0', { emit:'#c02a68', spec:.3 }), glowM = mat('#ffd8ea', { unlit:true, alpha:.16 }), bulb = mat('#fff2c8', { emit:'#ffd880' });
+    const yn = node(root), ln = cyl(yn, { diameter:.05, height:1, tessellation:6 }, pink, 0, 0, .5); ln.rotation.x = Math.PI / 2; L.yarn = yn; dyn.push(yn); yn.setEnabled(false);
+    const ball = L.yarnBall = node(root); sph(ball, .34, pink, 0, 0, 0, 1, 1, 1, 12); for (let k = 0; k < 3; k++) { const t = tor(ball, { diameter:.33, thickness:.03, tessellation:16 }, mat('#d83a7a', { emit:'#701038' }), 0, 0, 0); t.rotation.set(k * 1.1, k * .8, k); } ball.setEnabled(false); dyn.push(ball);
+    for (const hd of def.hooks) {
+      const [x, z] = Wt(...hd.at), n = node(root, x, hd.y, z), end = ([c, r, y]) => { const [ex, ez] = Wt(c, r), m = node(root, ex, y + .05, ez), rg = tor(m, { diameter:1.5, thickness:.09, tessellation:28 }, pink, 0, 0, 0), bm = cyl(m, { diameter:1.3, height:2.4, tessellation:18 }, glowM, 0, 1.2, 0); glow.addExcludedMesh(bm); dyn.push(rg); return { x:ex, z:ez, y, rg }; };
+      cyl(n, { diameter:.06, height:3 }, gold, 0, 1.5, 0); sph(n, .3, gold, 0, 0, 0);
+      const ring = tor(n, { diameter:.6, thickness:.09, tessellation:24 }, pink, 0, -.42, 0); ring.rotation.x = Math.PI / 2;
+      if (!def.den) { tor(n, { diameter:2, thickness:.07, tessellation:32 }, gold, 0, .1, 0); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, bx = Math.cos(a), bz = Math.sin(a); cyl(n, { diameter:.05, height:1.4, tessellation:5 }, gold, bx * .5, .3, bz * .5).rotation.set(0, -a, Math.PI / 2 - .3); cyl(n, { diameter:.09, height:.2, tessellation:8 }, mat('#fff8ec'), bx, .24, bz); sph(n, .13, bulb, bx, .42, bz, .8, 1.3, .8, 8); } }
+      L.hooks.push({ x, z, y:hd.y - .42, a:end(hd.a), b:end(hd.b) });
+    }
+  }
+  if (def.mission) buildMission(root, def, Wt);
+  if (def.den) buildDen(root, def, Wt);
+}
+function buildMission(root, def, Wt) {
+  const M = L.mission = { slips:0, lock:0, gem:null, phone:null, rung:0, dancers:[] }, dyn = L.dynamic, dark = mat('#2a2030', { spec:.4 }), gold = mat('#e9b23b', { spec:.7, emit:'#4a3008' }), glass = mat('#cfeaff', { alpha:.22, spec:1 });
+  { const [c, r, s] = def.gem, [x, z] = Wt(c, r), y = s * STOREY, n = node(root, x, y, z); cyl(n, { diameterTop:.8, diameterBottom:1, height:.9, tessellation:20 }, dark, 0, .45, 0); cyl(n, { diameter:.9, height:.08 }, gold, 0, .92, 0); sph(n, 1.0, glass, 0, 1.3, 0, .8, 1, .8, 20);
+    const lamp = tor(n, { diameter:1.06, thickness:.1, tessellation:28 }, LM.ventOff, 0, .82, 0), it = node(n, 0, 1.3, 0); buildPrize(it, 'gem'); it.scaling.setAll(.62); dyn.push(it, lamp);
+    const beam = cyl(root, { diameter:.8, height:14, tessellation:14 }, LM.beamPrize, x, y + 7, z); glow.addExcludedMesh(beam); dyn.push(beam); addCol({ type:'cyl', x, z, r:.5, top:y + 1.7, bottom:y }); M.gem = { x, z, y, lamp, it, beam, done:false }; }
+  { const [c, r, s] = def.phone, [x, z] = Wt(c, r), y = s * STOREY, n = node(root, x, y, z), red = mat('#d8303a', { spec:.7, emit:'#4a0a10' }); box(n, 2.4, .12, 1.1, LM.woodDk, 0, .95, 0); for (const sx of [-.9, .9]) box(n, .55, .9, 1, LM.woodDk, sx, .45, 0); box(n, .7, .03, .45, mat('#f4eedd'), -.7, 1.03, 0);
+    const p = node(n, .35, 1.02, 0); box(p, .5, .16, .4, red, 0, .08, 0); const h = node(p, 0, .27, 0); cyl(h, { diameter:.1, height:.56, tessellation:10 }, red, 0, 0, 0).rotation.z = Math.PI / 2; for (const sx of [-1, 1]) sph(h, .19, red, sx * .27, -.05, 0, 1, .8, 1, 10); cyl(p, { diameter:.26, height:.03 }, gold, 0, .14, .21).rotation.x = Math.PI / 2;
+    dyn.push(p, h); const beam = cyl(root, { diameter:.8, height:14, tessellation:14 }, LM.beamPrize, x, y + 7, z); glow.addExcludedMesh(beam); dyn.push(beam); addCol({ type:'box', x, z, hw:1.2, hd:.55, top:y + 1, bottom:y }); M.phone = { x, z, y, p, h, beam, done:false }; }
+  // the gala: couples waltzing under the chandeliers, far too happy to notice a cat
+  const STY = ['captain', 'librarian', 'ringmaster', 'sailor', 'toymaker', 'baker'], GOWN = ['#e86a9a', '#6a8ae8', '#58b88a'];
+  (def.dancers || []).forEach(([c, r], i) => { const [x, z] = Wt(c, r), n = node(root, x, 0, z); dyn.push(n); [0, 1].forEach(k => { const g = makeGuard(n, STY[i * 2 + k]); g.root.position.z = k ? .52 : -.52; g.root.rotation.y = k ? Math.PI : 0; g.arms.forEach(a => { a.rotation.x = -1.25; }); L.casters.push(...g.casters); if (k) cyl(g.body, { diameterTop:.7, diameterBottom:1.35, height:.95, tessellation:20 }, mat(GOWN[i % 3], { spec:.3 }), 0, .55, 0);
+      const ph = node(g.head, 0, .5, 0); cyl(ph, { diameterTop:0, diameterBottom:.3, height:.42, tessellation:14 }, mat(GOWN[(i + k + 1) % 3]), 0, .1, 0); });
+    addCol({ type:'cyl', x, z, r:.95, top:2.4, bottom:0 }); M.dancers.push({ n, x, z, ph:i * 2.1 }); });
+  // the band on the south side, a red carpet, and a rail along the balcony
+  const rug = mat('#8a1f38'); box(root, 2.4, .02, 20, rug, 15 * TS, .015, -9.5 * TS); for (const sx of [-1, 1]) box(root, .1, .025, 20, gold, 15 * TS + sx * 1.1, .016, -9.5 * TS);
+  for (const [a, b] of [[8.6, 14.1], [15.9, 20.3]]) { const w = (b - a) * TS, x = (a + b) / 2 * TS, z = -3.45 * TS; box(L.up, w, .07, .09, gold, x, STOREY + .62, z); for (let k = 0; k <= Math.round(w); k++) cyl(L.up, { diameter:.05, height:.6, tessellation:6 }, gold, x - w / 2 + k * w / Math.round(w), STOREY + .3, z); }
+}
+function missionHud() { const M = L.mission; $('hudPrizeTxt').textContent = !M.gem.done ? 'Swap the sapphire' : !M.phone.done ? 'Bug the phone' : 'Out through the laundry!'; $('hudPrize').classList.toggle('dim', !(M.gem.done && M.phone.done)); $('hudPrize').classList.toggle('got', M.gem.done && M.phone.done); }
+function resetMission() { const M = L.mission; if (!M) return; M.slips = 0; M.lock = 0; M.rung = 0; for (const k of ['gem', 'phone']) { M[k].done = false; M[k].beam.setEnabled(true); } M.gem.it.scaling.setAll(.62); missionHud(); }
+const swapGreen = () => worldT % 1.9 < .8;
+function agentInput() {   // the Paw button, for mission jobs and the cottage fireplace
+  const M = L.mission, key = isTouch ? 'Tap Paw' : 'Press F';
+  if (L.fire && hasAgent() && !L.fire.open && Math.hypot(P.x - 19.9, P.z + 6.6) < 2) {
+    hint('fire', `The brass cat on the mantelpiece is winking at you. ${key} to give it a pat.`);
+    if (input.paw) { input.paw = false; callie.swipe = 1; L.fire.open = true; tone(160, .9, 'sawtooth', .03, 90); tone(320, .3, 'triangle', .05, 640, .7); toast('Clunk… grrrrind. The fireplace slides away. There\'s a secret lift!', 3); return true; }
+  }
+  if (L.hooks && L.hooks.length && hookNear(1.5) && !P.zip) hint('yarn', isTouch ? 'A yarn marker! Tap the 🧶 button to swing across.' : 'A yarn marker! Press 4 to swing across.');
+  if (!M) return false;
+  if (P.x < 15 && P.z > -19 && P.z < -13 && !(P.disg > 0)) hint('doorman', isTouch ? 'A doorman, and nowhere to hide. Tap the moustache button to put on your disguise.' : 'A doorman, and nowhere to hide. Press 5 to put on your disguise.');
+  const at = o => !o.done && Math.hypot(o.x - P.x, o.z - P.z) < 2.3 && Math.abs(o.y - P.y) < 1;
+  if (at(M.gem)) {
+    hint('swap', `The case has an alarm. ${key} when the ring glows green!`);
+    if (input.paw) { input.paw = false; callie.swipe = 1; if (M.lock > 0) return true;
+      if (swapGreen()) { M.gem.done = true; M.gem.beam.setEnabled(false); sfx.prize(); burst(M.gem.x, M.gem.y + 1.4, M.gem.z, '#7ab8ff', 40, { col2:'#ffffff', pmax:4.5 }); M.gem.it.scaling.set(.5, .46, .5); toast('Swapped! The fake is made of boiled sweets. Nobody will ever know.', 3); missionJobs(); }
+      else { M.slips++; M.lock = 1.2; sfx.zap(); noiseAt(P.x, P.z, P.y, 16, true); toast('BZZZT! Too soon. Somebody is coming to look!', 2.4); } }
+    return true;
+  }
+  if (at(M.phone)) {
+    hint('phone', `The manager is snoring. ${key} to slip the bug into the telephone.`);
+    if (input.paw) { input.paw = false; callie.swipe = 1; M.phone.done = true; M.phone.beam.setEnabled(false); M.rung = 3.2; sfx.paw(); tone(1800, .06, 'square', .03); burst(M.phone.x, M.phone.y + 1.3, M.phone.z, '#ff7a7a', 20, { grav:0 }); toast('Bug planted… oh no. It\'s RINGING! Jump down to the laundry!', 3.2); missionJobs(); }
+    return true;
+  }
+  return false;
+}
+function missionJobs() { const M = L.mission; missionHud(); if (M.gem.done && M.phone.done && !hasPrize) { hasPrize = true; L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; } }
+function stepAgent(dt) {
+  stepDisguise(dt);
+  const F = L.fire; if (F && F.open && P.x > 19.7 && Math.abs(P.z + 6.6) < 1 && F.t > .8 && !F.used) { F.used = true; P.vx = P.vz = 0; sfx.vent(); takeRide('ride_down', startDen); return true; }
+  const M = L.mission; if (!M) return false;
+  if (M.lock > 0) M.lock -= dt;
+  if (M.rung > 0) { const a = Math.ceil(M.rung / .8); M.rung -= dt; if (Math.ceil(M.rung / .8) !== a) { for (let k = 0; k < 5; k++) tone(k % 2 ? 1250 : 1000, .05, 'square', .03, null, k * .06); if (M.rung < 2.3) noiseAt(M.phone.x, M.phone.z, M.phone.y, 9, true); } }
+  return false;
+}
+function animAgent(dt, t) {
+  const c = callie, duty = !!(L && L.def && (L.def.mission || L.def.den)) && state !== 'title', on = P.disg > 0;
+  if (c.bowtie.isEnabled(false) !== duty) c.bowtie.setEnabled(duty); if (c.disguise.isEnabled(false) !== on) c.disguise.setEnabled(on);
+  if (on) c.disguise.rotation.z = P.disg < 3 ? Math.sin(t * 14) * .07 : 0;
+  if (!L) return;
+  if (L.fire) { const F = L.fire; if (F.open) F.t = Math.min(1.2, F.t + dt); else if (F.shut) F.t = Math.max(0, F.t - dt * .7); const k = F.t / 1.2; F.n.position.z = -6.6 + k * k * (3 - 2 * k) * 3; F.eye.setEnabled(hasAgent()); F.eye.scaling.setAll(1 + Math.sin(t * 4) * .15); }
+  if (L.hooks) for (const h of L.hooks) for (const e of [h.a, h.b]) e.rg.scaling.setAll(1 + Math.sin(t * 3) * .06);
+  if (L.yarn) { const z = P.zip; L.yarnBall.setEnabled(!!z); if (z) { const k = Math.min(1, z.t / .22), sx = P.x, sy = P.y + .8, sz = P.z, bx = lerp(sx, z.h.x, k), by = lerp(sy, z.h.y, k), bz = lerp(sz, z.h.z, k), len = Math.hypot(bx - sx, by - sy, bz - sz) || .01;
+    L.yarnBall.position.set(bx, by, bz); L.yarn.position.set(sx, sy, sz); L.yarn.rotation.set(-Math.asin(clamp((by - sy) / len, -1, 1)), Math.atan2(bx - sx, bz - sz), 0); L.yarn.scaling.z = len; } else if (L.yarn.isEnabled(false)) L.yarn.setEnabled(false); }
+  const M = L.mission; if (M) {
+    M.gem.it.rotation.y = t; const lm = M.gem.done ? LM.ventOff : swapGreen() ? LM.ventOn : LM.laser; if (M.gem.lamp.material !== lm) M.gem.lamp.material = lm;
+    M.phone.h.position.y = .27 + (M.rung > 0 ? Math.abs(Math.sin(t * 30)) * .08 : 0);
+    for (const d of M.dancers) { d.n.rotation.y = t * .7 + d.ph; d.n.position.y = Math.abs(Math.sin(t * 2.6 + d.ph)) * .06; }
+  }
+  if (L.den) animDen(dt, t);
+}
+function missionResult() {
+  const M = L.mission, clean = timesCaught === 0, neat = M.slips === 0;
+  return { title:'Mission complete!', sub:`${L.def.name}: the real Star Sapphire is safe`, stars:1 + (clean ? 1 : 0) + (neat ? 1 : 0),
+    lines:['✔ Sapphire swapped, telephone bugged', `${neat ? '✔ A perfect swap, no alarms' : `✘ Set off the case alarm ${M.slips} ${M.slips === 1 ? 'time' : 'times'}`}`, clean ? '✔ Never caught' : `✘ Caught ${timesCaught} ${timesCaught === 1 ? 'time' : 'times'}`, `⏱ ${fmt(gameT)}`] };
+}
+// ----- the hideout: a very high-tech base under a very cosy cottage -----
+let denWallT = null;
+function denWallTex() {   // dark metal panels with glowing seams
+  return denWallT || (denWallT = paintTex('denWall', 512, 512, (c, r, w, h) => {
+    c.fillStyle = '#26344c'; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { const X = x * 256, Y = y * 256, g = c.createLinearGradient(X, Y, X, Y + 256); g.addColorStop(0, '#3c5070'); g.addColorStop(1, '#2c3c58'); c.fillStyle = g; c.beginPath(); c.moveTo(X + 34, Y + 8); c.lineTo(X + 248, Y + 8); c.lineTo(X + 248, Y + 222); c.lineTo(X + 222, Y + 248); c.lineTo(X + 8, Y + 248); c.lineTo(X + 8, Y + 34); c.closePath(); c.fill(); c.strokeStyle = 'rgba(180,220,255,.22)'; c.lineWidth = 3; c.stroke();
+      if ((x + y) % 2) { c.fillStyle = '#1a2538'; for (let k = 0; k < 5; k++) c.fillRect(X + 60, Y + 74 + k * 24, 136, 10); } else { c.fillStyle = '#7af0ff'; c.fillRect(X + 44, Y + 200, 90, 7); c.fillStyle = 'rgba(122,240,255,.45)'; c.fillRect(X + 142, Y + 200, 24, 7); } }
+  }));
+}
+function liveScreen(parent, w, h, tw, th, x, y, z, draw, ry = 0) {   // a monitor whose picture keeps moving
+  const t = new BABYLON.DynamicTexture('live', { width:tw, height:th }, scene, false), m = new BABYLON.StandardMaterial('livem', scene), p = MB.CreatePlane('live', { width:w, height:h }, scene); m.emissiveTexture = t; m.disableLighting = true; p.material = m; p.parent = parent; p.position.set(x, y, z); p.rotation.y = ry; p.isPickable = false; glow.addExcludedMesh(p);
+  const c = t.getContext(), s = { paint(time) { c.save(); draw(c, time, tw, th); c.restore(); t.update(); } }; s.paint(0); L.den.screens.push(s); L.root.onDisposeObservable.add(() => { t.dispose(); m.dispose(); }); return p;
+}
+const scrBack = (c, w, h, t) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a2036'); g.addColorStop(1, '#114060'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(122,240,255,.14)'; c.lineWidth = 2; c.beginPath(); for (let k = (t * 14) % 48; k < w; k += 48) { c.moveTo(k, 0); c.lineTo(k, h); } for (let k = 0; k < h; k += 48) { c.moveTo(0, k); c.lineTo(w, k); } c.stroke(); };
+function buildDen(root, def, Wt) {
+  const D = L.den = { screens:[], next:0, blink:[], pulse:[] }, dyn = L.dynamic, steel = mat('#54657f', { spec:.7 }), dk = mat('#1b2536', { spec:.5 }), white = mat('#dfe8f2', { spec:.6 }), cy = mat('#7af0ff', { emit:'#38b8d8' }), pinkL = mat('#ff8ac8', { emit:'#c03a80' }), glassM = mat('#aef4ff', { alpha:.16, spec:1 }), holoM = mat('#8af4ff', { emit:'#2aa8d0', alpha:.45 }); L.spots = [];
+  const cast = n => n.getChildMeshes().forEach(k => { shadows.addShadowCaster(k); L.casters.push(k); }), noGlow = m => { glow.addExcludedMesh(m); return m; };
+  // light running round the floor and along the walls
+  { const line = (x, z, w, d) => noGlow(box(root, w, .02, d, cy, x, .02, z)); line(13, -1.5, 23.4, .07); line(13, -14.6, 23.4, .07); line(1.5, -8, .07, 13); line(24.6, -8, .07, 13); for (const [x, z, w, d] of [[8.2, -7.6, 5.6, .06], [18.8, -7.6, 5.6, .06], [13, -12.6, .06, 3.8]]) line(x, z, w, d); }
+  // mission control: a huge screen with the Chief on the line, and a desk of buttons under it
+  { const n = node(root, 13, 0, -1.15); box(n, 7.8, 4.1, .2, dk, 0, 2.7, 0); for (const s of [-1, 1]) box(n, .1, 4.1, .26, cy, s * 3.95, 2.7, 0);
+    liveScreen(n, 7.4, 3.7, 1024, 512, 0, 2.75, -.13, (c, t, w, h) => { scrBack(c, w, h, t); fRect(c, 40, 40, 390, 432, 'rgba(6,20,34,.7)', 18); c.save(); c.beginPath(); c.rect(40, 40, 390, 432); c.clip(); P2(c, FACES.chief, 236, 276 + Math.sin(t * 2) * 5, 2.1); c.fillStyle = 'rgba(122,240,255,.13)'; c.fillRect(40, 40 + (t * 90) % 432, 390, 26); c.restore(); ell(c, 72, 70, 9, 9, Math.sin(t * 5) > 0 ? '#ff4a4a' : '#5a1a1a'); fText(c, 'LIVE', 92, 79, 26, '#fff8ec', 'left');
+      const done = missionsDone(); fText(c, 'WELCOME, AGENT', 470, 100, 32, '#7af0ff', 'left'); let sz = 62; c.font = `700 ${sz}px Fredoka, sans-serif`; while (c.measureText(agentName()).width > 510 && sz > 28) { sz -= 3; c.font = `700 ${sz}px Fredoka, sans-serif`; } fText(c, agentName(), 470, 172, sz, '#fff8ec', 'left'); fText(c, done ? `Missions complete: ${done}` : 'New mission waiting', 470, 236, 34, '#fff8ec', 'left', undefined, 500); fText(c, done ? 'Good work. More soon.' : 'Step up to the table.', 470, 282, 34, '#ffe27a', 'left', undefined, 500);
+      c.strokeStyle = '#58e070'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i < 64; i++) c.lineTo(470 + i * 8, 390 + Math.sin(i * .55 + t * 7) * 44 * Math.abs(Math.sin(i * .13 + t * 1.7))); c.stroke(); });
+    const d = node(n, 0, 0, -1.5); box(d, 6.4, .8, .8, dk, 0, .4, 0); const top = box(d, 6.6, .1, 1.1, white, 0, .86, -.06); top.rotation.x = -.16; noGlow(box(d, 6.4, .05, .04, cy, 0, .2, -.42)); const cols = ['#ff6a6a', '#ffd24a', '#58e070', '#7af0ff']; for (let i = 0; i < 22; i++) { const b = box(d, .14, .06, .14, mat(cols[i % 4], { emit:cols[i % 4] }), -2.9 + i * .276, .93 - (i % 2) * .04, -.2 - (i % 2) * .22); noGlow(b); D.blink.push(b); dyn.push(b); } addCol({ type:'box', x:13, z:-2.65, hw:3.3, hd:.55, top:.95, bottom:0 }); cast(d);
+    const pip = D.pip = makePip(n); pip.root.position.set(-2.6, 4.75, 0); pip.root.rotation.y = Math.PI; dyn.push(pip.root); }
+  // the town map, with every Shadow Paw sighting blinking on it
+  { const n = node(root, 5.6, 0, -1.15); box(n, 4.6, 2.7, .16, dk, 0, 2.5, 0); liveScreen(n, 4.3, 2.4, 512, 288, 0, 2.5, -.11, (c, t, w, h) => { scrBack(c, w, h, t); const R = rng(8); c.fillStyle = 'rgba(122,240,255,.3)'; for (let i = 0; i < 26; i++) c.fillRect(20 + R() * 330, 20 + R() * 230, 16 + R() * 34, 14 + R() * 24); c.strokeStyle = 'rgba(122,240,255,.6)'; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 150); c.bezierCurveTo(140, 100, 220, 210, 390, 130); c.moveTo(190, 0); c.lineTo(210, 288); c.stroke();
+      for (let i = 0; i < 5; i++) { const x = 40 + R() * 310, y = 40 + R() * 200, q = (t * .7 + i * .2) % 1; c.strokeStyle = `rgba(255,110,160,${1 - q})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, q * 30, 0, 7); c.stroke(); ell(c, x, y, 5, 5, '#ff6aa0'); } fRect(c, 390, 0, 122, 288, 'rgba(6,20,34,.75)'); for (let i = 0; i < 9; i++) fRect(c, 402, 18 + i * 29, 34 + 60 * Math.abs(Math.sin(t * .8 + i * 1.3)), 13, i % 3 ? '#7af0ff' : '#ffd24a', 4); }); }
+  // the radar, forever sweeping
+  { const n = node(root, 20.4, 0, -1.15); box(n, 3, 2.7, .16, dk, 0, 2.5, 0); liveScreen(n, 2.7, 2.4, 288, 256, 0, 2.5, -.11, (c, t, w, h) => { fRect(c, 0, 0, w, h, '#06201a'); c.translate(144, 128); c.strokeStyle = 'rgba(88,224,112,.5)'; c.lineWidth = 3; for (const r of [36, 74, 112]) { c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); } const a = t * 1.6; for (let i = 0; i < 16; i++) { c.fillStyle = `rgba(88,224,112,${.34 - i * .02})`; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 112, a - (i + 1) * .06, a - i * .06); c.fill(); } for (const [an, r] of [[.6, 60], [2.7, 90], [4.4, 42]]) { const d = ((a - an) % 6.283 + 6.283) % 6.283; c.globalAlpha = Math.max(.1, 1 - d / 5); ell(c, Math.cos(an) * r, Math.sin(an) * r, 7, 7, '#d8ffe0'); } c.globalAlpha = 1; }); }
+  // the briefing table, with a hologram of the hotel turning above it
+  { const [x, z] = Wt(6.5, 3), n = node(root, x, 0, z); cyl(n, { diameter:2.9, height:.12, tessellation:8 }, steel, 0, .84, 0); cyl(n, { diameterTop:1.1, diameterBottom:1.7, height:.8, tessellation:8 }, dk, 0, .4, 0); tor(n, { diameter:2.5, thickness:.06, tessellation:32 }, cy, 0, .92, 0); addCol({ type:'cyl', x, z, r:1.45, top:.92, bottom:0 }); noGlow(cyl(n, { diameterTop:2.3, diameterBottom:1.1, height:1.6, tessellation:24, cap:0 }, glassM, 0, 1.75, 0));
+    const h = D.holo = node(n, 0, .95, 0); for (const [w, hh, d, X, Z] of [[1.1, .5, .7, 0, 0], [.4, .85, .4, 0, 0], [.3, .65, .3, -.45, .2], [.3, .65, .3, .45, .2]]) noGlow(box(h, w, hh, d, holoM, X, hh / 2, Z)); const rg = D.scan = tor(n, { diameter:1.7, thickness:.03, tessellation:32 }, pinkL, 0, 1.2, 0); dyn.push(h, rg); cast(n);
+    const [fx, fz] = Wt(6.5, 3.5); cyl(root, { diameter:8.6, height:.02, tessellation:8 }, mat('#31425e', { spec:.5 }), fx, .012, fz); for (const dd of [8.3, 5.9]) D.pulse.push(noGlow(tor(root, { diameter:dd, thickness:.07, tessellation:48 }, cy, fx, .02, fz))); dyn.push(...D.pulse); }
+  // Nibbles' lab: a bench, a wall of gadgets and a robot arm that never stops tinkering
+  { const [x, z] = Wt(11.1, 2.2), n = node(root, x, 0, z); box(n, 3.2, .12, 1.1, white, 0, .9, 0); box(n, 3, .84, .8, dk, 0, .42, 0); noGlow(box(n, 3, .05, .04, pinkL, 0, .74, -.42)); addCol({ type:'box', x, z, hw:1.6, hd:.55, top:.96, bottom:0 });
+    sph(n, .42, mat('#ff7ab0', { emit:'#80204a' }), -.9, 1.16, 0, 1, 1, 1, 14); noGlow(sph(n, .66, glassM, -.9, 1.18, 0, 1, 1, 1, 16)); cyl(n, { diameter:.6, height:.03 }, mat('#4a4458'), .1, .98, 0); cyl(n, { diameterTop:.3, diameterBottom:.38, height:.22 }, mat('#4a4458'), .1, 1.1, 0); for (const s of [-1, 1]) sph(n, .16, mat('#3a2418'), .85 + s * .08, 1.0, 0, 1.2, .5, .6, 8);
+    box(n, 3.2, 1.5, .08, dk, 0, 2.1, .95); for (let k = 0; k < 6; k++) { box(n, .4, .56, .04, steel, -1.3 + k * .52, 2.1, .9); sph(n, .2, [cy, pinkL, LM.brass][k % 3], -1.3 + k * .52, 2.1, .84, 1, 1 + (k % 2) * .6, .6, 8); }
+    const arm = D.arm = node(n, 1.35, .96, .25), or = mat('#ff9a3c', { spec:.4 }); cyl(arm, { diameter:.34, height:.16 }, dk, 0, .08, 0); const a1 = node(arm, 0, .14, 0); box(a1, .14, .75, .14, or, 0, .36, 0); const a2 = node(a1, 0, .74, 0); sph(a2, .2, dk, 0, 0, 0); box(a2, .12, .6, .12, or, 0, .3, 0); const cl = node(a2, 0, .62, 0); for (const s of [-1, 1]) box(cl, .04, .2, .08, dk, s * .07, .08, 0).rotation.z = s * .25; D.a1 = a1; D.a2 = a2; dyn.push(arm);
+    const nb = D.nib = makeMouseNpc(root); nb.root.position.set(x + .9, 0, z - 1.35); nb.root.rotation.y = -2.4; dyn.push(nb.root); cast(n); }
+  // the practice ledge for the yarn, with a cushion on top
+  { const [x, z] = Wt(11.2, 6.4), n = node(root, x, 0, z); box(n, 2.9, 2.6, 2.4, steel, 0, 1.3, 0); box(n, 2.94, .08, 2.44, cy, 0, 2.5, 0); for (const y of [.7, 1.4]) noGlow(box(n, 2.94, .05, 2.44, dk, 0, y, 0)); cyl(n, { diameter:1.2, height:.16 }, mat('#c8303a'), .5, 2.68, 0); addCol({ type:'box', x, z, hw:1.45, hd:1.2, top:2.6, bottom:0 }); cast(n); }
+  // humming computers down two walls
+  const rack = (x, z, ry) => { const n = node(root, x, 0, z); n.rotation.y = ry; box(n, 1.05, 2.5, .8, dk, 0, 1.25, 0); noGlow(box(n, 1.07, .05, .82, cy, 0, 2.5, 0)); for (let k = 0; k < 6; k++) { box(n, .86, .26, .04, steel, 0, .4 + k * .36, .41); for (let j = 0; j < 3; j++) { const col = ['#58e070', '#ffd24a', '#7af0ff'][(j + k) % 3], b = noGlow(box(n, .09, .07, .03, mat(col, { emit:col }), -.28 + j * .16, .4 + k * .36, .44)); D.blink.push(b); dyn.push(b); } } const side = Math.abs(Math.sin(ry)) > .5; addCol({ type:'box', x, z, hw:side ? .42 : .53, hd:side ? .53 : .42, top:2.5, bottom:0 }); cast(n); };
+  for (const x of [16.7, 17.85, 19]) rack(x, -14.4, 0); for (const z of [-2.4, -6.9, -8.05]) rack(1.6, z, Math.PI / 2);
+  // the whole coast, floating in mid air
+  { const [x, z] = Wt(12.1, 4.5), n = node(root, x, 0, z); cyl(n, { diameterTop:.9, diameterBottom:1.2, height:.7, tessellation:8 }, dk, 0, .35, 0); noGlow(tor(n, { diameter:.95, thickness:.06, tessellation:28 }, cy, 0, .72, 0)); const g = D.globe = node(n, 0, 1.75, 0); noGlow(sph(g, 1.35, holoM, 0, 0, 0, 1, 1, 1, 18)); for (let k = 0; k < 3; k++) noGlow(tor(g, { diameter:1.42, thickness:.02, tessellation:36 }, cy, 0, 0, 0)).rotation.set(Math.PI / 2, k * 1.05, 0); noGlow(tor(g, { diameter:1.42, thickness:.02, tessellation:36 }, cy, 0, 0, 0)); for (const [a, b] of [[.4, .3], [2, -.4], [3.6, .5], [5, 0]]) noGlow(sph(g, .12, pinkL, Math.cos(a) * Math.cos(b) * .68, Math.sin(b) * .68, Math.sin(a) * Math.cos(b) * .68, 1, 1, 1, 6)); dyn.push(g); addCol({ type:'cyl', x, z, r:.6, top:2.4, bottom:0 }); }
+  // a sofa, because spies nap too
+  { const [x, z] = Wt(5.4, 7), n = node(root, x, 0, z - .1), g = mat('#3a4a6a'), g2 = mat('#506690'); box(n, 4, .5, 1.3, g, 0, .35, 0); box(n, 4.2, .9, .4, g, 0, .75, -.6); for (const s of [-1, 1]) { box(n, .4, .8, 1.4, g, s * 2, .5, 0); box(n, 1.7, .2, 1.1, g2, s * .88, .66, .08); } noGlow(box(n, 4, .05, .04, cy, 0, .1, .66)); const cu = box(n, .6, .5, .2, mat('#ff9a3c'), -1.3, .95, -.2); cu.rotation.set(-.3, .2, .3); addCol({ type:'box', x, z:z - .1, hw:2.1, hd:.7, top:.76, bottom:0 }); cast(n); }
+  // the glass lift tube up to the cottage, over the way out
+  { const [x, z] = Wt(1, 7), n = node(root, x, 0, z); noGlow(cyl(n, { diameter:1.7, height:6, tessellation:28 }, glassM, 0, 5.2, 0)); for (const y of [2.2, 3.7, 5.2]) tor(n, { diameter:1.74, thickness:.1, tessellation:32 }, steel, 0, y, 0); const r = D.lift = noGlow(tor(n, { diameter:1.6, thickness:.06, tessellation:32 }, cy, 0, 3, 0)); dyn.push(r); for (const s of [-1, 1]) box(n, .12, 2.2, .12, steel, s * .84, 1.1, -.3); }
+  // a small round drone that likes to see what Callie is up to
+  { const n = D.drone = node(root, 9, 2.6, -10); sph(n, .46, white, 0, 0, 0, 1, .86, 1, 16); sph(n, .24, dk, 0, .02, .17, 1, 1, .6, 12); D.eye = noGlow(sph(n, .13, cy, 0, .02, .24, 1, 1, .5, 8)); for (const s of [-1, 1]) { box(n, .3, .03, .08, steel, s * .32, .1, 0); D['rot' + s] = cyl(n, { diameter:.34, height:.02 }, glassM, s * .46, .14, 0); } dyn.push(n); }
+  const spots = [['mission', 6.5, 4.7, 'Mission table'], ['bench', 10.2, 3.9, 'Gadgets'], ['holo', 3, 2.4, 'The Holo-Den'], ['name', 3, 4.6, 'Codename']];
+  for (const [game, c, r, name] of spots) { const [x, z] = Wt(c, r);
+    if (game === 'holo') { const hm = holoMats(), n = node(root, x, 0, z); cyl(n, { diameter:1.5, height:.06, tessellation:28 }, hm.steel, 0, .03, 0); noGlow(cyl(n, { diameterTop:1.6, diameterBottom:1, height:1.9, tessellation:20 }, hm.fence, 0, 1.05, 0)); }
+    const ring = tor(root, { diameter:1.7, thickness:.12, tessellation:32 }, mat('#ffe27a', { emit:'#c09020' }), x, .08, z), lab = MB.CreatePlane('slab', { width:2.4, height:.55 }, scene); dyn.push(ring); lab.parent = root; lab.position.set(x, 2.3, z); lab.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y; lab.material = signMat(name, '#0c2238', '#ffe9b0', 512, 118); glow.addExcludedMesh(lab); dyn.push(lab); L.spots.push({ game, name, x, z, ring, lab }); }
+}
+function animDen(dt, t) {
+  const D = L.den; D.holo.rotation.y = t * .4; D.scan.position.y = 1.2 + (Math.sin(t * 1.4) + 1) * .4; D.nib.body.position.y = Math.abs(Math.sin(t * 3)) * .04; D.pip.head.rotation.y = Math.sin(t * .8) * .5; D.globe.rotation.y = t * .3; D.globe.position.y = 1.75 + Math.sin(t) * .05;
+  D.a1.rotation.z = .35 + Math.sin(t * 1.1) * .3; D.a1.rotation.y = Math.sin(t * .7) * .5; D.a2.rotation.z = 1.2 + Math.sin(t * 1.9) * .4; D.lift.position.y = 2.4 + (t * 1.6) % 5; D.pulse.forEach((p, i) => p.scaling.setAll(1 + Math.sin(t * 1.6 + i) * .012));
+  const d = D.drone, ax = 13 + Math.cos(t * .22) * 7.5, az = -8.4 + Math.sin(t * .44) * 2.6; d.position.x += (ax - d.position.x) * Math.min(1, dt); d.position.z += (az - d.position.z) * Math.min(1, dt); d.position.y = 2.9 + Math.sin(t * 1.7) * .14; d.rotation.y = Math.atan2(P.x - d.position.x, P.z - d.position.z);
+  if (t < D.next && D.next - t < 1) return; D.next = t + .12; const k = Math.floor(t * 8); D.blink.forEach((b, i) => b.setEnabled((k * 7 + i * 13) % 11 > 3)); D.turn = ((D.turn || 0) + 1) % D.screens.length; D.screens[D.turn].paint(t);   // one screen at a time keeps it light
+}
+const missionLevels = () => worldLevels(AGENT_WI), missionsDone = () => missionLevels().filter(i => (save.stars[i] || 0) > 0).length;
+const backToDen = () => { show(null); state = 'play'; setPlaying(true); canvas.focus(); };
+function startDen() {
+  levelIdx = DEN_IDX; document.body.classList.remove('town'); document.body.classList.add('home', 'den'); buildLevel(DEN_IDX); resetRunState(); hasPrize = true;
+  L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; lastSpot = null; backToDen(); clubPlay(); $('hudName').textContent = 'The Hideout';
+  const A = agentSave(); A.seen = A.seen || {}; P.y = 4.5; P.grounded = false;   // out of the lift she pops
+  sky.setEnabled(false); moonDisc.setEnabled(false);
+  const id = !A.seen.den ? 'den_welcome' : missionsDone() && !A.seen.debrief1 ? 'den_debrief1' : null;
+  if (!id) { toast(`Welcome back, ${agentName()}.`, 2.6); return; }
+  A.seen[id === 'den_welcome' ? 'den' : 'debrief1'] = 1; persist();
+  setTimeout(() => { if (state !== 'play' || !L.def.den) return; playScene(id, id === 'den_welcome' ? openCodename : backToDen); }, 500);
+}
+function useDenSpot(g) {
+  P.vx = P.vz = 0;
+  if (g === 'holo') return openHolo('den');
+  if (g === 'name') return openCodename();
+  if (g === 'bench') return playScene('den_bench', backToDen);
+  playScene('den_mission1', () => { document.body.classList.remove('home', 'den'); startLevel(missionLevels()[0]); });
+}
+const takeRide = (id, then) => fade(() => CALM.matches ? then() : playFilm(id, then));   // the glass lift between the cottage and the base
+function leaveDen() { takeRide('ride_up', () => { startHome(); placeCat(18.6, -6.6, 0); P.face = -Math.PI / 2; P.vy = 6; camTgt.set(P.x, .8, P.z); yaw = P.face + Math.PI; if (L.fire) { L.fire.open = false; L.fire.t = 1.2; L.fire.shut = true; sfx.vent(); } }); }
+// ----- choosing a codename -----
+const CODENAMES = ['Agent Whiskers', 'Double-O Meow', 'The Velvet Paw', 'Midnight Tuna'];
+function openCodename() {
+  state = 'menu'; setPlaying(false); show('codename'); const box = $('cnList'), cur = agentName(); box.innerHTML = '';
+  CODENAMES.forEach(n => { const b = document.createElement('button'); b.className = 'big' + (n === cur ? '' : ' soft'); b.textContent = n; b.onclick = () => setCodename(n); box.appendChild(b); });
+  $('cnOwn').value = CODENAMES.includes(cur) ? '' : cur;
+}
+function setCodename(n) { n = String(n || '').trim().slice(0, 18); if (!n) { $('cnOwn').focus(); return; } sfx.click(); agentSave().name = n; persist(); $('cnOwn').blur(); fade(() => { buildLevel(DEN_IDX); resetRunState(); hasPrize = true; L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; $('hudName').textContent = 'The Hideout'; sky.setEnabled(false); moonDisc.setEnabled(false); const s = L.spots.find(s => s.game === 'name'); placeCat(s.x, s.z - 2, 0); lastSpot = null; const A = agentSave(), first = !(A.seen || {}).oath, go = () => { backToDen(); toast(`Welcome aboard, ${n}.`, 3); }; if (first) { (A.seen = A.seen || {}).oath = 1; persist(); show(null); playFilm('den_oath', go); } else go(); }); }
+$('cnOwn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') setCodename($('cnOwn').value); }); $('cnOwn').addEventListener('keyup', e => e.stopPropagation());
+$('cnGo').onclick = () => setCodename($('cnOwn').value);
+// ----- the story -----
+FACES.collector = c => { ell(c, 0, 4, 60, 66, '#12101c'); ell(c, 0, 58, 46, 26, '#f2f0f6'); tri(c, [-12, 4, 12, 4, 0, 44], '#3a3850'); ell(c, -24, -10, 8, 8, '#ffe9a0'); ell(c, 24, -10, 17, 17, '#c99a34'); ell(c, 24, -10, 13, 13, '#fff6d0'); c.strokeStyle = '#c99a34'; c.lineWidth = 3; c.beginPath(); c.moveTo(38, 0); c.quadraticCurveTo(58, 30, 44, 62); c.stroke(); ell(c, 0, -52, 52, 9, '#0a0812'); c.fillStyle = '#0a0812'; c.fillRect(-32, -98, 64, 46); };
+WHO.collector = '???'; FACE_BG.collector = '#3a1a3a'; SB.den = ['#0a1420', '#1c4058'];
+Object.assign(SCENES, {
+  agent_note:[
+    ['narrator', 'That night, something slides under the cottage door. It is a note. It smells faintly of biscuits.', 'town'],
+    ['chief', '"Callie. I was wrong about you. Everybody was. Nobody else in this town can get in anywhere without being seen."', 'town'],
+    ['chief', '"That is exactly the sort of cat I need. Pat the brass cat on your mantelpiece. Tell nobody. Then eat this note."', 'town'],
+    ['callie', '…It tastes of biscuits, too.', 'town'],
+    ['callie', 'Hang on. Since when do I have a brass cat?', 'town'],
+  ],
+  den_welcome:[
+    ['chief', 'Ah. You found the lift. Welcome to the Hideout, the most secret room in Whiskerton.', 'den'],
+    ['callie', 'This has been under my HOUSE?', 'den'],
+    ['chief', 'Best place for it. Everyone knows you\'re trouble, so nobody would ever dream you work for me.', 'den'],
+    ['nibbles', 'I run the gadget bench! There\'s a yarn grapple to swing on, and a moustache. It\'s a very good moustache.', 'den'],
+    ['chief', 'By day, a cheeky cat burglar. By night, a secret agent. All you need now is a codename.', 'den'],
+  ],
+  den_bench:() => [
+    ['nibbles', `Yarn grapple: stand on a pink marker and ${isTouch ? 'tap the 🧶 button' : 'press 4'}. Up you go! There's one over there to practise on.`, 'den'],
+    ['nibbles', `Disguise: ${isTouch ? 'tap the 🥸 button' : 'press 5'}. Guards ignore you for about fourteen seconds, as long as you stroll. No sneaking, and don't get nose to nose!`, 'den'],
+    ['nibbles', 'The disguise works on your ordinary heists too. You didn\'t hear that from me.', 'den'],
+  ],
+  den_mission1:() => [
+    ['chief', `Here's the job, ${agentName()}. The Star Sapphire was stolen last week, and tonight it's being sold at the Grand Purr Hotel gala.`, 'den'],
+    ['chief', 'The buyer calls themselves the Collector. We don\'t know who they are. We don\'t even know what they are.', 'den'],
+    ['chief', 'Swap the sapphire for this fake, slip a bug into the manager\'s telephone, and leave by the laundry. Nobody must know you were there.', 'den'],
+    ['callie', 'A party I\'m not invited to? My favourite kind.', 'den'],
+  ],
+  den_debrief1:() => [
+    ['chief', `Splendid work, ${agentName()}. The bug is already picking something up. Listen…`, 'den'],
+    ['collector', '"…boiled sweets? BOILED SWEETS? Somebody has swapped my sapphire!"', 'den'],
+    ['collector', '"No matter. I have plenty more Shadow Paws. One for every town on the coast. Send the next one."', 'den'],
+    ['callie', 'PLENTY more? So every Shadow Paw was working for the same boss…', 'den'],
+    ['chief', 'The Collector. And now they know somebody is on to them. Get some rest, agent. This is only the beginning.', 'den'],
+  ],
+});
+SCENE_END.agent_note = () => { agentSave().on = true; persist(); };
+/* ---------------- animated story films: full-screen moving scenes, one shot at a time ---------------- */
+const filmCv = $('filmCanvas'), FC = filmCv.getContext('2d'), FW = 1280, FH = 720;
+let FILM = null;
+const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, at01 = (t, a, b) => ease((t - a) / (b - a)), popK = k => { k = clamp(k, 0, 1); return 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); };
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+function playFilm(id, done) {
+  const shots = typeof FILMS[id] === 'function' ? FILMS[id]() : FILMS[id]; initAudio(); state = 'film'; setPlaying(false); toastTimer = .01;
+  FILM = { id, shots, i:-1, done, line:0, typed:0, t:0, last:performance.now(), cues:new Set() }; $('filmSkip').style.display = shots.ride ? 'none' : ''; show('film'); $('film').classList.toggle('ride', !!shots.ride); filmShot(); if (!FILM.raf) FILM.raf = requestAnimationFrame(filmFrame);
+}
+function filmShot() { const F = FILM; F.i++; if (F.i >= F.shots.length) return endFilm(); F.t = 0; F.wipe = 0; F.line = 0; F.cues.clear(); filmLine(); }
+function filmLine() {
+  const sh = FILM.shots[FILM.i], l = (sh.say || [])[FILM.line], el = $('filmCap'); el.classList.toggle('on', !!l); FILM.typed = 0; if (!l) return;
+  $('filmWho').textContent = WHO[l[0]] || ''; $('filmWho').style.display = WHO[l[0]] ? '' : 'none'; $('filmText').textContent = ''; FILM.text = l[1]; $('filmText').setAttribute('aria-label', l[1]);
+}
+function filmNext() {
+  const F = FILM; if (!F || F.ending) return; const sh = F.shots[F.i];
+  if (F.shots.ride) return endFilm();
+  if (sh.say && F.typed < F.text.length) { F.typed = F.text.length; $('filmText').textContent = F.text; return; }
+  sfx.click(); if (sh.say && F.line < sh.say.length - 1) { F.line++; filmLine(); } else filmShot();
+}
+function endFilm() { const F = FILM; if (!F || F.ending) return; F.ending = true; fade(() => { cancelAnimationFrame(F.raf); FILM = null; $('film').classList.remove('on'); F.done(); }); }
+const cue = (name, when, fn) => { const F = FILM; if (F && F.t >= when && !F.cues.has(name)) { F.cues.add(name); fn(); } };
+function filmFrame(now) {
+  const F = FILM; if (!F) return; F.raf = requestAnimationFrame(filmFrame); const dt = Math.min(.05, (now - F.last) / 1000); F.last = now; if (document.hidden) return;
+  const sh = F.shots[Math.min(F.i, F.shots.length - 1)]; F.t += dt; F.wipe += dt;
+  if (sh.say && F.typed < F.text.length) { const p = Math.floor(F.typed); F.typed = Math.min(F.text.length, F.typed + dt * 46); if (Math.floor(F.typed / 4) !== Math.floor(p / 4)) tone(500 + Math.random() * 120, .025, 'triangle', .012); $('filmText').textContent = F.text.slice(0, Math.floor(F.typed)); }
+  const c = FC; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.save(); sh.draw(c, F.t); c.restore();
+  if (F.wipe < .45 && !F.shots.ride) { const k = 1 - ease(F.wipe / .45); c.fillStyle = '#0b0914'; c.fillRect(0, 0, FW, FH / 2 * k); c.fillRect(0, FH - FH / 2 * k, FW, FH / 2 * k); }   // each shot opens like an eyelid
+  if (!sh.say && F.t > sh.dur && !F.ending) filmShot();
+}
+$('film').onclick = e => { if (e.target.id !== 'filmSkip') filmNext(); }; $('filmSkip').onclick = e => { e.stopPropagation(); sfx.click(); endFilm(); };
+// ----- drawing helpers -----
+const fRect = (c, x, y, w, h, col, r = 0) => { c.fillStyle = col; if (r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); } else c.fillRect(x, y, w, h); };
+const fSky = (c, a, b, stars = 70, seed = 5) => { const g = c.createLinearGradient(0, 0, 0, FH); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, FW, FH); const R = rng(seed); for (let i = 0; i < stars; i++) { const x = R() * FW, y = R() * FH * .6, p = R() * 6; c.globalAlpha = .4 + .5 * Math.abs(Math.sin((FILM ? FILM.t : 0) * 1.3 + p)); c.fillStyle = '#fff'; c.fillRect(x, y, 2.4, 2.4); } c.globalAlpha = 1; };
+const fGlow = (c, x, y, r, col, a = 1) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col + '00'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; };
+const fRoofs = (c, y, col, seed, off = 0) => { const R = rng(seed); c.fillStyle = col; let x = -200 - off; while (x < FW + 200) { const w = 90 + R() * 130, h = 60 + R() * 130; c.fillRect(x, y - h, w, h + 400); if (R() < .7) { c.beginPath(); c.moveTo(x - 12, y - h); c.lineTo(x + w / 2, y - h - 55); c.lineTo(x + w + 12, y - h); c.fill(); } else c.fillRect(x + w * .6, y - h - 34, 22, 40); x += w; } };
+const fCat = (c, x, y, s, o = {}) => { c.save(); c.translate(x, y); c.scale(s * (o.flip ? -1 : 1), s); const t = FILM ? FILM.t : 0;   // Callie sitting up, front on
+  c.strokeStyle = '#2a2426'; c.lineWidth = 24; c.lineCap = 'round'; c.beginPath(); c.moveTo(48, 170); c.bezierCurveTo(120, 180, 130, 110 + Math.sin(t * 2) * 12, 104 + Math.sin(t * 2) * 14, 74); c.stroke(); c.strokeStyle = '#e98a2f'; c.beginPath(); c.moveTo(48, 170); c.bezierCurveTo(88, 176, 106, 152, 112, 130); c.stroke();
+  ell(c, 0, 122, 58, 74, '#fbf6ee'); ell(c, -34, 118, 24, 42, '#e98a2f', .2); ell(c, 40, 148, 20, 30, '#2a2426', -.2); for (const k of [-1, 1]) ell(c, k * 26, 190, 21, 12, '#fff');
+  if (o.arm) { c.save(); c.translate(38, 96); c.rotate(o.arm); fRect(c, -12, 0, 24, 78, '#fbf6ee', 12); c.restore(); }
+  c.save(); c.translate(0, o.nod || 0); c.rotate(o.tilt || 0); FACES.callie(c); if (o.shut) { fRect(c, -46, -16, 92, 22, '#1d1b2e'); c.strokeStyle = '#8ee07a'; c.lineWidth = 4; for (const k of [-1, 1]) { c.beginPath(); c.arc(k * 26, -8, 10, .2, 2.9); c.stroke(); } } if (o.look) for (const k of [-1, 1]) { ell(c, k * 26, -4, 9.5, 11, '#fff'); ell(c, k * 26 + o.look[0], -3 + o.look[1], 6, 7.5, '#58c86a'); ell(c, k * 26 + o.look[0], -3 + o.look[1], 2.6, 5, '#111'); } if (o.chew) { ell(c, 0, 33, 26, 14 + Math.sin(t * 15) * 5, '#fbf6ee'); ell(c, 0, 36, 12, 4 + Math.abs(Math.sin(t * 15)) * 6, '#7a2a3a'); } c.restore();
+  if (o.tie) { c.save(); c.translate(0, 66); c.scale(o.tie, o.tie); fBow(c, 0, 0, 1); c.restore(); } c.restore(); };
+const fBow = (c, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); tri(c, [0, 0, -36, -19, -36, 19], '#17151f'); tri(c, [0, 0, 36, -19, 36, 19], '#17151f'); ell(c, 0, 0, 8, 9, '#3a3650'); c.restore(); };
+const fChief = (c, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); ell(c, 0, 160, 100, 110, '#2d4a8a'); c.fillStyle = '#f2c440'; for (const k of [0, 1, 2]) ell(c, 0, 108 + k * 34, 6, 6, '#f2c440'); ell(c, 44, 112, 13, 13, '#f2c440'); FACES.chief(c); c.restore(); };
+const fGem = (c, x, y, s, a, b) => { c.save(); c.translate(x, y); c.scale(s, s); const P = [[-60, -20], [-34, -52], [34, -52], [60, -20], [0, 62]]; c.fillStyle = a; c.beginPath(); P.forEach(([X, Y], i) => i ? c.lineTo(X, Y) : c.moveTo(X, Y)); c.closePath(); c.fill(); tri(c, [-34, -52, 0, -20, 34, -52], b); tri(c, [-60, -20, 0, -20, 0, 62], b); c.globalAlpha = .5; tri(c, [-34, -52, -60, -20, 0, -20], '#fff'); c.globalAlpha = 1; c.restore(); };
+const fSpark = (c, x, y, r, col = '#fff') => { c.save(); c.translate(x, y); c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * .16 : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.fill(); c.restore(); };
+const fText = (c, s, x, y, size, col = '#fff8ec', al = 'center', font = 'Fredoka, sans-serif', wt = 700) => { c.font = `${wt} ${size}px ${font}`; c.textAlign = al; c.fillStyle = col; c.fillText(s, x, y); };
+const fCollector = (c, x, y, s, t) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#0a0812'; c.beginPath(); c.moveTo(-190, 330); c.quadraticCurveTo(-170, 90, -52, 60); c.lineTo(52, 60); c.quadraticCurveTo(170, 90, 190, 330); c.fill(); ell(c, 0, 0, 74, 84, '#0a0812'); tri(c, [-74, 6, -72, 34, -138, 40], '#0a0812'); fRect(c, -62, -166, 124, 104, '#0a0812', 6); ell(c, 0, -62, 104, 13, '#0a0812'); fRect(c, -62, -86, 124, 14, '#5a1a3a'); ell(c, 30, -8, 21, 21, '#c99a34'); ell(c, 30, -8, 16, 16, '#fff2c0'); const g = (t * .5) % 1; if (g < .3) fSpark(c, 38, -18, 34 * Math.sin(g / .3 * Math.PI)); c.restore(); };
+const fMantel = (c, dx = 0) => { fRect(c, 0, 0, FW, FH, '#d88a7a'); c.fillStyle = 'rgba(120,50,50,.12)'; for (let x = 0; x < FW; x += 80) c.fillRect(x, 0, 36, FH); fRect(c, 0, 600, FW, 120, '#4a3028'); c.save(); c.translate(dx, 0); fRect(c, 360, 300, 560, 320, '#8a4a3a'); c.strokeStyle = 'rgba(60,20,20,.35)'; c.lineWidth = 4; c.save(); c.beginPath(); c.rect(360, 300, 560, 320); c.clip(); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) c.strokeRect(360 + x * 92 - (y % 2) * 46, 300 + y * 40, 92, 40); c.restore(); fRect(c, 480, 400, 320, 220, '#1a1014'); const t = FILM.t; for (let k = 0; k < 5; k++) { const fx = 540 + k * 50, fh = 70 + Math.sin(t * 9 + k * 2) * 18; c.fillStyle = ['#ff7a1a', '#ff9a3c', '#ffd24a'][k % 3]; c.beginPath(); c.moveTo(fx - 28, 616); c.quadraticCurveTo(fx - 22, 616 - fh * .6, fx, 616 - fh); c.quadraticCurveTo(fx + 22, 616 - fh * .6, fx + 28, 616); c.fill(); } fRect(c, 330, 270, 620, 40, '#7a4a2a', 6); c.restore(); };
+const fBrass = (c, x, y, s, wink) => { c.save(); c.translate(x, y); c.scale(s, s); ell(c, 0, -46, 42, 50, '#c99a34'); ell(c, -14, -56, 16, 30, '#e8c060', .2); tri(c, [-40, -126, -34, -164, -8, -134], '#c99a34'); tri(c, [40, -126, 34, -164, 8, -134], '#c99a34'); ell(c, 0, -110, 44, 38, '#d8aa44'); ell(c, -16, -120, 14, 10, '#f0cc70'); for (const k of [-1, 1]) if (k > 0 && wink) { c.strokeStyle = '#5a3a08'; c.lineWidth = 5; c.beginPath(); c.arc(17, -110, 9, .2, 2.9); c.stroke(); } else ell(c, k * 17, -110, 8, 9, '#5affa0'); fRect(c, -52, -6, 104, 14, '#8a6420', 4); c.restore(); };
+const fScreen = (c, t) => { const g = c.createLinearGradient(0, 0, 0, FH); g.addColorStop(0, '#071a2c'); g.addColorStop(1, '#0e3450'); c.fillStyle = g; c.fillRect(0, 0, FW, FH); c.strokeStyle = 'rgba(122,240,255,.12)'; c.lineWidth = 2; for (let k = (t * 20) % 64; k < FW; k += 64) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, FH); c.stroke(); } for (let k = 0; k < FH; k += 64) { c.beginPath(); c.moveTo(0, k); c.lineTo(FW, k); c.stroke(); } };
+// ----- the ride: a cutaway of the cottage, the ground under it and the Hideout -----
+const rideWorld = (c, t, up) => {
+  const T = 3.6, k0 = clamp(t / T, 0, 1), k = up ? 1 - ease(k0) : ease(k0), topY = 420, botY = 2420, cy = lerp(topY, botY, k), cam = clamp(cy - 330, 0, 2150), sp = Math.sin(Math.PI * k0), X = 640;
+  cue('go', .05, () => { tone(up ? 180 : 700, 2.8, 'sawtooth', .018, up ? 700 : 160); tone(up ? 90 : 260, 3, 'sine', .05, up ? 260 : 80); }); cue('end', 3.35, () => { tone(880, .12, 'triangle', .07); tone(1320, .25, 'triangle', .06, null, .1); });
+  fSky(c, '#141c3c', '#3a3a6a'); c.translate(0, -cam);
+  ell(c, 1040, 120, 54, 54, '#fff2c8');
+  // the cottage, sliced open
+  fRect(c, 290, 250, 700, 260, '#e8c8b0'); c.fillStyle = '#b8864a'; c.beginPath(); c.moveTo(240, 262); c.quadraticCurveTo(640, 20, 1040, 262); c.fill(); fRect(c, 320, 272, 640, 238, '#d88a7a'); fRect(c, 540, 300, 200, 210, '#8a4a3a'); fRect(c, 575, 340, 130, 170, '#0a1420'); fRect(c, 520, 286, 240, 20, '#7a4a2a'); fBrass(c, 720, 286, .3, false); fRect(c, 360, 440, 120, 70, '#3a7ab8', 10); ell(c, 860, 480, 60, 26, '#c8483a'); fRect(c, 290, 508, 700, 20, '#5a3a28');
+  // the ground: turf, soil, rock, and the things people lose down there
+  const LAY = [[520, 60, '#3a7a3a'], [560, 420, '#6a4630'], [980, 500, '#54382c'], [1480, 460, '#3c3240'], [1940, 1000, '#282636']]; LAY.forEach(([y, h, col]) => { fRect(c, 0, y, 290, h, col); fRect(c, 990, y, 290, h, col); fRect(c, y < 560 ? 290 : 0, y + (y < 560 ? 8 : 0), y < 560 ? 700 : FW, h, col); });
+  const R = rng(77); for (let i = 0; i < 80; i++) { const x = R() * FW, y = 600 + R() * 1300; if (Math.abs(x - X) > 110) ell(c, x, y, 5 + R() * 16, 4 + R() * 9, 'rgba(255,235,210,.1)', R() * 3); }
+  c.strokeStyle = '#8a6444'; c.lineWidth = 9; c.lineCap = 'round'; for (const [x, d] of [[200, 1], [420, -1], [900, 1], [1100, -1]]) { c.beginPath(); c.moveTo(x, 560); c.bezierCurveTo(x + 30 * d, 640, x - 40 * d, 690, x + 20 * d, 780); c.stroke(); }
+  { const wx = 280 + Math.sin(t * 2) * 10; c.strokeStyle = '#f0a0a8'; c.lineWidth = 16; c.beginPath(); for (let i = 0; i < 9; i++) c.lineTo(wx + i * 14, 860 + Math.sin(i * .9 + t * 5) * 9); c.stroke(); ell(c, wx + 116, 850 + Math.sin(8 * .9 + t * 5) * 9, 3, 3, '#222'); }   // a worm
+  c.save(); c.translate(950, 1090); c.rotate(-.3); c.fillStyle = '#efe4cc'; fRect(c, -90, -5, 160, 10, '#efe4cc', 5); for (let i = 0; i < 6; i++) fRect(c, -66 + i * 22, -30 + i * 3, 7, 60 - i * 6, '#efe4cc', 3); tri(c, [66, 0, 104, -28, 104, 28], '#efe4cc'); ell(c, -100, 0, 30, 24, '#efe4cc'); ell(c, -108, -5, 5, 5, '#54382c'); c.restore();   // a very old fish supper
+  fRect(c, 250, 1250, 90, 62, '#7a4a2a', 8); fRect(c, 250, 1274, 90, 9, '#e9b23b'); fRect(c, 288, 1268, 14, 20, '#e9b23b', 3);
+  for (const [x, y, col] of [[960, 1560, '#7ae0ff'], [320, 1640, '#c8a0ff'], [1010, 1760, '#ff9ad0']]) { fGlow(c, x, y, 110, col, .3); for (const [a, h] of [[-.5, 50], [0, 78], [.45, 56]]) { c.save(); c.translate(x, y + 30); c.rotate(a); tri(c, [-13, 0, 13, 0, 0, -h], col); c.restore(); } }
+  // the Hideout, all lit up
+  fRect(c, 120, 2190, 1040, 480, '#122236', 34); c.strokeStyle = '#7af0ff'; c.lineWidth = 6; c.beginPath(); c.roundRect(120, 2190, 1040, 480, 34); c.stroke(); fRect(c, 180, 2250, 320, 180, '#0e4a6a', 12); P2(c, FACES.chief, 270, 2350, .72); fText(c, 'TOP SECRET', 415, 2345, 24, '#7af0ff'); for (let i = 0; i < 4; i++) { fRect(c, 820 + i * 80, 2300, 62, 260, '#22344e', 6); for (let j = 0; j < 8; j++) fRect(c, 832 + i * 80, 2316 + j * 28, 12 + ((i * 7 + j * 5) % 3) * 12, 8, (Math.sin(t * 6 + i * 3 + j * 1.7) > 0) ? '#58e070' : '#ffb03a'); } fRect(c, 120, 2560, 1040, 110, '#1c3450', 0); fRect(c, 160, 2556, 960, 6, '#7af0ff');
+  // the tube, and Callie whooshing down it
+  fRect(c, X - 62, 505, 124, 2055, 'rgba(8,22,38,.82)'); for (let y = 560; y < 2540; y += 90) { fRect(c, X - 62, y, 124, 5, 'rgba(122,240,255,.55)'); } fRect(c, X - 68, 505, 8, 2055, '#7af0ff'); fRect(c, X + 60, 505, 8, 2055, '#7af0ff');
+  if (sp > .1) for (let i = 0; i < 12; i++) { const lx = X - 50 + (i * 37) % 100, ly = cy + (up ? 1 : -1) * (80 + (i * 53 + t * 900) % 260); fRect(c, lx, ly - 40 * sp, 3, 80 * sp, 'rgba(255,255,255,.4)'); }
+  fRect(c, X - 48, cy + 78, 96, 12, '#e9b23b', 5); fGlow(c, X, cy + 92, 90, '#7af0ff', .7);
+  c.save(); c.translate(X, cy - 4); c.scale(1 - sp * .07, 1 + sp * .16); c.scale(.42, .42); c.translate(-X, -cy); fCat(c, X, cy, 1, { look:[0, up ? -5 : 5], nod:-sp * 8 }); c.restore(); c.globalAlpha = .22; fRect(c, X - 40, 505, 14, 2055, '#fff'); c.globalAlpha = 1;
+};
+const FILMS = {
+  ride_down:Object.assign([{ dur:3.7, draw:(c, t) => rideWorld(c, t, false) }], { ride:true }), ride_up:Object.assign([{ dur:3.7, draw:(c, t) => rideWorld(c, t, true) }], { ride:true }),
+  // ----- the recruitment -----
+  agent_note:[
+    { say:[['narrator', 'That night, somebody very large tiptoes up to Callie\'s cottage.']], draw(c, t) {
+      fSky(c, '#0e1430', '#3a3c70'); ell(c, 1010, 150, 70, 70, '#fff2c8'); fGlow(c, 1010, 150, 260, '#fff2c8', .35); fRoofs(c, 470, '#1a1e40', 31, t * 4); fRoofs(c, 540, '#12152e', 12, t * 9); fRect(c, 0, 560, FW, 160, '#1c3a2c');
+      const z = 1 + t * .006; c.translate(860, 560); c.scale(z, z); c.translate(-860, -560); fRect(c, 720, 360, 330, 210, '#e8d8c8'); c.fillStyle = '#8a6a3a'; c.beginPath(); c.moveTo(680, 372); c.quadraticCurveTo(885, 170, 1090, 372); c.fill(); fRect(c, 1000, 220, 40, 90, '#8a4a3a'); for (let k = 0; k < 4; k++) { const q = (t * .3 + k * .25) % 1; c.globalAlpha = .3 * (1 - q); ell(c, 1020 + q * 40, 214 - q * 120, 12 + q * 24, 10 + q * 20, '#cdd6ee'); c.globalAlpha = 1; }
+      fRect(c, 930, 420, 78, 64, '#ffd98a', 6); fGlow(c, 969, 452, 120, '#ffc860', .5); fRect(c, 966, 420, 5, 64, '#8a6a3a'); fRect(c, 930, 450, 78, 5, '#8a6a3a'); fRect(c, 780, 430, 84, 140, '#7a3a4a', 8); ell(c, 850, 502, 5, 5, '#f2c440');
+      const k = clamp(t / 4, 0, 1), st = Math.floor(k * 8), x = 80 + (st + ease((k * 8) % 1)) / 8 * 560, hop = Math.sin(((k * 8) % 1) * Math.PI) * (k < 1 ? 18 : 0); if (k < 1) cue('s' + st, t, () => tone(st % 2 ? 180 : 150, .07, 'sine', .06)); c.save(); c.globalAlpha = .96; fChief(c, x, 440 - hop, .52); c.restore();
+      c.fillStyle = '#0a0d1e'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(i * 170 - 20, 742 + (i % 2) * 14, 92, 0, 7); c.fill(); } } },
+    { say:[['narrator', 'A letter slides under the door. It smells faintly of biscuits.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#c87a6a'); c.fillStyle = 'rgba(110,40,40,.14)'; for (let x = 0; x < FW; x += 90) c.fillRect(x, 0, 40, FH); fRect(c, 0, 520, FW, 200, '#5a3a28'); for (let i = 0; i < 6; i++) fRect(c, 0, 520 + i * 36, FW, 3, '#4a2e20'); fRect(c, 330, 40, 330, 480, '#5a2a38', 10); fRect(c, 350, 60, 290, 460, '#7a3a4a', 8); for (const y of [90, 300]) fRect(c, 385, y, 220, 170, '#6a303f', 8); ell(c, 616, 300, 13, 13, '#f2c440'); fRect(c, 350, 508, 290, 12, '#ffe6a0'); fGlow(c, 495, 525, 240, '#ffe6a0', .4);
+      const k = at01(t, .7, 1.7), x = lerp(495, 610, k), y = lerp(516, 624, k); cue('slip', .7, () => { tone(900, .5, 'triangle', .03, 300); }); if (k > 0) { c.save(); c.translate(x, y); c.rotate(k * .35); c.scale(1, .35 + k * .4); fRect(c, -105, -62, 210, 124, '#f6ecd4', 6); c.strokeStyle = '#cdbb94'; c.lineWidth = 4; c.beginPath(); c.moveTo(-105, -60); c.lineTo(0, 14); c.lineTo(105, -60); c.stroke(); ell(c, 0, 8, 23, 23, '#c8303a'); ell(c, 0, 13, 9, 7, '#ff8a8a'); for (const [a, b] of [[-11, 2], [-4, -5], [4, -5], [11, 2]]) ell(c, a, b, 3.6, 4.4, '#ff8a8a'); c.restore(); }
+      const p = at01(t, 1.7, 2.5); fCat(c, lerp(1420, 990, p), 390, 1.15, { look:[-5, 5], tilt:-.12 * p, nod:Math.sin(t * 3) * 2 }); if (t > 2.6) for (let i = 0; i < 3; i++) { const q = (t * .6 + i / 3) % 1; c.globalAlpha = Math.sin(q * Math.PI) * .6; c.strokeStyle = '#ffe6b8'; c.lineWidth = 5; c.beginPath(); for (let j = 0; j < 14; j++) c.lineTo(690 + q * 190 + j * 3 + i * 14, 590 - q * 150 + Math.sin(j * .6 + t * 4) * 8 - j * 3); c.stroke(); c.globalAlpha = 1; } } },
+    { say:[['chief', 'Callie. I was wrong about you. Everybody was. Nobody else in this town can get in anywhere without being seen.'], ['chief', 'That is exactly the sort of cat I need. Pat the brass cat on your mantelpiece. Tell nobody.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#2a1a28'); fGlow(c, 640, 300, 620, '#ffb868', .5); const o = popK(t / .7); cue('open', .1, () => tone(1200, .25, 'triangle', .03, 700)); c.save(); c.translate(640, 300); c.rotate(-.035 + Math.sin(t) * .006); c.scale(1, Math.max(.05, o)); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 40; fRect(c, -330, -250, 660, 500, '#f8eed6', 6); c.shadowBlur = 0; fRect(c, -330, -84, 660, 2, 'rgba(120,90,50,.2)'); fRect(c, -330, 84, 660, 2, 'rgba(120,90,50,.2)');
+      const L = ['Callie,', 'I was wrong about you.', 'I need someone who can get in', 'anywhere without being seen.', 'Pat the brass cat. Tell nobody.', 'Then eat this note.'], n = Math.max(0, t - .7) * 26; let used = 0; L.forEach((s, i) => { const sh = s.slice(0, Math.max(0, Math.floor(n - used))); used += s.length; fText(c, sh, -280, -178 + i * 62, 38, '#2b2340', 'left', '"Bradley Hand", "Segoe Print", cursive', 600); }); if (n > used) { const k = popK((n - used) / 10); c.save(); c.translate(230, 190); c.scale(k, k); c.rotate(-.2); ell(c, 0, 12, 30, 24, '#2d4a8a'); for (const [a, b] of [[-34, -10], [-13, -28], [13, -28], [34, -10]]) ell(c, a, b, 11, 14, '#2d4a8a'); c.restore(); cue('stamp', t, () => tone(120, .12, 'square', .06)); } c.restore();
+      ell(c, 270, 690, 90, 60, '#fbf6ee', -.4); ell(c, 1010, 690, 90, 60, '#fbf6ee', .4); } },
+    { say:[['chief', 'P.S. Eat this note.'], ['callie', '…It tastes of biscuits, too.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#c87a6a'); c.fillStyle = 'rgba(110,40,40,.14)'; for (let x = 0; x < FW; x += 90) c.fillRect(x, 0, 40, FH); fRect(c, 0, 560, FW, 160, '#5a3a28'); fGlow(c, 640, 330, 520, '#ffc880', .5); const k = clamp(t / 2.6, 0, 1), bite = Math.floor(k * 5); if (k < 1) cue('b' + bite, t, () => { noise(.12, .06); tone(300 + bite * 40, .06, 'square', .03); });
+      fCat(c, 640, 270, 1.75, { chew:true, shut:t > 3, tilt:Math.sin(t * 7) * .03 }); if (k < 1) { const w = 230 * (1 - bite / 5); c.save(); c.translate(640, 335 + Math.sin(t * 15) * 4); fRect(c, -w / 2, 0, w, 90, '#f8eed6', 4); c.fillStyle = '#c87a6a'; for (let i = 0; i < 4; i++) { ell(c, -w / 2 + 6 + i * w / 3.4, 0, 14, 12, '#fbf6ee'); } c.restore(); }
+      for (let i = 0; i < 14; i++) { const q = (t * 1.2 + i * .37) % 1; if (t > 3.2) break; c.globalAlpha = 1 - q; ell(c, 640 + Math.sin(i * 2.4) * 150 * q, 380 + q * q * 250 - q * 80, 6, 5, i % 2 ? '#f8eed6' : '#d8a868'); } c.globalAlpha = 1; } },
+    { say:[['callie', 'Hang on. Since when do I have a brass cat?']], draw(c, t) {
+      const z = 1 + at01(t, 0, 4) * .5; c.translate(640, 200); c.scale(z, z); c.translate(-640, -240); fMantel(c); fRect(c, 420, 214, 46, 56, '#e8f0f4', 8); for (let i = 0; i < 3; i++) ell(c, 434 + i * 10, 204 - (i % 2) * 14, 9, 13, ['#ff9ac0', '#ffd24a', '#c0a0ff'][i]); fRect(c, 800, 200, 70, 70, '#6a4a2a', 6); ell(c, 835, 235, 26, 26, '#f6eedc');
+      const w = t > 2.4 && t < 3.0; fGlow(c, 640, 180, 190, '#ffe08a', .35 + Math.sin(t * 2) * .1); fBrass(c, 640, 268, .92, w); cue('wink', 2.4, () => { tone(1500, .12, 'triangle', .06, 2200); tone(2200, .3, 'sine', .04, null, .1); }); if (t > 2.4 && t < 3.4) fSpark(c, 670, 158, 60 * Math.sin((t - 2.4) * Math.PI), '#d8ffe4'); fCat(c, 250, 470, .95, { look:[5, -6], tilt:.1 }); } },
+  ],
+  // ----- arriving in the Hideout for the first time -----
+  den_welcome:() => [
+    { say:[['callie', 'This has been under my HOUSE?']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#050a14'); const on = i => clamp((t - .5 - i * .3) / .18, 0, 1); for (let i = 0; i < 6; i++) { cue('l' + i, .5 + i * .3, () => { tone(90, .2, 'square', .06); tone(1400 + i * 120, .05, 'triangle', .04); }); const a = on(i), d = 5 - i, w = 1180 - d * 150, h = 640 - d * 84, x = 640 - w / 2, y = 300 - h / 2; if (!a) continue; c.globalAlpha = a; fRect(c, x, y, w, h, ['#1a2a44', '#1d304e', '#213658', '#1d304e', '#1a2a44', '#16243c'][i] + (i ? '00' : ''), 20); c.strokeStyle = '#7af0ff'; c.lineWidth = 3 + i; c.beginPath(); c.roundRect(x, y, w, h, 20); c.stroke(); fGlow(c, 640, y, 220, '#7af0ff', .16 * a); } c.globalAlpha = 1;
+      if (on(1)) { c.globalAlpha = on(1); fRect(c, 500, 190, 280, 150, '#0e4a6a', 8); P2(c, FACES.chief, 640, 265, .7); } if (on(3)) { c.globalAlpha = on(3); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const x = 640 + s * (240 + k * 100) - 34; fRect(c, x, 210 - k * 14, 68, 240 + k * 30, '#22344e', 6); for (let j = 0; j < 8; j++) fRect(c, x + 10, 226 - k * 14 + j * (27 + k * 3), 14 + ((k * 7 + j * 5) % 3) * 13, 8, Math.sin(t * 6 + k * 3 + j * 1.7) > 0 ? '#58e070' : '#ffb03a'); } } if (on(4)) { c.globalAlpha = on(4); ell(c, 640, 470, 170, 34, '#22344e'); ell(c, 640, 462, 160, 28, '#7af0ff'); ell(c, 640, 460, 150, 24, '#123a58'); } c.globalAlpha = 1;
+      const s = 1.05; c.save(); c.translate(640, 470); c.scale(s, s); c.fillStyle = '#060912'; ell(c, 0, 130, 78, 96, '#060912'); ell(c, 0, 10, 62, 56, '#060912'); tri(c, [-58, -8, -52, -74, -14, -34], '#060912'); tri(c, [58, -8, 52, -74, 14, -34], '#060912'); c.strokeStyle = '#060912'; c.lineWidth = 24; c.lineCap = 'round'; c.beginPath(); c.moveTo(60, 200); c.bezierCurveTo(150, 200, 150, 120, 118 + Math.sin(t * 3) * 14, 90); c.stroke(); if (on(3)) { c.globalAlpha = .7 * on(3); c.strokeStyle = '#7af0ff'; c.lineWidth = 4; c.beginPath(); c.arc(0, 10, 58, 3.6, 5.8); c.stroke(); } c.restore(); c.globalAlpha = 1; } },
+    { say:[['chief', 'Best place for it. Everyone knows you\'re trouble, so nobody would ever dream you work for me.']], draw(c, t) {
+      fScreen(c, t); const b = popK(t / .5); c.save(); c.translate(760, 290); c.scale(b, b); c.shadowColor = '#7af0ff'; c.shadowBlur = 40; fRect(c, -360, -230, 720, 460, '#0a1a2c', 24); c.shadowBlur = 0; c.strokeStyle = '#7af0ff'; c.lineWidth = 6; c.beginPath(); c.roundRect(-360, -230, 720, 460, 24); c.stroke(); c.save(); c.beginPath(); c.roundRect(-354, -224, 708, 448, 20); c.clip(); fRect(c, -360, -230, 720, 460, '#1c4a78'); fGlow(c, 0, -20, 380, '#7ab8ff', .4); fChief(c, 0, 10 + Math.abs(Math.sin(t * 7)) * (t < 3.4 ? 5 : 0), 1.5); c.fillStyle = 'rgba(122,240,255,.1)'; for (let y = -230 + (t * 40) % 12; y < 230; y += 12) c.fillRect(-360, y, 720, 4); c.restore(); c.restore(); fCat(c, 190, 420, 1, { look:[5, -5], tilt:.1 }); } },
+    { say:[['nibbles', 'I run the gadget lab! There\'s a yarn grapple to swing on, and a moustache. It\'s a VERY good moustache.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#2a2148'); fGlow(c, 640, 240, 640, '#ff7ab0', .3); for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { fRect(c, 40 + i * 136, 40 + r * 130, 112, 104, '#3a3064', 12); const X = 96 + i * 136, Y = 92 + r * 130, k = (i + r * 4) % 4; if (k === 0) ell(c, X, Y, 26, 26, '#7af0ff'); else if (k === 1) fRect(c, X - 10, Y - 34, 20, 68, '#ffd24a', 8); else if (k === 2) fSpark(c, X, Y, 36, '#ff9ad0'); else fRect(c, X - 28, Y - 16, 56, 32, '#58e070', 8); }
+      fRect(c, 0, 470, FW, 60, '#54657f'); for (let x = -80 + (t * 120) % 80; x < FW; x += 80) fRect(c, x, 474, 40, 52, '#43536c'); fRect(c, 0, 530, FW, 190, '#1b2536'); P2(c, FACES.nibbles, 220, 370 - Math.abs(Math.sin(t * 6)) * 14, 1.7);
+      const x1 = lerp(1500, 620, at01(t, .3, 1.4)), x2 = lerp(1700, 960, at01(t, .9, 2)); c.save(); c.translate(x1, 390); ell(c, 0, 0, 82, 82, '#ff7ab0'); c.strokeStyle = '#d83a7a'; c.lineWidth = 8; for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(0, 0, 80, 20 + k * 17, k * .8 + .3, 0, 7); c.stroke(); } c.strokeStyle = '#ff7ab0'; c.lineWidth = 9; c.beginPath(); c.moveTo(50, 66); c.quadraticCurveTo(110, 100, 150, 74); c.stroke(); c.restore(); c.save(); c.translate(x2, 390); const w = Math.sin(t * 5) * .08; c.rotate(w); ell(c, 0, -52, 118, 16, '#4a4458'); fRect(c, -66, -138, 132, 90, '#4a4458', 16); fRect(c, -66, -78, 132, 22, '#c8303a'); for (const s of [-1, 1]) { ell(c, s * 34, 30, 44, 20, '#3a2418', s * -.25); tri(c, [s * 60, 26, s * 108, -4, s * 66, 46], '#3a2418'); } c.restore(); if (t > 2) for (const [x, y, o] of [[700, 310, 0], [1060, 300, .4], [880, 440, .7]]) fSpark(c, x, y, 34 * Math.max(0, Math.sin((t + o) * 4))); } },
+    { say:[['chief', 'By day, a cheeky cat burglar. By night, a secret agent. All you need now is a codename.']], draw(c, t) {
+      fScreen(c, t); c.save(); c.beginPath(); c.rect(0, 0, 640, FH); c.clip(); fSky(c, '#7ac8f0', '#ffe6b0', 0); fRoofs(c, 560, '#d88a7a', 5); fCat(c, 380, 300, 1.4, {}); c.restore(); c.save(); c.beginPath(); c.rect(640, 0, 640, FH); c.clip(); fSky(c, '#0a0e2a', '#4a3a7a', 90); fRoofs(c, 560, '#1c1a40', 5); fCat(c, 900, 300, 1.4, { tie:popK((t - 1) / .4), look:[3, 0] }); c.restore(); fRect(c, 634, 0, 12, FH, '#7af0ff'); cue('tie', 1.05, () => tone(1300, .2, 'triangle', .05)); } },
+  ],
+  den_oath:() => [
+    { say:[['nibbles', 'One bow tie, spun from the finest midnight thread. Hold still!']], draw(c, t) {
+      fScreen(c, t); fGlow(c, 640, 330, 520, '#3ad0ff', .4); for (let i = 0; i < 3; i++) { c.strokeStyle = `rgba(122,240,255,${.5 - i * .13})`; c.lineWidth = 4; c.beginPath(); c.ellipse(640, 610, 230 + i * 60 + Math.sin(t * 3 + i) * 8, 42 + i * 10, 0, 0, 7); c.stroke(); } const k = clamp((t - .5) / 1.4, 0, 1), on = k >= 1; fCat(c, 640, 250, 1.6, { tie:on ? popK((t - 1.9) / .3) * 1.05 : 0, look:on ? null : [0, on ? 0 : -3], nod:on ? 0 : -4 });
+      if (!on) { const e = k * k; c.save(); c.translate(lerp(1240, 640, e), lerp(80, 356, e)); c.rotate((1 - k) * 14); fBow(c, 0, 0, lerp(5, 1.7, e)); c.restore(); } cue('snap', 1.9, () => { tone(1100, .06, 'square', .06); tone(1650, .3, 'triangle', .06, null, .06); }); const f = t - 1.9; if (f > 0 && f < .5) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; fSpark(c, 640 + Math.cos(a) * f * 520, 356 + Math.sin(a) * f * 360, 30 * (1 - f * 2)); } } },
+    { say:[['chief', `It's official. From tonight, you are ${agentName()}.`]], draw(c, t) {
+      fScreen(c, t); const k = popK(t / .6), sh = t > 1.5 && t < 1.8 && !CALM.matches ? (Math.random() - .5) * 18 : 0; c.translate(640 + sh, 300 + sh * .6); c.rotate(lerp(-.5, -.04, clamp(t / .6, 0, 1))); c.scale(k, k); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 40; fRect(c, -350, -205, 700, 410, '#f6f1e4', 26); c.shadowBlur = 0; fRect(c, -350, -205, 700, 84, '#1f5a78', 26); fRect(c, -350, -150, 700, 30, '#1f5a78'); fText(c, 'WHISKERTON SECRET SERVICE', 0, -146, 34, '#c8f6ff');
+      fRect(c, -310, -90, 230, 250, '#bfe0ea', 14); c.save(); c.beginPath(); c.roundRect(-310, -90, 230, 250, 14); c.clip(); fCat(c, -195, 30, 1.05, { tie:1 }); c.restore(); fText(c, 'Codename', -45, -50, 26, '#7a6a5a', 'left', undefined, 500); let sz = 52; c.font = `700 ${sz}px Fredoka, sans-serif`; while (c.measureText(agentName()).width > 370 && sz > 24) { sz -= 2; c.font = `700 ${sz}px Fredoka, sans-serif`; } fText(c, agentName(), -45, 2, sz, '#2b2340', 'left'); fText(c, 'Special skills', -45, 56, 26, '#7a6a5a', 'left', undefined, 500); fText(c, 'Sneaking, pouncing, napping', -45, 90, 26, '#2b2340', 'left', undefined, 600); for (let i = 0; i < 24; i++) fRect(c, -45 + i * 14, 120, 4 + (i * 7) % 7, 40, '#2b2340');
+      if (t > 1.4) { const q = clamp((t - 1.4) / .14, 0, 1), s = lerp(3, 1, q); c.save(); c.translate(-150, 128); c.rotate(-.2); c.scale(s * .9, s * .9); c.globalAlpha = q * .9; c.strokeStyle = '#c8303a'; c.lineWidth = 8; c.beginPath(); c.roundRect(-170, -46, 340, 86, 12); c.stroke(); fText(c, 'TOP SECRET', 0, 20, 52, '#c8303a'); c.restore(); } cue('stamp', 1.5, () => { tone(90, .22, 'square', .1); noise(.15, .08); }); } },
+    { say:[['narrator', 'By day, a cheeky cat burglar. By night… well. That\'s a secret.']], draw(c, t) {
+      fSky(c, '#0a0e2a', '#5a3a7a', 110); const m = popK(t / .8); ell(c, 640, 300, 235 * m, 235 * m, '#fff2c8'); fGlow(c, 640, 300, 480, '#fff2c8', .3); ell(c, 560, 230, 34 * m, 30 * m, '#f0dca0'); ell(c, 720, 380, 48 * m, 42 * m, '#f0dca0'); fRoofs(c, 600, '#1c1a40', 9, t * 60); fRoofs(c, 690, '#0c0b1e', 22, t * 190);
+      const cyc = (t * .55) % 1, y = 470 - Math.sin(cyc * Math.PI) * 190, ph = t * 12; c.save(); c.translate(640, y); c.rotate(lerp(-.32, .32, cyc)); c.fillStyle = c.strokeStyle = '#0a0916'; c.lineCap = 'round'; c.lineWidth = 17; ell(c, 0, 0, 74, 28, '#0a0916'); ell(c, 82, -30, 32, 28, '#0a0916'); tri(c, [62, -48, 66, -82, 86, -56], '#0a0916'); tri(c, [84, -56, 104, -82, 108, -44], '#0a0916'); for (const [x, d] of [[52, 1], [38, .7], [-48, -1], [-58, -.7]]) { c.beginPath(); c.moveTo(x, 12); c.lineTo(x + d * 56, 34 + Math.sin(ph * .3) * 5); c.stroke(); } c.lineWidth = 13; c.beginPath(); c.moveTo(-68, -6); c.bezierCurveTo(-120, -20, -128, -70, -160, -62 + Math.sin(t * 5) * 14); c.stroke(); ell(c, 94, -32, 5, 6, '#8ee07a'); tri(c, [58, -2, 40, -16, 44, 10], '#c8303a'); tri(c, [58, -2, 74, -14, 74, 12], '#c8303a'); c.restore();
+      const a = at01(t, 1.1, 1.8); c.globalAlpha = a; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 24; let sz = 96; c.font = `700 ${sz}px Fredoka, sans-serif`; while (c.measureText(agentName()).width > 1100) { sz -= 4; c.font = `700 ${sz}px Fredoka, sans-serif`; } fText(c, agentName(), 640, 130 - (1 - a) * 30, sz); c.shadowBlur = 0; c.globalAlpha = 1; cue('name', 1.1, () => [392, 494, 587, 784].forEach((f, i) => tone(f, .35, 'triangle', .06, null, i * .11))); } },
+  ],
+  // ----- mission 1 briefing -----
+  den_mission1:() => [
+    { say:[['chief', `Here's the job, ${agentName()}. Tonight there's a gala at the Grand Purr Hotel, and somebody is selling the stolen Star Sapphire.`]], draw(c, t) {
+      fSky(c, '#120c2c', '#5a2a5a'); fRoofs(c, 540, '#1c1230', 14, t * 5); for (const [x, p] of [[250, 0], [1030, 2]]) { c.save(); c.translate(x, 600); c.rotate(Math.sin(t * .7 + p) * .5); const g = c.createLinearGradient(0, 0, 0, -640); g.addColorStop(0, 'rgba(255,240,190,.5)'); g.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-90, -640); c.lineTo(90, -640); c.lineTo(14, 0); c.fill(); c.restore(); }
+      fRect(c, 380, 190, 520, 420, '#7a3a58'); fRect(c, 350, 170, 580, 30, '#e9b23b', 6); tri(c, [560, 170, 640, 90, 720, 170], '#5a2a48'); for (let r = 0; r < 3; r++) for (let q = 0; q < 6; q++) { const on = Math.sin(r * 5 + q * 3 + Math.floor(t * .8 + q)) > -.5; fRect(c, 414 + q * 80, 290 + r * 72, 46, 50, on ? '#ffdf90' : '#4a2038', 22); } fRect(c, 440, 218, 400, 54, '#1c1026', 12); fText(c, 'GRAND PURR HOTEL', 640, 257, 34, '#ffe27a'); for (let i = 0; i < 22; i++) ell(c, 448 + i * 18.3, 214, 4.5, 4.5, Math.floor(t * 5 + i) % 3 ? '#a87a2a' : '#fff2b0'); fRect(c, 580, 500, 120, 110, '#2a1020', 10); fGlow(c, 640, 560, 150, '#ffc860', .6); c.fillStyle = '#b8283a'; c.beginPath(); c.moveTo(590, 610); c.lineTo(690, 610); c.lineTo(790, 720); c.lineTo(490, 720); c.fill(); fRect(c, 0, 608, 490, 112, '#181024'); fRect(c, 790, 608, 490, 112, '#181024');
+      const x = lerp(-300, 150, at01(t, .3, 2.6)); fRect(c, x, 586, 330, 56, '#0c0a14', 20); fRect(c, x + 70, 546, 180, 50, '#0c0a14', 20); fRect(c, x + 88, 556, 66, 30, '#ffdf90', 6); fRect(c, x + 166, 556, 66, 30, '#ffdf90', 6); for (const w of [70, 260]) { ell(c, x + w, 644, 28, 28, '#050409'); ell(c, x + w, 644, 12, 12, '#9a94a8'); } fGlow(c, x + 340, 612, 110, '#fff2c0', .7); } },
+    { say:[['chief', 'The buyer calls themselves the Collector. We don\'t know who they are. We don\'t even know WHAT they are.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#1a0c20'); fGlow(c, 640, 260, 620, '#a83a6a', .7); fRect(c, 380, 30, 520, 480, 'rgba(255,210,150,.16)', 260); c.strokeStyle = '#2a1430'; c.lineWidth = 12; for (const x of [510, 640, 770]) { c.beginPath(); c.moveTo(x, 20); c.lineTo(x, 520); c.stroke(); } const z = 1 + t * .02; fCollector(c, 640, 300, 1.12 * z, t); cue('dun', .3, () => { tone(110, 1.1, 'sawtooth', .04); tone(116.5, 1.1, 'sawtooth', .03); }); } },
+    { say:[['chief', 'So swap the real sapphire for this fake. It\'s made of boiled sweets.'], ['callie', 'Can I have the leftovers?']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#2a1238'); fGlow(c, 640, 300, 640, '#6a4ab8', .6); const k = at01(t, 1.6, 2.5), a = k * Math.PI; cue('sw', 1.6, () => tone(400, .6, 'triangle', .05, 1000)); const o = [[640 - Math.cos(a) * 260, 300 - Math.sin(a) * 120, '#3a7ae8', '#7ab8ff', 'REAL'], [640 + Math.cos(a) * 260, 300 + Math.sin(a) * 120, '#4a8af0', '#a8d0ff', 'FAKE']]; o.forEach(([x, y, A, B, n], i) => { ell(c, x, y + 128, 130, 30, 'rgba(0,0,0,.35)'); fRect(c, x - 120, y + 92, 240, 40, '#8a1f38', 16); fGem(c, x, y + 20 + Math.sin(t * 2 + i) * 6, 1.35, A, B); if (!i) { const s = (t * .8) % 1; fSpark(c, x - 36, y - 34, 44 * Math.sin(s * Math.PI)); } fText(c, n, x, y + 122, 26, '#ffe27a'); if (i) { c.save(); c.translate(x + 78, y - 44); c.rotate(.5); ell(c, 0, 0, 20, 15, '#ff7ab0'); tri(c, [-18, 0, -40, -14, -40, 14], '#ffc0d8'); tri(c, [18, 0, 40, -14, 40, 14], '#ffc0d8'); c.restore(); } }); } },
+    { say:[['chief', 'In through the kitchens. Up on the chandelier. Bug the manager\'s telephone. Out with the laundry. Nobody must know you were there.'], ['callie', 'A party I\'m not invited to? My favourite kind.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#123a6a'); c.strokeStyle = 'rgba(200,230,255,.13)'; c.lineWidth = 1.5; for (let x = 0; x < FW; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FH); c.stroke(); } for (let y = 0; y < FH; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(FW, y); c.stroke(); } const W = [[150, 90, 260, 400, 'KITCHENS'], [410, 90, 460, 400, 'BALLROOM'], [870, 90, 260, 180, 'OFFICE'], [870, 270, 260, 220, 'LAUNDRY']]; c.strokeStyle = '#dcefff'; c.lineWidth = 6; W.forEach(([x, y, w, h, n]) => { c.strokeRect(x, y, w, h); fText(c, n, x + w / 2, y + h - 18, 24, 'rgba(220,240,255,.75)'); }); c.strokeStyle = '#dcefff'; c.lineWidth = 3; c.beginPath(); c.arc(640, 270, 48, 0, 7); c.moveTo(592, 270); c.lineTo(688, 270); c.moveTo(640, 222); c.lineTo(640, 318); c.stroke();
+      const P = [[200, 430], [330, 300], [470, 290], [640, 270], [760, 150], [1000, 160], [1000, 330], [1070, 410]], seg = P.length - 1, k = clamp(t / 4.6, 0, 1) * seg; c.strokeStyle = '#ff7ab0'; c.lineWidth = 9; c.setLineDash([20, 15]); c.beginPath(); let hx = P[0][0], hy = P[0][1]; c.moveTo(hx, hy); for (let i = 0; i < seg; i++) { const q = clamp(k - i, 0, 1); if (q <= 0) break; hx = lerp(P[i][0], P[i + 1][0], q); hy = lerp(P[i][1], P[i + 1][1], q); c.lineTo(hx, hy); } c.stroke(); c.setLineDash([]); [[3, '🧶'], [4, '💎'], [5, '☎️'], [7, '🧺']].forEach(([i, e]) => { if (k >= i - .05) { cue('p' + i, t, () => tone(600 + i * 80, .1, 'triangle', .06)); c.font = '46px serif'; c.textAlign = 'center'; c.fillText(e, P[i][0], P[i][1] - 24); } }); P2(c, FACES.callie, hx, hy + Math.sin(t * 10) * 3, .4); } },
+  ],
+  den_debrief1:() => [
+    { say:[['chief', `Splendid work, ${agentName()}. The bug is already picking something up. Listen…`]], draw(c, t) {
+      fScreen(c, t); fRect(c, 250, 150, 780, 330, '#22344e', 28); for (const x of [450, 830]) { ell(c, x, 300, 112, 112, '#0e1a2a'); c.save(); c.translate(x, 300); c.rotate(t * 2.4); for (let i = 0; i < 3; i++) { c.rotate(2.094); ell(c, 0, 60, 24, 24, '#3a5478'); } ell(c, 0, 0, 24, 24, '#e9b23b'); c.restore(); } fRect(c, 566, 226, 148, 60, '#06121e', 8); c.strokeStyle = '#58e070'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i < 34; i++) c.lineTo(572 + i * 4, 256 + Math.sin(i * .8 + t * 14) * 22 * Math.abs(Math.sin(i * .3 + t * 3))); c.stroke(); ell(c, 640, 330, 12, 12, Math.sin(t * 6) > 0 ? '#ff4a4a' : '#6a1a1a'); fText(c, 'LISTENING', 640, 380, 24, '#7af0ff'); fChief(c, 160, 420, .9); fCat(c, 1130, 380, .95, { tie:1, tilt:-.14, look:[-5, 0] }); } },
+    { say:[['collector', '…boiled sweets? BOILED SWEETS? Somebody has swapped my sapphire!'], ['collector', 'No matter. I have plenty more Shadow Paws. One for every town on the coast. Send the next one.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#140a1c'); fGlow(c, 700, 260, 560, '#7a2a5a', .8); fRect(c, 60, 60, 300, 440, '#241230', 10); for (let r = 0; r < 4; r++) { fRect(c, 60, 160 + r * 110, 300, 10, '#3a1e48'); for (let q = 0; q < 3; q++) fGem(c, 120 + q * 90, 128 + r * 110, .34, ['#e84a6a', '#3aa88a', '#e9b23b', '#8a6ae8'][(r + q) % 4], '#fff4'); } fCollector(c, 700, 300, 1.05, t + .8); fRect(c, 380, 560, 700, 160, '#3a1c28', 12); fRect(c, 380, 552, 700, 16, '#5a2c3a', 6); const j = Math.abs(Math.sin(t * 9)) * (t < 3 ? 8 : 0); fGem(c, 930, 505 - j, .7, '#4a8af0', '#a8d0ff'); if (t > .8 && t < 3.4) for (let i = 0; i < 9; i++) { const q = clamp((t - .8) / 1.8, 0, 1), a = i / 9 * 6.28; c.globalAlpha = 1 - q; ell(c, 930 + Math.cos(a) * q * 230, 500 + Math.sin(a) * q * 150 + q * q * 120, 11, 8, ['#ff7ab0', '#7ab8ff', '#ffe27a'][i % 3], a); } c.globalAlpha = 1; cue('crack', .8, () => { noise(.2, .09); tone(700, .12, 'square', .05, 200); }); } },
+    { say:[['callie', 'PLENTY more? So every Shadow Paw was working for the same boss…']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#1c4a68'); c.fillStyle = '#d8c89a'; c.beginPath(); c.moveTo(0, 0); c.lineTo(760, 0); c.bezierCurveTo(700, 120, 860, 170, 800, 270); c.bezierCurveTo(750, 340, 900, 400, 840, 500); c.bezierCurveTo(800, 590, 900, 650, 860, 720); c.lineTo(0, 720); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.beginPath(); for (let y = 0; y < 720; y += 20) c.lineTo(910 + i * 90 + Math.sin(y * .02 + t + i) * 16, y); c.stroke(); } const T = [['Whiskerton', 650, 340], ['Snowpeak', 380, 130], ['Saltwhistle', 700, 180], ['Gull Island', 1060, 420], ['Barkhaven', 420, 330], ['Port Purrson', 690, 520], ['Mewcastle', 300, 500]];
+      T.forEach(([n, x, y], i) => { ell(c, x, y, 9, 9, '#5a3a28'); fText(c, n, x, y + 36, 24, i === 3 ? '#fff' : '#4a3428'); const a = .5 + i * .32, k = popK((t - a) / .3); if (t > a) { cue('pin' + i, a, () => tone(260 - i * 14, .14, 'square', .05)); if (i) { c.strokeStyle = 'rgba(160,30,60,.7)'; c.lineWidth = 4; c.beginPath(); c.moveTo(T[0][1], T[0][2] - 30); c.lineTo(x, y - 30); c.stroke(); } P2(c, FACES.paw, x, y - 32, .36 * k); } }); } },
+    { say:[['chief', 'The Collector. And now they know somebody is on to them. Get some rest, agent. This is only the beginning.']], draw(c, t) {
+      fSky(c, '#0a0e2a', '#4a3a7a', 110); ell(c, 980, 170, 80, 80, '#fff2c8'); fGlow(c, 980, 170, 300, '#fff2c8', .35); fRoofs(c, 560, '#1c1a40', 9); fRect(c, 0, 590, FW, 130, '#0c0b1e'); fChief(c, 500, 390, .95); fCat(c, 760, 420, .92, { tie:1, look:[4, -4] }); const s = at01(t, 1.5, 4); c.save(); c.globalAlpha = .55 * s; fCollector(c, 180, 330, .9, t); c.restore(); } },
+  ],
+};
+
 /* ---------------- the big menu: Cases, Challenges and Fun ---------------- */
 let playTab = 'cases';
 function setPlayTab(t) {
@@ -11953,7 +12513,7 @@ function setPlayTab(t) {
 function visit(where, x, z, then) {
   sfx.click(); initAudio(); heistEnd('quit');
   fade(() => {
-    vilHub = false; if (where === 'town') enterTown(townSpot); else if (where === 'snow') { if (callie.xhat) callie.xhat.setEnabled(true); startSnowHub(); } else startHome();
+    vilHub = false; if (where === 'town') enterTown(townSpot); else if (where === 'snow') { if (callie.xhat) callie.xhat.setEnabled(true); startSnowHub(); } else if (where === 'den') startDen(); else startHome();
     if (x != null) { const [px, pz] = typeof x === 'function' ? x() : [x, z]; const f = support(px, pz, 60), y = where === 'snow' ? Math.max(vH(px, pz), 0) : L.terrain ? L.terrain(px, pz) : 0; placeCat(px, pz, y + .1); if (f && f.top > y && f.top < y + 1.5) P.y = f.top; camTgt.set(P.x, P.y + .8, P.z); }
     if (then) then();
   });
@@ -11966,6 +12526,7 @@ let actsBack = null;   // the heist list was opened from the Challenges tab, so 
 const pickHeists = w => { const from = casesFrom; menuFromTitle = from !== 'pause'; showLevels(w); actsBack = from; };
 const ACTS = {
   challenges:[
+    { icon:'🕶️', col:'#1f5a78', get name() { return hasAgent() ? 'Secret missions' : 'Top secret'; }, get text() { return hasAgent() ? 'Down to the hideout: gadgets, briefings and undercover work.' : 'Solve your first case. Someone may be in touch.'; }, best:() => hasAgent() ? `★ ${worldStars(AGENT_WI)} of ${missionLevels().length * 3}` : 'Locked', done:() => worldStars(AGENT_WI) >= missionLevels().length * 3, go:() => { if (hasAgent()) visit('den'); else sfx.locked(); } },
     { icon:'🌐', col:'#1c5a92', name:'Holo-Run', text:'Endless training rooms against the clock. Every room you clear adds time.', best:() => holoSave().run ? `Best: ${holoSave().run} rooms` : 'Not tried yet', go:() => { TR.from = fromHere(); holoStart('run'); } },
     { icon:'🎓', col:'#3a7ab8', name:'Graduation heist', text:'The Holo-Den\'s final test: steal the practice Moonstone, fast and unseen.', best:() => holoSave().exam ? `Best: ${holoSave().exam}s${holoSave().clean ? ' · never seen' : ''}` : 'Not passed yet', done:() => !!holoSave().clean, go:() => { TR.from = fromHere(); holoStart('one', HOLO.length - 1); } },
     { icon:'🚂', col:'#8a2a2a', name:'The Night Express', text:'Two heists on a speeding train: one along the roof, one through the carriages.', best:() => `★ ${worldStars(expI())} of ${worldLevels(expI()).length * 3}`, done:() => worldStars(expI()) >= worldLevels(expI()).length * 3, go:() => pickHeists(expI()) },
@@ -12073,7 +12634,7 @@ function setHowTab(t) {
   });
   $('howto').scrollTop = 0;
 }
-const OVERLAYS = ['holo', 'cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story'];
+const OVERLAYS = ['holo', 'cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story', 'film', 'codename'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
@@ -12092,10 +12653,10 @@ let menuFromTitle = false;
 function showWorlds() {
   heistEnd('quit'); sfx.click(); menuFromTitle = state === 'title';
   const list = $('wList'); list.innerHTML = '';
-  WORLDS.map((w, i) => i).sort((a, b) => chapterOf(a) - chapterOf(b)).forEach(i => {
+  WORLDS.map((w, i) => i).filter(i => !WORLDS[i].secret || hasAgent()).sort((a, b) => chapterOf(a) - chapterOf(b)).forEach(i => {
     const w = WORLDS[i], b = document.createElement('button'); b.className = 'lvBtn';
     const n = worldLevels(i).length;
-    b.innerHTML = `<span class="n" style="background:${w.color}">${w.id === 'clock' ? '★' : w.special ? '🎄' : w.bonus ? '🚂' : chapterOf(i)}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
+    b.innerHTML = `<span class="n" style="background:${w.color}">${w.id === 'clock' ? '★' : w.special ? '🎄' : w.bonus ? '🚂' : w.secret ? '🕶️' : chapterOf(i)}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
     b.onclick = () => showLevels(i);
     list.appendChild(b);
   });
@@ -12130,14 +12691,14 @@ function resetRunState() {
   const [lc, lr] = L.def.lookAt || [(L.cols - 1) / 2, (L.rows - 1) / 2], cx = lc * TS, cz = -lr * TS;
   P.face = Math.atan2(cx - P.x, cz - P.z); callie.root.rotation.y = P.face;
   yaw = P.face + Math.PI; pitch = L.def.startPitch || .8; camDist = camDistWant; camTgt.set(P.x, .8, P.z);
-  resetWatchers();
+  resetWatchers(); for (const k in crewCool) crewCool[k] = 0;
   $('hudName').textContent = L.def.name; $('hudPrizeTxt').textContent = L.loot.length > 1 ? `${L.def.prizeName || 'Treasures'} 0/${L.loot.length}` : L.def.prizeName;
   $('hudFishChip').style.display = L.treats.length ? '' : 'none';
-  $('hudPrize').classList.add('dim'); $('hudPrize').classList.remove('got');
+  $('hudPrize').classList.add('dim'); $('hudPrize').classList.remove('got'); resetMission();
   lastHud = ''; $('flash').classList.remove('on');
 }
 function startLevel(i) {
-  heistEnd('quit'); sfx.click(); levelIdx = i; worldIdx = LEVELS[i].world; document.body.classList.remove('town');
+  heistEnd('quit'); sfx.click(); levelIdx = i; worldIdx = LEVELS[i].world; document.body.classList.remove('town', 'home');
   vilHub = false; if (!L || L.idx !== i || L.vilHub) buildLevel(i);
   if (callie.xhat) callie.xhat.setEnabled(LEVELS[i].world === 16);
   resetRunState();
@@ -12188,7 +12749,7 @@ function finishLevel() {
     if (lastOfWorld(levelIdx) && NEWS[wid]) queueScene('news_' + wid);
     if (clueCount() >= CLUES_FOR_FINALE) queueScene('unlock'); }
   const allFish = L.loot.length > 1 ? lootGot === L.loot.length : fishGot === L.treats.length, clean = timesCaught === 0;
-  const xs = W.id === 'xmas' ? (L.lastXs = xmasResult()) : null;
+  const xs = W.id === 'xmas' ? (L.lastXs = xmasResult()) : L.mission ? (L.lastXs = missionResult()) : null;
   const stars = xs ? xs.stars : 1 + (allFish ? 1 : 0) + (clean ? 1 : 0);
   save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
   if (story.beat) story.beat[levelIdx] = true;
@@ -12211,7 +12772,8 @@ function showDone() {
   setPlaying(false);
   if (lastOfWorld(levelIdx)) {
     const w = WORLDS[worldIdx], n = worldLevels(worldIdx).length;
-    $('finalSub').textContent = W.id === 'xmas' && L.lastXs ? L.lastXs.sub : L.loot.length > 1 ? `Callie got ${lootGot} of ${L.loot.length} treasures` : `Callie got the ${L.def.prizeName.toLowerCase()}`;
+    $('finalTitle').textContent = L.def.mission ? 'Mission complete!' : 'Heist complete!'; $('finalNext').textContent = L.def.mission ? 'Back to the Hideout' : 'Back to town';
+    $('finalSub').textContent = L.lastXs ? L.lastXs.sub : L.loot.length > 1 ? `Callie got ${lootGot} of ${L.loot.length} treasures` : `Callie got the ${L.def.prizeName.toLowerCase()}`;
     $('finalStars').innerHTML = `<span class="star on">★</span> ${worldStars(worldIdx)} / ${n * 3}`;
     $('finalP1').innerHTML = w.ending[0]; $('finalP2').innerHTML = w.ending[1];
     show('final');
