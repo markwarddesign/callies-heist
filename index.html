@@ -3620,7 +3620,7 @@ function buildLevel(idx) {
 }
 // once a level is built: freeze everything that never moves (a big saving on big levels), and note which meshes cast shadows
 function thinStatics(dyn) {   // big open villages: fold thousands of static instances into thin instances, one batch per source mesh per 32 m patch
-  const CELL = 32, rl = shadows.getShadowMap().renderList, casters = new Set(rl), groups = new Map(), drop = [];
+  const CELL = 64, rl = shadows.getShadowMap().renderList, casters = new Set(rl), groups = new Map(), drop = [];
   for (const m of L.root.getChildMeshes(false)) {
     if (!(m instanceof BABYLON.InstancedMesh) || !m.isEnabled() || !m.isVisible) continue;
     let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (d) continue;
@@ -3639,13 +3639,14 @@ function thinStatics(dyn) {   // big open villages: fold thousands of static ins
         for (let j = 0; j < si.length; j++) idx[k * si.length + j] = si[j] + k * nv; });
       const c = new BABYLON.Mesh('baked', scene), vd = new BABYLON.VertexData(); vd.positions = pos; vd.normals = nrm; vd.indices = idx; vd.applyToMesh(c); c.material = g.src.material; c.isPickable = false;
       c.freezeWorldMatrix(); c.doNotSyncBoundingInfo = true; continue; }
-    const c = new BABYLON.Mesh('thin', scene); g.src.geometry.applyToMesh(c); c.material = g.src.material; c.receiveShadows = g.src.receiveShadows; c.isPickable = false; c.parent = L.root;
+    const c = new BABYLON.Mesh('thin', scene); g.src.geometry.copy('thinGeo' + (++thinGeoN)).applyToMesh(c);   // its own geometry: the per-copy matrices live on the geometry, so sharing it made every patch draw at the last patch's spots c.material = g.src.material; c.receiveShadows = g.src.receiveShadows; c.isPickable = false; c.parent = L.root;
     c.position.set(g.cx, 0, g.cz); c.computeWorldMatrix(true); const inv = BABYLON.Matrix.Translation(-g.cx, 0, -g.cz), buf = new Float32Array(g.mats.length * 16);
     g.mats.forEach((w, i) => w.multiply(inv).copyToArray(buf, i * 16)); c.thinInstanceSetBuffer('matrix', buf, 16, true); c.thinInstanceRefreshBoundingInfo(false);
     c.freezeWorldMatrix(); c.doNotSyncBoundingInfo = true; if (g.cast) rl.push(c); }
   for (const m of drop) { const i = rl.indexOf(m); if (i >= 0) rl.splice(i, 1); m.dispose(); }
   L.thinCount = { groups:groups.size, folded:drop.length };
 }
+let thinGeoN = 0;
 function afterBuild() {
   const dyn = new Set(), add = n => { if (n) dyn.add(n); };
   L.guards.forEach(g => add(g.m.root)); L.cones.forEach(c => add(c.m)); L.loot.forEach(l => { add(l.item); add(l.beam); }); L.treats.forEach(t => add(t.n));
