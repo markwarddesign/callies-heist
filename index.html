@@ -5257,7 +5257,8 @@ function buildUpperTown(root, R, h) {
   for (const [z, x0, x1] of UP_STREETS) for (let x = x0 + 6, j = 0; x < x1 - 2; x += 15, j++) { const lz = z + (j % 2 ? 1 : -1) * (ST_W / 2 + .7); if (UP_LANES.some(([lx]) => Math.abs(x - lx) < ST_W / 2 + 1.2)) continue; if (rects.some(r => x > r[0] - .5 && x < r[1] + .5 && lz > r[2] - .5 && lz < r[3] + .5)) continue;
     const y = G(x, lz), n = node(up, x, y, lz); cyl(n, { diameter:.14, height:3.3, tessellation:8 }, ironM, 0, 1.65, 0); sph(n, .4, lampM, 0, 3.45, 0, 1, 1.2, 1, 10); cyl(n, { diameterTop:.1, diameterBottom:.5, height:.2, tessellation:8 }, ironM, 0, 3.75, 0);
     addCol({ type:'cyl', x, z:lz, r:.15, top:y + 3.4, bottom:y - 1 }); }
-  for (const [x, z0] of UP_LANES) if (z0 === 0) { const sx = x + 2.9, sz = 3.2, y = G(sx, sz), n = node(up, sx, y, sz); cyl(n, { diameter:.12, height:2.2, tessellation:6 }, ironM, 0, 1.1, 0);
+  for (const [x, z0] of UP_LANES) if (z0 === 0) { const sx = x + 2.9, sz = RAIL.z + 3.6,   // up the lane, clear of the railway
+    y = G(sx, sz), n = node(up, sx, y, sz); cyl(n, { diameter:.12, height:2.2, tessellation:6 }, ironM, 0, 1.1, 0);
     const sg = MB.CreatePlane('upsign', { width:1.7, height:.42, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); sg.parent = n; sg.position.y = 2.0; sg.rotation.y = Math.PI / 2; sg.material = signMat('UPPER TOWN', '#2a5aa8', '#fff8e0', 512, 128); }
   // trees in the back gardens
   for (let t = 0; t < 60; t++) { const x = -34 + R() * 188, z = 6 + R() * 62; if (nearStreet(x, z, 4.5) || !free(x - 1.4, x + 1.4, z - 1.4, z + 1.4)) continue; const y = G(x, z), n = node(up, x, y, z); townTree(n, R); n.scaling.setAll(.7 + R() * .4); addCol({ type:'cyl', x, z, r:.4, top:y + 4, bottom:y - 2 }); rects.push([x - 1, x + 1, z - 1, z + 1]); }
