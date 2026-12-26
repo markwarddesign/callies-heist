@@ -120,6 +120,11 @@
   .btns.row { flex-direction:row; flex-wrap:wrap; justify-content:center; margin-top:10px; }
   .btns.row .big { min-width:190px; }
   #story { background:rgba(6,6,18,.82); }
+  #msList { display:flex; flex-direction:column; gap:8px; margin:14px 0 4px; }
+  .msRow { display:flex; align-items:center; gap:14px; width:100%; border:none; border-radius:18px; padding:10px 16px; background:#1f4a66; color:#fff; font:600 18px Fredoka, sans-serif; text-align:left; cursor:pointer; box-shadow:0 4px 0 #143246; }
+  .msRow b { flex:none; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.16); display:grid; place-items:center; font-size:18px; } .msRow span { flex:1; min-width:0; } .msRow strong, .msRow small { display:block; } .msRow small { font-weight:500; font-size:14px; color:#cfe6f2; } .msRow i { font-style:normal; color:#ffe27a; font-size:20px; white-space:nowrap; }
+  .msRow.next { background:#7a4fc4; box-shadow:0 4px 0 #573593; } .msRow:disabled, .msRow.world { background:#e9e1d2; color:#5a4f6a; box-shadow:none; cursor:default; } .msRow:disabled small, .msRow.world small { color:#6a5f7a; } .msRow:disabled b, .msRow.world b { background:rgba(43,35,64,.1); }
+  .msRow:focus-visible { outline:3px solid #ffd24a; outline-offset:2px; }
   #film { background:#05060f; padding:0; overflow:hidden; flex-direction:column; cursor:pointer; z-index:4; }
   #filmCanvas { display:block; width:min(100vw, 177.78vh); height:auto; aspect-ratio:16/9; }
   #filmCap { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(860px, calc(100vw - 32px)); background:#fff8ec; color:#2b2340; border-radius:22px; padding:20px 46px 16px 24px; box-shadow:0 8px 0 rgba(0,0,0,.35); display:none; font-size:22px; line-height:1.35; min-height:92px; }
@@ -152,6 +157,7 @@
   body.town #hudGoal { display:flex; }
   #crewBar { position:fixed; left:calc(14px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top)); display:none; flex-direction:column; gap:8px; z-index:3; }
   body.playing:not(.town):not(.home) #crewBar, body.playing.den #crewBar { display:flex; }
+  @media (max-width:560px) { body:not(.training) #crewBar { top:calc(150px + env(safe-area-inset-top)); } }   /* the chips along the top wrap onto three lines on a narrow phone */
   .crewBtn { position:relative; width:58px; height:58px; border-radius:50%; border:3px solid #fff8ec; padding:0; background:#2b2340; overflow:hidden; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.3); }
   .crewBtn canvas { width:100%; height:100%; display:block; }
   .crewBtn .k { position:absolute; right:-2px; bottom:-2px; background:#fff8ec; color:#2b2340; font:700 12px Fredoka, sans-serif; border-radius:10px; padding:1px 6px; }
@@ -479,6 +485,14 @@
   <div id="filmCap"><div class="who" id="filmWho"></div><div id="filmText"></div><span class="filmGo" aria-hidden="true">▸</span></div>
   <button class="big soft" id="filmSkip">Skip</button></div>
 
+<!-- the mission table -->
+<div class="overlay" id="missions"><div class="card">
+  <h1>Secret missions</h1>
+  <h2>The Collector's trail along the coast</h2>
+  <div id="msList"></div>
+  <div class="btns"><button class="big soft" id="msBack">‹ Back</button></div>
+</div></div>
+
 <!-- choosing an agent codename -->
 <div class="overlay" id="codename"><div class="card">
   <h1>Choose your codename</h1>
@@ -536,6 +550,7 @@
   <h1 id="finalTitle">Heist complete!</h1>
   <h2 id="finalSub">Callie got the Moonstone</h2>
   <div class="stars" id="finalStars"></div>
+  <div class="tally" id="finalTally"></div>
   <p id="finalP1"></p>
   <p id="finalP2"></p>
   <div class="btns"><button class="big" id="finalNext">Back to town</button><button class="big home" id="finalClub">‹ Game Clubhouse</button></div>
@@ -1763,7 +1778,10 @@ const LEVELS = [
       ],
     ],
     hooks:[ { at:[15, 4.6], y:6.2, a:[15, 6.2, 0], b:[15, 3, 3] }, { at:[22.5, 4.2], y:6.4, a:[21, 3, 3], b:[24, 6, 3] }, { at:[25.5, 11.8], y:6.2, a:[25.5, 13, 0], b:[25.5, 10, 3] } ],
-    gem:[9, 2, 1], phone:[27, 6, 1], dancers:[[12.5, 8], [17.5, 8], [15, 12]],
+    place:'Grand Purr Hotel', jobs:[ { kind:'swap', at:[9, 2, 1], hud:'Swap the sapphire' }, { kind:'phone', at:[27, 6, 1], hud:'Bug the phone' } ],
+    out:'Out through the laundry!', res:{ sub:'the real Star Sapphire is safe', jobs:'✔ Sapphire swapped, telephone bugged', neat:'✔ A perfect swap, no alarms', slip:'Set off the case alarm' },
+    ending:['Callie slid out of the laundry chute in a basket of warm towels, with the real Star Sapphire tucked in her bow tie.', 'At the hotel, the band played on. The doorman told everyone about the charming gentleman with the marvellous moustache.'],
+    dancers:[[12.5, 8], [17.5, 8], [15, 12]],
     guards:[
       { route:[[7, 7]], stand:'w' },
       { route:[[10, 4], [20, 4]] },
@@ -1773,6 +1791,159 @@ const LEVELS = [
       { route:[[27, 12], [24, 12]] },
     ],
     seals:[], cams:[] },
+  // ---------- secret mission 2: Operation Crossed Wires, at the Barkhaven Telephone Exchange ----------
+  { world:18, mission:true, place:'Barkhaven', name:'Operation Crossed Wires', noKitten:true, look:{ id:'agent', guard:'dog', wall:'#3f5f6a', dado:'#23343c', trim:'#c99a34', hemi:'#fff0d8', ground:'#2a3438' }, boxes:[[7, 12], [20, 13, 0, 'basket']], checks:[[13, 11], [4, 7], [23, 7]], open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 26, 14], goal:'☎️ Tap three lines',
+    brief:'The Collector rings every Shadow Paw through the <b>Barkhaven Telephone Exchange</b>. <b>Listen in on all three switchboards</b>, then slip out of the back.<br><b>Listening in:</b> press Paw at a switchboard, then stay close until the bar is full. Wander off and the line goes dead. <b>Night porters</b> stroll past every board, so pick your moment or put on the moustache. <b>Sweeping beams</b> slide along the corridor. Hop over them.',
+    loot:[], lookAt:[13, 7],
+    floors:[[
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y.......#..........#.......Y',
+        'Y.T..T..#.c..T..c..#..T..T.Y',
+        'Y.......#..........#.......Y',
+        'Y..cc......o....o......cc..Y',
+        'Y.......#..........#.......Y',
+        'Y###.######..##..######.###Y',
+        'Y..........................Y',
+        'Y....p.......oo.......p....Y',
+        'Y..........................Y',
+        'Y##.#######..##..#######.##Y',
+        'Y........#........#........Y',
+        'Y..b..c.....o..o.....c..b..Y',
+        'Y........#........#........Y',
+        'YS.......#........#.......XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+    ]],
+    jobs:[
+      { kind:'tap', at:[4, 1], hud:'Tap the north line', say:'"…the Star Sapphire was a FAKE. The Collector is hopping mad…"' },
+      { kind:'tap', at:[15, 1], hud:'Tap the coast line', say:'"…the Courier takes the notebook through Port Purrson on Friday, at midnight…"' },
+      { kind:'tap', at:[24, 1], hud:'Tap the sea line', say:'"…nobody must ever find out what the Magpie REALLY is…"' },
+    ],
+    out:'Out of the back door!', res:{ sub:'all three lines tapped', jobs:'✔ Listened in on all three calls', neat:'✔ Never lost the line', slip:'Lost the line' },
+    ending:['Callie slipped out past the bins with three secret phone calls in her head and a cable stuck to her tail.', 'In the morning, the operators found every plug in the right socket, and one ginger hair in the biscuit tin.'],
+    sweeps:[ { from:[7, 8], to:[12, 8], span:3, speed:.45 }, { from:[15, 8], to:[20, 8], span:3, speed:.45 } ],
+    guards:[
+      { route:[[1, 3], [7, 3]] },
+      { route:[[18, 3], [9, 3]] },
+      { route:[[26, 3], [20, 3]] },
+      { route:[[2, 9], [25, 9]] },
+      { at:[17, 13], face:'n', sleep:true },
+    ], cams:[] },
+  // ---------- secret mission 3: Operation Copycat, tailing the Courier through Port Purrson ----------
+  { world:18, mission:true, place:'Port Purrson', name:'Operation Copycat', noKitten:true, litWindows:true, look:{ id:'market', guard:'dog', wall:'#8a6a9c', wallTex:() => brickTex, dado:'#4a3560', trim:'#e9b23b', hemi:'#ffdcc0', ground:'#2a2a44', hemiI:.85, clear:'#0a1026' }, boxes:[[5, 11], [12, 7], [10, 1, 0, 'basket'], [18, 6], [24, 11, 0, 'gift'], [14, 18]], open:true, noHouse:true, catwalks:true, floorTile:'cobble', need:0, house:[0, 0, -1, -1], goal:'🐾 Follow the Courier',
+    brief:'The Collector\'s <b>Courier</b> is carrying a notebook through Port Purrson at midnight. <b>Follow them without being seen</b>, and don\'t lose them. When they drop the notebook, grab it.<br><b>Glancing back:</b> when the Courier stops, they are about to look round. Duck behind something, or freeze in a box. <b>Rooftops:</b> climb the ivy and follow from above. Nobody ever looks up. <b>Lose sight</b> of the Courier for too long and the trail goes cold.',
+    loot:[], lookAt:[8, 13], startPitch:.42,
+    floors:[
+      [
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y............................Y',
+        'Y.#####..######..#####..####.Y',
+        'Y.#####..#####I..I####..####.Y',
+        'Y.#####..######..#####..####.Y',
+        'Y.....c...........c..........Y',
+        'Y..M.......M..........M...c..Y',
+        'Y............................Y',
+        'Y.####..#####..p..#####..###.Y',
+        'Y.####..####I.....I####..###.Y',
+        'Y.####..#####.....#####..I##.Y',
+        'Y........c...........c.......Y',
+        'Y...M..........M..........M..Y',
+        'Y............................Y',
+        'Y.####I..######..#####..####.Y',
+        'Y.#####..I#####..####I..####.Y',
+        'Y.#####..######..#####..####.Y',
+        'Y.S.....c.......c......c.....Y',
+        'Y...........................XY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [
+        '                              ',
+        '                              ',
+        '                              ',
+        '    o  --       --    o --    ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '      --     -----     --     ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '   o   --      --     --      ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    tail:{ pts:[[9, 13], [14, 13], [14, 7], [8, 7], [8, 1], [16, 1], [16, 7], [23, 7], [23, 13], [28, 13], [28, 17.6], [21, 18]],
+      stops:{ 1:{ say:'"Evening. Parcel for the Collector. Nothing to see here."', check:[9, 13] }, 3:{ say:'"Was that a bell? …No. Calico cats don\'t wear bells."', check:[14, 10] }, 6:{ say:'"The Magpie sails from Gull Island. Must not be late."', check:[15, 2] }, 9:{ say:'"Nearly there. Nobody could EVER follow me."', check:[23, 10] } } },
+    jobs:[ { kind:'tail', at:[21, 18], hud:'Follow the Courier' }, { kind:'grab', at:[21, 18], after:0, hud:'Grab the notebook!', item:'book', say:'Got the notebook! It\'s full of drawings of a ship.' } ],
+    out:'Away down the drain!', res:{ sub:'the Courier\'s notebook is ours', jobs:'✔ Followed the Courier and got the notebook', neat:'✔ They never suspected a thing', slip:'Made the Courier suspicious' },
+    ending:['Callie padded home over the rooftops with a notebook in her teeth. She only dropped it once, and only in one puddle.', 'The Courier got all the way to the docks before patting their pockets and saying a very rude word.'],
+    guards:[
+      { route:[[9, 13], [14, 13]], tail:true },
+      { route:[[27, 5], [20, 5]] },
+      { route:[[9, 17], [15, 17]] },
+      { route:[[1, 7], [1, 2]] },
+    ], cams:[] },
+  // ---------- secret mission 4: Operation Magpie, aboard the Collector's ship ----------
+  { world:18, mission:true, place:'Off Gull Island', name:'Operation Magpie', noKitten:true, look:{ id:'ship', guard:'sailor', wall:'#4a2f4a', dado:'#2a1a30', trim:'#e9b23b', hemi:'#ffe0d0', ground:'#2e2030' }, boxes:[[4, 13], [19, 9, 0, 'basket']], checks:[[14, 11], [23, 9]], open:true, indoor:true, catwalks:true, need:0, house:[1, 1, 28, 14], goal:'🔐 Crack the safe, then run',
+    brief:'The Collector\'s ship, the <b>Magpie</b>, sails tonight. <b>Find the code</b>, <b>crack the safe</b> up on the bridge and take the ledger. Then get off, <b>fast</b>.<br><b>The safe:</b> press Paw when the ring glows green, three times. It gets quicker each time. <b>Yarn grapple:</b> the pink marker in the long passage swings you up to the bridge. <b>The alarm:</b> once the ledger is out, everybody wakes up and you have fifty seconds to get back to the hatch where you came in.',
+    loot:[], lookAt:[14, 8],
+    floors:[
+      [
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Y.........#..........#.......Y',
+        'Y.c....T..#..c....c..#.p...p.Y',
+        'Y............................Y',
+        'Y.c....T..#..c....c..#.......Y',
+        'Y.........#..........#.......Y',
+        'Y####.#########..########.###Y',
+        'Y............................Y',
+        'Y...T....o....cc....o........Y',
+        'Y............................Y',
+        'Y###.########..#########.####Y',
+        'Y........#...........#.......Y',
+        'Y..b..p......T..T......p..b..Y',
+        'Y........#...........#.......Y',
+        'YXS......#...........#.......Y',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [
+        '                              ',
+        '                      ....... ',
+        '                      ....... ',
+        '                      ...c... ',
+        '                      ....... ',
+        '                      ....... ',
+        '                      ....... ',
+        '                      ....... ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+        '                              ',
+      ],
+    ],
+    hooks:[ { at:[24, 8], y:6.2, a:[24, 9, 0], b:[24, 6.6, 3] } ],
+    jobs:[ { kind:'grab', at:[15, 1], hud:'Find the safe code', item:'book', stand:true, say:'The code! It says: "Left, right, left. DO NOT LOSE THIS AGAIN."' },
+      { kind:'safe', at:[27, 2, 1], after:0, hud:'Crack the safe', bolt:50, say:'CLUNK. The ledger! …and every alarm on the ship. RUN!' } ],
+    out:'Back to the hatch!', res:{ sub:'the Collector\'s ledger is ours', jobs:'✔ Cracked the safe and got off in time', neat:'✔ Perfect safe-cracking', slip:'Fumbled the safe' },
+    ending:['Callie leapt off the Magpie with the ledger in her teeth, just as the deck began to shake. Ships do not usually shake like that.', 'Behind her, something enormous was rising out of the sea.'],
+    guards:[
+      { route:[[2, 3], [9, 3]] },
+      { route:[[20, 3], [11, 3]] },
+      { route:[[27, 7], [2, 7]] },
+      { route:[[22, 5, 1], [27, 5, 1], [27, 4, 1], [27, 5, 1]] },
+      { at:[18, 13], face:'w', sleep:true },
+      { route:[[2, 11], [7, 11]] },
+    ], cams:[] },
   // ---------- the Holo-Den: the training room. Its set comes from HOLO, one lesson at a time ----------
   { world:-3, training:true, name:'The Holo-Den', open:true, indoor:true, catwalks:true, noKitten:true, need:0, house:[1, 1, 14, 7], prizeName:'Lesson', loot:[], guards:[], cams:[],
     floors:[['YYYYYYYYYYYYYYYY', 'YS............XY', 'YYYYYYYYYYYYYYYY']] },
@@ -4066,7 +4237,7 @@ function buildGrid(idx) {
 const STOREY = 3;
 function buildOpen(idx) {
   const def = LEVELS[idx], floors = def.floors, rows = floors[0].length, cols = floors[0][0].length;
-  W = def.den ? DEN_WORLD : def.home ? HOME_WORLD : def.training ? HOLO_WORLD : WORLDS[def.world];
+  W = def.den ? DEN_WORLD : def.home ? HOME_WORLD : def.training ? HOLO_WORLD : def.look ? { ...WORLDS[def.world], ...def.look } : WORLDS[def.world];
   if (W.fog) { scene.fogMode = BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity = W.fog.density; scene.fogColor = hex(W.fog.color); }
   scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
   hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
@@ -4125,6 +4296,11 @@ function buildOpen(idx) {
       for (let i = 0; i < k; i++) { const t = (i + .5) / k - .5; meshes.push(sph(n, 1.3, snowy ? (R() < .55 ? xmasMats().snow : xmasMats().dkGreen) : R() < .5 ? LM.hedge : LM.hedgeLt, w > d ? t * w : 0, hgt - .1, w > d ? 0 : t * d, 1, .55, 1, 10)); }
     } else {
       meshes.push(box(n, w, hgt, d, wallM, 0, hgt / 2, 0), box(n, w + .06, .9, d + .06, dadoM, 0, .45, 0), box(n, w + .1, .12, d + .1, dadoM, 0, hgt, 0), box(n, w + .08, .08, d + .08, trimM, 0, hgt - .2, 0));
+      if (def.litWindows && s === 0 && r0 === r1) {   // cosy lit windows on the street sides; they belong to the wall, so they fade with it
+        const lit = [], dim = [], fr = [], solid = q => '#I'.includes(at(s, q[0], q[1]));
+        for (let c = c0; c <= c1; c++) for (const sd of [-1, 1]) { if ((c + r0) % 2 || solid([c, r0 - sd])) continue; const wx = c * TS - x, wz = sd * (d / 2 + .04); fr.push(box(n, 1.02, 1.12, .07, trimM, wx, 1.75, wz)); (R() < .65 ? lit : dim).push(box(n, .84, .94, .09, LM.wood, wx, 1.75, wz)); fr.push(box(n, .06, .94, .12, trimM, wx, 1.75, wz), box(n, .84, .06, .12, trimM, wx, 1.75, wz)); }
+        for (const [g, m] of [[lit, mat('#ffd98a', { emit:'#c8862a' })], [dim, mat('#26304c', { spec:.6 })], [fr, trimM]]) if (g.length) { const mm = g.length > 1 ? BABYLON.Mesh.MergeMeshes(g, true) : g[0]; if (g.length > 1) mm.setParent(n); mm.material = m; mm.isPickable = false; meshes.push(mm); if (g === lit) glow.addExcludedMesh(mm); }
+      }
     }
     meshes[0].receiveShadows = true;
     L.faders.push({ main:meshes[0], meshes, vis:1 });
@@ -9749,7 +9925,8 @@ function stepGuard(g, dt) {
     if (g.windT <= 0 && g.alert < .22) { g.wind = 2.4; sfx.wind(); return touch; }
   }
   const sus = g.alert > .22;
-  if (sus && g.look) {
+  if (g.tail) { tailMove(g, dt); if (state === 'caught') return false; }
+  else if (sus && g.look) {
     const want = Math.atan2(g.look.x - g.x, g.look.z - g.z);
     g.face += clamp(angDiff(g.face, want), -3 * dt, 3 * dt);
   } else if (g.inv) {
@@ -10019,7 +10196,7 @@ function step(dt, gp) {
   if (Math.hypot(ex.x - P.x, ex.z - P.z) < 1.0 && P.y < (ex.y0 || 0) + .5) {
     if (hasPrize) return L.holo ? holoNext() : finishLevel();
     if (L.holo && !ex.nagged) { ex.nagged = true; sfx.locked(); toast('Tick off the list first, then come back to this pad.', 2.4); return; }
-    if (!ex.nagged) { ex.nagged = true; sfx.locked(); if (L.mission) toast(L.mission.gem.done ? 'Not yet! The telephone still needs a bug.' : 'Not yet! The sapphire hasn\'t been swapped.'); else if (L.wk) toast(`Not yet! ${L.wk.toys.length - L.wk.sorted} toys to sort and ${L.wk.machines.length - L.wk.fixed} machines to fix.`); else if (W.id === 'xmas') toast(`Deliver to at least ${L.need} houses first (${lootGot} so far)`); else toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
+    if (!ex.nagged) { ex.nagged = true; sfx.locked(); if (L.mission) toast(`Not yet! First: ${jobNow().d.hud}.`, 2.4); else if (L.wk) toast(`Not yet! ${L.wk.toys.length - L.wk.sorted} toys to sort and ${L.wk.machines.length - L.wk.fixed} machines to fix.`); else if (W.id === 'xmas') toast(`Deliver to at least ${L.need} houses first (${lootGot} so far)`); else toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
   } else ex.nagged = false;
 
   for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
@@ -10052,7 +10229,7 @@ function getCaught(who) {
   P.vx = P.vz = 0; callie.poof = 1; callie.squash = 1;
   burst(P.x, P.y + .6, P.z, '#ffffff', 34, { grav:0, pmax:3.2, max:.42, col2:'#ffd0e0' });
   sfx.caught(); $('flash').classList.add('on');
-  toast(who === L.lamp ? (who.roofs ? 'The searchlight spotted you on the rooftops!' : 'The lighthouse beam spotted you!') : who.ghost ? 'Boo! A ghost caught Callie!' : who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
+  toast(who.lostTail ? 'You lost them! The trail has gone cold…' : who.tooSlow ? 'Too slow! The ship is locked up tight…' : who.tail ? 'The Courier spotted you!' : who === L.lamp ? (who.roofs ? 'The searchlight spotted you on the rooftops!' : 'The lighthouse beam spotted you!') : who.ghost ? 'Boo! A ghost caught Callie!' : who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
 }
 function respawn() {
   $('flash').classList.remove('on');
@@ -10090,6 +10267,7 @@ function resetWatchers() {
   if (L.lamp) { L.lamp.alert = 0; L.lamp.face = Math.atan2(P.x - L.lamp.x, P.z - L.lamp.z) + Math.PI; }
   for (const sl of L.seals || []) { sl.alert = 0; sl.cool = 0; sl.face = sl.base; sl.wasSus = false; sl.barkT = 0; }
   doorT = 0; lastSqueak = -1;
+  if (L.mission) { const M = L.mission; if (M.tail) tailReset(); for (const j of M.jobs) if (j.on) { j.on = false; j.prog = 0; j.bar.setEnabled(false); } }
   caughtBy = null;
   resetExtras(false);
 }
@@ -11059,8 +11237,8 @@ const CHAP_NO = { cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket
 const chapterOf = wi => WORLDS[wi].secret ? 97 : WORLDS[wi].id === 'clock' ? 99 : WORLDS[wi].special ? 0 : WORLDS[wi].bonus ? 98 : CHAP_NO[WORLDS[wi].id] || wi + 1;
 const chapterLabel = wi => WORLDS[wi].secret ? 'Top secret' : WORLDS[wi].id === 'clock' ? 'The finale' : WORLDS[wi].special ? 'Christmas special' : WORLDS[wi].bonus ? 'Bonus heist' : `Chapter ${chapterOf(wi)}`;
 function chapterCard(wi) {
-  const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
-  $('chapN').textContent = chapterLabel(wi); $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
+  const w = WORLDS[wi], key = 'chap_' + w.id + (L && L.mission ? L.idx : ''); if (story.seen[key]) return; story.seen[key] = true; persist();
+  $('chapN').textContent = chapterLabel(wi); $('chapT').textContent = L && L.def.place || w.name; $('chapS').textContent = w.blurb;
   const el = $('chapter'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
 function cine(secs) { document.body.classList.add('cine'); clearTimeout(cine.t); cine.t = setTimeout(() => document.body.classList.remove('cine'), secs * 1000); }
@@ -12134,14 +12312,48 @@ function buildAgent(root, def) {
   if (def.mission) buildMission(root, def, Wt);
   if (def.den) buildDen(root, def, Wt);
 }
+// Every mission is a list of jobs. Kinds: swap (a gem, on the green light), phone (bug it), tap (stay close and listen), safe (three quick greens), grab (pick it up), tail (follow somebody).
+const swapGreen = () => worldT % 1.9 < .8;
+const safeGreen = j => { const p = [1.7, 1.25, .95][j.step] || .95; return worldT % p < p * .44; };
+function buildJob(root, jd, Wt) {
+  const dyn = L.dynamic, dark = mat('#2a2030', { spec:.4 }), gold = mat('#e9b23b', { spec:.7, emit:'#4a3008' }), glass = mat('#cfeaff', { alpha:.22, spec:1 });
+  const [c, r, s = 0] = jd.at, [x, z] = Wt(c, r), y = s * STOREY, n = node(root, x, y, z), j = { d:jd, x, z, y, n, done:false, step:0, prog:0 };
+  const beam = j.beam = cyl(root, { diameter:.8, height:14, tessellation:14 }, LM.beamPrize, x, y + 7, z); glow.addExcludedMesh(beam); dyn.push(beam);
+  if (jd.kind === 'swap') {
+    cyl(n, { diameterTop:.8, diameterBottom:1, height:.9, tessellation:20 }, dark, 0, .45, 0); cyl(n, { diameter:.9, height:.08 }, gold, 0, .92, 0); sph(n, 1.0, glass, 0, 1.3, 0, .8, 1, .8, 20);
+    j.lamp = tor(n, { diameter:1.06, thickness:.1, tessellation:28 }, LM.ventOff, 0, .82, 0); j.it = node(n, 0, 1.3, 0); buildPrize(j.it, 'gem'); j.it.scaling.setAll(.62); dyn.push(j.it, j.lamp); addCol({ type:'cyl', x, z, r:.5, top:y + 1.7, bottom:y });
+  } else if (jd.kind === 'phone') {
+    const red = mat('#d8303a', { spec:.7, emit:'#4a0a10' }); box(n, 2.4, .12, 1.1, LM.woodDk, 0, .95, 0); for (const sx of [-.9, .9]) box(n, .55, .9, 1, LM.woodDk, sx, .45, 0); box(n, .7, .03, .45, mat('#f4eedd'), -.7, 1.03, 0);
+    const p = node(n, .35, 1.02, 0); box(p, .5, .16, .4, red, 0, .08, 0); const h = j.h = node(p, 0, .27, 0); cyl(h, { diameter:.1, height:.56, tessellation:10 }, red, 0, 0, 0).rotation.z = Math.PI / 2; for (const sx of [-1, 1]) sph(h, .19, red, sx * .27, -.05, 0, 1, .8, 1, 10); cyl(p, { diameter:.26, height:.03 }, gold, 0, .14, .21).rotation.x = Math.PI / 2;
+    dyn.push(p, h); addCol({ type:'box', x, z, hw:1.2, hd:.55, top:y + 1, bottom:y });
+  } else if (jd.kind === 'tap') {   // a tall wooden switchboard, all sockets, lamps and tangled cables
+    n.position.z = z + .55; box(n, 3, 2.5, .5, LM.woodDk, 0, 1.25, 0); box(n, 2.7, 1.25, .06, dark, 0, 1.65, -.26); box(n, 3, .12, .95, LM.wood, 0, .86, -.4); j.bulbs = [];
+    for (let a = 0; a < 9; a++) for (let b = 0; b < 4; b++) { if ((a + b) % 3) cyl(n, { diameter:.12, height:.04, tessellation:10 }, gold, -1.15 + a * .29, 1.2 + b * .28, -.3).rotation.x = Math.PI / 2; else { const m = mat(['#ff6a6a', '#ffd24a', '#58e070'][b % 3], { emit:['#ff3030', '#e0a010', '#20b040'][b % 3] }), bl = sph(n, .11, m, -1.15 + a * .29, 1.2 + b * .28, -.31, 1, 1, .6, 6); glow.addExcludedMesh(bl); dyn.push(bl); j.bulbs.push(bl); } }
+    for (const [x0, y0, x1, y1, col] of [[-1.1, 2, -.5, 1.45, '#c8303a'], [-.75, 1.75, .25, 2, '#e9b23b'], [.1, 1.45, 1.1, 1.75, '#3a8a7a']]) {   // patch cables, drooping from one socket to another
+      const path = []; for (let q = 0; q <= 12; q++) { const u = q / 12; path.push(new V3(lerp(x0, x1, u), lerp(y0, y1, u) - Math.sin(u * Math.PI) * .42, -.32 - Math.sin(u * Math.PI) * .1)); } const w = part(MB.CreateTube('wire', { path, radius:.028, tessellation:6 }, scene), n, mat(col), 0, 0, 0); w.isPickable = false; }
+    for (const sx of [-1, 1]) sph(n, .2, dark, sx * .12 + 1, .98, -.6, 1, 1, .8, 8);
+    addCol({ type:'box', x, z:z + .55, hw:1.5, hd:.4, top:y + 2.5, bottom:y });
+    j.bar = node(root, x, y + 2.95, z); box(j.bar, 2.3, .3, .1, dark, 0, 0, 0); j.fill = box(j.bar, 2.16, .18, .14, mat('#58e070', { emit:'#30b050' }), 0, 0, 0); glow.addExcludedMesh(j.fill); j.bar.setEnabled(false); dyn.push(j.bar, j.fill);
+  } else if (jd.kind === 'safe') {
+    const st = mat('#4a5668', { spec:.8 }); box(n, 1.5, 1.7, 1.2, st, 0, .85, 0); box(n, 1.56, .1, 1.26, mat('#3a4454', { spec:.8 }), 0, 1.7, 0); box(n, 1.24, 1.4, .02, mat('#120e18'), 0, .85, -.605); box(n, 1.1, .04, .03, st, 0, .95, -.61); j.door = node(n, -.65, .85, -.62); box(j.door, 1.3, 1.45, .1, mat('#5e6c82', { spec:.9 }), .65, 0, 0); j.dial = node(j.door, .65, .1, -.09); cyl(j.dial, { diameter:.5, height:.08, tessellation:24 }, gold, 0, 0, 0).rotation.x = Math.PI / 2; box(j.dial, .06, .2, .06, dark, 0, .13, -.04);
+    for (let k = 0; k < 4; k++) { const sp = box(j.door, .5, .05, .05, gold, 1.02, -.35, -.08); sp.rotation.z = k * Math.PI / 4; sp.scaling.x = .7; }
+    j.lamp = tor(n, { diameter:1.1, thickness:.12, tessellation:28 }, LM.ventOff, 0, 1.95, 0); dyn.push(j.door, j.dial, j.lamp); addCol({ type:'box', x, z, hw:.75, hd:.6, top:y + 1.75, bottom:y });
+  } else if (jd.kind === 'grab') {
+    if (jd.stand) { cyl(n, { diameterTop:.8, diameterBottom:1, height:.8, tessellation:20 }, LM.woodDk, 0, .4, 0); addCol({ type:'cyl', x, z, r:.5, top:y + .8, bottom:y }); }
+    j.it = node(n, 0, jd.stand ? 1.35 : .7, 0); buildPrize(j.it, jd.item || 'book'); j.it.scaling.setAll(.8); dyn.push(j.it);
+  }
+  return j;
+}
 function buildMission(root, def, Wt) {
-  const M = L.mission = { slips:0, lock:0, gem:null, phone:null, rung:0, dancers:[] }, dyn = L.dynamic, dark = mat('#2a2030', { spec:.4 }), gold = mat('#e9b23b', { spec:.7, emit:'#4a3008' }), glass = mat('#cfeaff', { alpha:.22, spec:1 });
-  { const [c, r, s] = def.gem, [x, z] = Wt(c, r), y = s * STOREY, n = node(root, x, y, z); cyl(n, { diameterTop:.8, diameterBottom:1, height:.9, tessellation:20 }, dark, 0, .45, 0); cyl(n, { diameter:.9, height:.08 }, gold, 0, .92, 0); sph(n, 1.0, glass, 0, 1.3, 0, .8, 1, .8, 20);
-    const lamp = tor(n, { diameter:1.06, thickness:.1, tessellation:28 }, LM.ventOff, 0, .82, 0), it = node(n, 0, 1.3, 0); buildPrize(it, 'gem'); it.scaling.setAll(.62); dyn.push(it, lamp);
-    const beam = cyl(root, { diameter:.8, height:14, tessellation:14 }, LM.beamPrize, x, y + 7, z); glow.addExcludedMesh(beam); dyn.push(beam); addCol({ type:'cyl', x, z, r:.5, top:y + 1.7, bottom:y }); M.gem = { x, z, y, lamp, it, beam, done:false }; }
-  { const [c, r, s] = def.phone, [x, z] = Wt(c, r), y = s * STOREY, n = node(root, x, y, z), red = mat('#d8303a', { spec:.7, emit:'#4a0a10' }); box(n, 2.4, .12, 1.1, LM.woodDk, 0, .95, 0); for (const sx of [-.9, .9]) box(n, .55, .9, 1, LM.woodDk, sx, .45, 0); box(n, .7, .03, .45, mat('#f4eedd'), -.7, 1.03, 0);
-    const p = node(n, .35, 1.02, 0); box(p, .5, .16, .4, red, 0, .08, 0); const h = node(p, 0, .27, 0); cyl(h, { diameter:.1, height:.56, tessellation:10 }, red, 0, 0, 0).rotation.z = Math.PI / 2; for (const sx of [-1, 1]) sph(h, .19, red, sx * .27, -.05, 0, 1, .8, 1, 10); cyl(p, { diameter:.26, height:.03 }, gold, 0, .14, .21).rotation.x = Math.PI / 2;
-    dyn.push(p, h); const beam = cyl(root, { diameter:.8, height:14, tessellation:14 }, LM.beamPrize, x, y + 7, z); glow.addExcludedMesh(beam); dyn.push(beam); addCol({ type:'box', x, z, hw:1.2, hd:.55, top:y + 1, bottom:y }); M.phone = { x, z, y, p, h, beam, done:false }; }
+  const M = L.mission = { slips:0, lock:0, rung:0, ringer:null, bolt:0, dancers:[], jobs:def.jobs.map(jd => buildJob(root, jd, Wt)), tail:null }, dyn = L.dynamic, gold = mat('#e9b23b', { spec:.7, emit:'#4a3008' });
+  const tg = def.tail && L.guards.find((g, i) => def.guards[i].tail);
+  if (tg) {   // the Courier: a masked cat in a cape, walking on a guard's legs
+    tg.m.root.getChildMeshes().forEach(m => { m.isVisible = false; m.metadata = { hush:1 }; }); const sp = makeShadowPaw(tg.m.root); sp.root.scaling.setAll(1.25); const bag = box(sp.body, .34, .3, .5, mat('#8a5a32'), .4, .55, -.1); bag.rotation.z = -.15;
+    for (const q of ['bq', 'bx']) if (tg.m[q]) tg.m[q].getChildMeshes ? tg.m[q].getChildMeshes().concat(tg.m[q].isVisible !== undefined ? [tg.m[q]] : []).forEach(m => { m.isVisible = true; }) : 0;
+    const T = M.tail = { g:tg, sp, pts:def.tail.pts.map(([c, r]) => Wt(c, r)), stops:def.tail.stops, i:1, last:-1, wait:0, glance:0, next:4, lost:0, hot:false, on:false }; tg.tail = T; dyn.push(sp.root);
+    const mk = T.mark = cyl(root, { diameterTop:.6, diameterBottom:0, height:.6, tessellation:4 }, mat('#c86aff', { emit:'#a03ae0' }), 0, 3.6, 0); mk.renderingGroupId = 1; glow.addExcludedMesh(mk); dyn.push(mk);   // shows through walls, so you always know where they went
+  }
+  if (!def.dancers) return;
   // the gala: couples waltzing under the chandeliers, far too happy to notice a cat
   const STY = ['captain', 'librarian', 'ringmaster', 'sailor', 'toymaker', 'baker'], GOWN = ['#e86a9a', '#6a8ae8', '#58b88a'];
   (def.dancers || []).forEach(([c, r], i) => { const [x, z] = Wt(c, r), n = node(root, x, 0, z); dyn.push(n); [0, 1].forEach(k => { const g = makeGuard(n, STY[i * 2 + k]); g.root.position.z = k ? .52 : -.52; g.root.rotation.y = k ? Math.PI : 0; g.arms.forEach(a => { a.rotation.x = -1.25; }); L.casters.push(...g.casters); if (k) cyl(g.body, { diameterTop:.7, diameterBottom:1.35, height:.95, tessellation:20 }, mat(GOWN[i % 3], { spec:.3 }), 0, .55, 0);
@@ -12151,9 +12363,111 @@ function buildMission(root, def, Wt) {
   const rug = mat('#8a1f38'); box(root, 2.4, .02, 20, rug, 15 * TS, .015, -9.5 * TS); for (const sx of [-1, 1]) box(root, .1, .025, 20, gold, 15 * TS + sx * 1.1, .016, -9.5 * TS);
   for (const [a, b] of [[8.6, 14.1], [15.9, 20.3]]) { const w = (b - a) * TS, x = (a + b) / 2 * TS, z = -3.45 * TS; box(L.up, w, .07, .09, gold, x, STOREY + .62, z); for (let k = 0; k <= Math.round(w); k++) cyl(L.up, { diameter:.05, height:.6, tessellation:6 }, gold, x - w / 2 + k * w / Math.round(w), STOREY + .3, z); }
 }
-function missionHud() { const M = L.mission; $('hudPrizeTxt').textContent = !M.gem.done ? 'Swap the sapphire' : !M.phone.done ? 'Bug the phone' : 'Out through the laundry!'; $('hudPrize').classList.toggle('dim', !(M.gem.done && M.phone.done)); $('hudPrize').classList.toggle('got', M.gem.done && M.phone.done); }
-function resetMission() { const M = L.mission; if (!M) return; M.slips = 0; M.lock = 0; M.rung = 0; for (const k of ['gem', 'phone']) { M[k].done = false; M[k].beam.setEnabled(true); } M.gem.it.scaling.setAll(.62); missionHud(); }
-const swapGreen = () => worldT % 1.9 < .8;
+const jobReady = j => !j.done && (j.d.after == null || L.mission.jobs[j.d.after].done), jobNow = () => L.mission.jobs.find(jobReady), jobsDone = () => L.mission.jobs.every(j => j.done);
+function missionHud() {
+  const M = L.mission, j = jobNow(), left = M.jobs.filter(q => q.d.kind === 'tap' && !q.done).length;
+  $('hudPrizeTxt').textContent = M.bolt > 0 ? `${L.def.out} ${Math.ceil(M.bolt)}` : !j ? L.def.out : j.d.kind === 'tap' ? `Listen in: ${left} to go` : j.d.kind === 'tail' && M.tail.far ? 'Too far! Catch up!' : j.d.hud; $('hudPrize').classList.toggle('dim', !!j); $('hudPrize').classList.toggle('got', !j);
+}
+function resetMission() {
+  const M = L.mission; if (!M) return; Object.assign(M, { slips:0, lock:0, rung:0, bolt:0 });
+  for (const j of M.jobs) { j.done = false; j.step = 0; j.prog = 0; j.on = false; if (j.it) { j.it.setEnabled(true); j.it.scaling.setAll(j.d.kind === 'swap' ? .62 : .8); } if (j.bar) j.bar.setEnabled(false); if (j.door) j.door.rotation.y = 0; }
+  if (M.tail) { M.tail.last = -1; tailReset(); } for (const j of M.jobs) { j.beam.setEnabled(jobReady(j) && j.d.kind !== 'tail'); if (j.d.kind === 'grab' && !jobReady(j)) j.n.setEnabled(false); else j.n.setEnabled(true); }
+  if (L.hemi0) { hemi.diffuse.copyFrom(L.hemi0); } L.hemi0 = hemi.diffuse.clone(); missionHud();
+}
+function jobDone(j) {
+  const M = L.mission; j.done = true; j.beam.setEnabled(false); for (const q of M.jobs) if (jobReady(q)) { q.n.setEnabled(true); q.beam.setEnabled(q.d.kind !== 'tail'); }
+  if (jobsDone() && !hasPrize) { hasPrize = true; L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; }
+  if (P.grounded && j.d.kind !== 'tail') checkpoint = { x:P.x, z:P.z, y:P.y };   // work that's done stays done
+  missionHud();
+}
+function jobInput() {
+  const M = L.mission, key = isTouch ? 'Tap Paw' : 'Press F', at = q => jobReady(q) && q.d.kind !== 'tail' && Math.hypot(q.x - P.x, q.z - P.z) < (q.d.kind === 'tap' ? 2.7 : 2.3) && Math.abs(q.y - P.y) < 1.2, j = M.jobs.find(at); if (!j) return false;
+  const k = j.d.kind, paw = input.paw; if (paw) { input.paw = false; callie.swipe = 1; }
+  if (k === 'swap') {
+    hint('swap', `The case has an alarm. ${key} when the ring glows green!`); if (!paw || M.lock > 0) return true;
+    if (swapGreen()) { sfx.prize(); burst(j.x, j.y + 1.4, j.z, '#7ab8ff', 40, { col2:'#ffffff', pmax:4.5 }); j.it.scaling.set(.5, .46, .5); toast('Swapped! The fake is made of boiled sweets. Nobody will ever know.', 3); jobDone(j); }
+    else { M.slips++; M.lock = 1.2; sfx.zap(); noiseAt(P.x, P.z, P.y, 16, true); toast('BZZZT! Too soon. Somebody is coming to look!', 2.4); }
+  } else if (k === 'phone') {
+    hint('phone', `The manager is snoring. ${key} to slip the bug into the telephone.`); if (!paw) return true;
+    M.rung = 3.2; M.ringer = j; sfx.paw(); tone(1800, .06, 'square', .03); burst(j.x, j.y + 1.3, j.z, '#ff7a7a', 20, { grav:0 }); toast('Bug planted… oh no. It\'s RINGING! Jump down to the laundry!', 3.2); jobDone(j);
+  } else if (k === 'tap') {
+    hint('tap', `${key} to plug in, then stay close and listen until the bar is full.`); if (!paw || j.on) return true;
+    j.on = true; j.prog = 0; j.bar.setEnabled(true); sfx.paw(); tone(880, .08, 'square', .03); tone(1174, .1, 'square', .03, null, .09); toast('Plugged in. Shh… stay close.', 1.6);
+  } else if (k === 'safe') {
+    hint('safe', `Three numbers. ${key} each time the ring glows green. It gets quicker!`); if (!paw || M.lock > 0) return true;
+    if (!safeGreen(j)) { M.slips++; M.lock = 1; j.step = 0; sfx.locked(); noiseAt(P.x, P.z, P.y, 9, true); toast('Clonk! Wrong number. Start again.', 2); return true; }
+    j.step++; M.lock = .35; tone(500 + j.step * 180, .1, 'triangle', .08); if (j.step < 3) { toast(`Click! ${3 - j.step} to go.`, 1.2); return true; }
+    sfx.prize(); burst(j.x, j.y + 1.2, j.z, '#ffe27a', 40, { col2:'#ffffff', pmax:4 }); toast(j.d.say, 3.4); jobDone(j);
+    if (j.d.bolt) { M.bolt = j.d.bolt; alarm = true; sfx.alarm(); for (const g of L.guards) if (g.asleep) { g.asleep = false; g.awakeT = 99; } missionHud(); }
+  } else if (k === 'grab') {
+    hint('grab', `${key} to take it.`); if (!paw) return true; j.it.setEnabled(false); sfx.prize(); burst(j.x, j.y + 1, j.z, '#ffe27a', 30, { col2:'#ffffff' }); toast(j.d.say, 3.4); jobDone(j);
+  }
+  return true;
+}
+// ----- following the Courier -----
+function tailReset() {   // back to the last place the Courier stopped
+  const T = L.mission.tail, g = T.g; if (T.done && !L.mission.jobs.every(j => j.d.kind !== 'tail' || !j.done)) { tailHide(); return; }
+  const k = Math.max(0, T.last), p = T.pts[k], q = T.pts[Math.min(k + 1, T.pts.length - 1)]; T.done = false; T.i = k + 1; T.wait = T.last < 0 ? 0 : 4; T.glance = 0; T.next = 5; T.lost = 0; T.far = false; T.hot = false; T.on = T.last >= 0;
+  Object.assign(g, { x:p[0], z:p[1], y:0, asleep:false, alert:0, look:null, inv:null }); g.face = g.base = Math.atan2(q[0] - p[0], q[1] - p[1]); T.sp.root.setEnabled(true);
+}
+function tailHide() { const g = L.mission.tail.g; g.x = -900; g.z = 900; g.asleep = true; g.alert = 0; L.mission.tail.sp.root.setEnabled(false); }
+function tailMove(g, dt) {   // called instead of a guard's usual patrol
+  const T = g.tail, d = Math.hypot(P.x - g.x, P.z - g.z), turn = (want, sp) => { g.face += clamp(angDiff(g.face, want), -sp * dt, sp * dt); };
+  if (!T.on) { if (d < 16) { T.on = true; T.wait = 1.6; toast('There\'s the Courier. Keep back, and keep out of sight.', 2.8); } return; }
+  if (g.alert > .22 && g.look) { turn(Math.atan2(g.look.x - g.x, g.look.z - g.z), 3); if (g.alert > .5 && !T.hot) { T.hot = true; L.mission.slips++; } return; }
+  if (g.alert < .1) T.hot = false;
+  { const far = d > 16; if (far !== T.far) { T.far = far; missionHud(); } }
+  if (d > 19) { T.lost += dt; if (T.lost > 8) { T.lost = 0; getCaught({ lostTail:1 }); return; } } else T.lost = Math.max(0, T.lost - dt * 2);
+  if (T.wait > 0) { T.wait -= dt; g.face = g.base + Math.sin(T.wait * 1.6) * .5; if (T.wait <= 0) g.face = g.base; return; }
+  if (T.glance > 0) { T.glance -= dt; if (T.glance > 2.2) return; turn(T.glance > .55 ? g.base + Math.PI : g.base, 5.5); if (T.glance <= 0) T.next = 4.5 + Math.random() * 3; return; }   // a pause to give you half a chance, then a look behind
+  if ((T.next -= dt) <= 0) { T.glance = 2.9; g.base = g.face; sfx.huh(); return; }
+  const p = T.pts[T.i], dx = p[0] - g.x, dz = p[1] - g.z, dd = Math.hypot(dx, dz);
+  if (dd < .12) {
+    const st = T.stops[T.i]; if (st) { T.last = T.i; T.wait = 4; toast(st.say, 3.6); if (d < 19) { const [cx, cz] = [st.check[0] * TS, -st.check[1] * TS]; checkpoint = { x:cx, z:cz, y:0 }; } }
+    if (T.i >= T.pts.length - 1) { const j = L.mission.jobs.find(q => q.d.kind === 'tail'); burst(g.x, 1, g.z, '#a05ac8', 34, { col2:'#2a1a3a', grav:0, pmax:2.4, max:.45, blend:BABYLON.ParticleSystem.BLENDMODE_STANDARD }); sfx.poof ? sfx.poof() : noise(.3, .06); T.done = true; checkpoint = { x:P.x, z:P.z, y:P.y }; tailHide(); jobDone(j); toast('Poof! Gone. But they dropped the notebook!', 3); return; }
+    T.i++; const q = T.pts[T.i]; g.base = Math.atan2(q[0] - g.x, q[1] - g.z); if (!st) T.next = Math.max(T.next, 1.5); return;
+  }
+  const want = Math.atan2(dx, dz), ad = angDiff(g.face, want); g.face += ad * Math.min(1, dt * 7); g.base = want; if (Math.abs(ad) < .6) { const v = Math.min(dd, 2.5 * dt); g.x += dx / dd * v; g.z += dz / dd * v; g.walking = true; }
+}
+function stepMission(dt) {
+  const M = L.mission; if (M.lock > 0) M.lock -= dt;
+  if (M.rung > 0) { const j = M.ringer, a = Math.ceil(M.rung / .8); M.rung -= dt; if (Math.ceil(M.rung / .8) !== a) { for (let k = 0; k < 5; k++) tone(k % 2 ? 1250 : 1000, .05, 'square', .03, null, k * .06); if (M.rung < 2.3) noiseAt(j.x, j.z, j.y, 9, true); } }
+  for (const j of M.jobs) if (j.on && !j.done) {
+    if (Math.hypot(j.x - P.x, j.z - P.z) > 3.3) { j.on = false; j.prog = 0; j.bar.setEnabled(false); M.slips++; sfx.locked(); toast('Click. The line went dead! Plug in and try again.', 2.2); continue; }
+    const a = Math.floor(j.prog * 12); j.prog += dt / 4.2; if (Math.floor(j.prog * 12) !== a) tone(260 + Math.random() * 260, .05, 'sawtooth', .012);
+    if (j.prog >= 1) { j.on = false; j.bar.setEnabled(false); sfx.prize(); toast(j.d.say, 4.2); jobDone(j); }
+  }
+  if (M.bolt > 0) { const a = Math.ceil(M.bolt); M.bolt -= dt; if (Math.ceil(M.bolt) !== a) { missionHud(); tone(a % 2 ? 620 : 480, .16, 'square', a < 12 ? .05 : .022); } if (M.bolt <= 0) { M.bolt = L.def.jobs.find(d => d.bolt).bolt; getCaught({ tooSlow:1 }); return true; } }
+  return false;
+}
+function animMission(dt, t) {
+  const M = L.mission;
+  for (const j of M.jobs) {
+    if (j.d.kind === 'swap') { j.it.rotation.y = t; const lm = j.done ? LM.ventOff : swapGreen() ? LM.ventOn : LM.laser; if (j.lamp.material !== lm) j.lamp.material = lm; }
+    else if (j.d.kind === 'phone') j.h.position.y = .27 + (M.rung > 0 ? Math.abs(Math.sin(t * 30)) * .08 : 0);
+    else if (j.d.kind === 'grab') { j.it.rotation.y = t * 1.2; }
+    else if (j.d.kind === 'tap') { const k = Math.floor(t * (j.on ? 9 : 2)); j.bulbs.forEach((b, i) => b.setEnabled((k * 5 + i * 7) % 9 > (j.done ? 7 : 3))); if (j.on) { j.fill.scaling.x = Math.max(.01, j.prog); j.fill.position.x = -(1 - j.prog) * 1.08; j.bar.rotation.y = Math.atan2(j.x - camera.position.x, j.z - camera.position.z); } }
+    else if (j.d.kind === 'safe') { const lm = j.done ? LM.ventOff : !jobReady(j) ? LM.laser : safeGreen(j) ? LM.ventOn : LM.laser; if (j.lamp.material !== lm) j.lamp.material = lm; j.dial.rotation.z += ((j.step * 2.1 * (j.step % 2 ? 1 : -1)) - j.dial.rotation.z) * Math.min(1, dt * 8); if (j.done) j.door.rotation.y += (1.9 - j.door.rotation.y) * Math.min(1, dt * 4); }
+  }
+  for (const d of M.dancers) { d.n.rotation.y = t * .7 + d.ph; d.n.position.y = Math.abs(Math.sin(t * 2.6 + d.ph)) * .06; }
+  if (M.tail) { const T = M.tail; T.mark.setEnabled(T.on && !T.done); T.mark.position.set(T.g.x, 3.7 + Math.sin(t * 4) * .15, T.g.z); T.mark.rotation.y = t * 2; T.sp.body.position.y = T.g.walking ? Math.abs(Math.sin(t * 9)) * .07 : Math.sin(t * 2) * .02; T.sp.cape.rotation.x = -.5 + Math.sin(t * (T.g.walking ? 7 : 1.6)) * .08; }
+  if (M.bolt > 0 && L.hemi0) { const k = CALM.matches ? .3 : .5 + .5 * Math.sin(t * 4); hemi.diffuse.set(Math.min(1, L.hemi0.r * 1.05), L.hemi0.g * (1 - k * .55), L.hemi0.b * (1 - k * .55)); }
+}
+function missionResult() {
+  const M = L.mission, R = L.def.res, clean = timesCaught === 0, neat = M.slips === 0;
+  return { title:'Mission complete!', sub:`${L.def.name}: ${R.sub}`, stars:1 + (clean ? 1 : 0) + (neat ? 1 : 0), lines:[R.jobs, neat ? R.neat : `✘ ${R.slip} ${M.slips} ${M.slips === 1 ? 'time' : 'times'}`, clean ? '✔ Never caught' : `✘ Caught ${timesCaught} ${timesCaught === 1 ? 'time' : 'times'}`, `⏱ ${fmt(gameT)}`] };
+}
+// ----- the mission table -----
+const missionOpen = k => TEST_MODE || k === 0 || (save.stars[missionLevels()[k - 1]] || 0) > 0;
+function openMissions() {
+  state = 'menu'; setPlaying(false); show('missions'); const box = $('msList'); box.innerHTML = ''; let next = -1;
+  missionLevels().forEach((i, k) => {
+    const lv = LEVELS[i], ok = missionOpen(k), st = save.stars[i] || 0, b = document.createElement('button'); b.className = 'msRow'; b.disabled = !ok; if (ok && !st && next < 0) { next = k; b.classList.add('next'); }
+    b.innerHTML = `<b>${k + 1}</b><span><strong>${ok ? lv.name : 'Top secret'}</strong><small>${ok ? lv.place : 'Finish the mission before this one'}</small></span><i aria-label="${ok ? st + ' of 3 stars' : 'Locked'}">${ok ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}</i>`; b.onclick = () => { sfx.click(); goMission(k); }; box.appendChild(b);
+  });
+  const all = missionsDone() >= missionLevels().length, w = document.createElement('div'); w.className = 'msRow world'; w.innerHTML = `<b>🌍</b><span><strong>Around the world</strong><small>${all ? 'The ledger is being decoded. Coming soon.' : 'Finish every mission on the coast first'}</small></span><i>${all ? '✈️' : '🔒'}</i>`; box.appendChild(w);
+}
+function goMission(k) { playScene('den_mission' + (k + 1), () => { document.body.classList.remove('home', 'den'); startLevel(missionLevels()[k]); }); }
 function agentInput() {   // the Paw button, for mission jobs and the cottage fireplace
   const M = L.mission, key = isTouch ? 'Tap Paw' : 'Press F';
   if (L.fire && hasAgent() && !L.fire.open && Math.hypot(P.x - 19.9, P.z + 6.6) < 2) {
@@ -12162,30 +12476,13 @@ function agentInput() {   // the Paw button, for mission jobs and the cottage fi
   }
   if (L.hooks && L.hooks.length && hookNear(1.5) && !P.zip) hint('yarn', isTouch ? 'A yarn marker! Tap the 🧶 button to swing across.' : 'A yarn marker! Press 4 to swing across.');
   if (!M) return false;
-  if (P.x < 15 && P.z > -19 && P.z < -13 && !(P.disg > 0)) hint('doorman', isTouch ? 'A doorman, and nowhere to hide. Tap the moustache button to put on your disguise.' : 'A doorman, and nowhere to hide. Press 5 to put on your disguise.');
-  const at = o => !o.done && Math.hypot(o.x - P.x, o.z - P.z) < 2.3 && Math.abs(o.y - P.y) < 1;
-  if (at(M.gem)) {
-    hint('swap', `The case has an alarm. ${key} when the ring glows green!`);
-    if (input.paw) { input.paw = false; callie.swipe = 1; if (M.lock > 0) return true;
-      if (swapGreen()) { M.gem.done = true; M.gem.beam.setEnabled(false); sfx.prize(); burst(M.gem.x, M.gem.y + 1.4, M.gem.z, '#7ab8ff', 40, { col2:'#ffffff', pmax:4.5 }); M.gem.it.scaling.set(.5, .46, .5); toast('Swapped! The fake is made of boiled sweets. Nobody will ever know.', 3); missionJobs(); }
-      else { M.slips++; M.lock = 1.2; sfx.zap(); noiseAt(P.x, P.z, P.y, 16, true); toast('BZZZT! Too soon. Somebody is coming to look!', 2.4); } }
-    return true;
-  }
-  if (at(M.phone)) {
-    hint('phone', `The manager is snoring. ${key} to slip the bug into the telephone.`);
-    if (input.paw) { input.paw = false; callie.swipe = 1; M.phone.done = true; M.phone.beam.setEnabled(false); M.rung = 3.2; sfx.paw(); tone(1800, .06, 'square', .03); burst(M.phone.x, M.phone.y + 1.3, M.phone.z, '#ff7a7a', 20, { grav:0 }); toast('Bug planted… oh no. It\'s RINGING! Jump down to the laundry!', 3.2); missionJobs(); }
-    return true;
-  }
-  return false;
+  if (L.def.dancers && P.x < 15 && P.z > -19 && P.z < -13 && !(P.disg > 0)) hint('doorman', isTouch ? 'A doorman, and nowhere to hide. Tap the moustache button to put on your disguise.' : 'A doorman, and nowhere to hide. Press 5 to put on your disguise.');
+  return jobInput();
 }
-function missionJobs() { const M = L.mission; missionHud(); if (M.gem.done && M.phone.done && !hasPrize) { hasPrize = true; L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; } }
 function stepAgent(dt) {
   stepDisguise(dt);
   const F = L.fire; if (F && F.open && P.x > 19.7 && Math.abs(P.z + 6.6) < 1 && F.t > .8 && !F.used) { F.used = true; P.vx = P.vz = 0; sfx.vent(); takeRide('ride_down', startDen); return true; }
-  const M = L.mission; if (!M) return false;
-  if (M.lock > 0) M.lock -= dt;
-  if (M.rung > 0) { const a = Math.ceil(M.rung / .8); M.rung -= dt; if (Math.ceil(M.rung / .8) !== a) { for (let k = 0; k < 5; k++) tone(k % 2 ? 1250 : 1000, .05, 'square', .03, null, k * .06); if (M.rung < 2.3) noiseAt(M.phone.x, M.phone.z, M.phone.y, 9, true); } }
-  return false;
+  return L.mission ? stepMission(dt) : false;
 }
 function animAgent(dt, t) {
   const c = callie, duty = !!(L && L.def && (L.def.mission || L.def.den)) && state !== 'title', on = P.disg > 0;
@@ -12196,17 +12493,8 @@ function animAgent(dt, t) {
   if (L.hooks) for (const h of L.hooks) for (const e of [h.a, h.b]) e.rg.scaling.setAll(1 + Math.sin(t * 3) * .06);
   if (L.yarn) { const z = P.zip; L.yarnBall.setEnabled(!!z); if (z) { const k = Math.min(1, z.t / .22), sx = P.x, sy = P.y + .8, sz = P.z, bx = lerp(sx, z.h.x, k), by = lerp(sy, z.h.y, k), bz = lerp(sz, z.h.z, k), len = Math.hypot(bx - sx, by - sy, bz - sz) || .01;
     L.yarnBall.position.set(bx, by, bz); L.yarn.position.set(sx, sy, sz); L.yarn.rotation.set(-Math.asin(clamp((by - sy) / len, -1, 1)), Math.atan2(bx - sx, bz - sz), 0); L.yarn.scaling.z = len; } else if (L.yarn.isEnabled(false)) L.yarn.setEnabled(false); }
-  const M = L.mission; if (M) {
-    M.gem.it.rotation.y = t; const lm = M.gem.done ? LM.ventOff : swapGreen() ? LM.ventOn : LM.laser; if (M.gem.lamp.material !== lm) M.gem.lamp.material = lm;
-    M.phone.h.position.y = .27 + (M.rung > 0 ? Math.abs(Math.sin(t * 30)) * .08 : 0);
-    for (const d of M.dancers) { d.n.rotation.y = t * .7 + d.ph; d.n.position.y = Math.abs(Math.sin(t * 2.6 + d.ph)) * .06; }
-  }
+  if (L.mission) animMission(dt, t);
   if (L.den) animDen(dt, t);
-}
-function missionResult() {
-  const M = L.mission, clean = timesCaught === 0, neat = M.slips === 0;
-  return { title:'Mission complete!', sub:`${L.def.name}: the real Star Sapphire is safe`, stars:1 + (clean ? 1 : 0) + (neat ? 1 : 0),
-    lines:['✔ Sapphire swapped, telephone bugged', `${neat ? '✔ A perfect swap, no alarms' : `✘ Set off the case alarm ${M.slips} ${M.slips === 1 ? 'time' : 'times'}`}`, clean ? '✔ Never caught' : `✘ Caught ${timesCaught} ${timesCaught === 1 ? 'time' : 'times'}`, `⏱ ${fmt(gameT)}`] };
 }
 // ----- the hideout: a very high-tech base under a very cosy cottage -----
 let denWallT = null;
@@ -12230,7 +12518,7 @@ function buildDen(root, def, Wt) {
   // mission control: a huge screen with the Chief on the line, and a desk of buttons under it
   { const n = node(root, 13, 0, -1.15); box(n, 7.8, 4.1, .2, dk, 0, 2.7, 0); for (const s of [-1, 1]) box(n, .1, 4.1, .26, cy, s * 3.95, 2.7, 0);
     liveScreen(n, 7.4, 3.7, 1024, 512, 0, 2.75, -.13, (c, t, w, h) => { scrBack(c, w, h, t); fRect(c, 40, 40, 390, 432, 'rgba(6,20,34,.7)', 18); c.save(); c.beginPath(); c.rect(40, 40, 390, 432); c.clip(); P2(c, FACES.chief, 236, 276 + Math.sin(t * 2) * 5, 2.1); c.fillStyle = 'rgba(122,240,255,.13)'; c.fillRect(40, 40 + (t * 90) % 432, 390, 26); c.restore(); ell(c, 72, 70, 9, 9, Math.sin(t * 5) > 0 ? '#ff4a4a' : '#5a1a1a'); fText(c, 'LIVE', 92, 79, 26, '#fff8ec', 'left');
-      const done = missionsDone(); fText(c, 'WELCOME, AGENT', 470, 100, 32, '#7af0ff', 'left'); let sz = 62; c.font = `700 ${sz}px Fredoka, sans-serif`; while (c.measureText(agentName()).width > 510 && sz > 28) { sz -= 3; c.font = `700 ${sz}px Fredoka, sans-serif`; } fText(c, agentName(), 470, 172, sz, '#fff8ec', 'left'); fText(c, done ? `Missions complete: ${done}` : 'New mission waiting', 470, 236, 34, '#fff8ec', 'left', undefined, 500); fText(c, done ? 'Good work. More soon.' : 'Step up to the table.', 470, 282, 34, '#ffe27a', 'left', undefined, 500);
+      const done = missionsDone(); fText(c, 'WELCOME, AGENT', 470, 100, 32, '#7af0ff', 'left'); let sz = 62; c.font = `700 ${sz}px Fredoka, sans-serif`; while (c.measureText(agentName()).width > 510 && sz > 28) { sz -= 3; c.font = `700 ${sz}px Fredoka, sans-serif`; } fText(c, agentName(), 470, 172, sz, '#fff8ec', 'left'); fText(c, done ? `Missions complete: ${done} of ${missionLevels().length}` : 'New mission waiting', 470, 236, 34, '#fff8ec', 'left', undefined, 500); fText(c, done >= missionLevels().length ? 'Next stop: the world!' : 'Step up to the table.', 470, 282, 34, '#ffe27a', 'left', undefined, 500);
       c.strokeStyle = '#58e070'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i < 64; i++) c.lineTo(470 + i * 8, 390 + Math.sin(i * .55 + t * 7) * 44 * Math.abs(Math.sin(i * .13 + t * 1.7))); c.stroke(); });
     const d = node(n, 0, 0, -1.5); box(d, 6.4, .8, .8, dk, 0, .4, 0); const top = box(d, 6.6, .1, 1.1, white, 0, .86, -.06); top.rotation.x = -.16; noGlow(box(d, 6.4, .05, .04, cy, 0, .2, -.42)); const cols = ['#ff6a6a', '#ffd24a', '#58e070', '#7af0ff']; for (let i = 0; i < 22; i++) { const b = box(d, .14, .06, .14, mat(cols[i % 4], { emit:cols[i % 4] }), -2.9 + i * .276, .93 - (i % 2) * .04, -.2 - (i % 2) * .22); noGlow(b); D.blink.push(b); dyn.push(b); } addCol({ type:'box', x:13, z:-2.65, hw:3.3, hd:.55, top:.95, bottom:0 }); cast(d);
     const pip = D.pip = makePip(n); pip.root.position.set(-2.6, 4.75, 0); pip.root.rotation.y = Math.PI; dyn.push(pip.root); }
@@ -12280,9 +12568,9 @@ function startDen() {
   L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; lastSpot = null; backToDen(); clubPlay(); $('hudName').textContent = 'The Hideout';
   const A = agentSave(); A.seen = A.seen || {}; P.y = 4.5; P.grounded = false;   // out of the lift she pops
   sky.setEnabled(false); moonDisc.setEnabled(false);
-  const id = !A.seen.den ? 'den_welcome' : missionsDone() && !A.seen.debrief1 ? 'den_debrief1' : null;
+  const dk = missionLevels().findIndex((i, k) => (save.stars[i] || 0) > 0 && !A.seen['debrief' + (k + 1)]) + 1, id = !A.seen.den ? 'den_welcome' : dk ? 'den_debrief' + dk : null;
   if (!id) { toast(`Welcome back, ${agentName()}.`, 2.6); return; }
-  A.seen[id === 'den_welcome' ? 'den' : 'debrief1'] = 1; persist();
+  A.seen[id === 'den_welcome' ? 'den' : 'debrief' + dk] = 1; persist();
   setTimeout(() => { if (state !== 'play' || !L.def.den) return; playScene(id, id === 'den_welcome' ? openCodename : backToDen); }, 500);
 }
 function useDenSpot(g) {
@@ -12290,7 +12578,7 @@ function useDenSpot(g) {
   if (g === 'holo') return openHolo('den');
   if (g === 'name') return openCodename();
   if (g === 'bench') return playScene('den_bench', backToDen);
-  playScene('den_mission1', () => { document.body.classList.remove('home', 'den'); startLevel(missionLevels()[0]); });
+  openMissions();
 }
 const takeRide = (id, then) => fade(() => CALM.matches ? then() : playFilm(id, then));   // the glass lift between the cottage and the base
 function leaveDen() { takeRide('ride_up', () => { startHome(); placeCat(18.6, -6.6, 0); P.face = -Math.PI / 2; P.vy = 6; camTgt.set(P.x, .8, P.z); yaw = P.face + Math.PI; if (L.fire) { L.fire.open = false; L.fire.t = 1.2; L.fire.shut = true; sfx.vent(); } }); }
@@ -12303,6 +12591,7 @@ function openCodename() {
 }
 function setCodename(n) { n = String(n || '').trim().slice(0, 18); if (!n) { $('cnOwn').focus(); return; } sfx.click(); agentSave().name = n; persist(); $('cnOwn').blur(); fade(() => { buildLevel(DEN_IDX); resetRunState(); hasPrize = true; L.exit.beam.setEnabled(true); L.exit.ring.material = LM.ventOn; $('hudName').textContent = 'The Hideout'; sky.setEnabled(false); moonDisc.setEnabled(false); const s = L.spots.find(s => s.game === 'name'); placeCat(s.x, s.z - 2, 0); lastSpot = null; const A = agentSave(), first = !(A.seen || {}).oath, go = () => { backToDen(); toast(`Welcome aboard, ${n}.`, 3); }; if (first) { (A.seen = A.seen || {}).oath = 1; persist(); show(null); playFilm('den_oath', go); } else go(); }); }
 $('cnOwn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') setCodename($('cnOwn').value); }); $('cnOwn').addEventListener('keyup', e => e.stopPropagation());
+$('msBack').onclick = () => { sfx.click(); backToDen(); };
 $('cnGo').onclick = () => setCodename($('cnOwn').value);
 // ----- the story -----
 FACES.collector = c => { ell(c, 0, 4, 60, 66, '#12101c'); ell(c, 0, 58, 46, 26, '#f2f0f6'); tri(c, [-12, 4, 12, 4, 0, 44], '#3a3850'); ell(c, -24, -10, 8, 8, '#ffe9a0'); ell(c, 24, -10, 17, 17, '#c99a34'); ell(c, 24, -10, 13, 13, '#fff6d0'); c.strokeStyle = '#c99a34'; c.lineWidth = 3; c.beginPath(); c.moveTo(38, 0); c.quadraticCurveTo(58, 30, 44, 62); c.stroke(); ell(c, 0, -52, 52, 9, '#0a0812'); c.fillStyle = '#0a0812'; c.fillRect(-32, -98, 64, 46); };
@@ -12333,6 +12622,7 @@ Object.assign(SCENES, {
     ['chief', 'Swap the sapphire for this fake, slip a bug into the manager\'s telephone, and leave by the laundry. Nobody must know you were there.', 'den'],
     ['callie', 'A party I\'m not invited to? My favourite kind.', 'den'],
   ],
+  ...Object.fromEntries(['den_mission2', 'den_mission3', 'den_mission4', 'den_debrief2', 'den_debrief3', 'den_debrief4'].map(id => [id, () => FILMS[id]().flatMap(q => q.say.map(l => [l[0], l[1], 'den']))])),
   den_debrief1:() => [
     ['chief', `Splendid work, ${agentName()}. The bug is already picking something up. Listen…`, 'den'],
     ['collector', '"…boiled sweets? BOILED SWEETS? Somebody has swapped my sapphire!"', 'den'],
@@ -12485,6 +12775,56 @@ const FILMS = {
       fRect(c, 0, 0, FW, FH, '#123a6a'); c.strokeStyle = 'rgba(200,230,255,.13)'; c.lineWidth = 1.5; for (let x = 0; x < FW; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FH); c.stroke(); } for (let y = 0; y < FH; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(FW, y); c.stroke(); } const W = [[150, 90, 260, 400, 'KITCHENS'], [410, 90, 460, 400, 'BALLROOM'], [870, 90, 260, 180, 'OFFICE'], [870, 270, 260, 220, 'LAUNDRY']]; c.strokeStyle = '#dcefff'; c.lineWidth = 6; W.forEach(([x, y, w, h, n]) => { c.strokeRect(x, y, w, h); fText(c, n, x + w / 2, y + h - 18, 24, 'rgba(220,240,255,.75)'); }); c.strokeStyle = '#dcefff'; c.lineWidth = 3; c.beginPath(); c.arc(640, 270, 48, 0, 7); c.moveTo(592, 270); c.lineTo(688, 270); c.moveTo(640, 222); c.lineTo(640, 318); c.stroke();
       const P = [[200, 430], [330, 300], [470, 290], [640, 270], [760, 150], [1000, 160], [1000, 330], [1070, 410]], seg = P.length - 1, k = clamp(t / 4.6, 0, 1) * seg; c.strokeStyle = '#ff7ab0'; c.lineWidth = 9; c.setLineDash([20, 15]); c.beginPath(); let hx = P[0][0], hy = P[0][1]; c.moveTo(hx, hy); for (let i = 0; i < seg; i++) { const q = clamp(k - i, 0, 1); if (q <= 0) break; hx = lerp(P[i][0], P[i + 1][0], q); hy = lerp(P[i][1], P[i + 1][1], q); c.lineTo(hx, hy); } c.stroke(); c.setLineDash([]); [[3, '🧶'], [4, '💎'], [5, '☎️'], [7, '🧺']].forEach(([i, e]) => { if (k >= i - .05) { cue('p' + i, t, () => tone(600 + i * 80, .1, 'triangle', .06)); c.font = '46px serif'; c.textAlign = 'center'; c.fillText(e, P[i][0], P[i][1] - 24); } }); P2(c, FACES.callie, hx, hy + Math.sin(t * 10) * 3, .4); } },
   ],
+  // ----- mission 2: Crossed Wires -----
+  den_mission2:() => [
+    { say:[['chief', 'Every Shadow Paw takes orders by telephone. And every call on this coast goes through one building.']], draw(c, t) {
+      fSky(c, '#0e1836', '#3a4a78'); fRoofs(c, 560, '#141a38', 41, t * 6); fRect(c, 0, 590, FW, 130, '#0c1022'); fRect(c, 420, 210, 440, 390, '#3f5f6a'); fRect(c, 400, 190, 480, 28, '#c99a34', 6); for (let r = 0; r < 3; r++) for (let q = 0; q < 5; q++) fRect(c, 452 + q * 80, 290 + r * 80, 50, 50, Math.sin(r * 4 + q * 2.3 + Math.floor(t * 2)) > -.3 ? '#ffe09a' : '#22343c', 6); fRect(c, 470, 230, 340, 44, '#16232a', 10); fText(c, 'TELEPHONE EXCHANGE', 640, 262, 28, '#ffe27a');
+      for (const [x, s] of [[120, 1], [1160, -1]]) { fRect(c, x - 7, 250, 14, 360, '#2a1a14'); fRect(c, x - 60, 270, 120, 10, '#2a1a14'); for (const o of [-46, 0, 46]) { c.strokeStyle = '#0a0d1a'; c.lineWidth = 4; const x0 = x + o, x1 = s > 0 ? 420 : 860; c.beginPath(); c.moveTo(x0, 268); c.quadraticCurveTo((x0 + x1) / 2, 360, x1, 240 + o * .3); c.stroke(); const q = (t * .7 + o * .01 + 1) % 1, u = s > 0 ? q : q, bx = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * (x0 + x1) / 2 + u * u * x1, by = (1 - u) * (1 - u) * 268 + 2 * u * (1 - u) * 360 + u * u * (240 + o * .3); fGlow(c, bx, by, 34, '#ffe27a', .9); ell(c, bx, by, 6, 6, '#fff'); } } } },
+    { say:[['nibbles', 'Plug this into three switchboards and keep your ears close. If you wander off, the line goes dead!'], ['callie', 'So my job is to sit still and listen in on people. I have trained for this my whole life.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#4a2f1e'); fRect(c, 330, 40, 620, 420, '#1c1622', 12); const R = rng(4); for (let y = 0; y < 6; y++) for (let x = 0; x < 11; x++) { ell(c, 380 + x * 52, 80 + y * 46, 11, 11, '#c99a34'); ell(c, 380 + x * 52, 80 + y * 46, 6, 6, '#0a0810'); if (R() < .3) ell(c, 380 + x * 52, 100 + y * 46, 6, 6, Math.sin(t * 5 + x * 2 + y) > 0 ? '#ff5a4a' : '#4a1a1a'); } const cols = ['#c8303a', '#3a7ab8', '#e9b23b', '#3aa86a']; for (let k = 0; k < 4; k++) { c.strokeStyle = cols[k]; c.lineWidth = 11; c.beginPath(); c.moveTo(430 + k * 120, 125); c.bezierCurveTo(410 + k * 130, 420, 560 + k * 60, 420, 485 + k * 118, 308); c.stroke(); } fRect(c, 280, 460, 720, 40, '#7a4a2a', 6); P2(c, FACES.nibbles, 150, 380 - Math.abs(Math.sin(t * 5)) * 8, 1.25);
+      const p = at01(t, .4, 1.3); fCat(c, lerp(1420, 1090, p), 340, 1.15, { tie:1, look:[-5, 1], tilt:-.12 }); if (p >= 1) for (let i = 0; i < 3; i++) { const q = (t * .9 + i / 3) % 1; c.globalAlpha = 1 - q; c.strokeStyle = '#7af0ff'; c.lineWidth = 5; c.beginPath(); c.arc(980, 270, 20 + q * 70, 2.2, 4.1); c.stroke(); } c.globalAlpha = 1; } },
+  ],
+  den_debrief2:() => [
+    { say:[['chief', 'Three calls, and one name in all of them: the Magpie. And a courier with a notebook, in Port Purrson, at midnight.']], draw(c, t) {
+      fScreen(c, t); [['THE SAPPHIRE', '#7ab8ff'], ['THE COURIER', '#c8a0ff'], ['THE MAGPIE', '#ffe27a']].forEach(([n, col], i) => { const k = popK((t - .3 - i * .5) / .35); if (t < .3 + i * .5) return; cue('c' + i, .3 + i * .5, () => tone(500 + i * 160, .12, 'triangle', .06)); c.save(); c.translate(310 + i * 330, 250); c.rotate((i - 1) * .05); c.scale(k, k); fRect(c, -135, -160, 270, 320, '#f6f1e4', 14); fRect(c, -115, -140, 230, 200, '#1c2c44', 8); if (i === 0) fGem(c, 0, -40, .9, '#4a8af0', '#a8d0ff'); if (i === 1) P2(c, FACES.paw, 0, -36, 1); if (i === 2) { fText(c, '?', 0, 0, 130, col); } fText(c, n, 0, 112, 28, '#2b2340'); c.restore(); }); fCat(c, 1140, 440, .8, { tie:1, look:[-5, -3] }); } },
+    { say:[['callie', 'What sort of ship has a secret?'], ['chief', 'Follow that courier, agent, and we\'ll find out.']], draw(c, t) {
+      fSky(c, '#0a1230', '#28407a', 90); ell(c, 960, 140, 60, 60, '#fff2c8'); const s = Math.sin(t * .9) * 6; c.save(); c.translate(640, 400 + s); c.rotate(Math.sin(t * .7) * .015); c.fillStyle = '#080a18'; c.beginPath(); c.moveTo(-330, 0); c.lineTo(330, 0); c.lineTo(270, 110); c.lineTo(-280, 110); c.closePath(); c.fill(); fRect(c, -160, -70, 320, 72, '#080a18'); for (const x of [-90, 60]) { fRect(c, x, -170, 44, 104, '#080a18'); for (let i = 0; i < 4; i++) { const q = (t * .25 + i * .25) % 1; c.globalAlpha = .35 * (1 - q); ell(c, x + 22 - q * 160, -180 - q * 90, 20 + q * 44, 16 + q * 34, '#8a94b8'); } c.globalAlpha = 1; } for (let i = 0; i < 8; i++) ell(c, -240 + i * 68, 44, 11, 11, i === 5 && t > 2 ? '#ff5a8a' : '#ffd98a'); c.restore(); for (let r = 0; r < 4; r++) { c.fillStyle = ['#16306a', '#122858', '#0e2048', '#0a1838'][r]; c.beginPath(); c.moveTo(0, FH); for (let x = 0; x <= FW; x += 20) c.lineTo(x, 490 + r * 42 + Math.sin(x * .012 + t * (1 + r * .3) + r) * 12); c.lineTo(FW, FH); c.fill(); } } },
+  ],
+  // ----- mission 3: Copycat -----
+  den_mission3:() => [
+    { say:[['chief', 'The Courier. Nobody has ever managed to follow them. They look over their shoulder every few steps.']], draw(c, t) {
+      fSky(c, '#0c1230', '#3a3a70'); fRoofs(c, 470, '#181c3e', 51, t * 14); for (const [x, h] of [[150, 380], [1130, 380]]) { fRect(c, x - 6, h - 150, 12, 390, '#1a1420'); ell(c, x, h - 160, 22, 26, '#ffe2a0'); fGlow(c, x, h - 150, 190, '#ffd880', .5); } fRect(c, 0, 600, FW, 120, '#2a2a44'); for (let i = 0; i < 26; i++) ell(c, (i * 97 - t * 60 % 97) % FW, 630 + (i % 3) * 30, 34, 10, '#353556');
+      const cyc = t % 3.2, look = cyc > 2, x = 640; c.save(); c.translate(x, 430 - (look ? 0 : Math.abs(Math.sin(t * 7)) * 12)); c.fillStyle = '#15131f'; ell(c, 0, 90, 84, 92, '#15131f'); tri(c, [-100, 176, 100, 176, 0, 10], '#6a2a8a'); fRect(c, 60, 90, 62, 56, '#8a5a32', 8); fRect(c, 60, 90, 62, 12, '#6a4222', 6); c.save(); c.scale(look ? -1 : 1, 1); P2(c, FACES.paw, 0, -10, 1.05); c.restore(); c.restore(); if (look) { fText(c, '?', 740, 330, 90, '#ffe27a'); cue('q' + Math.floor(t / 3.2), t, () => sfx.huh()); } } },
+    { say:[['nibbles', 'When they stop walking, HIDE. Boxes are good. Rooftops are better. Nobody ever looks up!'], ['callie', 'I\'ve been telling people that for years.']], draw(c, t) {
+      fSky(c, '#0c1230', '#4a3a78'); fRect(c, 0, 330, 760, 390, '#3a4a6a'); fRect(c, 0, 312, 780, 26, '#26324c'); for (let i = 0; i < 4; i++) fRect(c, 70 + i * 175, 420, 80, 100, i % 2 ? '#ffd98a' : '#22304a', 6); fRect(c, 780, 610, 500, 110, '#22223a'); fRect(c, 1100, 330, 180, 280, '#2c3a58'); const x = lerp(820, 1050, (t * .12) % 1); c.save(); c.translate(x, 540 - Math.abs(Math.sin(t * 7)) * 6); c.scale(.55, .55); ell(c, 0, 60, 60, 66, '#15131f'); tri(c, [-74, 124, 74, 124, 0, 6], '#6a2a8a'); P2(c, FACES.paw, 0, -10, 1); c.restore();
+      fCat(c, 560, 150, .8, { tie:1, look:[5, 5], tilt:.12 }); c.strokeStyle = 'rgba(255,226,122,.7)'; c.lineWidth = 5; c.setLineDash([14, 14]); c.lineDashOffset = -t * 40; c.beginPath(); c.moveTo(620, 160); c.lineTo(x - 30, 490); c.stroke(); c.setLineDash([]); } },
+  ],
+  den_debrief3:() => [
+    { say:[['nibbles', 'Look at these drawings! Pipes. Propellers. Enormous balloons. What IS this thing?']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#4a3224'); fGlow(c, 640, 300, 640, '#ffc880', .4); c.save(); c.translate(640, 290); c.rotate(-.02); fRect(c, -480, -240, 480, 480, '#f4ecd8', 8); fRect(c, 0, -240, 480, 480, '#efe5cc', 8); fRect(c, -3, -240, 6, 480, 'rgba(90,60,30,.3)'); const k = clamp(t / 3, 0, 1); c.strokeStyle = '#2a4a8a'; c.lineWidth = 5; c.setLineDash([900 * k, 900]); c.beginPath(); c.ellipse(-240, -90, 170, 70, 0, 0, 7); c.stroke(); c.beginPath(); c.moveTo(-360, 70); c.lineTo(-120, 70); c.lineTo(-150, 130); c.lineTo(-330, 130); c.closePath(); c.moveTo(-340, 70); c.lineTo(-370, -40); c.moveTo(-140, 70); c.lineTo(-110, -40); c.stroke(); c.setLineDash([]); c.save(); c.translate(240, -80); c.rotate(t * 2.4); for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); ell(c, 0, 56, 18, 52, '#2a4a8a'); } ell(c, 0, 0, 20, 20, '#c99a34'); c.restore(); fText(c, 'very secret', 240, 110, 36, '#2a4a8a', 'center', '"Bradley Hand", "Segoe Print", cursive'); fText(c, 'NO CATS', 240, 170, 44, '#c8303a', 'center', '"Bradley Hand", "Segoe Print", cursive'); c.restore(); P2(c, FACES.nibbles, 110, 540, .9); } },
+    { say:[['chief', 'The Magpie leaves Gull Island tonight, with the Collector\'s ledger on board. A list of everything they have ever stolen.'], ['callie', 'Then I\'d better get there first.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#1c4a68'); for (let i = 0; i < 9; i++) { c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 4; c.beginPath(); for (let x = 0; x <= FW; x += 20) c.lineTo(x, 60 + i * 76 + Math.sin(x * .02 + t + i) * 9); c.stroke(); } c.fillStyle = '#d8c89a'; c.beginPath(); c.moveTo(0, 0); c.lineTo(330, 0); c.bezierCurveTo(300, 180, 400, 300, 330, 440); c.bezierCurveTo(300, 560, 380, 640, 330, 720); c.lineTo(0, 720); c.fill(); ell(c, 960, 300, 150, 96, '#d8c89a'); ell(c, 950, 290, 100, 58, '#6a9a58'); fText(c, 'Gull Island', 960, 300, 28, '#fff'); fText(c, 'Port Purrson', 190, 420, 28, '#4a3428'); const k = at01(t, .3, 3.6); c.strokeStyle = '#ff7ab0'; c.lineWidth = 8; c.setLineDash([18, 14]); c.beginPath(); for (let i = 0; i <= 40 * k; i++) { const u = i / 40; c.lineTo(lerp(330, 800, u), 380 - Math.sin(u * Math.PI) * 90 - u * 60); } c.stroke(); c.setLineDash([]); const bx = lerp(330, 800, k), by = 380 - Math.sin(k * Math.PI) * 90 - k * 60; c.save(); c.translate(bx, by + Math.sin(t * 5) * 4); tri(c, [-44, 6, 44, 6, 0, 34], '#8a4a2a'); P2(c, FACES.callie, 0, -22, .42); c.restore(); } },
+  ],
+  // ----- mission 4: the Magpie -----
+  den_mission4:() => [
+    { say:[['chief', 'First the code, then the safe on the bridge. The moment you open it, every alarm on board will go off.']], draw(c, t) {
+      fRect(c, 0, 0, FW, FH, '#2a1a30'); fGlow(c, 640, 300, 620, '#8a5ab8', .5); const st = Math.min(3, Math.floor(t / .9)), ang = [0, 2.1, -1.4, 3][st], a = lerp([0, 0, 2.1, -1.4][st], ang, ease((t % .9) / .5)); fRect(c, 380, 60, 520, 440, '#4a5668', 26); fRect(c, 404, 84, 472, 392, '#5e6c82', 18); for (const [x, y] of [[424, 104], [856, 104], [424, 456], [856, 456]]) ell(c, x, y, 9, 9, '#2a3444'); ell(c, 640, 280, 130, 130, '#c99a34'); ell(c, 640, 280, 108, 108, '#1c1622'); c.save(); c.translate(640, 280); c.rotate(st > 2 ? 3 : a); for (let i = 0; i < 24; i++) { c.save(); c.rotate(i / 24 * 6.283); fRect(c, -2.5, -102, 5, i % 6 ? 12 : 24, '#f6eedc'); c.restore(); } ell(c, 0, 0, 40, 40, '#c99a34'); fRect(c, -6, -46, 12, 50, '#8a6420', 4); c.restore(); tri(c, [628, 134, 652, 134, 640, 160], '#ff5a4a'); for (let i = 0; i < 3; i++) { const on = t > .9 * (i + 1); ell(c, 590 + i * 50, 530, 16, 16, on ? '#58e070' : '#3a2a40'); if (on) { fGlow(c, 590 + i * 50, 530, 50, '#58e070', .5); cue('k' + i, .9 * (i + 1), () => tone(500 + i * 180, .1, 'triangle', .08)); } } } },
+    { say:[['nibbles', 'You\'ll have fifty seconds to get off. That\'s plenty! It\'s nearly a minute!'], ['callie', 'I can nap for longer than that between blinks.']], draw(c, t) {
+      const k = CALM.matches ? .3 : .5 + .5 * Math.sin(t * 5); fRect(c, 0, 0, FW, FH, '#2a0c18'); fGlow(c, 640, 200, 760, '#ff3a3a', .25 + k * .35); for (let i = 0; i < 7; i++) { const x = ((i * 220 - t * 520) % 1540 + 1540) % 1540 - 130; fRect(c, x, 90, 26, 520, '#1a0810'); ell(c, x + 120, 250, 46, 46, '#1a0810'); ell(c, x + 120, 250, 36, 36, '#2a4a7a'); } fRect(c, 0, 600, FW, 120, '#1a0810'); const n = Math.max(0, 50 - Math.floor(t * 3)); fRect(c, 540, 26, 200, 90, '#0a0408', 14); fText(c, '0:' + String(n).padStart(2, '0'), 640, 92, 62, '#ff5a4a');
+      const ph = t * 15; c.save(); c.translate(640, 490 - Math.abs(Math.sin(ph * .5)) * 24); c.rotate(-.06); const o = '#e98a2f', w = '#fbf6ee', b = '#2a2426'; c.lineCap = 'round'; c.lineWidth = 24; for (const [x, d, q] of [[80, 1, 0], [56, 1, 1.4], [-78, -1, 3], [-56, -1, 4.4]]) { c.strokeStyle = w; c.beginPath(); c.moveTo(x, 20); c.lineTo(x + Math.sin(ph + q) * 58, 88); c.stroke(); } c.strokeStyle = b; c.lineWidth = 20; c.beginPath(); c.moveTo(-108, -10); c.bezierCurveTo(-170, -30, -200, -70, -230, -50 + Math.sin(t * 9) * 16); c.stroke(); ell(c, 0, 0, 122, 48, w); ell(c, -44, -16, 48, 28, o); ell(c, 34, -22, 34, 20, b); c.save(); c.translate(134, -46); c.scale(.72, .72); FACES.callie(c); c.restore(); fRect(c, 150, -18, 62, 46, '#7a2a3a', 5); c.restore(); } },
+  ],
+  den_debrief4:() => [
+    { say:[['callie', 'Chief. The ship is doing something ships don\'t do.']], draw(c, t) {
+      fSky(c, '#0a1030', '#7a4a7a', 90); ell(c, 240, 150, 60, 60, '#fff2c8'); const k = at01(t, .4, 4.6), y = lerp(520, 235, k), sh = k < 1 && !CALM.matches ? Math.sin(t * 40) * 3 * (1 - k) : 0, b = at01(t, .8, 3); cue('rise', .4, () => { tone(70, 3.6, 'sawtooth', .05, 190); noise(2.4, .05); });
+      c.save(); c.translate(660 + sh, y); for (const [x, r] of [[-150, 1], [0, 1.25], [150, 1]]) { ell(c, x, -160 - 40 * b, 130 * r * b, 92 * r * b, '#1c1630'); ell(c, x - 30, -190 - 40 * b, 50 * r * b, 24 * r * b, '#3a2e58'); c.strokeStyle = '#0a0818'; c.lineWidth = 4; for (const q of [-60, 60]) { c.beginPath(); c.moveTo(x + q * b, -110); c.lineTo(x + q * .6, -10); c.stroke(); } } c.fillStyle = '#0a0818'; c.beginPath(); c.moveTo(-330, 0); c.lineTo(330, 0); c.lineTo(270, 110); c.lineTo(-280, 110); c.closePath(); c.fill(); fRect(c, -150, -60, 300, 62, '#0a0818'); for (let i = 0; i < 8; i++) { ell(c, -240 + i * 68, 44, 11, 11, '#ffd98a'); } for (const sx of [-1, 1]) { c.save(); c.translate(sx * 320, 60); ell(c, 0, 0, 14, 70 * Math.abs(Math.sin(t * 24)), '#c99a34'); c.restore(); } for (let i = 0; i < 16; i++) { const q = (t * .9 + i * .17) % 1; c.globalAlpha = (1 - q) * .8; ell(c, -260 + i * 34, 120 + q * 210, 5, 12, '#a8d8ff'); } c.globalAlpha = 1; c.restore();
+      for (let r = 0; r < 3; r++) { c.fillStyle = ['#1a3468', '#142850', '#0e1c3c'][r]; c.beginPath(); c.moveTo(0, FH); for (let x = 0; x <= FW; x += 20) c.lineTo(x, 550 + r * 40 + Math.sin(x * .014 + t * 1.6 + r) * (10 + 16 * (1 - k))); c.lineTo(FW, FH); c.fill(); } c.save(); c.translate(150, 548 + Math.sin(t * 2) * 6); tri(c, [-60, 0, 60, 0, 0, 44], '#8a4a2a'); P2(c, FACES.callie, 0, -34, .55); c.restore(); } },
+    { say:[['collector', 'So YOU are the little nuisance. A cat! How perfectly delightful.'], ['collector', 'Keep the ledger, my dear. I know it by heart. The coast was only practice. Now for the REST of the world!']], draw(c, t) {
+      fSky(c, '#1a1030', '#c86a6a', 40); for (let i = 0; i < 6; i++) { const x = ((i * 260 - t * 70) % 1560 + 1560) % 1560 - 160; ell(c, x, 470 + (i % 3) * 50, 150, 36, 'rgba(255,220,220,.22)'); } fRect(c, 0, 560, FW, 160, '#2a1830'); fRect(c, 0, 500, FW, 14, '#c99a34'); for (let x = 30; x < FW; x += 80) fRect(c, x, 510, 10, 60, '#c99a34'); fCollector(c, 640, 240, 1.15, t); const l = Math.sin(t * 5) * 4; c.save(); c.translate(640, 300 + l * .2); c.strokeStyle = '#0a0812'; c.lineWidth = 34; c.lineCap = 'round'; c.beginPath(); c.moveTo(120, 150); c.lineTo(230, 40 + Math.sin(t * 3) * 14); c.stroke(); ell(c, 236, 30 + Math.sin(t * 3) * 14, 24, 24, '#f2f0f6'); c.restore(); } },
+    { say:[['chief', 'Paris. Cairo. Tokyo. Rio. The ledger lists treasures in every one of them, and the Collector is on the way.'], ['callie', 'I\'ve never been further than the fish market.']], draw(c, t) {
+      fScreen(c, t); fGlow(c, 640, 290, 420, '#3ad0ff', .4); ell(c, 640, 290, 230, 230, '#164a78'); c.save(); c.beginPath(); c.arc(640, 290, 230, 0, 7); c.clip(); for (let k = 0; k < 2; k++) { const o = ((t * 46) % 920) - k * 920; for (const [x, y, w, h, r] of [[470, 190, 90, 60, .3], [520, 330, 50, 90, -.2], [720, 180, 70, 44, 0], [740, 310, 66, 96, .15], [900, 210, 130, 74, .1], [990, 390, 58, 38, 0], [1120, 250, 60, 70, .4]]) ell(c, x + o, y, w, h, '#58b878', r); } c.restore(); c.strokeStyle = '#7af0ff'; c.lineWidth = 5; c.beginPath(); c.arc(640, 290, 232, 0, 7); c.stroke(); [['Paris', 330, 130], ['Cairo', 940, 150], ['Tokyo', 990, 380], ['Rio', 310, 410]].forEach(([n, x, y], i) => { const a = .5 + i * .45, k = popK((t - a) / .3); if (t < a) return; cue('p' + i, a, () => tone(440 + i * 110, .14, 'triangle', .07)); c.strokeStyle = '#ff7ab0'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(lerp(x, 640, .55), lerp(y, 290, .55)); c.stroke(); c.save(); c.translate(x, y); c.scale(k, k); fRect(c, -84, -30, 168, 60, '#ff7ab0', 30); fText(c, n, 0, 12, 34, '#2b1030'); c.restore(); }); } },
+    { say:[['chief', 'Then you\'d better pack a bag, agent. As soon as we\'ve decoded that ledger, you\'re going round the world.']], draw(c, t) {
+      fSky(c, '#1a2a5a', '#ff9a7a', 60); fRect(c, 0, 590, FW, 130, '#22304a'); for (let x = -(t * 90) % 160; x < FW; x += 160) fRect(c, x, 648, 90, 10, '#ffe9b0'); c.save(); c.translate(860, 420 + Math.sin(t * 2) * 5); ell(c, 0, 0, 250, 62, '#f4f7fb'); tri(c, [-240, -10, -300, -130, -170, -46], '#3a7ab8'); ell(c, 200, -14, 34, 22, '#2a4a7a'); for (let i = 0; i < 6; i++) ell(c, -120 + i * 46, -12, 12, 12, '#2a4a7a'); tri(c, [-40, 20, 80, 20, -80, 110], '#c8d4e4'); ell(c, 262, 0, 10, 62 * Math.abs(Math.sin(t * 26)), '#8a94a8'); c.restore(); const p = at01(t, .3, 2); fCat(c, lerp(-140, 330, p), 400, 1, { tie:1, look:[4, -2], nod:p < 1 ? -Math.abs(Math.sin(t * 9)) * 10 : 0 }); fRect(c, lerp(-140, 330, p) + 74, 510, 120, 84, '#8a4a2a', 10); fRect(c, lerp(-140, 330, p) + 114, 494, 40, 20, '#5a2f1e', 6); c.save(); c.translate(lerp(-140, 330, p) + 134, 552); c.rotate(-.15); fRect(c, -34, -16, 68, 32, '#ffe27a', 4); fText(c, 'FISH', 0, 9, 22, '#2b2340'); c.restore(); } },
+  ],
   den_debrief1:() => [
     { say:[['chief', `Splendid work, ${agentName()}. The bug is already picking something up. Listen…`]], draw(c, t) {
       fScreen(c, t); fRect(c, 250, 150, 780, 330, '#22344e', 28); for (const x of [450, 830]) { ell(c, x, 300, 112, 112, '#0e1a2a'); c.save(); c.translate(x, 300); c.rotate(t * 2.4); for (let i = 0; i < 3; i++) { c.rotate(2.094); ell(c, 0, 60, 24, 24, '#3a5478'); } ell(c, 0, 0, 24, 24, '#e9b23b'); c.restore(); } fRect(c, 566, 226, 148, 60, '#06121e', 8); c.strokeStyle = '#58e070'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i < 34; i++) c.lineTo(572 + i * 4, 256 + Math.sin(i * .8 + t * 14) * 22 * Math.abs(Math.sin(i * .3 + t * 3))); c.stroke(); ell(c, 640, 330, 12, 12, Math.sin(t * 6) > 0 ? '#ff4a4a' : '#6a1a1a'); fText(c, 'LISTENING', 640, 380, 24, '#7af0ff'); fChief(c, 160, 420, .9); fCat(c, 1130, 380, .95, { tie:1, tilt:-.14, look:[-5, 0] }); } },
@@ -12634,7 +12974,7 @@ function setHowTab(t) {
   });
   $('howto').scrollTop = 0;
 }
-const OVERLAYS = ['holo', 'cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story', 'film', 'codename'];
+const OVERLAYS = ['holo', 'cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story', 'film', 'codename', 'missions'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
@@ -12710,9 +13050,9 @@ const LOOT_EMOJI = { compass:'🧭', coin:'🪙', bottle:'⛵', pearl:'⚪', rin
 function fillBrief(i, wl) {
   const lv = LEVELS[i], w = WORLDS[worldIdx], k = wl.indexOf(i) + 1, dk = c => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.round(v * .62)).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
   $('briefHead').style.background = `linear-gradient(135deg, ${w.color}, ${dk(w.color)})`;
-  $('briefNum').textContent = chapterLabel(worldIdx) + (wl.length > 1 ? ` · ${w.special ? 'adventure' : 'heist'} ${k} of ${wl.length}` : '');
+  $('briefNum').textContent = chapterLabel(worldIdx) + (wl.length > 1 ? ` · ${w.special ? 'adventure' : lv.mission ? 'mission' : 'heist'} ${k} of ${wl.length}` : '');
   $('goBtn').textContent = w.special ? 'Let\'s go!' : 'Let\'s sneak!';
-  $('briefName').textContent = lv.name; $('briefBlurb').textContent = lv.name === w.name ? w.blurb : w.name;
+  $('briefName').textContent = lv.name; $('briefBlurb').textContent = lv.place || (lv.name === w.name ? w.blurb : w.name);
   // the job, then the tricks and dangers as a list: a new point starts at each sentence with something in bold
   const [mission, rest = ''] = lv.brief.split('<br>'), body = rest.replace(/^<b>Cat tricks:<\/b>\s*/, ''), pts = [];
   for (const sn of body.split(/(?<=[.!?])\s+(?=<b>|[A-Z])/)) { if (!sn.trim()) continue; if (!pts.length || sn.includes('<b>')) pts.push(sn); else pts[pts.length - 1] += ' ' + sn; }
@@ -12722,7 +13062,7 @@ function fillBrief(i, wl) {
   $('briefLootT').style.display = $('briefLoot').style.display = loot ? '' : 'none'; $('briefLootT').textContent = lv.lootTitle || 'Treasures inside';
   $('briefLoot').innerHTML = (loot || []).map(l => `<span><i>${LOOT_EMOJI[l.type] || '✨'}</i>${l.name}</span>`).join('');
 }
-function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && worldLevels(LEVELS[levelIdx].world)[0] === levelIdx) chapterCard(LEVELS[levelIdx].world); toast(L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
+function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && (L.mission || worldLevels(LEVELS[levelIdx].world)[0] === levelIdx)) chapterCard(LEVELS[levelIdx].world); toast(L.mission ? `${jobNow().d.hud}.` : L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
 function restartLevel() { if (L && L.holo) return holoRestart(); startLevel(levelIdx); beginPlay(); }
 const PAWS_SUBS = ['Callie\'s having a little catnap.', 'Purr... five more minutes.', 'Dreaming of sardines.', 'Even master thieves need a nap.', 'Curled up in a sunny spot.'];
 function fillPaws() {
@@ -12743,13 +13083,13 @@ $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on');
 const lastOfWorld = i => { const wl = worldLevels(LEVELS[i].world); return wl[wl.length - 1] === i; };
 function finishLevel() {
   heistEnd('finish'); state = 'done'; doneT = 0; P.vx = P.vz = 0; sfx.vent(); setTimeout(sfx.win, 400);
-  { const wid = W.id;
+  { const wid = L.mission ? 'agent' : W.id;
     if (L.clueGot) queueScene('clue_' + wid);
     if (lastOfWorld(levelIdx)) { if (wid === 'museum') queueScene('pip'); if (wid === 'mansion') queueScene('nibbles'); if (wid === 'petshop') queueScene('hazel'); if (wid === 'clock') queueScene('ending'); }
     if (lastOfWorld(levelIdx) && NEWS[wid]) queueScene('news_' + wid);
     if (clueCount() >= CLUES_FOR_FINALE) queueScene('unlock'); }
   const allFish = L.loot.length > 1 ? lootGot === L.loot.length : fishGot === L.treats.length, clean = timesCaught === 0;
-  const xs = W.id === 'xmas' ? (L.lastXs = xmasResult()) : L.mission ? (L.lastXs = missionResult()) : null;
+  const xs = L.mission ? (L.lastXs = missionResult()) : W.id === 'xmas' ? (L.lastXs = xmasResult()) : null;
   const stars = xs ? xs.stars : 1 + (allFish ? 1 : 0) + (clean ? 1 : 0);
   save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
   if (story.beat) story.beat[levelIdx] = true;
@@ -12760,7 +13100,7 @@ function finishLevel() {
   else if (L.kit && L.kit.mode === 'wait') kitTxt = '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
   persist();
   $('doneTitle').textContent = xs ? xs.title : 'Escaped!';
-  const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${L.def.prizeName.toLowerCase()}`;
+  const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${(L.def.prizeName || "loot").toLowerCase()}`;
   $('doneSub').textContent = `${L.def.name}: Callie got ${lootTxt}`;
   $('doneStars').innerHTML = starHtml(stars);
   $('doneTally').innerHTML = `<div>✔ Got ${lootTxt} and escaped</div><div>${allFish ? '✔' : '✘'} ${L.loot.length > 1 ? `Every treasure: ${lootGot} of ${L.loot.length}` : `Fish treats: ${fishGot} of ${L.treats.length}`}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>${CLUES[W.id] && L.def.clueAt ? `<div>${story.clues[W.id] ? '🔍 Clue: ' + CLUES[W.id].name : '✘ You missed the clue! Look again next time.'}</div>` : ''}`;
@@ -12770,11 +13110,11 @@ function finishLevel() {
 }
 function showDone() {
   setPlaying(false);
-  if (lastOfWorld(levelIdx)) {
-    const w = WORLDS[worldIdx], n = worldLevels(worldIdx).length;
+  if (lastOfWorld(levelIdx) || L.mission) {
+    const w = L.mission ? L.def : WORLDS[worldIdx], n = worldLevels(worldIdx).length;
     $('finalTitle').textContent = L.def.mission ? 'Mission complete!' : 'Heist complete!'; $('finalNext').textContent = L.def.mission ? 'Back to the Hideout' : 'Back to town';
     $('finalSub').textContent = L.lastXs ? L.lastXs.sub : L.loot.length > 1 ? `Callie got ${lootGot} of ${L.loot.length} treasures` : `Callie got the ${L.def.prizeName.toLowerCase()}`;
-    $('finalStars').innerHTML = `<span class="star on">★</span> ${worldStars(worldIdx)} / ${n * 3}`;
+    $('finalStars').innerHTML = L.mission ? starHtml(L.lastXs.stars) : `<span class="star on">★</span> ${worldStars(worldIdx)} / ${n * 3}`; $('finalTally').innerHTML = L.mission ? L.lastXs.lines.map(l => `<div>${l}</div>`).join('') : '';
     $('finalP1').innerHTML = w.ending[0]; $('finalP2').innerHTML = w.ending[1];
     show('final');
   } else show('done');

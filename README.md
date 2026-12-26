@@ -20,7 +20,11 @@ A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calic
 
 - **Callie, secret agent:** her next chapter, once her first case is solved. A note from Chief Barkley slides under the door in an animated film, and from then on the brass cat on the cottage mantelpiece winks. Pat it, the fireplace slides away, and a glass lift whooshes Callie down through the hill (an animated ride, both ways) to **the Hideout**, a high-tech base with live screens, a radar, a hologram table, a robot arm, humming computers and a nosy little drone. Callie picks a codename (or types her own) and is sworn in. The Holo-Den moves down here too.
 - **Gadgets**, which work in ordinary heists as well where they can: the **disguise** (key 5: a hat, glasses and a very good moustache; guards ignore her for about 14 seconds as long as she strolls and doesn't get nose to nose) and the **yarn grapple** (key 4: stand on a pink marker and swing up from a chandelier).
-- **Operation Paw Swap**, the first secret mission, at the Grand Purr Hotel gala: get past the doorman in disguise, swing up to the balcony, swap the stolen Star Sapphire for a fake made of boiled sweets while the light is green, bug the manager's telephone (which promptly rings), and leave with the laundry. Stars for finishing, never being caught and not setting off the alarm. Somebody called the Collector is behind every Shadow Paw.
+- **Operation Paw Swap**, the first of four secret missions along the coast, at the Grand Purr Hotel gala: get past the doorman in disguise, swing up to the balcony, swap the stolen Star Sapphire for a fake made of boiled sweets while the light is green, bug the manager's telephone (which promptly rings), and leave with the laundry. Stars for finishing, never being caught and not setting off the alarm. Somebody called the Collector is behind every Shadow Paw.
+- **The mission table:** the first set of missions, opened in order at the table in the Hideout. Each has an animated briefing before it and an animated debrief after it, and up to three stars.
+- **Operation Crossed Wires** (Barkhaven Telephone Exchange): plug in to three switchboards and stay close until each call has been heard, while the night porters stroll past.
+- **Operation Copycat** (Port Purrson's night market): follow the Collector's Courier through the streets or over the rooftops without being seen and without losing them, then grab the notebook they drop. A purple marker shows where they are.
+- **Operation Magpie** (the Collector's ship): find the code, swing up to the bridge, crack the safe with three well-timed taps, then get off before the fifty seconds run out. The ending sets up the next chapter, around the world, which is not built yet.
 
 - **The Clock Tower**, the finale: spinning gears to ride, swinging pendulums, a lift up to a secret vault, clockwork guards and a final unmasking.
 
@@ -83,7 +87,7 @@ One static `index.html`, no build step. 3D with [Babylon.js](https://www.babylon
 
 Training lessons are small maps in the `HOLO` array (with `HOLO_PAR` for perfect times, `HOLO_RUN` for extra Holo-Run rooms and `HOLO_CORE` for the secret level); every other lesson is mirrored so its start is where the last one ended.
 
-Animated films live in `FILMS`: each is a list of shots with a `draw(c, t)` canvas function and optional lines to say. A film with the same id as a scene in `SCENES` plays instead of it. The lift rides are skipped for anyone who asks their device for reduced motion. Agent levels use `den`, `mission` and `hooks` (yarn swings) in `LEVELS`.
+Animated films live in `FILMS`: each is a list of shots with a `draw(c, t)` canvas function and optional lines to say. A film with the same id as a scene in `SCENES` plays instead of it. The lift rides are skipped for anyone who asks their device for reduced motion. Agent levels use `den`, `mission` and `hooks` (yarn swings) in `LEVELS`. A mission is a list of `jobs` (`swap`, `phone`, `tap`, `safe`, `grab`, `tail`), each with a place, a status line and an optional `after` (the job that must come first). `look` borrows another world's style, `out`, `res` and `ending` hold its words, and `tail` is the Courier's route. A mission's briefing and debrief are the films `den_missionN` and `den_debriefN`.
 
 Run locally with any static server, e.g. `python3 -m http.server`.
 
