@@ -534,6 +534,9 @@ const WORLDS = [
   { id:'xmas', name:'Christmas at Snowpeak', color:'#c8303a', guard:'elf', blurb:'A toy workshop, a reindeer sleigh race and presents to deliver', special:true,
     clear:'#0c1428', hemi:'#e8f0ff', ground:'#b8c8e0', hemiI:.95, wall:'#9a6a42', wallTex:() => xmasMats().logTex, dado:'#2f5a3a', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:7, tempo:.17 },
     ending:['Callie got home just as the sun came up on Christmas morning, and curled up under the tree on a heap of wrapping paper. Best. Bed. Ever.', 'When she woke there was one more present under the tree, with a tag that said <i>To Callie, the best little helper. Love, Father Christmas.</i> Inside was a tiny golden bell for her collar. It jingles when she pounces.'] },
+  { id:'express', name:'The Night Express', color:'#8a2a2a', guard:'dog', blurb:'A heist on a moving train: sliding trunks, sleeper bunks and conductor dogs', bonus:true,
+    clear:'#0a0c18', hemi:'#ffe6c0', ground:'#2a1a18', hemiI:.8, wall:'#7a2a24', wallTex:() => floorTex.planks, dado:'#3a1a14', trim:'#e9b23b', frame:'#c99a2e', music:{ shift:-2, tempo:.18 },
+    ending:['Callie hopped off the Night Express as it slowed past Whiskerton, landed in a hedge, and strolled home with the golden ticket in her teeth.', 'The conductor counted his passengers at the end of the line. Two hundred and twelve, and one very small set of muddy paw prints on the luggage rack.'] },
 ];
 
 /* ---------------- levels ----------------
@@ -1573,6 +1576,43 @@ const LEVELS = [
     ],
     guards:[], cams:[] },
   // ---------- Whiskerton: the town that joins every heist together ----------
+  // ---------- The Night Express: a heist aboard the moving train, carriage by carriage ----------
+  { world:17, name:'The Night Express', express:true, barrels:[[5, 2, 6, 0], [13, 3, 5, 1.6], [29, 2, 6, 3.1], [32, 1, 6, 4.4]],
+    boxes:[[4, 2], [33, 5]], checks:[[10, 4], [19, 4], [28, 4]], chests:[[26, 4]], open:true, indoor:true, catwalks:true, need:3, house:[1, 1, 34, 7], prizeName:'Treasures',
+    brief:'The Night Express is thundering through the hills with a carriage full of treasures, and Callie has dropped in through the roof hatch! Steal <b>at least 3 of the 5</b>, working your way from the luggage van to the mail van, then jump out of the mail van door.<br><b>The train is swaying round the bends!</b> Trunks slide from side to side across the floor: wait for them to slide past, then dash. Hide under the dining car tablecloths and the sleeper bunks, and mind the squeaky floorboards: the conductor dogs have very good ears.',
+    climbHint:'Up onto the luggage rack!',
+    loot:[ { type:'ticket', name:'Golden ticket' }, { type:'watch', name:'The conductor\'s pocket watch' }, { type:'lantern', name:'Brass carriage lamp' }, { type:'whistle', name:'Silver whistle' }, { type:'train', name:'Model locomotive' } ],
+    floors:[
+      [ // the luggage van, the dining car, the sleeper and the mail van
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+        'Ycc..T.cc#.......k#U.#U.#U.#pp...pXY',
+        'Yc......R#.t..t...#..#.P#..#.......Y',
+        'Y........#........#........#.......Y',
+        'Y.S.q...............q....q....cc...Y',
+        'Y........#........#........#.......Y',
+        'Y..P.....#.t..t...#..#..#..#.......Y',
+        'Ycc.c...c#......P.#U.#U.#U.#p..p..PY',
+        'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      ],
+      [ // the luggage rack up the van wall
+        '                                    ',
+        ' ..P.....                           ',
+        '                                    ',
+        '                                    ',
+        '                                    ',
+        '                                    ',
+        '                                    ',
+        '                                    ',
+        '                                    ',
+      ],
+    ],
+    guards:[
+      { route:[[10, 4], [17, 4]] },
+      { route:[[19, 4], [26, 4]] },
+      { route:[[3, 3], [7, 3], [7, 5], [3, 5]] },
+      { at:[32, 3], face:'w', sleep:true },
+    ],
+    seals:[], cams:[] },
   { world:-1, hub:true, name:'Whiskerton',
     // a little harbour town: the museum and the clock tower up the middle, Callie's thatched cottage at the quiet west end,
     // painted terraces along the harbour road, and the Salty Whisker ferry out to Gull Island and its lighthouse
@@ -1657,6 +1697,7 @@ const LEVELS = [
       { name:'Whirligig Toys', rect:[31, 19, 34, 21], h:4.4, style:'toyshop', door:['s', 32.5], world:11, needs:3 },
       { name:'Butterpaw Bakery', rect:[47, 11, 50, 13], h:4.2, style:'bakery', door:['w', 12], world:10, needs:3 },
       { name:'Christmas at Snowpeak', xmas:[-14, 26], style:'xmas', world:16 },
+      { name:'The Night Express', express:true, style:'express', world:17, needs:3 },   // a hatch in the roof of the train as it runs through town
     ],
     terraces:[[1, 19, 7, 21], [11, 19, 24, 21], [35, 19, 47, 21], [31, 2, 38, 4], [51, 11, 58, 13]],
     // the town climbs a hill from the quay; ROADS curve through these tile points, and PADS are levelled ground
@@ -1934,6 +1975,7 @@ FLOOR_TEX.bakery = (c, r, s) => {   // terracotta tiles with a dusting of flour
   c.fillStyle = 'rgba(255,250,240,.18)'; for (let i = 0; i < 60; i++) c.fillRect(r() * s, r() * s, 2, 2);
 };
 FLOOR_TEX.toyshop = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
+FLOOR_TEX.express = (c, r, s) => { FLOOR_TEX.mansion(c, r, s); c.fillStyle = 'rgba(120,20,30,.45)'; c.fillRect(s * .18, 0, s * .64, s); c.fillStyle = 'rgba(233,178,59,.5)'; c.fillRect(s * .2, 0, s * .02, s); c.fillRect(s * .78, 0, s * .02, s); };   // boards with a red carpet runner
 FLOOR_TEX.library = (c, r, s) => {   // dark polished boards with a red runner pattern
   FLOOR_TEX.mansion(c, r, s); c.fillStyle = 'rgba(40,20,10,.35)'; c.fillRect(0, 0, s, s);
 };
@@ -1945,7 +1987,7 @@ FLOOR_TEX.fishmarket = (c, r, s) => {   // wet grey-blue tiles
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 90 + Math.floor(r() * 24); c.fillStyle = `rgb(${v - 10},${v + 8},${v + 18})`; c.fillRect(i * t + 2, j * t + 2, t - 4, t - 4); }
   c.fillStyle = 'rgba(200,230,255,.12)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(r() * s, r() * s, 10 + r() * 20, 5 + r() * 8, r() * 3, 0, 7); c.fill(); } };
 FLOOR_TEX.xmas = (c, r, s) => FLOOR_TEX.mansion(c, r, s);
-for (const k of ['ship', 'fishmarket', 'xmas']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
+for (const k of ['ship', 'fishmarket', 'xmas', 'express']) { const t = paintTex('floor_' + k, 256, 256, FLOOR_TEX[k]); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; floorTex[k] = t; }
 floorTex.planks = paintTex('floor_planks', 256, 256, FLOOR_TEX.mansion);   // one tile per repeat, for indoor floor tiles
 // cut stone for the outside walls (one panel per repeat)
 const facadeTex = paintTex('facade', 256, 256, (c, r, w, h) => {
@@ -2041,7 +2083,7 @@ const ART = {
     (c, w, h) => { c.fillStyle = '#0e2440'; c.fillRect(0, 0, w, h); c.fillStyle = '#58e070'; for (let i = 0; i < 6; i++) c.fillRect(8 + i * 14, h - 10 - (i * 37 % 40) - 10, 9, (i * 37 % 40) + 10); },
   ],
 };
-ART.home = ART.mansion; ART.station = ART.museum;
+ART.home = ART.mansion; ART.station = ART.museum; ART.express = ART.museum;
 const artMats = {};
 function artFor(world) {
   if (artMats[world.id]) return artMats[world.id];
@@ -3507,6 +3549,7 @@ PROPS.xmas = {
   p:(n, r) => { makePresent(n, Math.floor(r() * 6), 1.2, 0, 0, 0); makePresent(n, Math.floor(r() * 6), .8, 0, .48, 0).rotation.y = .7; },
   b:(n) => { box(n, 1.8, .1, .7, mat('#9a6a42'), 0, .42, 0); for (const sx of [-1, 1]) box(n, .1, .4, .6, mat('#7a4a2a'), sx * .8, .2, 0); makePresent(n, 1, .6, -.4, .47, 0); toyModel(node(n, .4, .47, 0), 'teddy', .5); } };
 ART.xmas = ART.toys;
+PROPS.express = null;
 PROPS.station = { c:PROPS.lab.c, p:PROPS.lab.p, o:PROPS.museum.o, b:PROPS.museum.b,
   T:(n, r) => { const m = LM.container[Math.floor(r() * 3)]; box(n, 1.5, 2.9, 1.5, m, 0, 1.45, 0); for (let k = -2; k <= 2; k++) { box(n, .06, 2.8, 1.54, LM.rail, k * .3, 1.45, 0); } } };
 function buildPrize(item, type) {
@@ -4926,6 +4969,7 @@ function buildRailway(root) {
       const cc = cyl(b, { diameterTop:0, diameterBottom:1.3, height:.7, tessellation:4 }, blk, l / 2 + .25, .05, 0); cc.rotation.z = -Math.PI / 2; cc.scaling.x = .5; }
     const col = addCol({ type:'box', x:-999, z:Z, hw:l / 2, hd:.8, top:-50, bottom:-51, noLos:true, mover:{ dx:0, dz:0 }, train:true });
     const tix = []; if (k) for (const [o, hy] of [[-l * .3, .5], [l * .3, 1.35]]) { const tk = node(n, o, (k ? 1.71 : 2.13) + hy, 0); const p = box(tk, .55, .32, .03, mat('#ffd23a', { emit:'#8a6010', spec:.9 }), 0, 0, 0); box(tk, .4, .05, .035, mat('#c8302a'), 0, .06, 0); tk.setEnabled(false); tix.push({ n:tk, got:false }); }
+    if (k === 2) { box(n, 1.2, .07, 1.2, mat('#2a1a14'), 0, 1.71 + .035, 0); box(n, 1.3, .05, .1, mat('#c99a2e', { spec:.6 }), 0, 1.71 + .08, .6); box(n, 1.3, .05, .1, mat('#c99a2e', { spec:.6 }), 0, 1.71 + .08, -.6); }   // the roof hatch into the Night Express
     T.cars.push({ n, b, l, col, h:k ? 1.71 : 2.13, tix }); (L.dynamic = L.dynamic || []).push(n);
   });
   const puff = XC.puff; if (puff) { const sm = new BABYLON.ParticleSystem('tsmoke', 200, scene); sm.particleTexture = puff; sm.emitter = new V3(0, -50, 0); sm.minEmitBox = sm.maxEmitBox = V3.Zero();
@@ -4942,6 +4986,10 @@ function placeTrain(T, dt) {
     const vis = cx > RAIL.x0 - 6 - c.l && cx < RAIL.x1 + 6 + c.l; c.n.setEnabled(vis);
     const col = c.col, inside = cx > RAIL.x0 + c.l / 2 && cx < RAIL.x1 - c.l / 2;   // solid (and rideable) only out in the open
     col.mover.dx = inside && col.top > 0 ? cx - col.x : 0; col.mover.dz = 0; col.x = cx; col.top = inside ? RAIL.y + .3 + c.h : -50; col.bottom = inside ? RAIL.y + .35 : -51; });
+  // the way into the Night Express rides on the middle carriage's roof hatch, out in the open only
+  const e = L.expressEnt, hc = T.cars[2];
+  if (e) { if (hc && hc.col.top > 0 && hc.col.x > RAIL.x0 + 8 && hc.col.x < RAIL.x1 - 8) { e.x = hc.col.x; e.z = RAIL.z; e.y = hc.col.top; } else { e.x = e.z = 1e5; e.y = -50; }
+    e.ring.position.set(e.x, e.y + .07, e.z); e.beam.position.set(e.x, e.y + 5, e.z); }
 }
 function stepRailway(dt) {
   const T = L.rail; if (!T) return; const t = performance.now() / 1000;
@@ -5831,7 +5879,7 @@ function buildTown(idx) {
   };
   const doorTile = b => { const [c0, r0, c1, r1] = b.rect, [sd, a] = b.door; return sd === 's' ? [a, r1 + 1] : sd === 'n' ? [a, r0 - 1] : sd === 'e' ? [c1 + 1, a] : [c0 - 1, a]; };
   const PADS = [...(def.pads || []).map(p => ({ rect:p, h:base((p[0] + p[2]) / 2 * TS, -p[3] * TS) })),
-    ...def.buildings.filter(b => !b.island && !b.isle && !b.cave && !b.ship && !b.fair && !b.xmas).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
+    ...def.buildings.filter(b => !b.island && !b.isle && !b.cave && !b.ship && !b.fair && !b.xmas && !b.express).map(b => { const [dc, dr] = doorTile(b); return { rect:[b.rect[0] - 1, b.rect[1] - 1, b.rect[2] + 1, b.rect[3] + 1], h:base(dc * TS, -dr * TS) }; })];
   map.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'O') PADS.push({ rect:[c - 1, r - 1, c + 1, r + 1], h:base(c * TS, -r * TS) }); }));
   const ROADS = (def.roads || []).map(rd => {
     const pts = roadCurve(rd.pts, .25).map(([c, r]) => [c * TS, -r * TS]);
@@ -6282,6 +6330,12 @@ function buildTown(idx) {
   }
   // buildings
   def.buildings.forEach((b, bi) => {
+    if (b.express) {   // the Night Express: the way in is a hatch in the roof of the middle carriage, so it rides along with the train (placed by placeTrain)
+      const ring = tor(root, { diameter:1.6, thickness:.12, tessellation:32 }, LM.ventOn, 0, -50, 0);
+      const beam = cyl(root, { diameter:1.2, height:10, tessellation:14 }, LM.beamExit, 0, -50, 0); glow.addExcludedMesh(beam);
+      L.entrances.push(L.expressEnt = { b, bi, x:1e5, z:1e5, y:-50, nx:0, nz:-1, ring, beam, status:'open', moving:true });
+      return;
+    }
     if (b.xmas) {   // Christmas at Snowpeak: a snowy cabin, a big tree, a sleigh and an arch
       const [fx, fz] = b.xmas, gy = L.padH ? L.padH(fx, fz) : L.extH(fx, fz); buildTownXmas(root, b, bi, gy, { addColAt });
       const ex = fx, ez = fz - 8, by = L.padH ? L.padH(ex, ez) : gy;
@@ -8693,8 +8747,14 @@ function buildExtras(def) {
   XM.barrel = XM.barrel || mat('#8a5a32'); XM.hoop = XM.hoop || mat('#2a2a2e', { spec:.4 }); XM.lane = XM.lane || mat('#2a1a10', { alpha:.35 });
   L.barrels = (def.barrels || []).map(([c, r0, r1, ph]) => {
     const [x, z0] = Wt(c, r0), z1 = -r1 * TS, n = node(root, x, .45, z0), b = node(n);
+    if (def.express) {   // a big leather steamer trunk with brass corners and straps
+      const lea = mat('#6a3a22', { spec:.2 }), brass = mat('#c99a2e', { spec:.7 });
+      box(b, 1.0, .78, .82, lea, 0, -.06, 0); box(b, 1.04, .06, .86, mat('#4a2414'), 0, .2, 0);
+      for (const dx of [-.3, .3]) box(b, .08, .8, .86, brass, dx, -.06, 0);
+      sph(b, .12, brass, 0, .05, .42, 1, 1, .5, 8);
+    } else {
     const bc = cyl(b, { diameter:.9, height:1.0, tessellation:16 }, XM.barrel, 0, 0, 0); bc.rotation.z = Math.PI / 2;
-    for (const dx of [-.32, .32]) { const h = tor(b, { diameter:.93, thickness:.06, tessellation:16 }, XM.hoop, dx, 0, 0); h.rotation.z = Math.PI / 2; }
+    for (const dx of [-.32, .32]) { const h = tor(b, { diameter:.93, thickness:.06, tessellation:16 }, XM.hoop, dx, 0, 0); h.rotation.z = Math.PI / 2; } }
     const ln = box(root, .8, .01, Math.abs(z1 - z0) + 1, XM.lane, x, .02, (z0 + z1) / 2); ln.isPickable = false;
     caster(n); dyn.push(n, b);
     const col = addCol({ type:'cyl', x, z:z0, r:.45, top:.9, bottom:0, noLos:true });
@@ -8911,6 +8971,7 @@ function stepExtras(dt) {
     else if (L.belts.some(bt => Math.abs((P.x - bt.col.x) * bt.uz - (P.z - bt.col.z) * bt.ux) < 2 && Math.abs((P.x - bt.col.x) * bt.ux + (P.z - bt.col.z) * bt.uz) < bt.len / 2)) hint('beltnear', 'A conveyor belt! Jump on and ride it.');
   }
   // runaway barrels roll across the deck as the ship rocks: get bowled over and Callie goes back to the last checkpoint
+  if (L.def.express) { L.clackT = (L.clackT || 0) + dt; if (L.clackT > .55) { L.clackT = 0; L.clackN = (L.clackN || 0) + 1; tone(L.clackN % 2 ? 70 : 62, .05, 'square', .02, 50); } }
   if (L.barrels && L.barrels.length) {
     const w = .7, k0 = Math.cos(worldT * w);
     if (Math.sign(k0) !== Math.sign(L.rollT || 1) && Math.hypot(P.x - L.barrels[0].x, P.z - L.barrels[0].z) < 30) { tone(110, .6, 'sawtooth', .018, 80); tone(160, .5, 'triangle', .02, 120, .2); }
@@ -8919,8 +8980,8 @@ function stepExtras(dt) {
       const k = .5 - .5 * Math.cos(worldT * w + br.ph), z = br.z0 + (br.z1 - br.z0) * k;
       br.v = (z - br.z) / Math.max(dt, 1e-4); br.z = z; br.col.z = z;
       const d = Math.hypot(P.x - br.x, P.z - z);
-      if (d < 4.5) hint('barrel', 'The ship is rolling! Wait for the barrels to roll past, then dash across.');
-      if (d < .45 + PR + .06 && P.y < .85 && Math.abs(br.v) > 1.2 && !P.box) { L.splashMsg = 'Bonk! A runaway barrel bowled Callie over!'; tone(140, .25, 'square', .05, 90); noiseAt(P.x, P.z, 0, 8, true); return 'splash'; }
+      if (d < 4.5) hint('barrel', L.def.express ? 'The train is swaying round the bends! Wait for the trunks to slide past, then dash across.' : 'The ship is rolling! Wait for the barrels to roll past, then dash across.');
+      if (d < .45 + PR + .06 && P.y < .85 && Math.abs(br.v) > 1.2 && !P.box) { L.splashMsg = L.def.express ? 'Bonk! A sliding trunk bowled Callie over!' : 'Bonk! A runaway barrel bowled Callie over!'; tone(140, .25, 'square', .05, 90); noiseAt(P.x, P.z, 0, 8, true); return 'splash'; }
     }
   }
   // jack-in-the-boxes pop up with a BOING when Callie walks past (not when she sneaks)
@@ -9014,7 +9075,7 @@ function animExtras(dt, t) {
   if (L.carousel) { const cs = L.carousel; cs.spin.rotation.y += cs.w * dt; cs.horses.forEach(o => { o.h.position.y = 1.2 + Math.sin(t * 2.2 + o.ph) * .25; }); }
   if (L.ferris) { const fw = L.ferris; fw.wheel.rotation.z = fw.a; fw.gons.forEach(go => { go.gn.position.set(go.col.x, go.y, fw.z); go.gn.rotation.z = Math.sin(t * 1.3 + go.col.x) * .04; }); }
   for (const bt of L.belts || []) { bt.tex.uOffset = -bt.s / 1.2; bt.tins.forEach((tn, k) => { tn.position.x = ((bt.s * bt.sgn + k * bt.len / bt.tins.length) % bt.len + bt.len * 1.5) % bt.len - bt.len / 2; }); }
-  for (const br of L.barrels || []) { br.n.position.z = br.z; br.b.rotation.x = -(br.z - br.z0) / .45; }
+  for (const br of L.barrels || []) { br.n.position.z = br.z; if (L.def.express) br.b.rotation.z = Math.sin(worldT * 7 + br.ph) * .03 * Math.min(1, Math.abs(br.v)); else br.b.rotation.x = -(br.z - br.z0) / .45; }
   if (L.toyTrain) for (const car of L.toyTrain.cars) { car.n.position.set(car.col.x, 0, car.col.z); car.n.rotation.y += angDiff(car.n.rotation.y, car.ang || 0) * Math.min(1, dt * 8); }
   for (const j of L.jacks || []) {
     const k = j.t > 0 ? Math.min(1, (3 - j.t) * 8) : 0, wob = j.t > 0 ? Math.sin(t * 14) * .15 * j.t / 3 : 0;
@@ -9745,7 +9806,7 @@ function setupTown(spot) {
   fishGot = L.treats.filter(t => t.got).length;
   refreshEntrances();
   const e = L.entrances.find(e => e.bi === spot) || L.entrances.find(e => e.b.home);
-  placeCat(e.x + e.nx * 2.4, e.z + e.nz * 2.4, (e.y || 0) + .05); townSafe = null;
+  if (e.moving) placeCat(63.5, RAIL.z - 3.4, L.terrain(63.5, RAIL.z - 3.4) + .05); else placeCat(e.x + e.nx * 2.4, e.z + e.nz * 2.4, (e.y || 0) + .05); townSafe = null;
   resetFerry(!!e.b.island);
   P.face = Math.atan2(e.nx, e.nz); callie.root.rotation.y = P.face; callie.root.scaling.setAll(1);
   yaw = P.face + .5; pitch = .55; camDist = camDistWant; camTgt.set(P.x, .8, P.z); input.lastCam = performance.now() / 1000;   // look back at the building you just left
@@ -9914,7 +9975,7 @@ function drawMap() {
   // buildings
   mapHits = []; const tags = [];
   def.buildings.forEach((b, bi) => {
-    if (b.cave || b.ship || b.fair || b.xmas || b.isle) return;
+    if (b.cave || b.ship || b.fair || b.xmas || b.isle || b.express) return;
     const [c0, r0, c1, r1] = b.rect, x = c0 * ts, y = r0 * ts, w = (c1 - c0 + 1) * ts, h = (r1 - r0 + 1) * ts, st = placeStatus(b);
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x + 3, y + 4, w, h);
     c.fillStyle = MAP_STYLE[b.style] || '#cccccc'; c.fillRect(x, y, w, h);
@@ -9996,7 +10057,7 @@ function listPlaces() {
       const btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '') + (st === 'locked' || st === 'soon' ? ' locked' : ''); btn.dataset.bi = bi;
       let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? (b.needClues ? `Sealed: find ${b.needClues} clues (${clueCount()} so far)` : `Finish ${LEVELS[b.needs].name} first`) : '', right = '';
       if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0), kits = wl.filter(i => rescued(i)).length; sub = b.xmas ? 'Up the hill behind Callie\'s cottage · 3 adventures' : (b.fair ? 'Up the west road · ' : b.cave ? 'On the west beach · ' : '') + (kits ? `🐱 ${kits === wl.length ? 'kitten safe' : kits + ' safe'}` : `🐱 kitten to rescue`); right = `<span class="stars${stars ? '' : ' none'}">★ ${stars}/${wl.length * 3}</span>`; }
-      const col = b.home ? '#ff9ec8' : b.world != null ? WORLDS[b.world].color : '#999', num = b.home ? '🏠' : b.world != null ? (WORLDS[b.world].id === 'clock' ? '★' : WORLDS[b.world].special ? '🎄' : chapterOf(b.world)) : '';
+      const col = b.home ? '#ff9ec8' : b.world != null ? WORLDS[b.world].color : '#999', num = b.home ? '🏠' : b.world != null ? (WORLDS[b.world].id === 'clock' ? '★' : WORLDS[b.world].special ? '🎄' : WORLDS[b.world].bonus ? '🚂' : chapterOf(b.world)) : '';
       btn.innerHTML = `<span class="chip" style="background:${st === 'open' || st === 'home' ? col : '#b8aea0'}">${num}</span><span class="info"><b>${b.name}${bi === townSpot ? '<span class="here-tag">here</span>' : ''}</b><small>${sub}</small></span>${right}`;
       btn.onclick = () => travelTo(bi);
       btn.onmouseenter = () => { mapHover = bi; drawMap(); }; btn.onmouseleave = () => { mapHover = -1; drawMap(); };
@@ -10644,8 +10705,8 @@ const LURK = {
 for (const id in LURK) SCENES['overheard_' + id] = [['paw', '(muttering) ' + LURK[id][0], 'town'], ['callie', '(whispering) ' + LURK[id][1], 'town'], ['paw', 'Hm? Who\'s there?!', 'town']];
 for (const id in NEWS) SCENES['news_' + id] = newsScene(id);
 const CHAP_NO = { cove:9, bakery:10, toyshop:11, library:12, ship:13, fishmarket:14, fair:15 };
-const chapterOf = wi => WORLDS[wi].id === 'clock' ? 99 : WORLDS[wi].special ? 0 : CHAP_NO[WORLDS[wi].id] || wi + 1;
-const chapterLabel = wi => WORLDS[wi].id === 'clock' ? 'The finale' : WORLDS[wi].special ? 'Christmas special' : `Chapter ${chapterOf(wi)}`;
+const chapterOf = wi => WORLDS[wi].id === 'clock' ? 99 : WORLDS[wi].special ? 0 : WORLDS[wi].bonus ? 98 : CHAP_NO[WORLDS[wi].id] || wi + 1;
+const chapterLabel = wi => WORLDS[wi].id === 'clock' ? 'The finale' : WORLDS[wi].special ? 'Christmas special' : WORLDS[wi].bonus ? 'Bonus heist' : `Chapter ${chapterOf(wi)}`;
 function chapterCard(wi) {
   const w = WORLDS[wi], key = 'chap_' + w.id; if (story.seen[key]) return; story.seen[key] = true; persist();
   $('chapN').textContent = chapterLabel(wi); $('chapT').textContent = w.name; $('chapS').textContent = w.blurb;
@@ -11332,7 +11393,7 @@ function showWorlds() {
   WORLDS.map((w, i) => i).sort((a, b) => chapterOf(a) - chapterOf(b)).forEach(i => {
     const w = WORLDS[i], b = document.createElement('button'); b.className = 'lvBtn';
     const n = worldLevels(i).length;
-    b.innerHTML = `<span class="n" style="background:${w.color}">${w.id === 'clock' ? '★' : w.special ? '🎄' : chapterOf(i)}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
+    b.innerHTML = `<span class="n" style="background:${w.color}">${w.id === 'clock' ? '★' : w.special ? '🎄' : w.bonus ? '🚂' : chapterOf(i)}</span><span><b>${w.name}</b><small>${w.blurb}</small></span><span class="tot"><span class="star on">★</span> ${worldStars(i)}/${n * 3}</span>`;
     b.onclick = () => showLevels(i);
     list.appendChild(b);
   });
