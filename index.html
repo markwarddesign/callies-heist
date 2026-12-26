@@ -3639,7 +3639,9 @@ function thinStatics(dyn) {   // big open villages: fold thousands of static ins
         for (let j = 0; j < si.length; j++) idx[k * si.length + j] = si[j] + k * nv; });
       const c = new BABYLON.Mesh('baked', scene), vd = new BABYLON.VertexData(); vd.positions = pos; vd.normals = nrm; vd.indices = idx; vd.applyToMesh(c); c.material = g.src.material; c.isPickable = false;
       c.freezeWorldMatrix(); c.doNotSyncBoundingInfo = true; continue; }
-    const c = new BABYLON.Mesh('thin', scene); g.src.geometry.copy('thinGeo' + (++thinGeoN)).applyToMesh(c);   // its own geometry: the per-copy matrices live on the geometry, so sharing it made every patch draw at the last patch's spots c.material = g.src.material; c.receiveShadows = g.src.receiveShadows; c.isPickable = false; c.parent = L.root;
+    // its own geometry: the per-copy matrices live on the geometry, so sharing it made every patch draw at the last patch's spots
+    const c = new BABYLON.Mesh('thin', scene); g.src.geometry.copy('thinGeo' + (++thinGeoN)).applyToMesh(c);
+    c.material = g.src.material; c.receiveShadows = g.src.receiveShadows; c.isPickable = false; c.parent = L.root;
     c.position.set(g.cx, 0, g.cz); c.computeWorldMatrix(true); const inv = BABYLON.Matrix.Translation(-g.cx, 0, -g.cz), buf = new Float32Array(g.mats.length * 16);
     g.mats.forEach((w, i) => w.multiply(inv).copyToArray(buf, i * 16)); c.thinInstanceSetBuffer('matrix', buf, 16, true); c.thinInstanceRefreshBoundingInfo(false);
     c.freezeWorldMatrix(); c.doNotSyncBoundingInfo = true; if (g.cast) rl.push(c); }
