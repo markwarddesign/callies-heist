@@ -9898,8 +9898,11 @@ function support(x, z, maxTop) {
   else if (L && L.terrain) { const th = L.terrain(x, z); if (th > 0 && th <= maxTop && (!best || th > best.top)) best = { top:th, ground:true, terrain:true }; }
   return best;
 }
+// a ladder comes up through the floor above it, so that floor mustn't bump her head or shove her off
+const hatch = c => P.ladder && c.bottom >= P.ladder.top - .5 && c.top <= P.ladder.top + .1;
 function pushOut() {
   for (const c of COL) {
+    if (P.ladder && hatch(c)) continue;
     if (c.top <= P.y + STEP_UP || c.bottom >= P.y + P.h || c.ground) continue;
     if (c.type === 'cyl') {
       const dx = P.x - c.x, dz = P.z - c.z, d = Math.hypot(dx, dz), m = c.r + PR;
@@ -10266,11 +10269,12 @@ function step(dt, gp) {
   else if (P.jumpBuf > 0 && P.coyote > 0) { P.vy = JUMP_V; P.grounded = false; P.onC = null; P.coyote = 0; P.jumpBuf = 0; P.bouncing = false; sfx.jump(); }
   // walk into ivy to climb it
   P.climbing = false;
-  if (m.mag > .3 && !P.sneak) for (const c of COL) if (c.climb && P.y < c.top - .02 && P.y >= c.bottom - .1 && inside(c, P.x, P.z, PR + .15)) {
+  P.ladder = COL.find(c => c.climb && P.y < c.top - .02 && P.y >= c.bottom - .1 && inside(c, P.x, P.z, PR + .15)) || null;
+  if (m.mag > .3 && !P.box) for (const c of COL) if (c.climb && P.y < c.top - .02 && P.y >= c.bottom - .1 && inside(c, P.x, P.z, PR + .15)) {
     const cx = clamp(P.x, c.x - c.hw, c.x + c.hw), cz = clamp(P.z, c.z - c.hd, c.z + c.hd), dx = cx - P.x, dz = cz - P.z, d = Math.hypot(dx, dz) || 1;
     if ((m.x * dx + m.z * dz) / d > .4) { P.climbing = true; break; }
   }
-  if (P.climbing) { P.vy = 3.6; P.grounded = false; P.onC = null; P.bouncing = false; P.vx *= .5; P.vz *= .5; hint('climb', L.def.climbHint || 'Climbing the ivy!'); if (Math.random() < dt * 8) sfx.climb(); }
+  if (P.climbing) { P.vy = P.sneak ? 2.2 : 3.6; P.grounded = false; P.onC = null; P.bouncing = false; P.vx *= .5; P.vz *= .5; hint('climb', L.def.climbHint || 'Climbing the ivy!'); if (Math.random() < dt * 8) sfx.climb(); }
   else if (!P.grounded) {
     P.vy = Math.max(P.vy - ((P.bouncing || (P.vy > 0 && (input.jumpHeld || input.gpJump))) ? 24 : 40) * (L.def.grav || 1) * dt, -30);
     if (P.vy <= 0) P.bouncing = false;
@@ -10285,7 +10289,7 @@ function step(dt, gp) {
   const prevY = P.y;
   if (!P.grounded) P.y += P.vy * dt;
   // bump your head on ceilings
-  if (P.vy > 0) for (const c of COL) if (!c.ground && c.bottom >= prevY + P.h - .05 && P.y + P.h > c.bottom && inside(c, P.x, P.z, 0)) { P.y = c.bottom - P.h; P.vy = 0; }
+  if (P.vy > 0) for (const c of COL) if (!c.ground && !hatch(c) && c.bottom >= prevY + P.h - .05 && P.y + P.h > c.bottom && inside(c, P.x, P.z, 0)) { P.y = c.bottom - P.h; P.vy = 0; }
   const s = support(P.x, P.z, prevY + STEP_UP);
   if (P.grounded) {
     if (!s || prevY - s.top > .4) { P.grounded = false; P.onC = null; P.vy = 0; }
@@ -10418,7 +10422,7 @@ function splash() {
   placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
 }
 function placeCat(x, z, y = 0) {
-  Object.assign(P, { x, y, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0, bouncing:false, hidden:false, climbing:false, slideT:null, inPit:false, zip:null });
+  Object.assign(P, { x, y, z, vx:0, vy:0, vz:0, grounded:true, onC:null, sneak:false, speed:0, bouncing:false, hidden:false, climbing:false, ladder:null, slideT:null, inPit:false, zip:null });
   { const s = support(x, z, y + .6); if (s) { P.y = s.top; P.onC = s; } }
   callie.root.position.set(P.x, P.y, P.z);
 }
