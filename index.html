@@ -116,7 +116,7 @@
   .card.miniCard { max-width:720px; padding:16px 20px; }
   .card.miniCard h1 { font-size:32px; } .card.miniCard h2 { font-size:16px; margin-bottom:6px; }
   .miniBar { display:flex; justify-content:space-between; font-weight:700; font-size:19px; margin:2px 6px 6px; }
-  #miniCanvas { width:100%; height:auto; aspect-ratio:16 / 10; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); touch-action:none; cursor:pointer; display:block; outline:none; }
+  #miniCanvas { width:min(100%, max(260px, calc((100vh - 130px) * 1.6))); margin:0 auto; height:auto; aspect-ratio:16 / 10; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); touch-action:none; cursor:pointer; display:block; outline:none; }
   .btns.row { flex-direction:row; flex-wrap:wrap; justify-content:center; margin-top:10px; }
   .btns.row .big { min-width:190px; }
   #story { background:rgba(6,6,18,.82); }
@@ -175,6 +175,9 @@
   @media (max-width:760px) { #caseFile ul { grid-template-columns:1fr; } #storyText { font-size:18px; } }
   .overlay { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(12,14,34,.5); padding:16px; overflow:auto; }
   .overlay.on { display:flex; }
+  /* menus must scroll under a finger: the no-touch rule at the top is only for the game itself. */
+  .overlay, .overlay *, #xlist, #xlist * { touch-action:pan-y; }
+  .overlay { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
   .card { background:#fff8ec; color:#2b2340; border-radius:28px; padding:24px 28px; max-width:580px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.45); margin:auto; }
   .card h1 { margin:0 0 4px; font-size:40px; line-height:1.05; }
   .card h2 { margin:0 0 10px; font-size:19px; color:#7a4fc4; font-weight:600; }
