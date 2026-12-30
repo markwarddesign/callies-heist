@@ -2137,6 +2137,29 @@ const LEVELS = [
   { world:-3, training:true, name:'The Holo-Den', open:true, indoor:true, catwalks:true, noKitten:true, need:0, house:[1, 1, 14, 7], prizeName:'Lesson', loot:[], guards:[], cams:[],
     floors:[['YYYYYYYYYYYYYYYY', 'YS............XY', 'YYYYYYYYYYYYYYYY']] },
   // ---------- Whiskerton: the town that joins every heist together ----------
+  // ---------- a neighbour's house: hall and stairs, living room, kitchen, and bedrooms and a bathroom above (kept just before the town, so heist numbers never move) ----------
+  { world:-2, home:true, visit:true, name:'A neighbour\'s house', open:true, indoor:true, noKitten:true, need:0, house:[0, 0, 18, 7], loot:[], lookAt:[9, 3], startPitch:.62,
+    stairs:[ { at:[11, 4], dir:'n' } ],
+    floors:[[
+        '###################',
+        '#.......#...#.....#',
+        '#.......#...#.....#',
+        '#.......#...#.....#',
+        '#.......#...#.....#',
+        '#........S........#',
+        '#.......#.X.#.....#',
+        '###################',
+      ], [
+        '###################',
+        '#.......#.........#',
+        '#.......#.. #.....#',
+        '#.......... #.....#',
+        '#.......#.. #######',
+        '#.......#.........#',
+        '#.......#...#.....#',
+        '###################',
+      ]],
+    guards:[], cams:[] },
   { world:-1, hub:true, name:'Whiskerton',
     // a little harbour town: the museum and the clock tower up the middle, Callie's thatched cottage at the quiet west end,
     // painted terraces along the harbour road, and the Salty Whisker ferry out to Gull Island and its lighthouse
@@ -3167,7 +3190,7 @@ function kittenSpot(def) {
 function freeAt(x, z, y) { return !boxesAt(x, z).some(b => b.top > y + .35 && (b.bottom ?? -99) < y + .3 && inBox(b, x, z)) && !!support(x, z, y + .3); }
 function buildKittens(def) {
   L.kits = []; L.ktrail = []; L.toys = [];
-  if (def.home && !def.den) {
+  if (def.home && !def.den && !def.visit) {
     // every rescued kitten lives at home now
     const spots = []; for (let r = 1; r < L.rows - 1; r++) for (let c = 1; c < L.cols - 1; c++) { const x = c * TS, z = -r * TS; if (freeAt(x, z, 0) && !(L.spots || []).some(sp => Math.hypot(sp.x - x, sp.z - z) < 1.2)) spots.push([x, z]); }
     L.homeSpots = spots;
@@ -3307,6 +3330,8 @@ function kitCard(k) {
 const bedAt = () => { const d = L.def; for (let r = 0; r < d.floors[0].length; r++) { const c = d.floors[0][r].indexOf('b'); if (c >= 0) return [c * TS, -r * TS]; } return null; };
 let homeTip = '';
 function kittenInput() {
+  if (L.def.visit) return visitInput();
+  if (L.homeDoors && doorInput()) return true;
   if (L.tiny) return tinyInput();
   if (!L.def.home || L.def.den) { if (homeTip) { homeTip = ''; $('pawTip').classList.remove('on'); } return false; }
   let tip = '', act = null;
@@ -3770,6 +3795,9 @@ const GSTYLE = {
   librarian:{ suit:'#8a4a6a', dk:'#3a3040', fur:'#e8dccc', muz:'#fbf4ea', ear:'#c8b8a4' },   // librarians in plum cardigans
   toymaker:{ suit:'#3a7a4a', dk:'#5a3a22', fur:'#c8bcb0', muz:'#f4ece4', ear:'#8a7e74' },   // old toymakers in green waistcoats
   baker:{ suit:'#f6f2ea', dk:'#5a4a3a', fur:'#d8a070', muz:'#f2dcc0', ear:'#a8683a' },      // bakers in whites, with a dusting of flour
+  painter:{ suit:'#f0ece4', dk:'#5a6a9a', fur:'#c88a5a', muz:'#f4e0c8', ear:'#7a4a2a' },   // Dot Daubs, in a splattered smock
+  stargazer:{ suit:'#3a3a88', dk:'#22224e', fur:'#c8c4d4', muz:'#ffffff', ear:'#7a7890' },   // Miss Orla Night
+  pyjamas:{ suit:'#a8d8e8', dk:'#a8d8e8', fur:'#d8a870', muz:'#f8e8cc', ear:'#8a5a34' },   // Mr Dozy
   elf:{ suit:'#2a8a3a', dk:'#c8303a', fur:'#e8c8a0', muz:'#fbeee0', ear:'#c89878' },   // Christmas elves
   santa:{ suit:'#c8202a', dk:'#1a1a20', fur:'#d8c8b8', muz:'#ffffff', ear:'#b8a898' },   // Father Christmas
 };
@@ -3834,6 +3862,12 @@ function makeGuard(parent, style) {
     for (const y of [1.25, 1.4, 1.55]) sph(body, .06, mat('#c8a070'), 0, y, .38, 1, 1, .6, 6);
   } else if (style === 'smuggler') {   // navy stripes round the shirt
     for (const [y, dm] of [[.98, .9], [1.15, .95], [1.32, .9]]) { const st = tor(body, { diameter:dm, thickness:.055, tessellation:24 }, dk, 0, y, 0); st.scaling.z = .85; }
+  } else if (style === 'painter') {   // paint all down the front
+    ['#e8504a', '#4aa8e8', '#ffd24a', '#58c86a', '#c86af0'].forEach((c, i) => sph(body, .13 + (i % 2) * .05, mat(c), [-.2, .14, .02, -.1, .24][i], [1.35, 1.42, 1.15, .98, 1.05][i], [.35, .35, .39, .37, .33][i], 1, 1, .35, 8));
+  } else if (style === 'stargazer') {   // gold stars on a midnight robe
+    for (let i = 0; i < 7; i++) { const a = i * 2.4, y = .85 + (i % 4) * .2; sph(body, .09, GM.gold, Math.sin(a) * .42, y, Math.cos(a) * .37, 1, 1, .6, 5); }
+  } else if (style === 'pyjamas') {   // stripes and big buttons
+    for (const y of [.92, 1.12, 1.32, 1.5]) { const st = tor(body, { diameter:[.88, .92, .88, .72][Math.round((y - .92) / .2)], thickness:.05, tessellation:24 }, mat('#ffffff'), 0, y, 0); st.scaling.z = .85; } for (const y of [1.0, 1.22, 1.42]) sph(body, .08, mat('#e8504a'), 0, y, .4, 1, 1, .5, 6);
   } else if (style === 'butler') {
     sph(body, .5, GM.shirt, 0, 1.28, .28, .7, 1.1, .4);
     sph(body, .12, GM.tie, -.07, 1.6, .37, 1, .7, .5); sph(body, .12, GM.tie, .07, 1.6, .37, 1, .7, .5); sph(body, .06, GM.tie, 0, 1.6, .39);
@@ -3902,6 +3936,13 @@ function makeGuard(parent, style) {
     tor(head, { diameter:.12, thickness:.025, tessellation:12 }, GM.gold, -.37, -.22, .02);
   } else if (style === 'gendarme') {   // a flat-topped kepi and a curly moustache
     cyl(head, { diameterTop:.5, diameterBottom:.6, height:.34, tessellation:20 }, suit, 0, .42, -.02); cyl(head, { diameter:.61, height:.09, tessellation:20 }, mat('#d8303a'), 0, .3, -.02); const br = cyl(head, { diameter:.5, height:.04 }, dk, 0, .26, .24); br.scaling.z = .7; for (const sx of [-1, 1]) { const ms = sph(head, .2, mat('#3a2418'), sx * .11, -.12, .46, 1.3, .4, .5, 8); ms.rotation.z = sx * .35; }
+  } else if (style === 'painter') {   // a red beret, tipped to one side
+    const bt = node(head, .06, .32, -.03); bt.rotation.z = -.2; sph(bt, .82, mat('#d8404a'), 0, .04, 0, 1, .32, 1, 16); cyl(bt, { diameter:.05, height:.12 }, mat('#d8404a'), 0, .2, 0); cyl(bt, { diameter:.6, height:.06 }, mat('#a82a34'), 0, -.07, 0);
+  } else if (style === 'stargazer') {   // a tall starry hat and round spectacles
+    const hm = mat('#3a3a88'), hp = node(head, 0, .3, -.03); hp.rotation.x = -.12; cyl(hp, { diameter:.95, height:.04 }, hm, 0, 0, 0); cyl(hp, { diameterTop:.03, diameterBottom:.6, height:.85 }, hm, 0, .43, 0); tor(hp, { diameter:.6, thickness:.05 }, GM.gold, 0, .05, 0); for (const [a, y, q] of [[.2, .25, .23], [-.7, .42, .17], [.9, .5, .14], [2.6, .3, .21]]) sph(hp, .08, GM.gold, Math.sin(a) * q, y, Math.cos(a) * q, 1, 1, .6, 5);
+    for (const sx of [-1, 1]) tor(head, { diameter:.22, thickness:.024, tessellation:16 }, GM.gold, sx * .14, .08, .33).rotation.x = Math.PI / 2;
+  } else if (style === 'pyjamas') {   // a floppy nightcap, and eyes tight shut
+    const cp = node(head, 0, .26, -.05); cyl(cp, { diameter:.66, height:.14 }, mat('#ffffff'), 0, 0, 0); const tp = cyl(cp, { diameterTop:.08, diameterBottom:.6, height:.62 }, mat('#e8504a'), .08, .32, 0); tp.rotation.z = -.35; sph(cp, .2, mat('#ffffff'), .24, .62, 0); for (const sx of [-1, 1]) sph(head, .15, fur, sx * .14, .09, .3, 1.1, 1, .75, 10);
   } else if (style === 'mummy') {   // bandages round and round, and one loose end
     const wr = mat('#cbb98e'); for (const [y, k] of [[.2, .1], [-.02, -.12], [-.2, .08]]) { const b = tor(head, { diameter:.68, thickness:.05, tessellation:20 }, wr, 0, y, 0); b.rotation.z = k; } for (const [y, k] of [[.8, .1], [1.0, -.1], [1.2, .12], [1.4, -.08]]) { const b = tor(body, { diameter:.93, thickness:.05, tessellation:22 }, wr, 0, y, 0); b.rotation.z = k; b.scaling.z = .85; } const e = box(head, .1, .6, .03, wr, .3, -.2, -.3); e.rotation.z = .3;
   } else if (style === 'itamae') {   // a sushi chef's headband
@@ -4698,7 +4739,7 @@ function buildGrid(idx) {
 const STOREY = 3;
 function buildOpen(idx) {
   const def = LEVELS[idx], floors = def.floors, rows = floors[0].length, cols = floors[0][0].length;
-  W = def.den ? DEN_WORLD : def.home ? HOME_WORLD : def.training ? HOLO_WORLD : def.look ? { ...WORLDS[def.world], ...def.look } : WORLDS[def.world];
+  W = def.den ? DEN_WORLD : def.visit ? { ...HOME_WORLD, ...HOMES[visitId].look } : def.home ? HOME_WORLD : def.training ? HOLO_WORLD : def.look ? { ...WORLDS[def.world], ...def.look } : WORLDS[def.world];
   if (W.fog) { scene.fogMode = BABYLON.Scene.FOGMODE_EXP2; scene.fogDensity = W.fog.density; scene.fogColor = hex(W.fog.color); }
   scene.clearColor = BABYLON.Color4.FromHexString(W.clear + 'ff');
   hemi.diffuse = hex(W.hemi); hemi.groundColor = hex(W.ground); hemi.intensity = W.hemiI;
@@ -4811,7 +4852,7 @@ function buildOpen(idx) {
     if (ch !== '#' || !indoor(c, r)) continue;
     for (const [dx, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nb = at(s, c + dx, r + dr);
-      if (WALLY.includes(nb) || nb === ' ' || !indoor(c + dx, r + dr) || R() > .22) continue; if (def.city === 'cairo') continue;
+      if (WALLY.includes(nb) || nb === ' ' || !indoor(c + dx, r + dr) || R() > .22) continue; if (def.city === 'cairo' || def.visit) continue;
       if (!WALLY.includes(at(s, c + dr, r + dx)) && !WALLY.includes(at(s, c - dr, r - dx))) continue;
       const run = runOf[s][r * cols + c]; if (!run) continue;
       const [x, z] = Wt(c, r), ddz = -dr;
@@ -5265,7 +5306,8 @@ function buildOpen(idx) {
     const cone = makeCone(root, '#ffe27a'); L.cones.push(cone);
     L.cams.push({ head, led, cone, x:ox + dx * .3, z:oz + dz * .3, y:2.35, base, face:base, sweep:cd.sweep, speed:cd.speed, fov:.8, range:9, alert:0, t:0 });
   }
-  if (def.home && !def.den) buildHome(def, root, Wt);
+  if (def.home && !def.den && !def.visit) buildHome(def, root, Wt);
+  if (def.visit) buildVisit(root);
   if (def.ocean) { const sea = MB.CreateGround('ocean', { width:500, height:500 }, scene); sea.parent = root; sea.position.set(fw / 2, -.05, -fh / 2); sea.material = oceanMat(); sea.isPickable = false; }
   L.gears = []; L.lifts = []; L.pends = [];
   for (const gd of def.gears || []) {
@@ -5416,6 +5458,9 @@ function buildHome(def, root, Wt) {
   for (const k of [-.3, 0, .3]) sph(fp, .32, mat('#ff9a3c', { emit:'#ff7a1a' }), -.2, .35 + Math.abs(k) * -.3 + .1, k, .8, 1.4, .8, 8);
   caster(fp);
   if (!def.den) hangPhotos();
+  { const got = Object.values(save.homes || {}).filter(v => v & 2).length; if (got && !def.den) { const q = facePlane(root, 2.9, 1.0, boardMat('buttons' + Object.keys(HOMES).map(k => (save.homes[k] || 0) & 2 ? 1 : 0).join(''), 696, 240, (c, R, w, h) => {
+      c.fillStyle = got === 8 ? '#e8b83a' : '#8a5a32'; c.fillRect(0, 0, w, h); c.fillStyle = '#fdf4dc'; c.fillRect(16, 16, w - 32, h - 32); c.textAlign = 'center'; c.fillStyle = '#2b2340'; c.font = '700 44px Fredoka, sans-serif'; c.fillText(got === 8 ? 'The Good Neighbour' : 'Lucky buttons', w / 2, 74);
+      Object.keys(HOMES).forEach((k, i) => { const x = 76 + i * 78, y = 150, on = (save.homes[k] || 0) & 2; ell(c, x, y, 30, 30, on ? HOMES[k].btn : '#e8dcc0'); if (on) { ell(c, x, y, 22, 22, 'rgba(255,255,255,.28)'); for (const [a, b] of [[-7, -7], [7, -7], [-7, 7], [7, 7]]) ell(c, x + a, y + b, 4, 4, '#2b2340'); } }); }), 1.06, 3.3, -11); q.rotation.y = -Math.PI / 2; } }
   if (save.tiny && save.tiny.done && !def.den) { const n = node(root, 20.9, 3.55, -5.1), pk = mat('#ff7ab0'), wh = mat('#fffaf0'); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; sph(n, .26, i % 2 ? pk : wh, 0, Math.sin(a) * .3, Math.cos(a) * .3, .4, 1, 1, 8); } for (const sx of [-1, 1]) { const t = box(n, .04, .7, .17, pk, 0, -.55, sx * .13); t.rotation.x = sx * .18; }
     const fc = MB.CreatePlane('rosette', { size:.58 }, scene); fc.parent = n; fc.position.set(-.1, 0, 0); fc.rotation.y = Math.PI / 2; fc.material = signMat('Best Auntie', '#7a4fc4', '#ffe27a', 256, 256); glow.addExcludedMesh(fc); }
   // the secret: a brass cat on the mantelpiece, and stairs behind the fireplace
@@ -6063,7 +6108,7 @@ function buildQuay(up, R, h) {
     B.win = (x, y, ww, wh, f = 1, fr = h.frameM) => { const z = f * (d / 2 + .03); box(n, ww + .18, wh + .18, .06, fr, x, y, z); box(n, ww, wh, .08, warm, x, y, z + f * .02); box(n, ww + .3, .1, .22, h.stoneM, x, y - wh / 2 - .1, z + f * .08); };
     B.door = (x, ww, wh, col, f = 1) => { const z = f * (d / 2 + .03); box(n, ww + .2, wh + .15, .07, h.frameM, x, wh / 2, z); box(n, ww, wh, .1, mat(col, { spec:.3 }), x, wh / 2, z + f * .03); box(n, ww + .5, .2, .7, h.stoneM, x, .1, z + f * .35); };
     B.sign = (txt, y, sw, bg, fg, f = 1) => { const sg = MB.CreatePlane('upsign', { width:sw, height:.62 }, scene); sg.parent = n; sg.position.set(0, y, f * (d / 2 + .08)); if (f > 0) sg.rotation.y = Math.PI; sg.material = signMat(txt, bg, fg, 640, 110); return sg; };
-    if (X) B.wreath = (x, y, f = 1) => { const wr = tor(n, { diameter:.55, thickness:.12, tessellation:12 }, X.dkGreen, x, y, f * (d / 2 + .16)); wr.rotation.x = Math.PI / 2; };
+    if (X) B.wreath = (x, y, f = 1) => { const wr = tor(n, { diameter:.42, thickness:.1, tessellation:16 }, X.dkGreen, x, y - .15, f * (d / 2 + .16)); wr.rotation.x = Math.PI / 2; };
     else B.wreath = () => {};
     return B; };
   // 1. the harbour master's office: whitewashed, a flagpole flying a pennant, and a tide board by the door
@@ -6186,18 +6231,18 @@ function buildUpperTown(root, R, h) {
   const house = (x, z, w, d, face, opt) => {
     const ca = Math.round(Math.cos(face)), sa = Math.round(Math.sin(face)), hw = Math.abs(ca) ? w / 2 : d / 2, hd = Math.abs(ca) ? d / 2 : w / 2;
     if (!free(x - hw, x + hw, z - hd, z + hd)) return false;
-    const gs = [G(x - hw, z - hd), G(x + hw, z - hd), G(x - hw, z + hd), G(x + hw, z + hd)], fy = G(x - sa * d / 2 * -1 * 0 - sa * (d / 2 + 1), z - ca * (d / 2 + 1)), by = Math.min(fy, ...gs) + .05;
+    const gs = [G(x - hw, z - hd), G(x + hw, z - hd), G(x - hw, z + hd), G(x + hw, z + hd)], fr = [-.45, -.2, 0, .2, .45].flatMap(t => [0, .8].map(o => G(x - sa * (d / 2 + o) + ca * t * w, z - ca * (d / 2 + o) - sa * t * w))), by = Math.max(...fr) + .04;   // level with the street at its highest point along the front, so no door is ever sunk into the pavement
     const n = node(up, x, by, z); n.rotation.y = face; k++;
     const tall = opt && opt.tall, hh = (tall ? 6.4 : 4.4) + ((k * 7) % 5) * .36, wm = wallMs[(k * 5 + 3) % wallMs.length], fz = -d / 2;
-    box(n, w, hh + 4, d, wm, 0, hh / 2 - 2, 0); box(n, w + .06, .5, d + .06, stoneM, 0, .25, 0);
+    box(n, w, hh + 4, d, wm, 0, hh / 2 - 2, 0); box(n, w + .06, 2.4, d + .06, stoneM, 0, -.88, 0);
     const rh = 1.4 + (k % 3) * .25; pitchedRoof(n, 0, 0, w, d, hh, rh, slateM, whiteTex, false, gableM);
     // a chimney with pots, smoking in every other house
     const cx = (k % 2 ? 1 : -1) * (w / 2 - .5); box(n, .7, rh + 1.4, .9, wm, cx, hh + (rh + 1.4) / 2 - .3, 0); for (const o of [-.15, .15]) cyl(n, { diameter:.16, height:.35, tessellation:8 }, potM, cx + o, hh + rh + 1.25, 0);
     if (k % 2) { n.computeWorldMatrix(true); const p = V3.TransformCoordinates(new V3(cx, hh + rh + 1.45, 0), n.getWorldMatrix()); (L.chimneys = L.chimneys || []).push([p.x, p.y, p.z]); }
     // the front: a door on a stone step, a window beside it, two upstairs
     const dsd = k % 2 ? -1 : 1, dx = dsd * w * .22, wx = -dsd * w * .22;
-    box(n, 1.25, .22, .7, stoopM, dx, .11, fz - .35); box(n, 1.15, 2.35, .08, frameM, dx, 1.2, fz - .03); box(n, .9, 1.95, .1, doorMs[k % doorMs.length], dx, 1.0, fz - .06);
-    box(n, .78, .24, .09, glassM, dx, 2.1, fz - .05); sph(n, .08, brassM, dx - dsd * .3, 1.0, fz - .12, 1, 1, 1, 6);
+    box(n, 1.35, 1.6, .72, stoopM, dx, -.64, fz - .36); { const wx0 = x + ca * dx + sa * (fz - .36), wz0 = z - sa * dx + ca * (fz - .36); addCol({ type:'box', x:wx0, z:wz0, hw:ca ? .67 : .36, hd:ca ? .36 : .67, top:by + .16, bottom:by - 2, noLos:true });
+      const hid = !(opt && opt.shop) && HOME_UPPER[k]; if (hid) homeDoor(root, hid, x + ca * dx + sa * (fz - .03), by + .16, z - sa * dx + ca * (fz - .03), face, doorMs[k % doorMs.length], dsd < 0); else niceDoor(n, dx, .16, fz - .03, doorMs[k % doorMs.length], { flip:dsd < 0 }); }
     const win = (x2, y2, ww, wh) => { box(n, ww + .18, wh + .18, .06, frameM, x2, y2, fz - .03); box(n, ww, wh, .08, glassM, x2, y2, fz - .05); box(n, ww + .3, .1, .22, stoopM, x2, y2 - wh / 2 - .1, fz - .1); };
     if (opt && opt.shop) {   // a shopfront: a wide window under a striped awning, and the name painted on a fascia board
       const sx0 = wx, sw = w * .42; box(n, sw + .3, 1.7, .08, frameM, sx0, 1.25, fz - .03); box(n, sw, 1.4, .1, glassM, sx0, 1.3, fz - .05); box(n, sw + .4, .3, .14, stoneM, sx0, .2, fz - .07);
@@ -6207,8 +6252,6 @@ function buildUpperTown(root, R, h) {
     } else win(wx, 1.4, 1.0, 1.1);
     for (const sx of [-1, 1]) { win(sx * w * .24, hh - 1.15, .8, 1.0); if (tall) win(sx * w * .24, hh - 3.1, .8, 1.0); }
     if (k % 3 === 0) { const bx = box(n, 1.05, .32, .3, potM, wx, .78, fz - .25); for (let f = 0; f < 3; f++) sph(n, .14, mat(['#ff5a8a', '#ffe27a', '#c86af0'][f]), wx - .3 + f * .3, 1.02, fz - .25, 1, 1, 1, 6); }
-    // and a wreath on every door at Christmas
-    if (XMAS_ROOFS) { const X = xmasMats(), wr = tor(n, { diameter:.55, thickness:.12, tessellation:12 }, X.dkGreen, dx, 1.55, fz - .16); wr.rotation.x = Math.PI / 2; sph(n, .1, X.red, dx, 1.33, fz - .2, 1.4, .8, .6, 6); }
     rects.push([x - hw, x + hw, z - hd, z + hd]);
     addCol({ type:'box', x, z, hw, hd, top:by + hh + rh * .45, bottom:by - 4 });
     // the step and the front door make a little ledge to hop up on
@@ -6277,6 +6320,7 @@ function townTree(n, R) {
   for (let k = 0; k < 5; k++) sph(n, 1.8 + R() * .8, k % 2 ? LM.hedge : LM.hedgeLt, (R() - .5) * 1.4, 3.6 + R() * 1.2, (R() - .5) * 1.4, 1, .85, 1, 10);
 }
 /* ---------------- Whiskerton harbour: terraces, boats, bunting, hills, sky and the Gull Island ferry ---------------- */
+const HOME_TERRACE = { 2:'knit', 8:'cake', 13:'band', 17:'plant', 22:'art' }, HOME_UPPER = { 7:'sea', 26:'star', 45:'dozy' };   // which houses have a door that opens
 const TERRACE_PAL = ['#f4a7b9', '#ffd36e', '#8fd3e8', '#a8e0a0', '#c9a8f0', '#ff9f7a', '#f6efe0', '#7fb8d8', '#f08a7a', '#b8e8d8', '#ffc27a', '#e8b8e0'];
 const DOOR_PAL = ['#c8403a', '#2a5aa8', '#2f7a4a', '#f2c440', '#7a3a8a', '#1e2a4a'];
 const SHOP_AT = { 1:'Fish & Chips', 5:'Post Office', 7:'Tea Rooms', 10:'Sweet Shop', 12:'Ice Cream', 15:'Books' };
@@ -6347,6 +6391,28 @@ function fadeMeshes(f) {
     else if (mt.needDepthPrePass && !L.faders.some(g => g !== f && g.vis < 1 && g.meshes.some(k => k.material === mt))) mt.needDepthPrePass = false; });
 }
 function texCopy(t, us, vs) { const sz = t.getSize(), c = paintTex(t.name + '_x' + us, sz.width, sz.height, cx => cx.drawImage(t.getContext().canvas, 0, 0)); c.wrapU = c.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; c.uScale = us; c.vScale = vs; return c; }
+// a proper front door, its foot at y and its face on the wall at fz (fronts face -z): panelled leaf, frame, a small window over the top, brass, and a wreath at Christmas
+function niceDoor(u, x, y, fz, colM, o = {}) {
+  const fr = mat('#fbf8f0'), brass = mat('#d8b050', { spec:.8 }), shade = mat('#000000', { alpha:.16 }), pane = mat('#d8a850', { emit:'#5a3810' }), f = o.flip ? -1 : 1, n = node(u, x, y, fz);
+  for (const sx of [-1, 1]) { box(n, .15, 2.42, .14, fr, sx * .59, 1.21, -.05); box(n, .2, .2, .17, fr, sx * .59, .1, -.06); }
+  box(n, 1.44, .17, .2, fr, 0, 2.48, -.07); box(n, 1.03, .07, .12, fr, 0, 2.09, -.05); box(n, 1.03, .3, .06, pane, 0, 2.27, -.03); for (const sx of [-.17, .17]) box(n, .035, .3, .09, fr, sx, 2.27, -.04);
+  const lf = node(n, -.51 * f, 0, -.02), l = node(lf, .51 * f, 0, 0);   // hinged on one side
+  box(l, 1.02, 2.05, .09, colM, 0, 1.03, -.03);
+  for (const sx of [-.235, .235]) for (const [py, ph] of [[.5, .62], [1.42, .92]]) { box(l, .36, ph, .02, shade, sx, py, -.08); box(l, .27, ph - .09, .03, colM, sx, py, -.085); }
+  sph(l, .1, brass, .4 * f, 1.0, -.12, 1, 1, 1, 8); box(l, .3, .075, .02, brass, 0, .9, -.09);
+  if (XMAS_ROOFS) { const X = xmasMats(), wr = tor(l, { diameter:.4, thickness:.1, tessellation:16 }, X.dkGreen, 0, 1.5, -.13); wr.rotation.x = Math.PI / 2; for (const sx of [-1, 1]) sph(l, .1, X.red, sx * .055, 1.32, -.19, 1.2, .8, .6, 6); }
+  else { const kn = tor(l, { diameter:.13, thickness:.03, tessellation:12 }, brass, 0, 1.45, -.1); kn.rotation.x = Math.PI / 2; }
+  return lf;
+}
+// a door that opens: a lantern, a doormat, and a paw on the plaque. (x, y, z) is the foot of the door and ry the way the house is turned
+function homeDoor(root, id, x, y, z, ry, colM, flip) {
+  const n = node(root, x, y, z), brass = mat('#d8b050', { spec:.8 }), f = flip ? -1 : 1; n.rotation.y = ry;
+  const leaf = niceDoor(n, 0, 0, -.02, colM, { flip }); box(n, 1.02, 2.05, .02, mat('#d89a50', { emit:'#6a4018' }), 0, 1.03, -.075);
+  const lx = .86 * f; box(n, .07, .07, .2, mat('#1e2028'), lx, 1.95, -.1); box(n, .17, .26, .17, mat('#ffe2a0', { emit:'#e0a040' }), lx, 1.76, -.2); box(n, .23, .05, .23, mat('#1e2028'), lx, 1.91, -.2); box(n, .2, .04, .2, mat('#1e2028'), lx, 1.61, -.2);
+  cyl(n, { diameter:.34, height:.04, tessellation:20 }, brass, lx, 1.28, -.04).rotation.x = Math.PI / 2; const ink = mat('#3a2418'); sph(n, .14, ink, lx, 1.24, -.07, 1, .8, .2, 8); for (const [px, py] of [[-.085, 1.32], [0, 1.36], [.085, 1.32]]) sph(n, .065, ink, lx + px, py, -.07, 1, 1, .3, 6);
+  box(n, .95, .03, .42, mat('#8a5a32'), 0, .015, -.32); box(n, .78, .035, .28, mat('#c8904a'), 0, .017, -.32);
+  const fx = -Math.sin(ry), fz = -Math.cos(ry); (L.dynamic = L.dynamic || []).push(leaf); (L.homeDoors = L.homeDoors || []).push({ id, x, y, z, fx, fz, leaf, f, t:0, open:0 });
+}
 function buildTerraces(root, def, R, caster) {
   const smallStone = texCopy(stoneTex, 4, 4);
   let k = 0;
@@ -6390,11 +6456,8 @@ function buildTerraces(root, def, R, caster) {
       const dx = ux + ds * uw * .26, wx = ux - ds * uw * .2;
       const so = stoop(u, dx, -.5, fz, .5, 1.1, stoopM, ironM, (cx2, cz2, hw2, hd2, top) => addCol({ type:'box', x:cx2, z:cz2, hw:hw2, hd:hd2, top:uby + top - .5, bottom:uby - 2 }));
       pathToRoad(root, dx, so.footZ, 1.0, pathM);
-      box(u, 1.2, 2.45, .08, frameM, dx, 1.22, fz - .03); box(u, .92, 2.0, .1, mat(DOOR_PAL[k % DOOR_PAL.length], { spec:.4 }), dx, 1.0, fz - .06);
-      box(u, .8, .26, .09, glassM, dx, 2.2, fz - .05); sph(u, .1, brassM, dx + .3 * -ds, 1.0, fz - .13, 1, 1, 1, 6);
-      for (const [px, py] of [[-.2, .5], [.2, .5], [-.2, 1.42], [.2, 1.42]]) box(u, .3, py < 1 ? .62 : .78, .02, panelM, dx + px, py, fz - .115);   // panelled door
-      box(u, .32, .07, .02, brassM, dx, 1.05, fz - .12);   // letterbox
-      if (k % 3 === 0) { box(u, 1.55, .09, .62, slateM, dx, 2.68, fz - .3); for (const sd of [-1, 1]) box(u, .07, .34, .5, frameM, dx + sd * .7, 2.47, fz - .27); }   // a little slate hood over the door
+      if (HOME_TERRACE[k]) homeDoor(root, HOME_TERRACE[k], dx, uby, fz, 0, mat(DOOR_PAL[k % DOOR_PAL.length], { spec:.4 }), ds > 0); else niceDoor(u, dx, 0, fz, mat(DOOR_PAL[k % DOOR_PAL.length], { spec:.4 }), { flip:ds > 0 });
+      if (k % 3 === 0) { box(u, 1.65, .09, .62, slateM, dx, 2.78, fz - .3); for (const sd of [-1, 1]) box(u, .07, .34, .5, frameM, dx + sd * .74, 2.57, fz - .27); }   // a little slate hood over the door
       if (shop) {
         win(u, wx, 1.25, fz, uw * .5 - .2, 1.5, -1, k * 7 + 1, true);
         const sg = MB.CreatePlane('shop', { width:uw - .4, height:.55 }, scene); sg.parent = u; sg.position.set(ux, 2.65, fz - .08); sg.material = signMat(shop, DOOR_PAL[(k + 2) % DOOR_PAL.length], '#fff8e0', 512, 96);
@@ -9537,7 +9600,7 @@ function buildExtras(def) {
     return v;
   });
   // cardboard boxes
-  const boxDefs = def.home && !def.den ? HOME_BOXES.filter(d => save.boxKinds[d[3]]) : (def.boxes || []);
+  const boxDefs = def.home && !def.den && !def.visit ? HOME_BOXES.filter(d => save.boxKinds[d[3]]) : (def.boxes || []);
   L.boxes = boxDefs.map(([c, r, s = 0, kind = 'card']) => {
     const [x, z] = Wt(c, r), y = yOf(x, z, s), n = node(root, x, y, z), b = node(n);
     const { eyes, ex } = buildBox(n, b, kind);
@@ -10263,7 +10326,7 @@ function loadSave() {
   if (st) { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, d.story || {}); save.story = st; } else save.story = d.story || {};
   save.stars = save.stars || []; save.best = save.best || []; save.town = save.townV === 8 && save.town || []; save.townV = 8; save.mini = save.mini || {};
   const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {}; s.solved = s.solved || [];
-  save.kittens = save.kittens || {}; save.kitLove = save.kitLove || {}; save.kitTales = save.kitTales || {}; save.master = save.master || {}; for (const k of ['fond', 'fondAt', 'fondSeen', 'marks']) save[k] = save[k] || {}; save.papers = save.papers || []; if (![0, 1, 2].includes(save.mode)) save.mode = 1; save.boxKinds = save.boxKinds || {};
+  save.homes = save.homes || {}; save.kittens = save.kittens || {}; save.kitLove = save.kitLove || {}; save.kitTales = save.kitTales || {}; save.master = save.master || {}; for (const k of ['fond', 'fondAt', 'fondSeen', 'marks']) save[k] = save[k] || {}; save.papers = save.papers || []; if (![0, 1, 2].includes(save.mode)) save.mode = 1; save.boxKinds = save.boxKinds || {};
 }
 loadSave();
 let cloudAt = 0, cloudBusy = false, cloudDirty = false, cloudNote = '';
@@ -10924,6 +10987,7 @@ function stepTown() {
   else if (!e) lastEnt = null;
 }
 function stepHome() {
+  if (L.def.visit) return stepVisit();
   const sp = L.spots.find(sp => Math.hypot(sp.x - P.x, sp.z - P.z) < 1.0 && P.y < .6);
   if (sp && sp !== lastSpot && L.def.den) { lastSpot = sp; return useDenSpot(sp.game); }
   if (sp && sp !== lastSpot) { lastSpot = sp; if (sp.game === 'holo') openHolo('home'); else openMini(sp.game); return; }
@@ -11113,6 +11177,8 @@ function drawMap() {
     c.fillStyle = '#ff9a3c'; c.beginPath(); c.ellipse(x, y, ts * .3, ts * .2, 0, 0, 7); c.fill();
     c.beginPath(); c.moveTo(x + ts * .25, y); c.lineTo(x + ts * .45, y - ts * .18); c.lineTo(x + ts * .45, y + ts * .18); c.fill();
   }
+  // doors that open
+  for (const d of (L && L.homeDoors) || []) { const x = px(d.x), y = py(d.z), q = Math.max(4, ts * .3), v = (save.homes || {})[d.id] || 0; c.fillStyle = v & 2 ? '#ffd24a' : '#fff4d8'; c.strokeStyle = '#7a4a28'; c.lineWidth = 2; c.beginPath(); c.arc(x, y - q * .4, q, Math.PI, 0); c.lineTo(x + q, y + q * 1.4); c.lineTo(x - q, y + q * 1.4); c.closePath(); c.fill(); c.stroke(); }
   // the tiny kittens' trail, or the basket they're waiting in
   if (L && L.tiny) { const T = L.tiny, q = T.go ? T.go.stops[T.go.leg] : T.box, x = px(q.x), y = py(q.z), R0 = Math.max(9, ts * .7); c.fillStyle = '#ff5a92'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y + R0); c.bezierCurveTo(x - R0 * 1.9, y - R0 * .3, x - R0 * .8, y - R0 * 1.5, x, y - R0 * .5); c.bezierCurveTo(x + R0 * .8, y - R0 * 1.5, x + R0 * 1.9, y - R0 * .3, x, y + R0); c.fill(); c.stroke(); }
   // Callie, with an arrow for the way she faces
@@ -12298,6 +12364,223 @@ function besideDoor(e, side, ts, kind) {
   }
   return null;
 }
+/* ---------------- neighbours' houses ----------------
+   Eight doors around town open. Knock, step into one furnished room, meet whoever lives there, play with their favourite thing, and find the lucky button hidden up high. */
+let visitId = 'knit';
+const HOMES = {
+  knit:{ who:'Nana Bobbin', style:'librarian', at:[6.2, -4.2], btn:'#e8508a', look:{ wall:'#e8a8a0', dado:'#8a4a4a', trim:'#fbe8c8' }, floor:'#ffe8d8', hello:['Come in out of the cold, dear! Mind the wool.', 'I started one scarf in the spring. I seem to have forgotten to stop.', 'You may bat ONE ball. Oh, go on then. All of them.'], again:'"Still knitting, dear. It reaches the harbour now."', found:'a pink one, off Nana\'s first cardigan' },
+  cake:{ who:'Mr Pudding', style:'fairhand', at:[11.6, -5.2], btn:'#ffb03a', look:{ wall:'#f8d878', dado:'#c8603a', trim:'#ffffff' }, floor:'#fff0d0', hello:['Surprise! Oh. You\'re not Grandpa.', 'Never mind, there\'s cake. There\'s always cake in this house.', 'Would you blow the candles out? I\'ve only got a very small puff.'], again:'"It\'s somebody\'s birthday somewhere. Have a crumb!"', found:'a yellow one, still a bit sticky' },
+  band:{ who:'Oomph Trotter', style:'gendarme', at:[10.4, -5.6], btn:'#4a8ae8', look:{ wall:'#7aa8d8', dado:'#2a4a7a', trim:'#f2c440' }, floor:'#f0e0c8', hello:['Do you play? You\'ve got the paws for it.', 'Go on, walk up and down the piano. That\'s how the great ones started.', 'The neighbours never complain. They can\'t hear me over the tuba.'], again:'"One, two, a-one, two, three, paw!"', found:'a blue one, from the band\'s best jacket' },
+  plant:{ who:'Fern Thistle', style:'toymaker', at:[8.2, -6.0], btn:'#58b85a', look:{ wall:'#b8dca0', dado:'#4a7a3a', trim:'#fff8e0' }, floor:'#e8f0d0', hello:['Shh. The begonias are asleep.', 'That one\'s catnip, in the blue pot. I grow it for... visitors.', 'If a plant seems to be looking at you, look back. It\'s only polite.'], again:'"They\'ve all grown an inch since you purred at them."', found:'a green one, under the watering can' },
+  art:{ who:'Dot Daubs', style:'painter', at:[10.6, -5.0], btn:'#a86af0', look:{ wall:'#f4f0e8', dado:'#7a5ab8', trim:'#ff7a5a' }, floor:'#ffffff', hello:['Don\'t move! Oh, you moved. Everybody does.', 'I\'ve been stuck on this painting for weeks. It needs something.', 'You wouldn\'t happen to have a paw, would you?'], again:'"The critics adore it. They keep asking who did the paw prints."', found:'a purple one, which was holding up a canvas' },
+  sea:{ who:'Skipper Moss', style:'sailor', at:[9.4, -5.6], btn:'#e84a3a', look:{ wall:'#8ac8d8', dado:'#1e3a6a', trim:'#ffffff' }, floor:'#e8d8b8', hello:['Ahoy! Wipe your paws, this is a tidy ship.', 'I retired from the sea, so I brought most of it home with me.', 'Give the bell a ding. It does an old sailor good to hear it.'], again:'"Steady as she goes! The kettle\'s on."', found:'a red one, from the Skipper\'s Sunday coat' },
+  star:{ who:'Miss Orla Night', style:'stargazer', at:[5.4, -4.8], btn:'#c8d8ff', look:{ wall:'#2c3468', dado:'#181c40', trim:'#e8d078' }, floor:'#c8c8f0', hello:['You came by the light of the moon. Good choice. It\'s a nice one tonight.', 'I\'ve found a new star. It\'s shaped exactly like a fish.', 'Have a look through the telescope. Tell me I\'m not imagining it.'], again:'"I\'ve named it Callie. The committee is very pleased."', found:'a silver one, bright as a star' },
+  dozy:{ who:'Mr Dozy', style:'pyjamas', at:null, btn:'#7ad0c8', look:{ wall:'#a898d0', dado:'#4a3a78', trim:'#f0e8ff' }, floor:'#d8d0f0', hello:['Zzzzz... come in... door\'s open... zzzz...', 'Mmm... is that a cat... lovely... zzzzz...', 'Purring... best thing... for a good night\'s... zzzzzz.'], again:'"Zzzz... five more minutes..."', found:'a teal one, from a very old nightshirt' },
+};
+WHO.res = ''; FACE_BG.res = '#f0d8b8'; FACES.res = c => { const S = GSTYLE[HOMES[visitId].style]; ell(c, -58, 10, 20, 44, S.ear, .2); ell(c, 58, 10, 20, 44, S.ear, -.2); ell(c, 0, 84, 74, 40, S.suit); ell(c, 0, 4, 66, 62, S.fur); ell(c, 0, 30, 40, 30, S.muz);
+  c.strokeStyle = '#2b2340'; c.lineWidth = 4; if (visitId === 'dozy') { for (const sx of [-24, 24]) { c.beginPath(); c.arc(sx, -6, 9, .2, 2.9); c.stroke(); } } else eyes(c, -4, 24, '#5a3a20', 9);
+  ell(c, 0, 18, 14, 10, '#1a1414'); for (const sx of [-1, 1]) ell(c, sx * 46, 22, 11, 8, '#f4a3a0'); c.lineWidth = 3; c.beginPath(); c.arc(0, 36, 13, .3, 2.8); c.stroke(); };
+function pawTip(tip) { if (tip === homeTip) return; homeTip = tip; const e = $('pawTip'); e.innerHTML = tip ? `${isTouch ? '<b>Paw</b>' : '<kbd>F</kbd>'} ${tip}` : ''; e.classList.toggle('on', !!tip); }
+// outside: knock, and the door swings open. True while Callie is at a door, so nothing else uses the paw button
+function doorInput() {
+  const busy = L.homeDoors.find(d => d.t > 0); if (busy) { P.vx = P.vz = 0; pawTip(''); return true; } if (state !== 'play' || !P.grounded || P.box) return false;
+  const d = L.homeDoors.find(d => Math.abs(P.y - d.y) < .9 && Math.hypot(P.x - d.x - d.fx * .8, P.z - d.z - d.fz * .8) < 1.05); if (!d) return false;
+  pawTip((save.homes[d.id] || 0) & 1 ? `Visit ${HOMES[d.id].who}` : 'Knock on the door');
+  if (input.paw) { input.paw = false; if (L.tiny && L.tiny.go) { toast('Not with a mouthful of kittens! Get them home first.', 2.8); return true; } callie.swipe = 1; P.vx = P.vz = 0; P.face = Math.atan2(-d.fx, -d.fz); d.t = .001; for (const k of [0, .16, .32]) tone(190, .07, 'triangle', .12, 120, k); }
+  return true;
+}
+function animHomes(dt, t) {
+  if (L.homeDoors) for (const d of L.homeDoors) {
+    if (d.t > 0) { const o = d.t; d.t += dt; if (o < .55 && d.t >= .55) { sfx.vent(); tone(300, .35, 'triangle', .04, 420); } d.open = clamp((d.t - .55) / .5, 0, 1); if (d.t > .95 && !d.gone) { d.gone = true; const id = d.id; fade(() => startVisit(id)); } }
+    else if (d.open > 0) d.open = Math.max(0, d.open - dt * 1.4);
+    d.leaf.rotation.y = d.f * 1.85 * (1 - Math.pow(1 - d.open, 2));
+  }
+  if (L.visit) { const V = L.visit; if (V.anim) V.anim(dt, t); if (V.btn) { V.btn.rotation.y = t * 1.6; V.btn.position.y = V.by + Math.sin(t * 2.4) * .06; } }
+}
+function startVisit(id) {
+  visitId = id; levelIdx = VISIT_IDX; document.body.classList.remove('town'); document.body.classList.add('home');
+  buildLevel(VISIT_IDX); resetRunState(); hasPrize = true; L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOn;
+  lastSpot = null; state = 'play'; setPlaying(true); show(null); canvas.focus(); clubPlay(); const H = HOMES[id], met = (save.homes[id] || 0) & 1; $('hudName').textContent = `${H.who}'s house`; WHO.res = H.who;
+  toast(met ? `${H.who}: ${H.again}` : id === 'dozy' ? 'Somebody is snoring, somewhere upstairs...' : `"Come in, come in! I'm in the living room!"`, 3.6); L.visit.meet = !met;
+}
+function visitChat() {
+  const H = HOMES[visitId], V = L.visit; $('toast').classList.remove('on'); P.vx = P.vz = 0; P.face = Math.atan2(V.res.x - P.x, V.res.z - P.z); SCENES.__res = H.hello.map(t => ['res', t, 'town']);
+  playScene('__res', () => { delete story.seen.__res; const first = !((save.homes[visitId] || 0) & 1); save.homes[visitId] = (save.homes[visitId] || 0) | 1; persist(); backToPlay(); if (first) { burst(V.res.x, V.res.y + 1.9, V.res.z, '#ff8ab0', 12, { col2:'#ffc0d8', grav:0, pmax:1.3, max:.26 }); if (V.btn) toast('Make yourself at home! Something is twinkling upstairs...', 3.8); } }, { inworld:true, npc:V.res });
+}
+function leaveVisit() {
+  if (L.visit.left) return; L.visit.left = true; const id = visitId; sfx.vent(); pawTip('');
+  fade(() => { enterTown(townSpot); const d = L.homeDoors.find(q => q.id === id); if (!d) return; placeCat(d.x + d.fx * 1.15, d.z + d.fz * 1.15, d.y + .2); d.open = 1; P.face = callie.root.rotation.y = Math.atan2(d.fx, d.fz); yaw = P.face + .5; camTgt.set(P.x, P.y + .8, P.z); townSafe = null; lastEnt = null; });
+}
+function stepVisit() {
+  const V = L.visit, H = HOMES[visitId];
+  if (V.btn && Math.hypot(V.bx - P.x, V.bz - P.z) < .85 && Math.abs(P.y + .3 - V.by) < 1) {
+    V.btn.setEnabled(false); V.btn = null; save.homes[visitId] = (save.homes[visitId] || 0) | 2; const n = Object.values(save.homes).filter(v => v & 2).length, all = Object.keys(HOMES).length; sfx.prize(); burst(V.bx, V.by, V.bz, H.btn, 26, { col2:'#ffe27a', up:2, grav:-2, max:.26 });
+    if (n === all) { sfx.win(); save.papers = save.papers || []; save.papers.unshift({ h:'CALICO CAT IS EVERYBODY\'S FAVOURITE VISITOR', s:'Eight houses, eight cups of tea, eight lucky buttons. "She knocked," says Mr Dozy. "Nobody ever knocks. I was asleep, but I heard about it."' }); save.papers.length = Math.min(save.papers.length, 6); toast('All eight lucky buttons! Callie is officially THE GOOD NEIGHBOUR. Look on the cottage wall!', 6); }
+    else toast(`A lucky button: ${H.found}! (${n} of ${all}) It'll hang in Callie's cottage.`, 4.2); persist(); }
+  if (Math.hypot(L.exit.x - P.x, L.exit.z - P.z) < 1.0 && P.y < .5) leaveVisit();
+  if (V.meet && P.grounded && Math.abs(P.y - V.res.y) < 1.2 && P.x < 14.6 && Math.hypot(V.res.x - P.x, V.res.z - P.z) < 5) { V.meet = false; visitChat(); }
+  if (V.step) V.step();
+}
+function visitInput() {
+  const V = L.visit; let tip = '', act = null;
+  if (state === 'play' && !V.left && !P.box) { const dr = Math.hypot(V.res.x - P.x, V.res.z - P.z), df = Math.hypot(V.fun.x - P.x, V.fun.z - P.z);
+    if (df < V.fun.r && df < dr + .6 && Math.abs(P.y - (V.fun.y || 0)) < 1.4) { tip = V.fun.tip; act = V.fun.run; } else if (dr < 1.9 && Math.abs(P.y - V.res.y) < 1.3) { tip = `Chat to ${HOMES[visitId].who}`; act = visitChat; } else { const e = V.more.find(e => Math.hypot(e.x - P.x, e.z - P.z) < e.r && Math.abs(P.y - e.y) < 1.1); if (e) { tip = e.tip; act = e.run; } } }
+  pawTip(tip); if (act && input.paw) { input.paw = false; callie.swipe = 1; act(); return true; } return false;
+}
+function buildVisit(base) {
+  let root = base, lift = 0; const addC = o => addCol({ ...o, top:o.top + lift, bottom:(o.bottom || 0) + lift });   // everything below is built on the floor that root and lift point at
+  // things hung on a wall belong to it, so they fade away with it when the camera looks through
+  const stick = (n, x, z) => { const f = L.faders.find(f => { const lo = (f.main.computeWorldMatrix(true), f.main.refreshBoundingInfo(), f.main.getBoundingInfo().boundingBox); return lo.minimumWorld.x <= x + .1 && lo.maximumWorld.x >= x - .1 && lo.minimumWorld.z <= z + .1 && lo.maximumWorld.z >= z - .1 && lo.minimumWorld.y <= lift + 1 && lo.maximumWorld.y >= lift + 1; }); if (f) f.meshes.push(...(n.getChildMeshes ? [...(n.material ? [n] : []), ...n.getChildMeshes()] : [n])); };
+  const H = HOMES[visitId], V = L.visit = {}, dyn = L.dynamic = L.dynamic || []; L.spots = []; L.spin = []; L.floorMat.diffuseColor = hex(H.floor);
+  const wood = mat('#8a5a34'), dk = mat('#5a3820'), white = mat('#fbf8f0'), brass = mat('#d8b050', { spec:.8 }), M = c => mat(c), Q = Math.PI / 2;
+  // everything is built with its back to local +z: ry 0 stands on the north wall, Q on the east, -Q on the west
+  const at = (x, z, ry = 0, y = 0) => { const n = node(root, x, y, z); n.rotation.y = ry; return n; };
+  const solid = (x, z, ry, lx, lz, w, d, top, bottom = 0) => { const s = Math.sin(ry), c = Math.cos(ry), q = Math.abs(s) > .5; addC({ type:'box', x:x + lx * c + lz * s, z:z - lx * s + lz * c, hw:(q ? d : w) / 2, hd:(q ? w : d) / 2, top, bottom, noLos:true }); };
+  const rug = (x, z, d, cols, sz = 1) => cols.forEach((c, i) => { cyl(root, { diameter:d * (1 - i * .24), height:.02 + i * .006, tessellation:36 }, M(c), x, .012 + i * .003, z).scaling.z = sz; });
+  const sofa = (x, z, ry, col, w = 2.4) => { const n = at(x, z, ry), m = M(col); box(n, w, .34, 1.0, m, 0, .3, 0); box(n, w, .75, .26, m, 0, .72, .4); for (const sx of [-1, 1]) { box(n, .24, .62, 1.0, m, sx * (w / 2 - .1), .42, 0); const c = cyl(n, { diameter:.26, height:1.0, tessellation:14 }, m, sx * (w / 2 - .1), .73, 0); c.rotation.x = Q; for (const sz of [-.4, .4]) cyl(n, { diameter:.09, height:.14 }, dk, sx * (w / 2 - .15), .07, sz); }
+    const k = w > 1.6 ? 2 : 1; for (let i = 0; i < k; i++) box(n, (w - .5) / k - .03, .16, .8, m, (i - (k - 1) / 2) * (w - .5) / k, .54, -.06); solid(x, z, ry, 0, 0, w, 1.0, .62); solid(x, z, ry, 0, .4, w, .26, 1.1); return n; };
+  const table = (x, z, w, d, h, m = wood) => { const n = at(x, z); box(n, w, .09, d, m, 0, h - .045, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(n, .09, h - .08, .09, dk, sx * (w / 2 - .1), (h - .08) / 2, sz * (d / 2 - .1)); addC({ type:'box', x, z, hw:w / 2, hd:d / 2, top:h, bottom:h - .12, noLos:true }); return n; };
+  const stool = (x, z, col, h = .5) => { cyl(root, { diameter:.62, height:.12 }, M(col), x, h - .06, z); cyl(root, { diameterTop:.16, diameterBottom:.4, height:h - .1 }, dk, x, (h - .1) / 2, z); addC({ type:'cyl', x, z, r:.32, top:h, bottom:0, noLos:true }); };
+  const books = ['#c84a4a', '#4a7ac8', '#5a9a5a', '#d8a83a', '#8a5ab8', '#e8e0d0'];
+  const shelf = (x, z, ry, w, h, fill = 1) => { const n = at(x, z, ry); box(n, w, h, .06, dk, 0, h / 2, .22); for (const sx of [-1, 1]) box(n, .08, h, .5, wood, sx * (w / 2 - .04), h / 2, 0); const rows = Math.round(h / .62); for (let i = 0; i <= rows; i++) box(n, w, .07, .5, wood, 0, .04 + i * (h - .08) / rows, 0);
+    if (fill) for (let i = 0; i < rows; i++) { let px = -w / 2 + .16, j = i * 3; while (px < w / 2 - .2) { const bw = .08 + (j * 7 % 4) * .025, bh = .32 + (j * 5 % 4) * .04; if (j % 7 !== 5) box(n, bw, bh, .3, M(books[(j * 5 + i) % 6]), px + bw / 2, .08 + i * (h - .08) / rows + bh / 2, .02); px += bw + .012; j++; } } solid(x, z, ry, 0, 0, w, .5, h); return n; };
+  const pot = (x, z, s = 1, col = '#c8603a', kind = 0) => { const n = at(x, z); cyl(n, { diameterTop:.5 * s, diameterBottom:.36 * s, height:.42 * s, tessellation:16 }, M(col), 0, .21 * s, 0); const g = [M('#3a8a44'), M('#5aa84a'), M('#2f7a4a')];
+    if (kind === 1) { for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, l = sph(n, .9 * s, g[i % 3], Math.sin(a) * .3 * s, .85 * s, Math.cos(a) * .3 * s, .2, 1, .1, 8); l.rotation.set(Math.cos(a) * .6, 0, -Math.sin(a) * .6); } } else if (kind === 2) { cyl(n, { diameter:.42 * s, height:1.1 * s, tessellation:12 }, g[2], 0, .95 * s, 0); sph(n, .42 * s, g[2], 0, 1.5 * s, 0); for (const sx of [-1, 1]) { sph(n, .28 * s, g[2], sx * .3 * s, (1.0 + sx * .12) * s, 0, 1, 1.4, 1, 8); } sph(n, .16 * s, M('#ff7ab0'), 0, 1.74 * s, 0, 1, .8, 1, 8); }
+    else { for (let i = 0; i < 6; i++) { const a = i * 1.1; sph(n, .46 * s, g[i % 3], Math.sin(a) * .2 * s, (.6 + i * .09) * s, Math.cos(a) * .2 * s, 1, .9, 1, 8); } for (let i = 0; i < 4; i++) sph(n, .13 * s, M(['#ff7ab0', '#ffe27a', '#c86af0'][i % 3]), Math.sin(i * 1.7) * .32 * s, (.8 + i * .12) * s, Math.cos(i * 1.7) * .32 * s, 1, 1, 1, 6); }
+    addC({ type:'cyl', x, z, r:.26 * s, top:.42 * s, bottom:0, noLos:true }); return n; };
+  const lamp = (x, z, col) => { cyl(root, { diameter:.4, height:.05 }, dk, x, .025, z); cyl(root, { diameter:.05, height:1.7 }, brass, x, .87, z); cyl(root, { diameterTop:.3, diameterBottom:.62, height:.42 }, mat(col, { emit:'#8a6030' }), x, 1.8, z); addC({ type:'cyl', x, z, r:.14, top:2, bottom:0, noLos:true }); };
+  const win = (x, z, ry, y = 1.72) => { const n = at(x, z, ry, y); box(n, 1.7, 1.6, .06, white, 0, 0, 0); box(n, 1.5, 1.4, .08, mat('#26386a', { emit:'#101c40' }), 0, 0, -.01); box(n, .06, 1.4, .1, white, 0, 0, -.02); box(n, 1.5, .06, .1, white, 0, 0, -.02); sph(n, .26, mat('#fff6d8', { emit:'#c8b888' }), .4, .38, -.06, 1, 1, .1, 12); for (const [a, b] of [[-.5, .45], [-.25, .15], [.2, -.3], [-.55, -.35]]) sph(n, .04, mat('#ffffff', { emit:'#ffffff' }), a, b, -.06, 1, 1, .2, 5);
+    for (const sx of [-1, 1]) box(n, .34, 1.8, .1, M(H.look.dado), sx * .98, -.03, -.08); const rd = cyl(n, { diameter:.05, height:2.5, tessellation:8 }, brass, 0, .92, -.1); rd.rotation.z = Q; stick(n, x + Math.sin(ry), z + Math.cos(ry)); };
+  const art = (x, y, z, ry, w, h, id, draw) => { const n = at(x, z, ry, y); box(n, w + .14, h + .14, .06, brass, 0, 0, 0); const q = facePlane(n, w, h, boardMat('home_' + id, 256, Math.round(256 * h / w), draw), 0, 0, -.045); q.rotation.y = 0; stick(n, x + Math.sin(ry), z + Math.cos(ry)); };
+  const fire = (x, z, ry) => { const n = at(x, z, ry), st = M('#b8a898'); for (const sx of [-1, 1]) box(n, .4, 1.3, .6, st, sx * .8, .65, 0); box(n, 2.0, .35, .6, st, 0, 1.3, 0); box(n, 2.3, .12, .8, wood, 0, 1.53, -.04); box(n, 1.4, 1.35, .4, st, 0, 2.27, .1); box(n, 1.2, 1.15, .06, mat('#1a1210'), 0, .58, .2); for (const [a, b] of [[-.2, .2], [.2, -.2]]) { const l = cyl(n, { diameter:.14, height:.8, tessellation:8 }, dk, 0, .12, a * .5); l.rotation.set(0, b, Q); }
+    const fl = node(n, 0, .14, 0); for (const [fx, s, c] of [[-.2, .7, '#ff8a2a'], [.18, .6, '#ff8a2a'], [0, .9, '#ffb83a'], [0, .5, '#fff0a0']]) cyl(fl, { diameterTop:0, diameterBottom:.32 * s + .06, height:.7 * s, tessellation:8 }, mat(c, { emit:c }), fx, .35 * s, s === .5 ? -.12 : 0); dyn.push(fl); V.flame = fl; solid(x, z, ry, 0, 0, 2.0, .62, 1.59); };
+  const bunting = (z, y) => { for (let i = 0; i < 13; i++) { const t = i / 12, x = 1.6 + t * 12.8, f = part(MB.CreateDisc('flag', { radius:.27, tessellation:3, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene), root, M(['#e8504a', '#ffd24a', '#4aa8e8', '#58c86a'][i % 4]), x, y - Math.sin(t * Math.PI) * .5, z); f.rotation.z = -Q; if (i) { const t0 = (i - 1) / 12, y0 = y - Math.sin(t0 * Math.PI) * .5 + .14, y1 = y - Math.sin(t * Math.PI) * .5 + .14, st = box(root, Math.hypot(12.8 / 12, y1 - y0), .02, .02, white, x - 12.8 / 24, (y0 + y1) / 2, z); st.rotation.z = Math.atan2(y1 - y0, 12.8 / 12); } } };
+  const res = (x, z, y = 0) => { const m = villagerModel(H.style, .9); m.root.parent = root; m.root.position.set(x, y, z); if (m.bq) m.bq.setEnabled(false); dyn.push(m.root); V.res = { id:'res', x, z, y:y + lift, m }; return m; };
+  const btn = (x, y, z) => { V.bx = x; V.by = y + .45 + lift; V.bz = z; if ((save.homes[visitId] || 0) & 2) return; const n = V.btn = node(L.up, x, V.by, z), g = mat(H.btn, { emit:H.btn, spec:.6 }), a = cyl(n, { diameter:.5, height:.09, tessellation:26 }, g, 0, 0, 0); a.rotation.x = Q; tor(n, { diameter:.46, thickness:.07, tessellation:26 }, g, 0, 0, 0).rotation.x = Q; for (const [u, v] of [[-.08, -.08], [.08, -.08], [-.08, .08], [.08, .08]]) sph(n, .07, mat('#2b2340'), u, v, 0, 1, 1, 1.6, 6); dyn.push(n); };
+  if (H.at) L.npcs = [res(...H.at) && V.res];
+  if (xmasTownOn()) { makeXTree(root, 2.2, 0, -12, .72); addC({ type:'cyl', x:2.2, z:-12, r:.6, top:2, bottom:0, noLos:true }); } else pot(2.1, -12.1, 1.2, '#4a7ac8');
+  const cat = (c, R, w, h) => { c.fillStyle = '#f0d8a8'; c.fillRect(0, 0, w, h); P2(c, FACES.callie, w / 2, h * .56, .85); };
+  if (visitId === 'knit') {
+    rug(7.6, -6.4, 5, ['#c84a5a', '#f4d8a8', '#e88a9a', '#fff4e0']); fire(8, -1.4, 0); sofa(12.8, -4.6, Q, '#c86a7a'); sofa(3.4, -4.4, -Q, '#e8a85a', 1.5); shelf(12.6, -1.4, 0, 2.4, 1.9); win(3.8, -1.06, 0); lamp(2, -2.2, '#ffd0a0'); art(14.94, 1.8, -7.6, Q, 1.5, 1.2, 'cat', cat);
+    const balls = []; [['#e8508a', 7.4, -7.4, .5], ['#4aa8e8', 9.8, -7.8, .36], ['#ffd24a', 5.2, -7.8, .3], ['#58c86a', 11, -6.9, .3]].forEach(([col, x, z, r]) => { const n = node(root, x, r, z); sph(n, r * 2, M(col), 0, 0, 0, 1, 1, 1, 14); for (let k = 0; k < 4; k++) { const t = tor(n, { diameter:r * 1.96, thickness:r * .1, tessellation:22 }, M('#fff4e8'), 0, 0, 0); t.rotation.set(k * .8, k * 1.3, .4); t.scaling.setAll(1.01); } dyn.push(n); balls.push({ n, x, z, r, vx:0, vz:0 }); });
+    const scarf = i => M(['#e8508a', '#ffd24a', '#4aa8e8'][i % 3]); for (let i = 0; i < 16; i++) box(root, .62, .04, .42, scarf(i), 6.2 + Math.sin(i * .5) * .5, .03 + (i % 2) * .004, -4.9 - i * .36).rotation.y = Math.cos(i * .5) * .4;
+    V.fun = { x:7.4, z:-7.4, r:1.5, tip:'Bat the wool', run:() => { const b = balls.map(b => [Math.hypot(b.x - P.x, b.z - P.z), b]).sort((a, c) => a[0] - c[0])[0][1], a = Math.atan2(b.x - P.x, b.z - P.z); b.vx = Math.sin(a) * 7; b.vz = Math.cos(a) * 7; sfx.paw(); } };
+    V.anim = dt => { V.flame.scaling.y = 1 + Math.sin(worldT * 11) * .12; let bd = 1e9; for (const b of balls) { const d = Math.hypot(b.x - P.x, b.z - P.z); if (state === 'play' && d < b.r + .35 && P.y < .5) { b.vx += (b.x - P.x) / (d || 1) * 1.6; b.vz += (b.z - P.z) / (d || 1) * 1.6; } b.vx *= 1 - dt * 1.3; b.vz *= 1 - dt * 1.3; const nx = b.x + b.vx * dt, nz = b.z + b.vz * dt; if (nx < 1.3 + b.r || nx > 14.7 - b.r || !freeAt(nx + Math.sign(b.vx) * b.r, b.z, 0)) b.vx *= -.7; else b.x = nx; if (nz > -1.6 - b.r || nz < -12.7 + b.r || !freeAt(b.x, nz + Math.sign(b.vz) * b.r, 0)) b.vz *= -.7; else b.z = nz;
+      b.n.position.set(b.x, b.r, b.z); b.n.rotation.x += b.vz * dt / b.r; b.n.rotation.z -= b.vx * dt / b.r; if (d < bd) { bd = d; V.fun.x = b.x; V.fun.z = b.z; } } };
+  } else if (visitId === 'cake') {
+    rug(7, -5.4, 6, ['#e8604a', '#fff0c8', '#4aa8e8'], .8); bunting(-1.3, 2.8); bunting(-7.6, 2.85); table(7, -5.2, 4.2, 1.7, .95); for (const [x, z, c] of [[5.6, -3.8, '#4aa8e8'], [8.4, -3.8, '#58c86a'], [5.6, -6.7, '#ffd24a'], [8.4, -6.7, '#e8504a']]) stool(x, z, c); shelf(3.6, -1.4, 0, 2.6, 2.0, 0); win(8, -1.06, 0); sofa(13.2, -3, Q, '#4aa8b8', 2); art(1.06, 1.8, -5, -Q, 1.4, 1.2, 'cat', cat);
+    for (let i = 0; i < 3; i++) for (const y of [.42, 1.05]) cyl(root, { diameterTop:.34, diameterBottom:.24, height:.2 }, M(['#ffb0c8', '#c8e8ff', '#fff0a0'][i]), 2.8 + i * .8, y, -1.4);
+    const cy = .95; [[1.3, .34, '#fff4e0'], [.95, .3, '#ffb0c8'], [.6, .26, '#fff4e0']].reduce((y, [d, h, c]) => { cyl(root, { diameter:d, height:h, tessellation:30 }, M(c), 7, y + h / 2, -5.2); for (let i = 0; i < 10; i++) sph(root, .1, M('#e8504a'), 7 + Math.sin(i * .628) * d * .47, y + h, -5.2 + Math.cos(i * .628) * d * .47, 1, 1, 1, 6); return y + h; }, cy); addC({ type:'cyl', x:7, z:-5.2, r:.62, top:1.85, bottom:.95, noLos:true });
+    const fl = []; for (let i = 0; i < 5; i++) { const a = i * 1.257, x = 7 + Math.sin(a) * .2, z = -5.2 + Math.cos(a) * .2; cyl(root, { diameter:.05, height:.26, tessellation:8 }, M('#4aa8e8'), x, 1.97, z); const f = sph(root, .1, mat('#ffd24a', { emit:'#ffb030' }), x, 2.16, z, .8, 1.5, .8, 6); dyn.push(f); fl.push(f); }
+    const bl = []; [['#e8504a', 2, -8], ['#ffd24a', 2.5, -7.6], ['#4aa8e8', 12.4, -1.8], ['#58c86a', 11.8, -1.5], ['#c86af0', 12.1, -8.4]].forEach(([c, x, z], i) => { const n = node(root, x, 0, z); cyl(n, { diameter:.015, height:1.7, tessellation:4 }, white, 0, .85, 0); sph(n, .62, mat(c, { spec:.7 }), 0, 1.98, 0, 1, 1.18, 1, 14); dyn.push(n); bl.push({ n, i }); });
+    let out = 0; V.fun = { x:7, z:-5.2, r:2.6, y:.4, tip:'Blow out the candles', run:() => { out = 3.4; noise(.35, .06); [523, 523, 587, 523, 698, 659].forEach((f, i) => tone(f, .22, 'triangle', .06, null, .3 + i * .22)); burst(7, 2.2, -5.2, '#ffd24a', 34, { col2:'#4aa8e8', up:3, grav:-5, max:.2 }); toast('Whoosh! Happy birthday to... somebody!', 2.6); } };
+    V.anim = (dt, t) => { out = Math.max(0, out - dt); fl.forEach((f, i) => { f.setEnabled(!out); f.scaling.y = 1.5 + Math.sin(t * 13 + i) * .25; }); bl.forEach(b => { b.n.rotation.z = Math.sin(t * 1.1 + b.i * 2) * .07; b.n.rotation.x = Math.cos(t * .9 + b.i) * .05; }); };
+  } else if (visitId === 'band') {
+    rug(7.4, -6.6, 5, ['#2a4a7a', '#f2c440', '#c84a4a'], .8); win(3.4, -1.06, 0); shelf(13, -1.4, 0, 2, 2.1); sofa(13.4, -5.4, Q, '#c84a4a', 2.2); art(1.06, 1.8, -4.6, -Q, 1.4, 1.2, 'cat', cat);
+    const n = at(7.4, -1.9), bk = mat('#1c1c26', { spec:.7 }); box(n, 3.6, 1.5, .7, bk, 0, .75, .35); box(n, 3.7, .08, .8, bk, 0, 1.52, .33); box(n, 3.6, .16, .62, bk, 0, .7, -.25); for (const sx of [-1.7, 1.7]) box(n, .12, .7, .12, bk, sx, .35, -.48); solid(7.4, -1.9, 0, 0, .35, 3.6, .7, 1.56); solid(7.4, -1.9, 0, 0, -.27, 3.6, .66, .82);
+    const keys2 = []; for (let i = 0; i < 14; i++) { const k = box(n, .23, .06, .5, white, -1.63 + i * .25, .8, -.28); dyn.push(k); keys2.push({ k, x:7.4 - 1.63 + i * .25, d:0 }); if (![2, 6, 9, 13].includes(i)) box(n, .12, .05, .3, bk, -1.5 + i * .25, .86, -.17); } box(n, .8, .5, .03, white, 0, 1.85, .2).rotation.x = .2; stool(7.4, -3.3, '#c84a4a', .55);
+    cyl(root, { diameter:1.2, height:.7, tessellation:26 }, M('#e8504a'), 3.2, .8, -4.2).rotation.z = Q; for (const sx of [-.36, .36]) cyl(root, { diameter:1.22, height:.03, tessellation:26 }, white, 3.2 + sx, .8, -4.2).rotation.z = Q; addC({ type:'box', x:3.2, z:-4.2, hw:.4, hd:.6, top:1.4, bottom:0, noLos:true });
+    const tb = at(11.6, -8.4); cyl(tb, { diameterTop:.95, diameterBottom:.2, height:.7, tessellation:22 }, brass, 0, 1.4, 0); tor(tb, { diameter:.7, thickness:.17, tessellation:22 }, brass, 0, .5, 0).rotation.x = Q; cyl(tb, { diameter:.18, height:.8 }, brass, .05, .9, 0); addC({ type:'cyl', x:11.6, z:-8.4, r:.4, top:1.75, bottom:0, noLos:true });
+    const SC = [262, 294, 330, 349, 392, 440, 494, 523, 587, 659, 698, 784, 880, 988], hit = i => { keys2[i].d = 1; tone(SC[i], .5, 'triangle', .1); }; let last = -1, tune = null;
+    V.step = () => { if (Math.abs(P.z + 2.17) < .45 && P.y > .7 && P.y < 1.2) { const i = Math.round((P.x - keys2[0].x) / .25); if (i !== last && keys2[i]) { last = i; hit(i); did('piano'); } } else last = -1; };
+    V.fun = { x:7.4, z:-3.1, r:1.5, tip:'Play a tune', run:() => { const T = [[4, 4, 5, 4, 7, 6], [0, 2, 4, 7, 4, 7], [7, 6, 5, 4, 2, 0], [2, 2, 4, 2, 5, 4]]; tune = { n:T[Math.floor(Math.random() * 4)].map(k => k + (Math.random() < .3 ? 3 : 0)), t:0, i:0 }; } };
+    V.anim = dt => { if (tune) { tune.t -= dt; if (tune.t <= 0) { if (tune.i >= tune.n.length) { tune = null; burst(7.4, 2.2, -2, '#ffd24a', 14, { col2:'#4aa8e8', up:2, grav:-1, max:.2 }); } else { hit(tune.n[tune.i++]); callie.swipe = 1; tune.t = .24; } } } for (const q of keys2) { q.d = Math.max(0, q.d - dt * 4); q.k.position.y = .8 - q.d * .035; } };
+  } else if (visitId === 'plant') {
+    rug(8, -5.6, 4.6, ['#5a9a4a', '#e8f0c8'], .8); win(4, -1.06, 0); win(8, -1.06, 0); win(12, -1.06, 0); table(8, -1.9, 9, 1, .85); [4.4, 5.6, 7, 8.4, 9.6, 11, 12].forEach((x, i) => { const y = .85, k = i % 3, n = pot(x, -1.9, .62 + (i % 2) * .14, ['#c8603a', '#4a8ae8', '#e8c83a'][i % 3], k); n.position.y = y; }); COL.filter(c => c.type === 'cyl' && c.z === -1.9 && c.top < .5).forEach(c => { c.bottom = .85; c.top += .85; });
+    [[2, -3.6, 1.5, '#c8603a', 1], [2.1, -5.8, 1.2, '#8a5ab8', 0], [14, -3.6, 1.6, '#e8c83a', 2], [13.9, -6, 1.3, '#c8603a', 1], [12.6, -7.6, 1.1, '#4a7a3a', 0], [6, -9.6, 1.3, '#c8603a', 1], [10.4, -9.7, 1.2, '#e8508a', 0]].forEach(a => pot(...a)); shelf(2, -8, -Q, 1.8, 1.4, 0); for (const z of [-7.6, -8.4]) { const n = pot(2, z, .5, '#4a8ae8', 1); n.position.y = .72; }
+    const cn = pot(9.6, -7.2, 1.0, '#2a6ae0', 0), wc = at(4.6, -7.0); cyl(wc, { diameterTop:.42, diameterBottom:.5, height:.5 }, M('#4aa8b8'), 0, .25, 0); const sp = cyl(wc, { diameter:.09, height:.6 }, M('#4aa8b8'), .4, .36, 0); sp.rotation.z = -.9; tor(wc, { diameter:.44, thickness:.06 }, M('#4aa8b8'), -.22, .34, 0).rotation.x = Q; let zoom = 0; dyn.push(cn);
+    V.fun = { x:9.6, z:-7.2, r:1.4, tip:'Sniff the catnip', run:() => { zoom = 2.2; calMeow(); burst(9.6, 1.1, -7.2, '#8ae070', 26, { col2:'#ff8ab0', up:2, grav:-.5, max:.24 }); toast('Wheeeee!', 1.8); } };
+    V.anim = (dt, t) => { zoom = Math.max(0, zoom - dt); cn.rotation.z = Math.sin(t * 9) * .05 * (zoom ? 2 : .3); if (zoom && state === 'play') { P.face += dt * 9; if (Math.random() < dt * 8) burst(P.x, P.y + 1, P.z, '#ff8ab0', 2, { grav:0, pmax:1, max:.2 }); } };
+  } else if (visitId === 'art') {
+    const sc = ['#e8504a', '#ffd24a', '#4aa8e8', '#58c86a', '#c86af0', '#ff8a3a']; for (let i = 0; i < 26; i++) { const x = 3 + (i * 37 % 100) / 100 * 10, z = -3 - (i * 53 % 100) / 100 * 6.5, d = .2 + (i * 7 % 5) * .11; cyl(root, { diameter:d, height:.012, tessellation:14 }, M(sc[i % 6]), x, .012 + i * .0006, z).scaling.z = .7 + (i % 3) * .2; }
+    win(12, -1.06, 0); shelf(14.4, -3.4, Q, 2.6, 1.8, 0); for (let i = 0; i < 5; i++) for (const y of [.24, .85, 1.42]) if ((i + y * 10 | 0) % 4) cyl(root, { diameter:.26, height:.3 }, M(sc[(i * 2 + (y * 7 | 0)) % 6]), 14.35, y, -2.5 - i * .45); sofa(3, -8, -Q, '#7ac8b8', 1.6); stool(8.4, -4.6, '#ff7a5a', .6); stool(12.6, -4.2, '#ffd24a', .7);
+    [['sun', 3.2, '#4aa8e8', 1], ['fish', 5.8, '#ffd2a0', 2]].forEach(([id, x, bg, k]) => art(x, 1.85, -1.06, 0, 1.8, 1.4, id, (c, R, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); if (k === 1) { ell(c, w * .7, h * .3, 34, 34, '#ffd24a'); ell(c, w * .3, h, 120, 60, '#58c86a'); ell(c, w * .8, h, 110, 44, '#3a9a5a'); } else { ell(c, w * .45, h * .5, 70, 34, '#ff7a3a'); c.fillStyle = '#ff7a3a'; c.beginPath(); c.moveTo(w * .66, h * .5); c.lineTo(w * .86, h * .28); c.lineTo(w * .86, h * .72); c.fill(); ell(c, w * .3, h * .45, 7, 7, '#1d1b2e'); } }));
+    const n = at(8.4, -2.6), tx = new BABYLON.DynamicTexture('easel', { width:384, height:320 }, scene, true), tm = new BABYLON.StandardMaterial('easelm', scene), c = tx.getContext(); tm.diffuseTexture = tx; tm.emissiveColor = new C3(.06, .06, .06); tm.specularColor = C3.Black(); c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 384, 320); c.fillStyle = '#c8e8ff'; c.fillRect(0, 0, 384, 180); ell(c, 100, 330, 200, 110, '#a8dc90'); ell(c, 310, 340, 170, 120, '#8acc80'); ell(c, 300, 70, 30, 30, '#ffe27a');
+    const print = (x, y, s, col, a) => { c.save(); c.translate(x, y); c.rotate(a); ell(c, 0, 8 * s, 15 * s, 12 * s, col); for (const [px, py] of [[-15, -6], [-5, -14], [6, -14], [16, -6]]) ell(c, px * s, py * s, 5.5 * s, 7 * s, col); c.restore(); }; const seen = save.homeArt = save.homeArt || []; seen.forEach(q => print(...q)); tx.update();
+    const q = MB.CreatePlane('easelp', { width:2.2, height:1.83 }, scene); q.parent = n; q.position.set(0, 1.75, -.16); q.material = tm; q.isPickable = false; glow.addExcludedMesh(q); box(n, 2.36, 1.98, .08, wood, 0, 1.75, -.1); for (const sx of [-1, 1]) { const l = box(n, .09, 3, .09, wood, sx * .6, 1.45, 0); l.rotation.z = sx * .12; } const bl = box(n, .09, 2.9, .09, wood, 0, 1.4, .35); bl.rotation.x = -.25; box(n, 1.9, .08, .3, wood, 0, .74, -.18); solid(8.4, -2.6, 0, 0, .05, 1.9, .5, .78);
+    L.root.onDisposeObservable.add(() => { tx.dispose(); tm.dispose(); }); V.fun = { x:8.4, z:-3.4, r:1.6, y:.3, tip:'Add a paw print', run:() => { const g = [30 + Math.random() * 324, 40 + Math.random() * 240, 1 + Math.random() * .7, sc[Math.floor(Math.random() * 6)], Math.random() * 1.4 - .7]; if (seen.length >= 40) { seen.length = 0; } seen.push(g.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v)); print(...g); tx.update(); persist(); sfx.paw(); tone(500 + Math.random() * 400, .15, 'sine', .06, 900); burst(8.4, 1.8, -3, g[3], 10, { up:1, grav:-5, max:.16 }); hint('homeart', 'A masterpiece! Dot keeps every print, so come back and add more.'); } };
+  } else if (visitId === 'sea') {
+    rug(7.6, -6, 4.6, ['#1e3a6a', '#fff8e8', '#c84a3a'], .8); for (const x of [4, 11.4]) { const n = at(x, -1.06, 0, 1.75), pr = cyl(n, { diameter:1.3, height:.08, tessellation:28 }, mat('#3a78b8', { emit:'#123050' }), 0, 0, 0); pr.rotation.x = Q; tor(n, { diameter:1.35, thickness:.16, tessellation:28 }, brass, 0, 0, -.03).rotation.x = Q; }
+    const wn = at(7.7, -1.25, 0, 1.85), wh = node(wn); tor(wh, { diameter:1.3, thickness:.11, tessellation:26 }, wood, 0, 0, 0).rotation.x = Q; for (let i = 0; i < 4; i++) box(wh, .07, 1.7, .07, wood, 0, 0, 0).rotation.z = i * Math.PI / 4; sph(wh, .26, brass, 0, 0, -.05); dyn.push(wh);
+    for (const [x, z, h] of [[13.8, -1.9, 1.1], [12.7, -1.7, 1.1], [13.9, -3.1, .75]]) { cyl(root, { diameter:.9, height:h, tessellation:18 }, wood, x, h / 2, z); for (const y of [.2, h - .2]) tor(root, { diameter:.92, thickness:.05, tessellation:20 }, mat('#4a4a52'), x, y, z); addC({ type:'cyl', x, z, r:.45, top:h, bottom:0, noLos:true }); }
+    shelf(14.4, -5.6, Q, 2.4, 2.0); for (const z of [-2.6, -6.2]) box(root, .16, 2.4, .16, dk, 2.2, 1.2, z); for (let i = 0; i < 9; i++) { const t = i / 8 - .5, m = box(root, 1.3, .07, .46, M(i % 2 ? '#fff4e0' : '#4a8ac8'), 2.2, .75 + t * t * 3.2, -4.4 + t * 3.3); m.rotation.x = t * 1.6; } addC({ type:'box', x:2.2, z:-4.4, hw:.65, hd:.9, top:.85, bottom:.5, noLos:true }); table(11, -8.4, 1.8, 1.1, .8); const sb = at(11, -8.4, 0, .8); box(sb, .9, .16, .26, dk, 0, .14, 0); for (const x of [-.2, .15]) { cyl(sb, { diameter:.03, height:.7 }, wood, x, .5, 0); box(sb, .26, .36, .02, white, x, .55, -.02); }
+    const pb = at(5.4, -7.8); box(pb, .16, 1.9, .16, wood, 0, .95, 0); box(pb, .7, .12, .14, wood, .28, 1.85, 0); const bell = node(pb, .5, 1.78, 0); cyl(bell, { diameterTop:.16, diameterBottom:.5, height:.42, tessellation:20 }, brass, 0, -.24, 0); sph(bell, .12, dk, 0, -.46, 0); dyn.push(bell); addC({ type:'cyl', x:5.4, z:-7.8, r:.16, top:1.9, bottom:0, noLos:true }); let ring = 0;
+    V.fun = { x:5.9, z:-7.8, r:1.5, tip:'Ring the ship\'s bell', run:() => { ring = 2; for (const k of [0, .32]) { tone(1320, 1.1, 'sine', .11, null, k); tone(2640, .7, 'sine', .04, null, k); } if (V.res) burst(V.res.x, 2, V.res.z, '#ffd24a', 8, { grav:0, pmax:1.2, max:.22 }); } }; V.anim = (dt, t) => { ring = Math.max(0, ring - dt); bell.rotation.z = Math.sin(t * 14) * .4 * ring / 2; wh.rotation.z = Math.sin(t * .4) * .5; };
+  } else if (visitId === 'star') {
+    rug(7.6, -6.4, 5.2, ['#181c40', '#e8d078', '#2c3468']); win(4, -1.06, 0); shelf(8.2, -1.4, 0, 2.6, 2.2); shelf(11.6, -1.4, 0, 2.6, 1.4); sofa(2.2, -6, -Q, '#6a5ab8', 1.8); table(13, -6.4, 1.7, 1.7, .85); lamp(14.3, -1.9, '#c8c0ff');
+    cyl(root, { diameter:1.5, height:.02, tessellation:26 }, M('#f4ecd0'), 13, .87, -6.4); for (let i = 0; i < 7; i++) sph(root, .07, M('#2a3a8a'), 13 + Math.sin(i * 2.2) * .5, .89, -6.4 + Math.cos(i * 2.2) * .5, 1, .3, 1, 6);
+    for (let i = 0; i < 34; i++) { const e = i % 2, u = (i * 61 % 100) / 100, y = 1.5 + (i * 37 % 100) / 100 * 1.4; sph(root, .05 + (i % 3) * .025, mat('#ffffff', { emit:'#fff4c0' }), e ? 1.4 + u * 13 : 14.96, y, e ? -1.04 : -1.4 - u * 9, 1, 1, 1, 5); }
+    const orb = node(root, 8.8, 2.3, -7); sph(orb, .6, mat('#ffd24a', { emit:'#c88a20' }), 0, 0, 0);  const pl = [['#e8704a', .24, 1.0], ['#4aa8e8', .32, 1.5], ['#d8b888', .46, 2.2]].map(([c, d, rr], i) => { const n = node(orb), m = node(n, rr, 0, 0); sph(m, d, M(c), 0, 0, 0); tor(orb, { diameter:rr * 2, thickness:.012, tessellation:40 }, brass, 0, 0, 0); if (i === 2) tor(m, { diameter:.75, thickness:.05, tessellation:24 }, M('#f4e0b0'), 0, 0, 0).scaling.y = .3; return n; }); dyn.push(orb);
+    const tl = at(10.4, -4.2); for (let i = 0; i < 3; i++) { const l = cyl(tl, { diameter:.07, height:1.3 }, wood, Math.sin(i * 2.09) * .3, .6, Math.cos(i * 2.09) * .3); l.rotation.set(-Math.cos(i * 2.09) * .45, 0, Math.sin(i * 2.09) * .45); } const tb = node(tl, 0, 1.3, 0); tb.rotation.x = -.7; for (const [d, h, y] of [[.3, 1.1, .4], [.22, .7, -.4], [.12, .3, -.85]]) { const c = cyl(tb, { diameter:d, height:h }, d > .25 ? M('#e8e4f0') : brass, 0, 0, y); c.rotation.x = Q; } addC({ type:'cyl', x:10.4, z:-4.2, r:.4, top:1.2, bottom:0, noLos:true });
+    const SEE = ['A fish-shaped star! Miss Orla was right.', 'The moon! It has a face, and the face is winking.', 'A comet, wagging its tail.', 'Seven little stars in a row, like whiskers.', 'Hazel the owl, waving. She\'s very close to the lens.']; let si = 0, spin = 0; V.fun = { x:10.4, z:-4.9, r:1.5, tip:'Look through the telescope', run:() => { spin = 2.4; toast(SEE[si++ % SEE.length], 3.4); [784, 988, 1175, 1568].forEach((f, i) => tone(f, .5, 'sine', .05, null, i * .13)); burst(10.4, 2.4, -3.4, '#ffffff', 30, { col2:'#ffe27a', grav:0, pmax:2.4, max:.2 }); } };
+    V.anim = (dt, t) => { spin = Math.max(0, spin - dt); V.ang = (V.ang || 0) + dt * (.35 + spin * 1.6); pl.forEach((n, i) => { n.rotation.y = V.ang * [1.7, 1.1, .6][i] + i * 2; }); };
+  } else {
+    root = node(L.up, 0, STOREY, 0); lift = STOREY;   // Mr Dozy's room is upstairs, of course
+    rug(8, -7, 5, ['#4a3a78', '#c8b8f0', '#7a6ab8'], .8); win(3.6, -1.06, 0); win(12.4, -1.06, 0); shelf(2, -5.4, -Q, 2.4, 1.6); lamp(5, -1.9, '#d8c8ff'); sofa(13.3, -5.4, Q, '#8a7ac8', 1.6); art(14.94, 1.8, -8, Q, 1.4, 1.2, 'cat', cat);
+    const n = at(8, -2.9), qm = M('#6a8ae0'); box(n, 2.8, .4, 3.6, wood, 0, .3, 0); box(n, 2.9, 2.0, .16, wood, 0, 1.0, 1.75); box(n, 2.6, .3, 3.4, white, 0, .62, -.02); box(n, 1.7, .22, .7, M('#fff4e0'), 0, .86, 1.2); const ql = node(n, 0, .82, -1.05); sph(ql, 1, qm, 0, 0, 0, 2.7, 1.5, 1.9, 18); for (let i = 0; i < 9; i++) sph(ql, .3, M(['#ffd24a', '#ff8ab0', '#8ae0c8'][i % 3]), ((i % 3) - 1) * .7, .69 - Math.abs((i % 3) - 1) * .07 - Math.abs(Math.floor(i / 3) - 1) * .05, (Math.floor(i / 3) - 1) * .6, 1, .4, 1, 8); dyn.push(ql); addC({ type:'box', x:8, z:-2.9, hw:1.4, hd:1.8, top:.95, bottom:0, noLos:true }); addC({ type:'box', x:8, z:-1.15, hw:1.45, hd:.1, top:2.0, bottom:0, noLos:true });
+    const m = res(8, -2.0); const lie = node(root, 8, .9, -4.2); lie.rotation.x = Q - .36; m.root.parent = lie; m.root.position.set(0, 0, 0); m.root.rotation.set(0, Math.PI, 0); dyn.push(lie); V.res = { id:'res', x:8, z:-4.9, y:.3 + STOREY, m }; for (const [x, z, a] of [[5.4, -6.4, .4], [5.8, -6.2, .1]]) sph(root, .4, M('#ff8ab0'), x, .1, z, .7, .45, 1.2, 10).rotation.y = a;
+    const zs = []; for (let i = 0; i < 3; i++) { const q = part(MB.CreatePlane('zz', { size:.5 }, scene), root, bubbleTex('Z', '#fff8ec', '#4a3a78', 70), 8.6, 2, -2); q.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; q.isPickable = false; glow.addExcludedMesh(q); dyn.push(q); zs.push(q); } let sweet = 0, sn = 0;
+    V.fun = { x:8, z:-4.6, r:2.0, y:.5 + STOREY, tip:'Purr him a lullaby', run:() => { sweet = 5; CAT.purr = 3; [523, 440, 392, 330, 392, 330, 294, 262].forEach((f, i) => tone(f, .5, 'sine', .06, null, i * .34)); burst(8, 1.8 + STOREY, -2.4, '#ff8ab0', 16, { col2:'#c8b8f0', grav:0, pmax:1.2, max:.26 }); toast('Mr Dozy smiles in his sleep.', 2.6); } };
+    V.anim = (dt, t) => { sweet = Math.max(0, sweet - dt); const br = Math.sin(t * 1.5); ql.scaling.y = 1 + br * .07; if ((sn -= dt) <= 0) { sn = 4.2; if (state === 'play') tone(95, 1.1, 'sawtooth', .012, 70); } zs.forEach((q, i) => { const k = ((t * .35 + i / 3) % 1); q.position.set(8.5 + k * .9 + Math.sin(t + i) * .1, 1.7 + k * 1.7, -2 - k * .3); q.scaling.setAll(.4 + k * .8); q.visibility = k < .8 ? 1 : (1 - k) * 5; }); };
+  }
+  // ---------- the rest of the house: a hall with the stairs, a kitchen, and upstairs a landing, a bedroom, a bathroom and a hobby room ----------
+  const sig = lift ? 1 : 0; root = base; lift = 0; const D = H.look.dado, tile = (id, a, b, x, z, w, d) => { const g = MB.CreateGround('vt', { width:w, height:d }, scene); g.parent = root; g.position.set(x, .012, z); const t = paintTex('vt_' + id, 64, 64, (c, R, W2, H2) => { c.fillStyle = a; c.fillRect(0, 0, 64, 64); c.fillStyle = b; c.fillRect(0, 0, 32, 32); c.fillRect(32, 32, 32, 32); }); t.wrapU = t.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE; t.uScale = w / 1.6; t.vScale = d / 1.6; const m = new BABYLON.StandardMaterial('vtm' + id, scene); m.diffuseTexture = t; m.specularColor = new C3(.08, .08, .08); g.material = m; g.receiveShadows = true; g.isPickable = false; L.root.onDisposeObservable.add(() => { t.dispose(); m.dispose(); }); };
+  const chair = (x, z, ry, col) => { const n = at(x, z, ry); box(n, .62, .08, .6, M(col), 0, .52, 0); box(n, .62, .62, .07, wood, 0, .9, .27); for (const sx of [-.25, .25]) for (const sz of [-.24, .24]) box(n, .07, .5, .07, dk, sx, .25, sz); solid(x, z, ry, 0, 0, .62, .6, .56); };
+  const rail = (x0, z0, x1, z1) => { const n = at((x0 + x1) / 2, (z0 + z1) / 2), len = Math.hypot(x1 - x0, z1 - z0), al = Math.abs(x1 - x0) > Math.abs(z1 - z0); box(n, al ? len : .1, .09, al ? .1 : len, wood, 0, .86, 0); const k = Math.round(len / .4); for (let i = 0; i <= k; i++) { const u = (i / k - .5) * len; box(n, i % k ? .05 : .13, i % k ? .82 : 1.0, i % k ? .05 : .13, i % k ? white : wood, al ? u : 0, i % k ? .42 : .5, al ? 0 : u); } addC({ type:'box', x:(x0 + x1) / 2, z:(z0 + z1) / 2, hw:al ? len / 2 : .06, hd:al ? .06 : len / 2, top:.9, bottom:0, noLos:true }); };
+  // a doorway through a wall that runs north to south: posts, a beam across the top, and the door standing open against the wall
+  const doorway = (x, z, sd) => { for (const f of [-1, 1]) { for (const e of [-1, 1]) box(root, .1, 2.3, .16, white, x + f * 1.02, 1.15, z + e * .95); box(root, .1, .18, 2.1, white, x + f * 1.02, 2.33, z); } { const tp = lift ? 2.6 : 3, bm = node(root, x, 0, z); box(bm, 2, tp - 2.36, 2, M(H.look.wall), 0, (tp + 2.36) / 2, 0); box(bm, 2.1, .12, 2, M(D), 0, tp, 0); stick(bm, x, z + 2); } const n = at(x + sd * 1.09, z + 1.86); box(n, .07, 2.2, 1.7, M(D), 0, 1.1, 0); for (const y of [.6, 1.6]) box(n, .1, .7, 1.2, M(D), 0, y, 0); sph(n, .13, brass, sd * .08, 1.05, -.65, 1, 1, 1, 8); };
+  const bed = (x, z, col, w = 2.4) => { const n = at(x, z); box(n, w, .4, 3.3, wood, 0, .3, 0); box(n, w + .1, 1.7, .14, wood, 0, .85, 1.62); box(n, w + .1, .8, .12, wood, 0, .4, -1.62); box(n, w - .16, .28, 3.1, white, 0, .62, 0); box(n, w - .1, .2, 2.1, M(col), 0, .72, -.5); box(n, w - .08, .06, .34, white, 0, .81, .42); for (const sx of w > 2 ? [-1, 1] : [0]) sph(n, .9, M('#fff4e0'), sx * w * .24, .84, 1.12, 1, .34, .62, 12); addC({ type:'box', x, z, hw:w / 2, hd:1.6, top:.82, bottom:0, noLos:true }); addC({ type:'box', x, z:z + 1.62, hw:w / 2, hd:.08, top:1.7, bottom:0, noLos:true }); };
+  const drawers = (x, z, ry, w = 1.6, h = 1.0) => { const n = at(x, z, ry); box(n, w, h, .7, wood, 0, h / 2, 0); box(n, w + .1, .07, .78, dk, 0, h, 0); for (let i = 0; i < 3; i++) { box(n, w - .16, h / 3 - .08, .05, M(H.look.trim), 0, h * (i + .5) / 3, -.36); for (const sx of [-1, 1]) sph(n, .08, brass, sx * w * .25, h * (i + .5) / 3, -.41, 1, 1, 1, 6); } solid(x, z, ry, 0, 0, w, .7, h + .03); };
+  const wardrobe = (x, z, ry) => { const n = at(x, z, ry); box(n, 2, 1.85, .84, wood, 0, .95, 0); box(n, 2.14, .1, .96, dk, 0, 1.88, 0); for (const sx of [-1, 1]) { box(n, .92, 1.6, .05, M(D), sx * .48, .98, -.43); sph(n, .1, brass, sx * .1, .98, -.49, 1, 1, 1, 6); } solid(x, z, ry, 0, 0, 2.1, .9, 1.93); };
+  const more = V.more = [], extra = (x, z, r, tip, run, y = 0) => more.push({ x, z, r, y:y + lift, tip, run });
+  // the hall
+  tile('hall', '#e8dcc8', D, 19, -12, 4, 2); doorway(16, -10, 1); doorway(24, -10, 1); box(root, 1.3, .02, 7.4, M(D), 19, .02, -6.2); box(root, 1.0, .025, 7.1, M(H.look.wall), 19, .022, -6.2);
+  { const n = at(20, -12.98, Math.PI), col = M(H.btn); box(n, 1.9, 2.5, .08, white, 0, 1.25, .04); box(n, 1.5, 2.1, .1, col, 0, 1.05, -.02); for (const y of [.55, 1.35]) for (const sx of [-.36, .36]) box(n, .52, .6, .12, M(D), sx, y, -.03); box(n, 1.4, .24, .1, mat('#ffe2a0', { emit:'#8a6428' }), 0, 2.28, -.02); sph(n, .14, brass, -.6, 1.0, -.12, 1, 1, 1, 8); stick(n, 20, -14); }
+  { const n = at(17.06, -6.2, -Q); box(n, 1.8, .16, .06, wood, 0, 1.7, -.02); for (let i = 0; i < 4; i++) { const cx = -.66 + i * .44; sph(n, .09, brass, cx, 1.68, -.1, 1, 1, 1, 6); if (i !== 2) { const c = cyl(n, { diameterTop:.16, diameterBottom:.46, height:.95, tessellation:10 }, M([H.btn, D, '', '#e8c83a'][i]), cx, 1.2, -.18); c.scaling.z = .55; } else sph(n, .4, M(H.btn), cx, 1.62, -.16, 1, .4, .9, 10); } stick(n, 16, -6.2); }
+  { const n = at(17.5, -12.4); cyl(n, { diameterTop:.44, diameterBottom:.36, height:.6 }, M(D), 0, .3, 0); for (const [a, c] of [[.12, '#e8504a'], [-.14, '#4aa8e8']]) { const u = cyl(n, { diameterTop:.05, diameterBottom:.13, height:1.0, tessellation:8 }, M(c), a, .72, 0); u.rotation.z = -a * 1.4; } addC({ type:'cyl', x:17.5, z:-12.4, r:.24, top:.7, bottom:0, noLos:true }); }
+  { drawers(18.4, -1.45, 0, 1.4, .95); cyl(root, { diameter:.3, height:.3 }, M(H.btn), 18.4, 1.1, -1.45); for (let i = 0; i < 5; i++) sph(root, .17, M(['#ff8ab0', '#ffe27a', '#ffffff'][i % 3]), 18.4 + Math.sin(i * 1.3) * .17, 1.42 + (i % 2) * .1, -1.45 + Math.cos(i * 1.3) * .12, 1, 1, 1, 7); }
+  { const l = box(root, .1, .1, 6.7, wood, 21.04, 2.36, -6); l.rotation.x = -Math.atan(.5); for (let i = 0; i < 6; i++) for (const e of [.25, .75]) box(root, .05, .9, .05, white, 21.04, (i + 1) * .5 + .42 - (e < .5 ? .1 : -.1), -9 + i + e); box(root, .16, 1.2, .16, wood, 21.04, .6, -9.1); sph(root, .24, brass, 21.04, 1.28, -9.1, 1, 1, 1, 10); }
+  // the kitchen
+  tile('kit', '#f6f0e4', { knit:'#e8a8b0', cake:'#f0b060', band:'#8ab0d8', plant:'#a8cc90', art:'#c8b0e8', sea:'#90c0d0', star:'#8088c0', dozy:'#b8a8e0' }[visitId], 30, -7, 10, 12);
+  { const cab = M(D), top = M('#f4ece0'), unit = (x, w) => { const n = at(x, -1.5); box(n, w, .86, .9, cab, 0, .43, 0); box(n, w + .04, .08, 1.0, top, 0, .9, -.03); const k = Math.max(1, Math.round(w / .8)); for (let i = 0; i < k; i++) { const u = (i + .5) / k * w - w / 2; box(n, w / k - .1, .66, .05, M(H.look.trim), u, .46, -.46); sph(n, .07, brass, u + .2, .66, -.51, 1, 1, 1, 6); } return n; };
+    unit(26.4, 2.6); unit(31.6, 3.2); addC({ type:'box', x:29.15, z:-1.5, hw:4.05, hd:.5, top:.94, bottom:0, noLos:true });
+    const ov = at(28.85, -1.5); box(ov, 2.2, .9, .92, M(H.btn), 0, .47, 0); box(ov, 2.24, .06, 1.0, mat('#2a2a32', { spec:.5 }), 0, .93, -.02); box(ov, 1.5, .46, .05, mat('#3a2218', { emit:'#7a3a10' }), 0, .42, -.47); box(ov, 1.6, .06, .1, brass, 0, .74, -.52); for (const sx of [-.5, .5]) tor(ov, { diameter:.5, thickness:.05, tessellation:20 }, mat('#4a4a54'), sx, .97, 0);
+    const kt = node(ov, -.5, .98, 0); sph(kt, .52, M('#e8504a'), 0, .22, 0, 1, .82, 1, 14); cyl(kt, { diameter:.26, height:.06 }, dk, 0, .43, 0); const sp = cyl(kt, { diameterTop:.06, diameterBottom:.12, height:.34, tessellation:8 }, M('#e8504a'), .3, .28, 0); sp.rotation.z = -.8; const hd = tor(kt, { diameter:.4, thickness:.045, tessellation:18 }, dk, 0, .44, 0); hd.rotation.x = Q; cyl(ov, { diameter:.5, height:.28 }, mat('#c87a4a', { spec:.6 }), .5, 1.12, 0); V.kettle = { x:28.35, y:1.4, z:-1.5, t:0 };
+    box(root, 1.0, .05, .6, mat('#a8b4bc', { spec:.8 }), 31.6, .95, -1.5); const tp = tor(root, { diameter:.36, thickness:.05, tessellation:16 }, mat('#c8d0d8', { spec:.9 }), 31.6, 1.18, -1.28); tp.rotation.z = Q; win(31.6, -1.06, 0); shelfTop(26.2, 2);
+    const fr = at(34.35, -1.6); box(fr, 1.1, 2.1, 1.0, M('#f4f8f4'), 0, 1.05, 0); box(fr, 1.0, .05, .04, mat('#8a9498'), 0, 1.4, -.5); for (const y of [1.0, 1.7]) box(fr, .06, .34, .08, mat('#8a9498'), -.38, y, -.54); for (const [a, b, c] of [[.1, 1.75, '#e8504a'], [.3, 1.65, '#ffd24a'], [.15, 1.1, '#4aa8e8']]) box(fr, .14, .14, .03, M(c), a, b, -.51); solid(34.35, -1.6, 0, 0, 0, 1.1, 1.0, 2.1);
+    rug(30, -7.4, 4.4, [H.look.trim, D, H.look.wall], .75); table(30, -7.4, 2.6, 1.6, .86, M('#d8b080')); chair(28.2, -7.4, -Q, H.btn); chair(31.8, -7.4, Q, H.btn); chair(30, -6.1, 0, H.btn);
+    for (const [x, z] of [[29.2, -7.2], [30.7, -7.7]]) { cyl(root, { diameter:.44, height:.04 }, white, x, .88, z); cyl(root, { diameterTop:.2, diameterBottom:.14, height:.18 }, M(H.btn), x + .36, .95, z + .1); } cyl(root, { diameterTop:.62, diameterBottom:.3, height:.2 }, M('#4aa8e8'), 30, .96, -7.4); for (let i = 0; i < 4; i++) sph(root, .22, M(['#e8504a', '#ffb03a', '#8ac84a'][i % 3]), 30 + Math.sin(i * 1.6) * .15, 1.1, -7.4 + Math.cos(i * 1.6) * .15, 1, 1, 1, 8);
+    const dish = at(33.6, -11.6); cyl(dish, { diameterTop:.62, diameterBottom:.72, height:.14 }, M('#4aa8e8'), 0, .07, 0); cyl(dish, { diameter:.52, height:.02 }, white, 0, .145, 0); extra(33.6, -11.6, 1.3, 'Lap up some milk', () => { CAT.purr = 2; [660, 700, 660, 700].forEach((f, i) => tone(f, .07, 'sine', .05, 480, i * .2)); burst(33.6, .5, -11.6, '#ffffff', 10, { col2:'#ff8ab0', up:1.4, grav:-2, max:.16 }); toast(`Slurp! ${H.who} always leaves a saucer out.`, 2.6); }); pot(26, -12, 1, H.btn, 1); art(34.94, 1.75, -7.4, Q, 1.5, 1.1, 'k_' + visitId, (c, R, w, h) => { c.fillStyle = '#fff6e0'; c.fillRect(0, 0, w, h); ell(c, w * .36, h * .55, 40, 44, '#e8504a'); ell(c, w * .64, h * .58, 38, 38, '#ffb03a'); ell(c, w * .38, h * .25, 16, 8, '#58a84a', -.5); }); }
+  function shelfTop(x, w) { const y = 1.75; box(root, w, .07, .42, wood, x, y, -1.25); for (let i = 0; i < 5; i++) cyl(root, { diameter:.24, height:.3 }, M(['#e8504a', '#ffd24a', '#4aa8e8', '#58c86a', '#fff4e0'][i]), x - w / 2 + .22 + i * (w - .44) / 4, y + .18, -1.25); }
+  if (sig) { rug(7.6, -6.4, 5, ['#4a3a78', '#c8b8f0', '#7a6ab8']); fire(8, -1.4, 0); sofa(12.8, -4.6, Q, '#8a7ac8'); sofa(3.4, -4.6, -Q, '#6a8ae0', 1.5); shelf(12.4, -1.4, 0, 2.4, 1.9); win(3.8, -1.06, 0); lamp(2, -2.2, '#d8c8ff'); table(7.6, -6.4, 1.8, 1.0, .55); cyl(root, { diameterTop:.3, diameterBottom:.22, height:.26 }, white, 7.6, .68, -6.4); art(1.06, 1.85, -8.4, -Q, 1.4, 1.1, 'cat', cat); const f0 = V.anim, fl = V.flame; V.anim = (dt, t) => { f0(dt, t); fl.scaling.y = 1 + Math.sin(t * 11) * .12; }; }
+  // upstairs
+  root = node(L.up, 0, STOREY, 0); lift = STOREY; rail(21, -9, 21, -3); rail(21, -9, 23, -9);
+  doorway(16, -6, 1); doorway(24, -2, 1); doorway(24, -10, 1); box(root, 1.4, .02, 8, M(D), 18.6, .02, -7); win(20, -1.06, 0); pot(17.6, -12.3, .9, H.btn, 0); art(17.06, 1.8, -10.2, -Q, 1.2, 1.0, 'l_' + visitId, (c, R, w, h) => { c.fillStyle = '#bfe0f0'; c.fillRect(0, 0, w, h); ell(c, w * .3, h, 120, 60, '#7ab86a'); ell(c, w * .8, h, 120, 90, '#5a9a5a'); c.fillStyle = '#fff4e0'; c.fillRect(w * .4, h * .45, 50, 50); c.fillStyle = '#c84a4a'; c.beginPath(); c.moveTo(w * .36, h * .46); c.lineTo(w * .4 + 25, h * .2); c.lineTo(w * .4 + 60, h * .46); c.fill(); });
+  if (!sig) { const bc = H.btn; rug(8, -7.4, 5, [D, H.look.trim, H.look.wall], .8); bed(8, -2.9, bc); for (const sx of [-1.8, 1.8]) { drawers(8 + sx, -1.5, 0, .8, .62); } cyl(root, { diameter:.08, height:.34 }, brass, 9.8, .8, -1.5); cyl(root, { diameterTop:.2, diameterBottom:.42, height:.3 }, mat('#ffe0a8', { emit:'#8a6030' }), 9.8, 1.1, -1.5); box(root, .4, .09, .3, M('#4a7ac8'), 6.2, .7, -1.5); win(4, -1.06, 0); win(12.4, -1.06, 0); wardrobe(2, -4.4, -Q); drawers(2, -6.6, -Q, 1.8, 1.0); sofa(13.6, -9.6, Q, H.look.trim, 1.5); shelf(12, -12.4, Math.PI, 2.4, 1.3); art(1.06, 1.8, -10, -Q, 1.4, 1.1, 'cat', cat); pot(2, -12.2, 1.1, H.btn, 1);
+    for (const [x, z, a] of [[6.2, -5.6, .3], [6.6, -5.5, .1]]) sph(root, .38, M(H.btn), x, .1, z, .7, .45, 1.2, 10).rotation.y = a; let bn = 0; extra(8, -3.6, 1.9, 'Bounce on the bed', () => { if (P.y < STOREY + .6) { placeCat(8, -3.4, STOREY + .95); } P.vy = 7.5; P.grounded = false; sfx.paw(); [300, 520].forEach((f, i) => tone(f, .16, 'triangle', .08, f * 1.5, i * .08)); if (++bn === 5) toast('Boing! Boing! Nobody tell the grown-ups.', 2.4); }, .4); }
+  // the bathroom
+  tile('bath', '#ffffff', '#a8d8e0', 30, -4, 10, 6); { const b = at(31.6, -1.95), wt = mat('#ffffff', { spec:.6 }); box(b, 3.0, .7, 1.4, wt, 0, .4, 0); box(b, 2.7, .05, 1.1, mat('#8ad0f0', { spec:.7 }), 0, .74, 0); for (const sz of [-.63, .63]) box(b, 3.1, .12, .14, wt, 0, .78, sz); for (const sx of [-1.48, 1.48]) box(b, .14, .12, 1.4, wt, sx, .78, 0); for (let i = 0; i < 12; i++) sph(b, .24 + (i % 3) * .09, wt, -1.1 + (i * 37 % 100) / 45, .8, -.4 + (i * 53 % 100) / 125, 1, .7, 1, 8); const dk2 = node(b, .7, .86, -.1); sph(dk2, .3, M('#ffd24a'), 0, 0, 0, 1.2, .8, 1, 10); sph(dk2, .2, M('#ffd24a'), .13, .2, 0, 1, 1, 1, 10); const bk = cyl(dk2, { diameterTop:0, diameterBottom:.1, height:.12, tessellation:8 }, M('#ff8a2a'), .27, .19, 0); bk.rotation.z = -Q; dyn.push(dk2); V.duck = dk2; addC({ type:'box', x:31.6, z:-1.95, hw:1.55, hd:.72, top:.84, bottom:0, noLos:true });
+    const tp = cyl(b, { diameter:.09, height:.5 }, brass, -1.3, 1.0, .5); tor(b, { diameter:.3, thickness:.07, tessellation:14 }, brass, -1.17, 1.25, .5).rotation.x = Q; const s = at(27.4, -1.5); cyl(s, { diameterTop:.24, diameterBottom:.36, height:.8 }, wt, 0, .4, 0); cyl(s, { diameterTop:.95, diameterBottom:.6, height:.26 }, wt, 0, .88, 0); cyl(s, { diameter:.76, height:.02 }, mat('#8ad0f0'), 0, 1.01, 0); box(s, 1.0, 1.1, .06, brass, 0, 1.85, .4); box(s, .88, .98, .08, mat('#c8e4f0', { spec:.9, emit:'#101c20' }), 0, 1.85, .39); addC({ type:'cyl', x:27.4, z:-1.5, r:.45, top:1.02, bottom:0, noLos:true });
+    const w = at(34.2, -5.2, Q); cyl(w, { diameterTop:.62, diameterBottom:.4, height:.46 }, wt, 0, .23, -.1); cyl(w, { diameter:.7, height:.08 }, wood, 0, .5, -.1); box(w, .76, .7, .34, wt, 0, .85, .42); solid(34.2, -5.2, Q, 0, 0, .7, 1.1, .54); cyl(root, { diameter:1.7, height:.03 }, M('#ff8ab0'), 30, .03, -4.4); extra(31.6, -2.6, 1.8, 'Poke the rubber duck', () => { V.quack = 1.2; tone(620, .13, 'sawtooth', .035, 420); tone(560, .16, 'sawtooth', .035, 360, .16); burst(32.2, STOREY + 1, -2.4, '#8ad0f0', 14, { col2:'#ffffff', up:2.4, grav:-6, max:.16 }); toast('Quack! And a wet paw. Yuck.', 2.2); }, .3); }
+  // the little room at the back is for whatever they love best
+  { const rx = 30, desk = () => { table(33.4, -11, 1.4, 2.2, .82); stool(32.1, -11, H.btn, .5); };
+    if (visitId === 'knit') { rug(rx, -11, 3, ['#e88a9a', '#fff4e0'], .8); shelf(28.4, -9.4, 0, 3, 1.7, 0); for (let i = 0; i < 15; i++) sph(root, .42, M(['#e8508a', '#ffd24a', '#4aa8e8', '#58c86a', '#c86af0'][i * 2 % 5]), 27.2 + (i % 5) * .6, .28 + Math.floor(i / 5) * .56, -9.4, 1, 1, 1, 10); desk(); const w = at(33.4, -11, 0, .82); tor(w, { diameter:1.0, thickness:.07, tessellation:26 }, dk, 0, .55, .3).rotation.x = Q; for (let i = 0; i < 4; i++) box(w, .04, .95, .04, dk, 0, .55, .3).rotation.z = i * Math.PI / 4; }
+    else if (visitId === 'cake') { rug(rx, -11, 3, ['#4aa8e8', '#fff0c8'], .8); [[27, -9.7, 1, '#e8504a'], [28.1, -9.6, .7, '#4aa8e8'], [27.1, -9.7, .55, '#ffd24a', 1], [33.8, -9.8, 1.1, '#58c86a'], [34, -11.6, .8, '#c86af0'], [33, -12.3, .6, '#ff8ab0']].forEach(([x, z, s, c, up]) => { const n = at(x, z, 0, up ? 1 : 0); box(n, s, s, s, M(c), 0, s / 2, 0); box(n, s + .02, s + .02, .14, white, 0, s / 2, 0); box(n, .14, s + .02, s + .02, white, 0, s / 2, 0); sph(n, .26, white, 0, s + .06, 0, 1.4, .6, .8, 8); addC({ type:'box', x, z, hw:s / 2, hd:s / 2, top:s + (up ? 1 : 0), bottom:up ? 1 : 0, noLos:true }); }); }
+    else if (visitId === 'band') { rug(rx, -11, 3.4, ['#f2c440', '#2a4a7a'], .8); [[29, -9.8, .9, .7, '#e8504a'], [30.6, -9.7, 1.2, .9, '#4aa8e8'], [32, -9.9, .8, .6, '#ffd24a']].forEach(([x, z, d, h, c]) => { cyl(root, { diameter:d, height:h }, M(c), x, h / 2, z); cyl(root, { diameter:d + .03, height:.05 }, white, x, h, z); addC({ type:'cyl', x, z, r:d / 2, top:h + .02, bottom:0, noLos:true }); }); extra(30.6, -10.4, 1.9, 'Bash the drums', () => { [90, 130, 70, 160].forEach((f, i) => { tone(f, .16, 'triangle', .2, 50, i * .13); }); noise(.25, .05); burst(30.6, STOREY + 1.4, -9.8, '#ffd24a', 14, { col2:'#e8504a', up:2, grav:-3, max:.2 }); }); shelf(34.4, -11, Q, 2, 1.5); }
+    else if (visitId === 'plant') { table(rx, -9.7, 7.4, 1, .8); for (let i = 0; i < 8; i++) { const k = COL.length, n = pot(26.8 + i * .9, -9.7, .55, ['#c8603a', '#4a8ae8', '#e8c83a'][i % 3], i % 3); n.position.y = .8; COL[k].bottom += .8; COL[k].top += .8; } pot(34, -12.1, 1.4, '#8a5ab8', 2); pot(26.1, -12.2, 1.1, '#c8603a', 1); }
+    else if (visitId === 'art') { shelf(34.4, -11, Q, 2.4, 1.4, 0); [['#4aa8e8', 27.2], ['#e8504a', 28.7], ['#ffd24a', 30.2], ['#58c86a', 31.7]].forEach(([c, x], i) => { const n = at(x, -9.25); const f = node(n, 0, .7, 0); f.rotation.x = .14; box(f, 1.2, 1.4, .07, wood, 0, 0, 0); box(f, 1.08, 1.28, .09, white, 0, 0, -.01); sph(f, .7, M(c), 0, 0, -.05, 1, 1, .1, 14); if (i % 2) { for (let j = 0; j < 6; j++) sph(f, .34, M(c), Math.sin(j * 1.047) * .34, Math.cos(j * 1.047) * .34, -.05, 1, 1, .2, 8); sph(f, .3, M('#ffe27a'), 0, 0, -.09, 1, 1, .2, 8); } }); stool(rx, -11.4, '#c86af0'); }
+    else if (visitId === 'sea') { rug(rx, -11, 3, ['#1e3a6a', '#fff8e8'], .8); for (const [x, h] of [[27, .8], [28.2, .8]]) { cyl(root, { diameter:.8, height:h }, wood, x, h / 2, -9.7); addC({ type:'cyl', x, z:-9.7, r:.4, top:h, bottom:0, noLos:true }); } const c = at(33.6, -10, 0); box(c, 1.6, .7, 1, wood, 0, .35, 0); const l = cyl(c, { diameter:1, height:1.6 }, wood, 0, .7, 0); l.rotation.z = Q; l.scaling.x = .7; for (const sx of [-.6, 0, .6]) box(c, .12, .74, 1.04, brass, sx, .37, 0); addC({ type:'box', x:33.6, z:-10, hw:.8, hd:.5, top:1.0, bottom:0, noLos:true }); let op = 0; extra(33.6, -10.8, 1.5, 'Rattle the sea chest', () => { toast(['Seven odd socks and a very nice shell.', 'A map! Of the kitchen. X marks the biscuits.', 'It\'s full of string. Treasure!'][op++ % 3], 2.8); sfx.paw(); burst(33.6, STOREY + 1.2, -10, '#ffd24a', 12, { up:2, grav:-3, max:.18 }); }); }
+    else if (visitId === 'star') { rug(rx, -11, 3.2, ['#e8d078', '#181c40'], .8); desk(); sph(root, .62, M('#4aa8e8'), 33.4, 1.3, -10.6); for (let i = 0; i < 4; i++) sph(root, .3, M('#58c86a'), 33.4 + Math.sin(i * 1.7) * .2, 1.3 + Math.cos(i * 2) * .14, -10.6 + Math.cos(i * 1.7) * .2, 1, 1, 1, 8); shelf(28, -9.4, 0, 3.4, 1.5); }
+    else { rug(rx, -11, 3.4, ['#7a6ab8', '#f0e8ff'], .8); [[27, -10, '#6a8ae0'], [28.3, -9.8, '#ff8ab0'], [27.6, -11.2, '#8ae0c8'], [33.8, -10, '#ffd24a'], [33.4, -11.5, '#a86af0']].forEach(([x, z, c]) => { sph(root, 1.2, M(c), x, .28, z, 1, .5, 1, 12); addC({ type:'cyl', x, z, r:.5, top:.5, bottom:0, noLos:true }); }); }
+  }
+  // the lucky button is always upstairs, on top of something
+  if (sig) btn(2, 1.6, -5.4); else if (['knit', 'star'].includes(visitId)) btn(28.2, visitId === 'knit' ? 1.7 : 1.5, -9.4); else if (visitId === 'cake') btn(33.8, 1.1, -9.8); else if (visitId === 'band' || visitId === 'art') btn(34.4, visitId === 'band' ? 1.5 : 1.4, -11); else btn(2, 1.93, -4.4);
+  const f1 = V.anim, st = V.kettle; V.anim = (dt, t) => { if (f1) f1(dt, t); V.quack = Math.max(0, (V.quack || 0) - dt); V.duck.rotation.z = Math.sin(t * 1.6) * .08 + Math.sin(t * 22) * .3 * V.quack; V.duck.position.y = .86 + Math.sin(t * 1.9) * .025; if ((st.t -= dt) <= 0) { st.t = .5; if (state === 'play' && P.y < 2.4) burst(st.x + .4, st.y, st.z, '#ffffff', 1, { up:.9, grav:.2, pmax:.2, max:.16 }); } };
+  root = base; lift = 0;
+  root.getChildMeshes().forEach(k => { if (!k.material || k.material.alpha < 1) return; if (!L.casters.includes(k) && k.name !== 'floor') { shadows.addShadowCaster(k); L.casters.push(k); } });
+}
+const VISIT_IDX = LEVELS.findIndex(l => l.visit);
+
 /* ---------------- three tiny kittens ----------------
    A box of kittens too small to walk far. Callie carries them (one by the scruff, two on her back) and looks after them on the way: every so often
    one is cold, hungry, frightened or sleepy, and the cat buttons are how she helps. Follow the trail to their mum. Nothing here can go wrong for good. */
@@ -12634,9 +12917,10 @@ function updateCamera(dt, gp) {
   camera.position.copyFrom(camTgt.add(dir.scale(camDist)));
   camera.setTarget(camTgt);
   camRay.origin.copyFrom(camTgt); camRay.direction.copyFrom(dir); camRay.length = camDist;
+  const low = L.visit ? [0, 1.6].map(k => { const o = new V3(camTgt.x + Math.sin(yaw) * k, camTgt.y - .7, camTgt.z + Math.cos(yaw) * k), v = camera.position.subtract(o), n = v.length(); return new BABYLON.Ray(o, v.scale(1 / n), n); }) : null;   // small rooms, thick walls: keep the floor round her feet in view too
   for (const f of L.faders) {
-    f.main.isPickable = true; const h = camRay.intersectsMesh(f.main, false); f.main.isPickable = false;
-    const want = h.hit ? .12 : 1;
+    f.main.isPickable = true; const h = camRay.intersectsMesh(f.main, false), h2 = low && !h.hit && low.some(q => q.intersectsMesh(f.main, false).hit); f.main.isPickable = false;
+    const want = h.hit || h2 ? .12 : 1;
     if (f.vis !== want) { f.vis = Math.abs(f.vis - want) < .02 ? want : lerp(f.vis, want, Math.min(1, dt * 9)); fadeMeshes(f); }
   }
 }
@@ -12788,7 +13072,7 @@ function photoHangText() { const full = photos().length >= PH_MAX; $('phHang').t
 function photoHang() {
   if (!PH.shot) return; const list = photos(); if (list.length >= PH_MAX) { albumOpen('photo'); return; }
   list.push(PH.shot); if (!keepPhotos(list)) { toast('There\'s no room left on this device for that photo. Take one down and try again.', 3.4); return; }
-  sfx.fish(); PH.shot = null; $('phShot').classList.remove('on'); drawPhotoUI(); toast(`It's up on the cottage wall! (${list.length} of ${PH_MAX})`, 2.6); if (L.def.home && !L.def.den) hangPhotos();
+  sfx.fish(); PH.shot = null; $('phShot').classList.remove('on'); drawPhotoUI(); toast(`It's up on the cottage wall! (${list.length} of ${PH_MAX})`, 2.6); if (L.def.home && !L.def.den && !L.def.visit) hangPhotos();
 }
 // a copy to keep, as a little print with its caption underneath
 async function photoSave(ph) {
@@ -12805,7 +13089,7 @@ function drawAlbum() {
   const list = photos(), g = $('albumGrid'); g.innerHTML = ''; $('albumSub').textContent = list.length ? `${list.length} of ${PH_MAX} hooks used. Photos stay on this device.` : 'No photos yet. Pause any time and pick Photo mode.';
   list.forEach((ph, i) => { const d = document.createElement('figure'), im = new Image(), cp = document.createElement('figcaption'), sv = document.createElement('button'), rm = document.createElement('button');
     im.src = ph.src; im.alt = ph.cap; cp.textContent = ph.cap; sv.textContent = 'Save a copy'; rm.textContent = 'Take down'; sv.onclick = () => { sfx.click(); photoSave(ph); };
-    rm.onclick = () => { sfx.click(); if (!rm.dataset.sure) { rm.dataset.sure = 1; rm.textContent = 'Bin it for good?'; rm.classList.add('sure'); setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.textContent = 'Take down'; rm.classList.remove('sure'); } }, 3500); return; } const l2 = photos(); l2.splice(i, 1); keepPhotos(l2); drawAlbum(); if (L.def.home && !L.def.den) hangPhotos(); };
+    rm.onclick = () => { sfx.click(); if (!rm.dataset.sure) { rm.dataset.sure = 1; rm.textContent = 'Bin it for good?'; rm.classList.add('sure'); setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.textContent = 'Take down'; rm.classList.remove('sure'); } }, 3500); return; } const l2 = photos(); l2.splice(i, 1); keepPhotos(l2); drawAlbum(); if (L.def.home && !L.def.den && !L.def.visit) hangPhotos(); };
     d.append(im, cp, sv, rm); g.appendChild(d); });
 }
 // the cottage wall: eight hooks either side of the fireplace
@@ -13031,7 +13315,7 @@ engine.runRenderLoop(() => {
     if (P.box && live) { if (inBasket) { callie.root.position.y = P.box.n.position.y - BASKET_SINK; callie.idleT = 0; } else callie.root.setEnabled(false); }
     setSockHat(inBasket); callie.tail.setEnabled(!inBasket); }
   animKittens(dt, t, live && (state === 'play' || state === 'story'));
-  animPal(dt, t, live); animTiny(dt, t, live);
+  animPal(dt, t, live); animTiny(dt, t, live); animHomes(dt, t);
   for (const it of L.spin || []) it.rotation.y = t * 1.2;
   for (const sp of L.spots || []) sp.ring.rotation.y = t;
   for (const f of L.swim || []) {
@@ -14477,6 +14761,7 @@ const HOW = {
     { pic:'knead', name:'Knead', k:['knead'], text:'Make biscuits. Kittens love it.' },
     { pic:'kitten', name:'Kittens at home', k:['paw'], text:'Cuddle them, bat their toys and find the trick each one loves. Best friends get a bedtime story at Callie\'s bed.' },
     { pic:'blink', name:'Win over the town', k:['blink'], text:'Neighbours stand outside each place. Do a heist there, or use a cat button near them, and they warm to Callie.' },
+    { pic:'kitten', name:'Knock knock!', k:['paw'], text:'A door with a lantern and a brass paw will open. Eight neighbours would love a visit. Look in every room, and climb the stairs to find each home\'s lucky button.' },
     { pic:'kitten', name:'Tiny kittens', k:['paw'], text:'Hear mewing by the cottage? Carry the kittens gently, help when one is cold, hungry, scared or sleepy, and follow the pink lights to their mum.' },
     { pic:'kitten', name:'Play together', text:'Pause and pick Play together. A second player joins as Pip or a rescued kitten, on the arrow keys, a controller or by tapping.' },
     { pic:'look', name:'Photo mode', k:['photo'], text:'Freeze the world, pick a pose and snap a picture. Hang the best ones on the cottage wall.' },
@@ -14769,7 +15054,7 @@ $('pauseLevels').onclick = () => showLevels(worldIdx);
 $('nextBtn').onclick = () => startLevel(levelIdx + 1);
 $('replayBtn').onclick = () => startLevel(levelIdx);
 $('doneTown').onclick = () => goTown(spotForWorld(worldIdx));
-$('pauseTown').onclick = () => goTown(L && L.def.home ? homeBi() : L && L.holo ? townSpot : spotForWorld(worldIdx), L && L.vilHub);
+$('pauseTown').onclick = () => L && L.def.visit ? leaveVisit() : goTown(L && L.def.home ? homeBi() : L && L.holo ? townSpot : spotForWorld(worldIdx), L && L.vilHub);
 $('finalNext').onclick = () => goTown(spotForWorld(worldIdx));
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
