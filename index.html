@@ -329,6 +329,23 @@
   body.playing #kitCard.on { opacity:1; transform:translateX(-50%) scale(1); } #kitCard > b { font-size:23px; margin-right:9px; } #kitCard > span { color:#7a4fc4; font-weight:600; }
   #kitCard ul { list-style:none; margin:5px 0 0; padding:0; color:#6a6080; } #kitCard li.on { color:#2b2340; } #kitCard li i { font-style:normal; display:inline-block; width:22px; color:#c8b8b0; } #kitCard li.on i { color:#e8508a; } #kitCard p { margin:6px 0 0; font-weight:600; color:#b03a6a; }
   #night { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .8s; background:radial-gradient(ellipse at 50% 42%, rgba(255,170,80,.10) 0%, rgba(16,14,52,.55) 62%, rgba(8,6,34,.85) 100%); } #night.on { opacity:1; }
+  /* photo mode */
+  #photo, #phShot { display:none; } body.photo #photo { display:block; position:fixed; inset:0; z-index:4; cursor:grab; } body.photo #toast { z-index:7; top:auto; bottom:calc(156px + env(safe-area-inset-bottom)); }
+  #phFrame { --w:min(calc(100vw - 28px), calc((100vh - 300px) * 4 / 3)); position:absolute; left:50%; top:50%; width:var(--w); aspect-ratio:4/3; transform:translate(-50%, -50%); border:4px solid #fffaf0; border-radius:6px; box-shadow:0 0 0 200vmax rgba(12,14,34,.55); pointer-events:none; }
+  #phFrame::before { content:''; position:absolute; inset:0; } #phFrame.film::before, #phFrame.mono::before { background:radial-gradient(ellipse at center, transparent 45%, rgba(20,12,6,.6)); } #phFrame.dream::before { background:radial-gradient(ellipse at center, transparent 45%, rgba(255,214,236,.6)); }
+  .phRow { position:absolute; left:0; right:0; display:flex; gap:7px; overflow-x:auto; padding:4px 14px; touch-action:pan-x !important; scrollbar-width:none; } .phRow > :first-child { margin-left:auto; } .phRow > :last-child { margin-right:auto; } .phRow::-webkit-scrollbar { display:none; }
+  .phRow button { flex:none; border:0; border-radius:16px; padding:6px 12px; min-height:44px; background:#fff8ec; color:#2b2340; font:600 14px/1.1 Fredoka, sans-serif; cursor:pointer; touch-action:pan-x; } .phRow button i { display:block; font-style:normal; font-size:20px; margin-bottom:2px; } .phRow button.on { background:#7a4fc4; color:#fff; }
+  #phPoses { top:calc(66px + env(safe-area-inset-top)); } #phLooks { bottom:calc(96px + env(safe-area-inset-bottom)); }
+  #phTop, #phBar { position:absolute; left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; } #phTop { top:calc(12px + env(safe-area-inset-top)); color:#fff8ec; font:600 16px Fredoka, sans-serif; text-shadow:0 1px 4px #000; } #phBar { bottom:calc(14px + env(safe-area-inset-bottom)); justify-content:center; gap:22px; }
+  #photo .pill { border:0; border-radius:22px; min-height:44px; padding:8px 16px; background:#fff8ec; color:#2b2340; font:600 16px Fredoka, sans-serif; cursor:pointer; min-width:74px; }
+  #phSnap { width:72px; height:72px; border-radius:50%; border:6px solid #fff8ec; background:#e8508a; box-shadow:0 0 0 3px rgba(43,35,64,.6); cursor:pointer; } #phSnap:active { transform:scale(.93); }
+  #phFlash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; } #phFlash.go { animation:phf .45s ease-out; } @keyframes phf { from { opacity:.95; } to { opacity:0; } }
+  #phShot.on { display:flex; position:absolute; inset:0; align-items:center; justify-content:center; flex-direction:column; gap:14px; background:rgba(12,14,34,.72); cursor:default; padding:12px; }
+  .print { background:#fffaf0; padding:14px 14px 8px; border-radius:4px; transform:rotate(-2deg); box-shadow:0 12px 40px rgba(0,0,0,.5); animation:phin .35s ease-out; } @keyframes phin { from { transform:rotate(6deg) scale(.7); opacity:0; } } .print img { display:block; width:min(78vw, 560px, calc((100vh - 230px) * 4 / 3)); aspect-ratio:4/3; } .print p { margin:8px 0 2px; text-align:center; color:#2b2340; font:600 18px Fredoka, sans-serif; }
+  .phAct { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; } #photo .phAct .pill.main { background:#7a4fc4; color:#fff; }
+  .card.albumCard { max-width:860px; } #albumGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(210px, 44%), 1fr)); gap:14px; margin:12px 0; } #albumGrid figure { margin:0; background:#fff; padding:8px; border-radius:6px; box-shadow:0 3px 10px rgba(0,0,0,.18); } #albumGrid img { width:100%; display:block; aspect-ratio:4/3; } #albumGrid figcaption { font-size:14px; margin:6px 0; } #albumGrid button { border:0; border-radius:12px; min-height:40px; padding:6px 10px; margin:2px; background:#ece3d4; color:#2b2340; font:600 14px Fredoka, sans-serif; cursor:pointer; } #albumGrid button.sure { background:#c8503a; color:#fff; }
+  @media (max-height:520px) and (orientation:landscape) { #phFrame { --w:min(calc(100vw - 330px), calc((100vh - 24px) * 4 / 3)); } .phRow { flex-wrap:wrap; width:150px; right:auto; top:60px !important; bottom:auto !important; align-content:flex-start; max-height:calc(100vh - 66px); overflow:auto; touch-action:pan-y !important; padding:2px 8px; } .phRow > * { margin:0 !important; } .phRow button { padding:4px 8px; font-size:13px; touch-action:pan-y; } .phRow button i { display:none; } #phLooks { left:auto; right:0; } #phBar { left:auto; right:10px; width:140px; gap:8px; flex-wrap:wrap; } #phSnap { width:60px; height:60px; } #phTop span { display:none; } }
+  .card.palCard { max-width:600px; } .palRow { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0 12px; } #palWho { max-height:230px; overflow:auto; } .palRow button { border:3px solid transparent; border-radius:16px; background:#ece3d4; color:#2b2340; font:600 15px/1.15 Fredoka, sans-serif; padding:8px 12px; min-width:86px; min-height:48px; cursor:pointer; } .palRow button.on { border-color:#7a4fc4; background:#f1e8fb; } .palRow i { display:flex; align-items:center; justify-content:center; font-style:normal; font-size:21px; width:38px; height:38px; border-radius:50%; margin:0 auto 4px; } .palRow small { display:block; font-size:12px; color:#6e6385; margin-top:2px; } #palTxt { font-size:15.5px; } .palCard h3 { margin:6px 0 0; font-size:17px; color:#7a4fc4; }
   .modes { margin:12px 20px 4px; } .mRow { display:flex; gap:4px; background:#ece3d4; border-radius:18px; padding:4px; max-width:440px; margin:0 auto; }
   .mRow button { flex:1; border:0; border-radius:14px; padding:9px 4px; min-height:42px; background:none; color:#4a4060; font:600 15px/1.1 Fredoka, sans-serif; cursor:pointer; } .mRow button.on { background:#7a4fc4; color:#fff; }
   .wise { margin:8px auto 0; max-width:440px; background:#fff0c8; border-radius:14px; padding:9px 13px; color:#4a3a10; font-size:14.5px; line-height:1.35; text-align:left; } .wise b, .wise span, .wise i { display:block; } .wise i { color:#7a5a10; margin-top:3px; }
@@ -538,6 +555,13 @@
 </div></div>
 
 <!-- pause -->
+<div id="photo"><div id="phFrame"></div><div id="phTop"><span>Drag to look round, pinch to zoom</span><button class="pill" id="phClose">Done</button></div>
+  <div class="phRow" id="phPoses"></div><div class="phRow" id="phLooks"></div>
+  <div id="phBar"><button class="pill" id="phAlbum" aria-label="Your photos"></button><button id="phSnap" aria-label="Take the photo"></button><button class="pill" id="phZoom" aria-label="Zoom">Zoom</button></div>
+  <div id="phShot"><div class="print"><img id="phImg" alt="Your photo"><p id="phCap"></p></div><div class="phAct"><button class="pill main" id="phHang">Hang it at home</button><button class="pill" id="phSave">Save a copy</button><button class="pill" id="phBin">Try again</button></div></div>
+  <div id="phFlash"></div></div>
+<div class="overlay" id="palPick"><div class="card palCard"><h1>Play together</h1><h2>One screen, two players</h2><h3>Who's joining?</h3><div class="palRow" id="palWho"></div><h3>How will they play?</h3><div class="palRow" id="palHow"></div><p id="palTxt"></p><button class="big" id="palGo">Join in!</button> <button class="big alt" id="palOff">Stop playing together</button> <button class="big soft" id="palBack">Back</button></div></div>
+<div class="overlay" id="album"><div class="card albumCard"><h1>Snapshots</h1><h2 id="albumSub"></h2><div id="albumGrid"></div><button class="big" id="albumBack">Back</button></div></div>
 <div class="overlay" id="pause"><div class="card pawsCard">
   <div class="pawsCat"><svg viewBox="0 0 200 110" aria-hidden="true">
       <ellipse cx="104" cy="100" rx="78" ry="7" fill="rgba(43,35,64,.12)"/>
@@ -559,6 +583,8 @@
   <button class="big" id="resumeBtn">Wake up! Back to it</button>
   <div class="tri"><button id="pz_cases"><i>📖</i>Cases</button><button id="pz_challenges"><i>🏆</i>Challenges</button><button id="pz_fun"><i>🎈</i>Fun</button></div>
   <div class="pawsGrid">
+    <button class="big soft" id="pausePhoto">📷 Photo mode</button>
+    <button class="big soft" id="pausePal">👥 Play together</button>
     <button class="big alt" id="restartBtn">Restart level</button>
     <button class="big soft" id="pauseTown">Back to town</button>
     <button class="big soft" id="pauseLevels">Pick a heist</button>
@@ -3284,6 +3310,7 @@ function kittenInput() {
     else if (near && near[0] < 1.15 && !(ty && ty[0] < near[0] * .7)) { const k = near[1]; tip = `Cuddle ${k.kd.name}`; act = () => { k.act = 'sit'; k.nap = false; k.actT = 3; k.face = Math.atan2(P.x - k.x, P.z - k.z); P.face = Math.atan2(k.x - P.x, k.z - P.z); CAT.purr = 2; callie.nuz = 1; befriend(k, 'cuddle'); }; }
     else if (ty && ty[0] < 1) { const q = ty[1]; tip = `Bat ${q.k.kd.name}'s toy`; act = () => { callie.swipe = 1; sfx.paw(); kickToy(q, q.x - P.x, q.z - P.z, 5.5); callKit(q); }; }
   }
+  if (!act && !P.box && state === 'play' && atPhotos()) { tip = 'Look at your photos'; act = () => albumOpen('home'); }
   if (tip !== homeTip) { homeTip = tip; const e = $('pawTip'); e.innerHTML = tip ? `${isTouch ? '<b>Paw</b>' : '<kbd>F</kbd>'} ${tip}` : ''; e.classList.toggle('on', !!tip); }
   if (act && input.paw) { input.paw = false; act(); return true; }
   return false;
@@ -3445,7 +3472,7 @@ function animKittens(dt, t, live) {
     const hide = state === 'done' && k.mode !== 'home';
     k.root.setEnabled(!hide);
     if (hide) continue;
-    const look = k.mode === 'box' || k.act === 'boxed' ? null : [P.x, P.y + .5, P.z];
+    const look = k.mode === 'box' || k.act === 'boxed' ? null : state === 'photo' && PH.cheese ? [camera.position.x, 1, camera.position.z] : [P.x, P.y + .5, P.z];
     k.tail.setEnabled(k.mode !== 'box' && k.act !== 'boxed');
     poseKitten(k, live ? dt : 0, t, look);
   }
@@ -3583,6 +3610,7 @@ function stepBoxes(dt) {
 // something worth looking at: a nearby guard (most of all a suspicious one), the clue, or the treasure
 function callieLookTarget() {
   if (state === 'story' && sceneOpts.npc) return [sceneOpts.npc.x, P.y + 1.2, sceneOpts.npc.z];
+  if (state === 'photo') return [camera.position.x, camera.position.y, camera.position.z];
   if (!L || state !== 'play') return null;
   let best = null, bd = 9;
   for (const g of L.guards || []) { const d = Math.hypot(g.x - P.x, g.z - P.z) - (g.alert || 0) * 4; if (d < bd) { bd = d; best = [g.x, (g.y || 0) + 1.4, g.z]; } }
@@ -3617,7 +3645,8 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
   // standing still for a while, she sits down; sitting a while longer, she has a wash
   const guardNear = L && L.guards && L.guards.some(g => Math.hypot(g.x - P.x, g.z - P.z) < 6 || (g.alert || 0) > .2);
   c.idleT = (!moving && !air && !sneak && state === 'play' && !P.climbing && !guardNear) ? c.idleT + dt : 0;
-  const loaf = CAT.act === 'loaf', kn = CAT.act === 'knead'; if (loaf) c.idleT = 17; else if (kn || CAT.slow > 0 || c.wasLoaf) c.idleT = 0; c.wasLoaf = loaf;
+  if (state === 'photo' && c === callie) c.idleT = PH.pose === 'sit' || PH.pose === 'wave' || PH.pose === 'sing' || PH.pose === 'blink' ? 5 : 0;
+  const loaf = CAT.act === 'loaf', kn = CAT.act === 'knead'; if (loaf) c.idleT = 17; else if (kn || CAT.slow > 0 && state !== 'photo' || c.wasLoaf) c.idleT = 0; c.wasLoaf = loaf;
   c.sitK = lerp(c.sitK, c.idleT > 3 ? 1 : 0, Math.min(1, dt * (c.idleT > 3 ? 3.5 : 12)));
   // sit long enough and she lies down, curls up and purrs
   c.lieK = lerp(c.lieK || 0, c.idleT > 16 ? 1 : 0, Math.min(1, dt * (c.idleT > 16 ? 1.6 : 10)));
@@ -5380,6 +5409,7 @@ function buildHome(def, root, Wt) {
   box(fp, .6, 2.2, 2.6, mat('#8a4a3a'), 0, 1.1, 0); box(fp, .62, .5, 1.4, mat('#1a1014'), -.02, .55, 0); box(fp, .8, .14, 3.0, LM.wood, -.1, 2.25, 0);
   for (const k of [-.3, 0, .3]) sph(fp, .32, mat('#ff9a3c', { emit:'#ff7a1a' }), -.2, .35 + Math.abs(k) * -.3 + .1, k, .8, 1.4, .8, 8);
   caster(fp);
+  if (!def.den) hangPhotos();
   // the secret: a brass cat on the mantelpiece, and stairs behind the fireplace
   { const bc = node(fp, -.12, 2.32, 0); sph(bc, .34, LM.brass, 0, .16, 0, .8, 1.1, .9, 10); sph(bc, .26, LM.brass, 0, .42, 0, 1, .9, 1, 10); for (const s of [-1, 1]) cyl(bc, { diameterTop:0, diameterBottom:.1, height:.13, tessellation:6 }, LM.brass, 0, .56, s * .08);
     const eye = sph(bc, .07, mat('#8affa0', { emit:'#40e060' }), -.12, .44, .05, 1, 1, 1, 8); bc.setEnabled(hasAgent());
@@ -10052,6 +10082,9 @@ addEventListener('keydown', e => {
   if (state === 'story') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) nextLine(); } else if (e.code === 'Escape') { sfx.click(); endScene(); } return; }
   if (state === 'film') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) filmNext(); } else if (e.code === 'Escape') { sfx.click(); endFilm(); } return; }
   if (state === 'cases') { if (e.code === 'Escape') closeCases(); return; }
+  if (state === 'photo' || state === 'album') { if (e.repeat) return; if (e.code === 'Escape') { if ($('album').classList.contains('on')) albumClose(); else if (PH.shot) $('phBin').click(); else photoClose(); } else if (e.code === 'KeyO' && !PH.shot && state === 'photo') photoClose(); else if (e.code === 'Space' && state === 'photo' && !$('album').classList.contains('on') && e.target.tagName !== 'BUTTON') { e.preventDefault(); photoSnap(); } return; }
+  if (e.code === 'KeyO' && !e.repeat && state === 'play') { photoOpen(); return; }
+  if (palKey(e, true)) return;
   if (e.code === 'Digit1') useCrew('pip');
   if (e.code === 'Digit2') useCrew('nibbles');
   if (e.code === 'Digit3') useCrew('ghost');
@@ -10079,19 +10112,20 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => {
   if (state === 'mini') miniKey(e, false);
+  if (PAL.on && PAL.how === 'keys' && /^(Arrow|ShiftRight|Enter|NumpadEnter)/.test(e.code)) { palKey(e, false); return; }
   if (KEY_MOVE[e.code]) keys[KEY_MOVE[e.code]] = false;
   if (e.code === 'Space' || e.code === 'KeyJ') input.jumpHeld = false;
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') keys.sneak = false;
   if (e.code === 'KeyQ') keys.cl = false;
   if (e.code === 'KeyE') keys.cr = false;
 });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; input.jumpHeld = false; });
+addEventListener('blur', () => { PAL.k = {}; for (const k in keys) keys[k] = false; input.jumpHeld = false; });
 let isTouch = false;
 function enableTouch() { if (!isTouch) { isTouch = true; document.body.classList.add('touch'); setKeyText(); } }
 if (matchMedia('(pointer: coarse)').matches) enableTouch();
 const drags = new Map();
 canvas.addEventListener('pointerdown', e => {
-  initAudio();
+  initAudio(); if (PAL.on && PAL.how === 'tap') PAL.tapAt = { id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now() };
   if (e.pointerType === 'touch') enableTouch();
   canvas.setPointerCapture(e.pointerId);
   if (e.pointerType === 'touch' && e.clientX < innerWidth * .45 && !input.stick) {
@@ -10116,6 +10150,7 @@ const endPtr = e => {
   if (input.stick && e.pointerId === input.stick.id) { input.stick = null; $('stick').style.display = 'none'; $('knob').style.transform = ''; document.body.classList.remove('moving'); }
   drags.delete(e.pointerId);
 };
+canvas.addEventListener('pointerup', e => { const q = PAL.tapAt; if (q && q.id === e.pointerId) { PAL.tapAt = null; if (performance.now() - q.t < 350 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) palTap(e.clientX, e.clientY); } });
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', e => { camDistWant = clamp(camDistWant + e.deltaY * .01, 5, 24); e.preventDefault(); }, { passive:false });
 const jb = $('jumpBtn');
@@ -10132,7 +10167,8 @@ const sb = $('sneakBtn');
 sb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input.sneakToggle = !input.sneakToggle; sb.classList.toggle('on', input.sneakToggle); });
 ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive:false }));
 function readGamepad() {
-  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g) : null;
+  PAL.pad = PAL.on && PAL.how === 'pad' ? palPad() : null;
+  const pl = padList(), gp = PAL.on && PAL.how === 'pad' && pl.length < 2 ? null : pl[0] || null;
   if (!gp) return null;
   const dz = v => Math.abs(v) < .18 ? 0 : v;
   const j = gp.buttons[0] && gp.buttons[0].pressed;
@@ -10651,7 +10687,7 @@ function step(dt, gp) {
   } else if (tile !== 'q') lastSqueak = -1;
 
   // door buttons
-  for (const b of L.buttons) if (Math.hypot(P.x - b.x, P.z - b.z) < .7 && P.y < .3) {
+  for (const b of L.buttons) if (Math.hypot(P.x - b.x, P.z - b.z) < .7 && P.y < .3 || PAL.on && PAL.L === L && Math.hypot(PAL.x - b.x, PAL.z - b.z) < .7 && PAL.y < (palPip() ? 1.4 : .3)) {
     if (doorT < 7.5) { if (doorT <= 0) { sfx.door(); toast('Doors open! Hurry!'); } doorT = 8; }
   }
   if (doorT > 0) {
@@ -12403,6 +12439,7 @@ function updateCamera(dt, gp) {
     L.faders.forEach(f => { if (f.vis !== 1) { f.vis = 1; fadeMeshes(f); } });
     return;
   }
+  if (state === 'photo') return photoCam(dt);
   if (state === 'story' && sceneOpts.npc) return talkCam(dt);
   if (L.race) return raceCam(dt);
   if (state === 'play' && L.mission && tuneCam(dt)) return;
@@ -12422,8 +12459,10 @@ function updateCamera(dt, gp) {
     if (Math.abs(d) < 2) yaw += d * Math.min(1, dt * .7) * (spd / RUN_V);
   }
   if (state === 'done') { yaw += dt * .4; }
-  camTgt.x = lerp(camTgt.x, P.x, Math.min(1, dt * 12));
-  camTgt.z = lerp(camTgt.z, P.z, Math.min(1, dt * 12));
+  // with two playing, lean the camera towards the sidekick and step back a little so both stay in the picture
+  const duo = PAL.on && PAL.L === L && state === 'play' && !palRides() && !(L.def.express && !L.def.roofRun), pdx = duo ? PAL.x - P.x : 0, pdz = duo ? PAL.z - P.z : 0, sep = Math.min(12, Math.hypot(pdx, pdz)), duoK = duo ? .3 : 0;
+  camTgt.x = lerp(camTgt.x, P.x + pdx * duoK, Math.min(1, dt * (duo ? 7 : 12)));
+  camTgt.z = lerp(camTgt.z, P.z + pdz * duoK, Math.min(1, dt * (duo ? 7 : 12)));
   camTgt.y = lerp(camTgt.y, P.y + .8, Math.min(1, dt * (P.grounded ? 6 : 2.5)));
   const dir = new V3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   let camWant = camDistWant;
@@ -12431,7 +12470,7 @@ function updateCamera(dt, gp) {
     for (let sd = .7; sd < camWant; sd += .25) { const x = camTgt.x + dir.x * sd, y = camTgt.y + dir.y * sd, z = camTgt.z + dir.z * sd;
       if (boxesAt(x, z).some(b => b !== WALLBOX && !b.seeThru && y < b.top && y > (b.bottom ?? -99) && inBox(b, x, z))) { camWant = Math.max(1.2, sd - .35); break; } }
     camDist = lerp(camDist, camWant, Math.min(1, dt * (camWant < camDist ? 22 : 4)));
-  } else camDist = lerp(camDist, camDistWant, Math.min(1, dt * 4));
+  } else camDist = lerp(camDist, camDistWant + (duo ? Math.max(0, sep - 3) * .55 : 0), Math.min(1, dt * (duo ? 2 : 4)));
   camera.position.copyFrom(camTgt.add(dir.scale(camDist)));
   camera.setTarget(camTgt);
   camRay.origin.copyFrom(camTgt); camRay.direction.copyFrom(dir); camRay.length = camDist;
@@ -12520,6 +12559,236 @@ function setCamMode(m, quiet) {
   if (!quiet) toast(m === 'free' ? 'Camera: Free (drag to look around)' : m === 'follow' ? 'Camera: Follow (stays right behind Callie)' : 'Camera: Cat\'s eye (see what Callie sees)', 2.2);
 }
 const cycleCam = () => { sfx.click(); setCamMode(CAM_MODES[(CAM_MODES.indexOf(camMode) + 1) % 3]); };
+/* ---------------- photo mode ----------------
+   Time stops, the camera swings anywhere round Callie, and what's inside the frame becomes a snapshot. Photos live on this device only
+   (never in the cloud save), eight at most, and hang on the cottage wall. */
+const PH = { pose:'stand', look:'none', cheese:true, yaw:0, pitch:.3, dist:4, from:'play', shot:null, up:0, ptr:new Map(), t:0 };
+const PH_MAX = 8, PH_W = 640, PH_H = 480;
+const PH_POSES = [['stand', '🐈', 'Stand'], ['sit', '🐱', 'Sit'], ['wave', '👋', 'Wave'], ['leap', '🤸', 'Leap'], ['loaf', '🍞', 'Loaf'], ['sing', '🎵', 'Sing'], ['blink', '😌', 'Dreamy']];
+const PH_LOOKS = [['none', 'Plain', ''], ['film', 'Old film', 'sepia(.85) contrast(1.05)'], ['mono', 'Spy file', 'grayscale(1) contrast(1.25)'], ['pop', 'Comic', 'saturate(1.8) contrast(1.15)'], ['dream', 'Dreamy', 'saturate(1.15) brightness(1.18)']];
+const photoKey = () => saveKey() + '.photos';
+function photos() { try { return JSON.parse(localStorage.getItem(photoKey())) || []; } catch (e) { return []; } }
+function keepPhotos(list) { try { localStorage.setItem(photoKey(), JSON.stringify(list)); return true; } catch (e) { return false; } }
+function photoOpen() {
+  if (!L || state !== 'play' && state !== 'paused') return;
+  sfx.click(); state = 'photo'; show(null); setPlaying(false); $('toast').classList.remove('on'); input.stick = null; $('stick').style.display = 'none';
+  Object.assign(PH, { pose:P.box || P.sled || P.ride ? 'stand' : 'sit', look:'none', yaw:photoSide(callie.root.rotation.y), pitch:.16, dist:4, up:0, shot:null, act:CAT.act, t:0 }); PH.ptr.clear();
+  document.body.classList.add('photo'); $('phShot').classList.remove('on'); drawPhotoUI();
+}
+function photoClose() {
+  if (state !== 'photo') return; sfx.click(); document.body.classList.remove('photo'); if (PH.fov) camera.fov = PH.fov; canvas.style.filter = ''; CAT.act = null; CAT.slow = 0; CAT.mew = 0; callie.idleT = 0; input.jumpPressed = input.paw = false; input.camDX = input.camDY = 0;
+  state = 'play'; setPlaying(true); canvas.focus();
+}
+function drawPhotoUI() {
+  const row = (el, list, cur, set) => { el.innerHTML = ''; for (const [id, a, b] of list) { const q = document.createElement('button'); q.innerHTML = b && el.id === 'phPoses' ? `<i>${a}</i>${b}` : a; q.className = id === cur ? 'on' : ''; q.setAttribute('aria-pressed', id === cur); q.onclick = () => { sfx.click(); set(id); drawPhotoUI(); }; el.appendChild(q); } };
+  row($('phPoses'), P.box ? [] : PH_POSES, PH.pose, v => { PH.pose = v; });
+  { const q = document.createElement('button'); q.innerHTML = '<i>🧀</i>Say cheese'; q.className = PH.cheese ? 'on' : ''; q.setAttribute('aria-pressed', PH.cheese); q.title = 'Everyone looks at the camera'; q.onclick = () => { sfx.click(); PH.cheese = !PH.cheese; drawPhotoUI(); }; $('phPoses').appendChild(q); }
+  row($('phLooks'), PH_LOOKS, PH.look, v => { PH.look = v; });
+  canvas.style.filter = PH_LOOKS.find(q => q[0] === PH.look)[2]; $('phFrame').className = PH.look; $('phAlbum').textContent = `🖼️ ${photos().length}/${PH_MAX}`;
+}
+// Callie holds her pose; called just before she's animated
+function photoPose(dt) {
+  const q = PH.pose; PH.t += dt; CAT.act = q === 'loaf' ? 'loaf' : null; CAT.slow = q === 'blink' ? 1 : 0; CAT.mew = q === 'sing' ? .28 : 0; if (q === 'wave') callie.swipe = .5 + dt * 3 + Math.sin(PH.t * 9) * .12;
+}
+const photoBlocked = (x, y, z) => boxesAt(x, z).some(b => b !== WALLBOX && !b.seeThru && y < b.top + .1 && y > (b.bottom ?? -99) && inBox(b, x, z)) || !!L.terrain && y < L.terrain(x, z) + .15;
+// start from in front of her, or the nearest side with room to stand back
+function photoSide(face) {
+  let best = face + .5, far = 0; for (const o of [.5, -.5, 1.1, -1.1, 1.8, -1.8, 2.5, -2.5]) { let q = .8; while (q < 5 && !photoBlocked(P.x + Math.sin(face + o) * q, P.y + 1.2, P.z + Math.cos(face + o) * q)) q += .25; if (q >= 5) return face + o; if (q > far + .4) { far = q; best = face + o; } } return best;
+}
+function photoCam(dt) {
+  PH.pitch = clamp(PH.pitch, -.12, 1.35); PH.dist = clamp(PH.dist, 1.6, 12); PH.up = clamp(PH.up, -.4, 1.6);
+  const t = new V3(P.x, P.y + .62 + PH.up + (PH.pose === 'leap' && !P.box ? .55 : 0), P.z), d = new V3(Math.sin(PH.yaw) * Math.cos(PH.pitch), Math.sin(PH.pitch), Math.cos(PH.yaw) * Math.cos(PH.pitch)); const fr = $('phFrame').offsetHeight || 1, reach = PH.dist * clamp(.61 * innerHeight / fr, .62, 1.9); let dist = reach;   // the frame is small on a tall phone, so stand further back
+  for (let q = .8; q < reach + .3; q += .2) { const x = t.x + d.x * q, y = t.y + d.y * q, z = t.z + d.z * q;   // don't poke through walls or the ground
+    if (photoBlocked(x, y, z)) { dist = Math.max(1.1, q - .35); break; } }
+  PH.fov = PH.fov || camera.fov; camera.fov = 2 * Math.atan(Math.tan(PH.fov / 2) * clamp(reach / dist, 1, 2.1));   // no room to stand back? use a wider lens
+  camTgt.copyFrom(t); camera.position.copyFrom(t.add(d.scale(dist))); camera.position.y = Math.max(camera.position.y, .18); camera.setTarget(t);
+  for (const f of L.faders) if (f.vis !== 1) { f.vis = 1; fadeMeshes(f); }
+}
+// the same looks, worked out pixel by pixel (canvas filters don't work in every browser)
+function photoLook(c, w, h, look) {
+  if (look === 'none') return; const im = c.getImageData(0, 0, w, h), d = im.data, con = (v, k) => (v - 127.5) * k + 127.5;
+  for (let i = 0; i < d.length; i += 4) { let a = d[i], b = d[i + 1], e = d[i + 2]; const g = .2126 * a + .7152 * b + .0722 * e;
+    if (look === 'film') { const x = .393 * a + .769 * b + .189 * e, y = .349 * a + .686 * b + .168 * e, z = .272 * a + .534 * b + .131 * e; a = con(lerp(a, x, .85), 1.05); b = con(lerp(b, y, .85), 1.05); e = con(lerp(e, z, .85), 1.05); }
+    else if (look === 'mono') a = b = e = con(g, 1.25);
+    else { const k = look === 'pop' ? 1.8 : 1.15; a = g + (a - g) * k; b = g + (b - g) * k; e = g + (e - g) * k; if (look === 'pop') { a = con(a, 1.15); b = con(b, 1.15); e = con(e, 1.15); } else { a *= 1.18; b *= 1.18; e *= 1.18; } }
+    d[i] = a; d[i + 1] = b; d[i + 2] = e; }
+  c.putImageData(im, 0, 0);
+  if (look !== 'pop') { const v = c.createRadialGradient(w / 2, h / 2, h * .32, w / 2, h / 2, w * .62), q = look === 'dream' ? '255,214,236' : '20,12,6'; v.addColorStop(0, `rgba(${q},0)`); v.addColorStop(1, `rgba(${q},.6)`); c.fillStyle = v; c.fillRect(0, 0, w, h); }
+}
+function photoSnap() {
+  if (state !== 'photo' || PH.shot) return;
+  scene.render(); const f = $('phFrame').getBoundingClientRect(), q = canvas.getBoundingClientRect(), kx = canvas.width / q.width, ky = canvas.height / q.height;
+  const cv = document.createElement('canvas'); cv.width = PH_W; cv.height = PH_H; const c = cv.getContext('2d', { willReadFrequently:true });
+  c.drawImage(canvas, (f.left - q.left) * kx, (f.top - q.top) * ky, f.width * kx, f.height * ky, 0, 0, PH_W, PH_H); photoLook(c, PH_W, PH_H, PH.look);
+  tone(1900, .03, 'square', .05, 900); tone(700, .05, 'square', .04, 300, .06); const fl = $('phFlash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  const who = PAL.on ? `Callie and ${palName()}` : 'Callie'; PH.shot = { src:cv.toDataURL('image/jpeg', .82), cap:L.mission ? `${who} · top secret` : `${who} · ${L.def.home ? 'home' : L.def.name}` };
+  $('phImg').src = PH.shot.src; $('phCap').textContent = PH.shot.cap; $('phShot').classList.add('on'); photoHangText();
+}
+function photoHangText() { const full = photos().length >= PH_MAX; $('phHang').textContent = full ? 'The wall is full. Make room' : 'Hang it at home'; }
+function photoHang() {
+  if (!PH.shot) return; const list = photos(); if (list.length >= PH_MAX) { albumOpen('photo'); return; }
+  list.push(PH.shot); if (!keepPhotos(list)) { toast('There\'s no room left on this device for that photo. Take one down and try again.', 3.4); return; }
+  sfx.fish(); PH.shot = null; $('phShot').classList.remove('on'); drawPhotoUI(); toast(`It's up on the cottage wall! (${list.length} of ${PH_MAX})`, 2.6); if (L.def.home && !L.def.den) hangPhotos();
+}
+// a copy to keep, as a little print with its caption underneath
+async function photoSave(ph) {
+  const im = new Image(); im.src = ph.src; await im.decode(); const cv = document.createElement('canvas'); cv.width = 720; cv.height = 620; const c = cv.getContext('2d');
+  c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 720, 620); c.drawImage(im, 40, 40, 640, 480); c.fillStyle = '#2b2340'; c.font = '600 32px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ph.cap, 360, 570, 640);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9)), file = new File([blob], 'callie.jpg', { type:'image/jpeg' });
+  if (isTouch && navigator.canShare && navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file] }); } catch (e) {} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'callie.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+let albumFrom = 'home';
+function albumOpen(from) { albumFrom = from; sfx.click(); if (from === 'home') state = 'album'; drawAlbum(); show('album'); }
+function albumClose() { sfx.click(); show(null); if (albumFrom === 'home') { state = 'play'; canvas.focus(); } else { drawPhotoUI(); photoHangText(); } }
+function drawAlbum() {
+  const list = photos(), g = $('albumGrid'); g.innerHTML = ''; $('albumSub').textContent = list.length ? `${list.length} of ${PH_MAX} hooks used. Photos stay on this device.` : 'No photos yet. Pause any time and pick Photo mode.';
+  list.forEach((ph, i) => { const d = document.createElement('figure'), im = new Image(), cp = document.createElement('figcaption'), sv = document.createElement('button'), rm = document.createElement('button');
+    im.src = ph.src; im.alt = ph.cap; cp.textContent = ph.cap; sv.textContent = 'Save a copy'; rm.textContent = 'Take down'; sv.onclick = () => { sfx.click(); photoSave(ph); };
+    rm.onclick = () => { sfx.click(); if (!rm.dataset.sure) { rm.dataset.sure = 1; rm.textContent = 'Bin it for good?'; rm.classList.add('sure'); setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.textContent = 'Take down'; rm.classList.remove('sure'); } }, 3500); return; } const l2 = photos(); l2.splice(i, 1); keepPhotos(l2); drawAlbum(); if (L.def.home && !L.def.den) hangPhotos(); };
+    d.append(im, cp, sv, rm); g.appendChild(d); });
+}
+// the cottage wall: eight hooks either side of the fireplace
+function hangPhotos() {
+  if (L.photoWall) { L.photoWall.getChildMeshes().forEach(m => { if (m.phMat) { m.phMat.diffuseTexture = null; m.phMat.emissiveTexture.dispose(); m.phMat.dispose(); } }); L.photoWall.dispose(); }
+  const w = L.photoWall = node(L.root, PH_WALLX, 0, 0), list = photos(), HOOKS = [[-9.3, 3.75], [-11.3, 3.75], [-13.3, 3.75], [-9.3, 2.05], [-11.3, 2.05], [-13.3, 2.05], [-3.6, 3.75], [-6.6, 3.75]];
+  HOOKS.forEach(([z, y], i) => { const ph = list[i], n = node(w, 0, y, z); n.rotation.x = ((i * 37) % 7 - 3) * .012;
+    if (!ph) { sph(n, .07, GM.gold, 0, .62, 0, 1, 1, 1, 6); return; }
+    box(n, .07, 1.5, 1.9, [LM.woodDk, GM.gold, LM.wood][i % 3], 0, 0, 0); box(n, .02, 1.34, 1.74, mat('#fffaf0'), -.035, 0, 0);
+    const pl = MB.CreatePlane('photo', { width:1.6, height:1.2 }, scene), m = new BABYLON.StandardMaterial('photom', scene); m.disableLighting = true; m.emissiveTexture = new BABYLON.Texture(ph.src, scene); m.diffuseColor = C3.Black(); m.specularColor = C3.Black(); m.emissiveColor = C3.Black(); m.backFaceCulling = false; pl.material = m; pl.phMat = m; pl.parent = n; pl.position.set(-.05, 0, 0); pl.rotation.y = Math.PI / 2; pl.isPickable = false; glow.addExcludedMesh(pl);
+  });
+  const lb = MB.CreatePlane('phl', { width:2.6, height:.42 }, scene); lb.parent = w; lb.position.set(-.03, 4.85, -11.3); lb.rotation.y = Math.PI / 2; lb.material = signMat(list.length ? 'Snapshots' : 'Hang your photos here!', '#5a2f1e', '#ffe27a', 640, 104); glow.addExcludedMesh(lb);
+}
+const PH_WALLX = 20.93, atPhotos = () => !!L.photoWall && P.x > 18 && P.z < -10.8;
+
+/* ---------------- play together ----------------
+   A second player joins as Pip or a rescued kitten: on the arrow keys, a controller, or by tapping where to go. Guards never chase the sidekick.
+   Leave the controls alone for a bit and the sidekick tags along after Callie by itself, so nobody is ever left behind. */
+const PAL = { on:false, id:'pip', how:'tap', m:null, k:{}, L:null, x:0, y:0, z:0, vx:0, vz:0, vy:0, face:0, gr:true, idle:9, cool:0, trick:false, hop:false, hold:false, goal:null, stuck:0, sp:0 };
+const PAL_HOW = { keys:['⌨️', 'Arrow keys', 'Arrows to move, <b>Enter</b> to {hop}, <b>right Shift</b> for the trick. Callie uses WASD.'], pad:['🎮', 'Controller', '<b>Stick</b> to move, <b>A</b> to {hop}, <b>X</b> for the trick.'], tap:['👆', 'Tap or click', 'Tap where to go. Tap a guard to do the trick on them. Good for little ones!'] };
+const palPip = () => PAL.id === 'pip', palName = () => palPip() ? 'Pip' : KITTENS[PAL.id].name, padList = () => navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected !== false) : [];
+const palR = () => palPip() ? .28 : .24;
+function palModel() {
+  if (PAL.m) { if (PAL.m.skel) PAL.m.skel.dispose(); PAL.m.root.getChildMeshes().forEach(m => shadows.removeShadowCaster(m)); PAL.m.root.dispose(false, false); PAL.m = null; }
+  if (!PAL.on) return;
+  if (palPip()) { PAL.m = makePip(null); PAL.m.root.scaling.setAll(.62); } else { PAL.m = makeKitten(KITTENS[PAL.id], null); Object.assign(PAL.m, { mode:'pal', sit:false }); }
+  const rg = PAL.ring = tor(PAL.m.root, { diameter:palPip() ? 1.2 : .95, thickness:.06, tessellation:28 }, palMat(), 0, .05, 0); rg.isPickable = false; glow.addExcludedMesh(rg);
+  PAL.m.root.getChildMeshes().forEach(m => { m.isPickable = false; });
+}
+let palM = null; const palMat = () => palM || (palM = (() => { const m = new BABYLON.StandardMaterial('palring', scene); m.emissiveColor = new C3(.3, .85, 1); m.disableLighting = true; return m; })());
+function palPop(quiet) {   // over to Callie's side
+  const a = P.face + 2.4; PAL.x = P.x; PAL.z = P.z; for (const q of [a, a + 1.4, a - 1.4, a + 2.6]) { const x = P.x + Math.sin(q) * .9, z = P.z + Math.cos(q) * .9, f = support(x, z, P.y + .5); if (f && !f.water && Math.abs(f.top - P.y) < .5 && freeAt(x, z, P.y)) { PAL.x = x; PAL.z = z; break; } }
+  PAL.y = P.y + (palPip() ? 1.5 : 0); PAL.vx = PAL.vz = PAL.vy = 0; PAL.gr = !palPip(); PAL.goal = null; PAL.stuck = 0; PAL.face = P.face; if (!quiet) burst(PAL.x, PAL.y + .3, PAL.z, '#ffffff', 10, { max:.2 });
+}
+function palStart(id, how) {
+  Object.assign(PAL, { on:true, id, how, k:{}, idle:9, cool:0, L:null, lost:false }); palTwin(); palModel();
+  if (camMode !== 'free') setCamMode('free', true);
+  toast(`${palName()} is in! ` + (how === 'keys' ? 'Arrow keys to move, Enter to ' + (palPip() ? 'fly up' : 'hop') + ', right Shift for the trick.' : how === 'pad' ? 'Stick to move, A to ' + (palPip() ? 'fly up' : 'hop') + ', X for the trick.' : 'Tap where they should go. Tap a guard for the trick.'), 4.2);
+}
+function palStop() { const n = palName(); PAL.on = false; PAL.k = {}; palModel(); palTwin(); toast(`${n} waves goodbye. See you next time!`, 2.2); }
+// at home, the kitten being played isn't also wandering about
+function palTwin() {
+  if (!L || !L.def.home || !L.kits) return;
+  for (const k of L.kits.filter(q => q.twin)) { k.twin = false; k.root.setEnabled(true); k.mode = 'home'; }
+  if (PAL.on && !palPip()) { const k = L.kits.find(q => q.n === PAL.id); if (k) { if (k.box) { k.box.kit = null; k.box = null; } k.act = 'sit'; k.actT = 1; k.y = 0; k.mode = 'gone'; k.twin = true; k.root.setEnabled(false); } }
+}
+function palKey(e, down) {
+  if (!PAL.on || PAL.how !== 'keys') return false;
+  const c = { ArrowUp:'f', ArrowDown:'b', ArrowLeft:'l', ArrowRight:'r', Enter:'hop', NumpadEnter:'hop', ShiftRight:'trick' }[e.code]; if (!c) return false;
+  if (down && state !== 'play') return false; if (down && !PAL.k[c]) { if (c === 'hop') PAL.hop = true; if (c === 'trick') PAL.trick = true; } PAL.k[c] = down; if (down) e.preventDefault(); return down;
+}
+// where on the floor did they tap? (or did they tap a guard?)
+function palTap(cx, cy) {
+  if (!PAL.on || PAL.how !== 'tap' || state !== 'play') return; const q = canvas.getBoundingClientRect(), k = engine.getHardwareScalingLevel();
+  const ray = scene.createPickingRay((cx - q.left) * (canvas.width * k / q.width), (cy - q.top) * (canvas.height * k / q.height), BABYLON.Matrix.Identity(), camera), o = ray.origin, d = ray.direction; PAL.idle = 0;
+  const near = (x, y, z, m) => { const t = (x - o.x) * d.x + (y - o.y) * d.y + (z - o.z) * d.z; return t > 0 && Math.hypot(o.x + d.x * t - x, o.y + d.y * t - y, o.z + d.z * t - z) < m; };
+  if (near(PAL.x, PAL.y + .4, PAL.z, .6)) { PAL.trick = true; return; }
+  const g = L.guards.find(w => Math.abs(w.y - P.y) < 2 && near(w.x, w.y + 1.1, w.z, .85)); if (g) { PAL.goal = { g, t:0 }; tone(900, .06, 'sine', .04, 1200); return; }
+  const vz = L.knocks.find(w => !w.done && near(w.x, w.y0 + 1.1, w.z, .7)); if (vz) { PAL.goal = { x:vz.x, z:vz.z, vase:true, t:0 }; return; }
+  if (d.y > -.05) return; const t = (P.y - o.y) / d.y; if (t < 0 || t > 60) return; PAL.goal = { x:o.x + d.x * t, z:o.z + d.z * t, t:0 }; burst(PAL.goal.x, P.y + .1, PAL.goal.z, '#7ae8ff', 8, { grav:0, pmax:1, max:.18 });
+}
+function palTrick() {
+  PAL.trick = false; const near = (x, z, d) => Math.hypot(x - PAL.x, z - PAL.z) < d;
+  const vz = L.knocks.find(k => !k.done && near(k.x, k.z, 1.7) && Math.abs(PAL.y - k.y0) < 2.4);
+  if (vz) { const d = Math.hypot(vz.x - PAL.x, vz.z - PAL.z) || 1; vz.done = true; vz.t = 0; vz.dx = (vz.x - PAL.x) / d; vz.dz = (vz.z - PAL.z) / d; sfx.paw(); RUN.palTrick = (RUN.palTrick || 0) + 1; return; }
+  if (PAL.cool > 0) { tone(240, .07, 'triangle', .03, 200); return; }
+  const fy = palFloor(), heist = !L.def.hub && !L.def.home && !L.vilHub; PAL.cool = palPip() ? 7 : 9;
+  if (palPip()) { tone(520, .16, 'sine', .07, 430); tone(470, .3, 'sine', .07, 380, .18); burst(PAL.x, PAL.y + .8, PAL.z, '#c8d8ff', 12, { grav:0, pmax:1.6 }); if (heist && L.guards.length) { noiseAt(PAL.x, PAL.z, fy, 8, true); RUN.palTrick = (RUN.palTrick || 0) + 1; hint('palcoo', 'Coo! Guards come to see what that pigeon is up to.'); } }
+  else { PAL.m.mew = .6; PAL.m.hop = 1; PAL.m.hearts = 1.2; mewSound(1.4); let n = 0;
+    for (const g of L.guards) if (!g.robot && !g.ghost && !g.tail && !g.asleep && near(g.x, g.z, 3.6) && Math.abs(g.y - fy) < 1.6) { g.smit = [5, 3.4, 2.2][modeNow()]; g.alert = 0; g.look = null; g.inv = null; g.home = null; g.boxWalk = false; n++; }
+    if (n) { RUN.palTrick = (RUN.palTrick || 0) + 1; hint('palcute', `"Awww, a kitten!" ${palName()} has melted a guard. Go, Callie!`); } else if (heist && L.guards.length) hint('palcute0', 'Get close to a guard, then be adorable at them.'); }
+  if (L.def.hub) for (const e of [...(L.npcs || [])].filter(e => near(e.x, e.z, 5)).slice(0, 4)) burst(e.x, (e.m ? e.m.root.position.y : 0) + 1.9, e.z, '#ff8ab0', 8, { grav:0, pmax:1.2, max:.24 });
+}
+const palFloor = () => { const f = support(PAL.x, PAL.z, PAL.y + .3); return f ? f.top : P.y; };
+function palPush(h) {
+  const R = palR(); for (const c of COL) {
+    if (c.ground || c.top <= PAL.y + (palPip() ? .05 : STEP_UP) || c.bottom >= PAL.y + h) continue;
+    if (c.type === 'cyl') { const dx = PAL.x - c.x, dz = PAL.z - c.z, d = Math.hypot(dx, dz), m = c.r + R; if (d < m) { PAL.x = c.x + (d > 1e-4 ? dx / d : 0) * m; PAL.z = c.z + (d > 1e-4 ? dz / d : 1) * m; } }
+    else { const cx = clamp(PAL.x, c.x - c.hw, c.x + c.hw), cz = clamp(PAL.z, c.z - c.hd, c.z + c.hd), dx = PAL.x - cx, dz = PAL.z - cz, d = Math.hypot(dx, dz);
+      if (d > 1e-4 && d < R) { PAL.x = cx + dx / d * R; PAL.z = cz + dz / d * R; } else if (d <= 1e-4) { const ox = c.hw + R - Math.abs(PAL.x - c.x), oz = c.hd + R - Math.abs(PAL.z - c.z); if (ox < oz) PAL.x += Math.sign(PAL.x - c.x || 1) * ox; else PAL.z += Math.sign(PAL.z - c.z || 1) * oz; } }
+  }
+}
+const palRides = () => !!(P.sled || P.ride || P.chute || P.zip || P.slideT != null || L.race);
+function palPad() {   // one controller: it's the sidekick's. Two: the second one is
+  const l = padList(), g = l.length > 1 ? l[1] : l[0]; if (!g) { if (!PAL.lost) { PAL.lost = true; toast(`No controller found. ${palName()} will tag along until one turns up.`, 3); } return null; }
+  PAL.lost = false; const dz = v => Math.abs(v || 0) < .2 ? 0 : v, b = i => !!(g.buttons[i] && g.buttons[i].pressed), st = b(9);
+  if (st && !PAL.pst) togglePause(); PAL.pst = st; const a = b(0), x = b(2) || b(1); if (a && !PAL.pa) PAL.hop = true; if (x && !PAL.px) PAL.trick = true; PAL.pa = a; PAL.px = x; return { mx:dz(g.axes[0]), my:-dz(g.axes[1]), hold:a };
+}
+function stepPal(dt) {
+  if (PAL.L !== L) { PAL.L = L; palTwin(); palPop(true); }
+  PAL.cool = Math.max(0, PAL.cool - dt); const pad = PAL.pad;
+  if (palRides()) { const a = P.face; PAL.x = P.x - Math.sin(a) * .7; PAL.z = P.z - Math.cos(a) * .7; PAL.y = P.y + (palPip() ? 1.3 : .25); PAL.face = a; PAL.vx = PAL.vz = PAL.vy = 0; PAL.gr = true; PAL.sp = 0; PAL.hop = PAL.trick = false; return; }
+  let mx = 0, my = 0, x = 0, z = 0; if (PAL.how === 'keys') { mx = (PAL.k.r ? 1 : 0) - (PAL.k.l ? 1 : 0); my = (PAL.k.f ? 1 : 0) - (PAL.k.b ? 1 : 0); PAL.hold = !!PAL.k.hop; } else if (pad) { mx = pad.mx; my = pad.my; PAL.hold = pad.hold; } else PAL.hold = false;
+  const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
+  if (ml > .05) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw); x = fx * my + fz * mx; z = fz * my - fx * mx; }
+  if (ml > .05 || PAL.hop || PAL.trick || PAL.hold) { PAL.idle = 0; if (ml > .05) PAL.goal = null; } else PAL.idle += dt;
+  const dC = Math.hypot(PAL.x - P.x, PAL.z - P.z); let auto = false;
+  if (PAL.goal) { const q = PAL.goal, tx = q.g ? q.g.x : q.x, tz = q.g ? q.g.z : q.z, dx = tx - PAL.x, dz = tz - PAL.z, d = Math.hypot(dx, dz); q.t += dt; PAL.idle = 0; auto = true;
+    if (d < (q.g ? 2.2 : q.vase ? 1.5 : .3)) { if (q.g || q.vase) PAL.trick = true; PAL.goal = null; } else if (q.t > 7) PAL.goal = null; else { const v = Math.min(1, d * 2.5); x = dx / d * v; z = dz / d * v; } }
+  else if (PAL.idle > (PAL.how === 'tap' ? 3 : 5) && dC > 1.9) { const v = Math.min(1, (dC - 1.5) * .8); x = (P.x - PAL.x) / dC * v; z = (P.z - PAL.z) / dC * v; auto = true; }
+  // no wandering off out of sight
+  if (dC > 11 && !auto) { const nx = (PAL.x - P.x) / dC, nz = (PAL.z - P.z) / dC, o = x * nx + z * nz; if (o > 0) { x -= nx * o; z -= nz * o; } hint('palfar', `${palName()} won't go any further from Callie than that.`); }
+  if (dC > 17 || Math.abs(PAL.y - P.y) > 7 || PAL.idle > 5 && (Math.abs(PAL.y - P.y) > 2.4 && dC < 4 || PAL.stuck > 1.6)) return palPop();
+  const v = RUN_V * 1.08, ac = Math.min(1, dt * 9); PAL.vx = lerp(PAL.vx, x * v, ac); PAL.vz = lerp(PAL.vz, z * v, ac); PAL.sp = Math.hypot(PAL.vx, PAL.vz) / RUN_V;
+  if (Math.hypot(x, z) > .1) PAL.face += angDiff(PAL.face, Math.atan2(x, z)) * Math.min(1, dt * 12);
+  const ox = PAL.x, oz = PAL.z, oy = PAL.y, h = palPip() ? .7 : .5; PAL.x += PAL.vx * dt; PAL.z += PAL.vz * dt; palPush(h);
+  if (L.walkOut && !palPip() && !L.walkOut(PAL.x, PAL.z, PAL.y)) { PAL.x = ox; PAL.z = oz; }
+  const want = Math.hypot(PAL.vx, PAL.vz) * dt, went = Math.hypot(PAL.x - ox, PAL.z - oz); if (auto && want > .01 && went < want * .35) { PAL.stuck += dt; if (!palPip() && PAL.gr && PAL.stuck > .25) PAL.hop = true; if (PAL.stuck > 1.6 && PAL.goal) PAL.goal = null; } else PAL.stuck = Math.max(0, PAL.stuck - dt * 2);
+  const ceil = () => { for (const c of COL) if (!c.ground && c.bottom >= oy + h - .08 && PAL.y + h > c.bottom && inside(c, PAL.x, PAL.z, 0)) { PAL.y = c.bottom - h; PAL.vy = 0; } };
+  if (palPip()) {   // Pip flies: hold the button to climb, let go to glide back down
+    const f = support(PAL.x, PAL.z, PAL.y + .3), fl = Math.max(f ? f.top : P.y, P.y - 3), up = PAL.hold || auto && PAL.stuck > .2; if (PAL.hop) { sfx.jump(); PAL.hop = false; PAL.vy = Math.max(PAL.vy, 2.5); }
+    const top = P.y + 4.2, goal = up ? top : PAL.sp > .1 || PAL.idle < 1.5 ? fl + 1.25 : fl; PAL.vy = lerp(PAL.vy, clamp((goal - PAL.y) * 3, up ? 0 : -3.4, 3.6), Math.min(1, dt * 7)); PAL.y = Math.max(f ? f.top : -9, PAL.y + PAL.vy * dt); if (PAL.vy > 0) ceil(); PAL.gr = !!f && PAL.y - f.top < .06;
+  } else {
+    if (PAL.hop) { PAL.hop = false; if (PAL.gr) { PAL.vy = JUMP_V * .97; PAL.gr = false; tone(520, .08, 'triangle', .035, 900); } }
+    if (!PAL.gr) { PAL.vy = Math.max(PAL.vy - (PAL.vy > 0 && (PAL.hold || auto || PAL.how === 'tap') ? 24 : 40) * dt, -26); PAL.y += PAL.vy * dt; if (PAL.vy > 0) ceil(); }
+    const f = support(PAL.x, PAL.z, oy + STEP_UP);
+    if (PAL.gr) { if (!f || oy - f.top > .4) { PAL.gr = false; PAL.vy = 0; } else PAL.y = f.top; } else if (f && PAL.vy <= 0 && PAL.y <= f.top) { PAL.y = f.top; if (f.bouncy) { PAL.vy = BOUNCE_V; sfx.boing(); } else { PAL.gr = true; PAL.vy = 0; } }
+    if (f && f.water && PAL.gr || L.floors && PAL.y < .12 && tileAt(PAL.x, PAL.z) === 'w' || PAL.y < -4) { hint('palwet', `Splosh! ${palName()} hates getting wet, and hurries back to Callie.`); burst(PAL.x, .3, PAL.z, '#9fe0ff', 16); return palPop(); }
+  }
+  if (PAL.trick) palTrick();
+  if (!L.def.hub && !L.def.home && !L.vilHub) for (const t of L.treats) if (!t.got && Math.hypot(t.x - PAL.x, t.z - PAL.z) < .9 && Math.abs(PAL.y - (t.y - .6)) < 1.15) {
+    t.got = true; t.t = 0; fishGot++; RUN.palFish = (RUN.palFish || 0) + 1; sfx.fish(); burst(t.x, t.y, t.z, '#7ae8ff', 16, { col2:'#ffe27a' }); if (fishGot === L.treats.length) toast('All the fish treats! ★'); }
+}
+function animPal(dt, t, live) {
+  if (!PAL.m) return; const m = PAL.m, on = live && state !== 'done' && PAL.L === L; m.root.setEnabled(on); if (!on) return;
+  const look = state === 'photo' && PH.cheese, run = state === 'play';
+  if (palPip()) { m.root.position.set(PAL.x, PAL.y, PAL.z); m.root.rotation.y = look ? Math.atan2(camera.position.x - PAL.x, camera.position.z - PAL.z) : PAL.face; const fl = PAL.gr ? 0 : 1; m.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * fl * (.5 + Math.sin(t * 22) * .8); }); m.body.position.y = PAL.gr ? Math.abs(Math.sin(t * 9)) * .06 * Math.min(1, PAL.sp * 2) : Math.sin(t * 3) * .05; m.body.rotation.x = run ? PAL.sp * .25 * fl : 0; m.head.rotation.x = PAL.gr && PAL.idle > 2 ? Math.max(0, Math.sin(t * 1.7)) * .5 : 0; }
+  else { Object.assign(m, { x:PAL.x, y:PAL.y, z:PAL.z, face:PAL.face, spd:run ? Math.min(1, PAL.sp) : 0, sit:PAL.gr && PAL.idle > 1.2 && PAL.sp < .08 }); if (look && m.sit) m.face = Math.atan2(camera.position.x - PAL.x, camera.position.z - PAL.z); poseKitten(m, state === 'paused' ? 0 : dt, t, look ? [camera.position.x, 1, camera.position.z] : [P.x, P.y + .5, P.z]); if (!PAL.gr) m.legs.forEach((l, i) => { l.rotation.x = i < 2 ? -.7 : .8; }); }
+  PAL.ring.setEnabled(state === 'play' && !palRides()); PAL.ring.position.y = palPip() ? (palFloor() - PAL.y) / .62 + .06 : .05; palMat().emissiveColor.set(...(PAL.cool > 0 ? [.32, .34, .42] : [.3, .85, 1])); PAL.ring.scaling.setAll(PAL.cool > 0 ? 1 - PAL.cool / 14 : 1 + Math.sin(t * 5) * .04);
+}
+// the "who's playing?" card
+let palSel = { id:'pip', how:null };
+function openPal() {
+  sfx.click(); palSel = { id:PAL.id === 'pip' || save.kittens[PAL.id] ? PAL.id : 'pip', how:PAL.on ? PAL.how : padList().length ? 'pad' : isTouch ? 'tap' : 'keys' }; drawPal(); show('palPick');
+}
+function drawPal() {
+  const w = $('palWho'), h = $('palHow'), ids = ['pip', ...KITTENS.map((k, i) => i).filter(i => save.kittens[i])], hx = a => `rgb(${a.map(v => Math.round(v * 255)).join()})`; w.innerHTML = h.innerHTML = '';
+  for (const id of ids) { const b = document.createElement('button'); b.className = id === palSel.id ? 'on' : ''; b.setAttribute('aria-pressed', id === palSel.id); b.innerHTML = `<i style="background:${id === 'pip' ? '#8a9ab8' : hx(KCOATS[KITTENS[id].coat].base)}">${id === 'pip' ? '🐦' : '🐱'}</i>${id === 'pip' ? 'Pip' : KITTENS[id].name}`; b.onclick = () => { sfx.click(); palSel.id = id; drawPal(); }; w.appendChild(b); }
+  for (const k in PAL_HOW) { if (k === 'keys' && isTouch) continue; const b = document.createElement('button'), no = k === 'pad' && !padList().length; b.className = k === palSel.how ? 'on' : ''; b.setAttribute('aria-pressed', k === palSel.how); b.innerHTML = `<i>${PAL_HOW[k][0]}</i>${PAL_HOW[k][1]}${no ? '<small>press a button on it to wake it</small>' : ''}`; b.onclick = () => { sfx.click(); palSel.how = k; drawPal(); }; h.appendChild(b); }
+  const bird = palSel.id === 'pip'; $('palTxt').innerHTML = `<b>${bird ? 'Pip flies, and coos to lure guards away.' : 'Kittens run and hop, and melt any guard they get close to.'}</b> ${PAL_HOW[palSel.how][2].replace('{hop}', bird ? 'fly up' : 'hop')}<br>Sidekicks can grab fish treats and knock over vases, and guards never chase them.${ids.length === 1 ? ' Rescue a lost kitten to play as one.' : ''}`;
+  $('palGo').textContent = PAL.on ? 'Change over' : 'Join in!'; $('palOff').style.display = PAL.on ? '' : 'none';
+}
+
 /* ---------------- frame ---------------- */
 const STEP = 1 / 120;
 let acc = 0, lastHud = '';
@@ -12531,12 +12800,12 @@ engine.runRenderLoop(() => {
   if (gp && gp.start && !input.gpStart) { if (state === 'brief') beginPlay(); else if (state === 'map') closeMap(); else togglePause(); }
   input.gpStart = gp && gp.start;
   { const sel = !!(gp && gp.select); if (sel && !input.gpSelect) { if (state === 'map') closeMap(); else openMap(); } input.gpSelect = sel; }
-  if (state !== 'paused') { acc += dt; while (acc >= STEP) { step(STEP, gp); acc -= STEP; } }
+  if (state !== 'paused' && state !== 'photo') { acc += dt; while (acc >= STEP) { step(STEP, gp); acc -= STEP; } if (PAL.on && state === 'play') { const n = Math.max(1, Math.ceil(dt / .017)); for (let i = 0; i < n && state === 'play'; i++) stepPal(dt / n); } else PAL.hop = PAL.trick = false; }
   if (state === 'mini') miniTick(dt);
   const t = worldT;
   musicTick(state === 'play' || state === 'caught', alarm, W.music);
   // Callie
-  const live = state === 'play' || state === 'vent' || state === 'ferry' || state === 'caught' || state === 'brief' || state === 'done' || state === 'paused' || state === 'map' || (state === 'story' && sceneOpts.inworld);
+  const live = state === 'play' || state === 'vent' || state === 'ferry' || state === 'caught' || state === 'brief' || state === 'done' || state === 'paused' || state === 'map' || state === 'photo' || state === 'album' || (state === 'story' && sceneOpts.inworld);
   animNpcs(dt, worldT); if (!live || state !== 'play') setPurr(0);
   callie.root.setEnabled(live);
   if (state === 'done') {
@@ -12548,7 +12817,8 @@ engine.runRenderLoop(() => {
   } else if (live) {
     callie.root.position.set(P.x, P.y + (state === 'caught' ? Math.max(0, Math.sin((1.5 - caughtT) * 6)) * .35 : 0) - (P.inPit && P.grounded ? (P.sneak ? .42 : .22) : 0), P.z);
     callie.root.rotation.y += angDiff(callie.root.rotation.y, P.face) * Math.min(1, dt * 14);
-    poseCallie(dt, t, state === 'play' ? Math.min(1, Math.hypot(P.vx, P.vz) / RUN_V) : 0, !P.grounded && !P.climbing, P.vy, P.sneak);
+    if (state === 'photo') { photoPose(dt); if (PH.pose === 'leap' && !P.box) callie.root.position.y += .6; }
+    poseCallie(dt, t, state === 'play' ? Math.min(1, Math.hypot(P.vx, P.vz) / RUN_V) : 0, state === 'photo' ? PH.pose === 'leap' : !P.grounded && !P.climbing, state === 'photo' ? 3 : P.vy, state !== 'photo' && P.sneak);
     if (callie.flip > 0) {   // a front flip off the trampoline
       callie.flip = Math.max(0, callie.flip - dt * 1.9); const a = (1 - callie.flip) * Math.PI * 2;
       callie.body.rotation.x = a; callie.body.position.y += .45 * (1 - Math.cos(a)); callie.body.position.z = -.45 * Math.sin(a);
@@ -12589,6 +12859,7 @@ engine.runRenderLoop(() => {
     if (r.bz.isEnabled()) { r.bz.position.y = 2.8 + Math.sin(t * 2) * .12; r.bz.scaling.setAll(.85 + Math.sin(t * 2) * .1); }
     const blind = (g.asleep || winding || g.smit > 0) && !caughtMe, vis = !L.up || (g.y || 0) < 2.4 || L.up.isEnabled();
     r.root.setEnabled(vis);
+    if (state === 'photo') { g.cone.m.setEnabled(false); r.bq.setEnabled(false); if (PH.cheese && !g.asleep && Math.hypot(g.x - P.x, g.z - P.z) < 12) { r.root.rotation.y = Math.atan2(camera.position.x - g.x, camera.position.z - g.z); r.head.rotation.y = 0; } continue; }
     g.cone.m.setEnabled(!blind && vis);
     if (!blind && vis) updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, g.robot ? 9 : G_RANGE, caughtMe ? 1 : g.alert, g.y || 0);
   }
@@ -12600,6 +12871,7 @@ engine.runRenderLoop(() => {
     if (P.box && live) { if (inBasket) { callie.root.position.y = P.box.n.position.y - BASKET_SINK; callie.idleT = 0; } else callie.root.setEnabled(false); }
     setSockHat(inBasket); callie.tail.setEnabled(!inBasket); }
   animKittens(dt, t, live && (state === 'play' || state === 'story'));
+  animPal(dt, t, live);
   for (const it of L.spin || []) it.rotation.y = t * 1.2;
   for (const sp of L.spots || []) sp.ring.rotation.y = t;
   for (const f of L.swim || []) {
@@ -12679,6 +12951,7 @@ function frameFX(dt) {
     L.shadowT = .25; const R2 = state === 'title' || state === 'menu' ? 1e9 : 34 * 34, list = shadows.getShadowMap().renderList; list.length = 0;
     for (const m of L.shadowAll) { if (m.isDisposed()) continue; const p = m.getAbsolutePosition(); if ((p.x - fx) ** 2 + (p.z - fz) ** 2 < R2) list.push(m); }
     for (const m of callie.root.getChildMeshes()) list.push(m);
+    if (PAL.m) for (const m of PAL.m.root.getChildMeshes()) if (m !== PAL.ring && m !== PAL.m.heart) list.push(m);
   }
   fireflies.emitter.set(fx, (state === 'title' || state === 'menu' ? 0 : camTgt.y - .5), fz);
   waterTex.uOffset += dt * .03; waterTex.vOffset += dt * .017; if (oceanM) { oceanM.diffuseTexture.uOffset += dt * .02; oceanM.diffuseTexture.vOffset += dt * .011; }
@@ -12695,7 +12968,7 @@ function frameFX(dt) {
    mirrored every other time, so the pad she finishes on is the pad the next one starts from: she stands still and the room changes. */
 const HOLO_IDX = LEVELS.findIndex(l => l.training);
 const TR = { mode:'one', i:0, les:null, flip:false, s:{}, done:[], t:0, room:0, clock:0, pounces:0, from:'title', caught:0, tick:0 };
-const HOLO_KEYS = { move:['WASD', 'Drag on the left'], look:['Drag the mouse', 'Drag on the right'], jump:['Space', 'Jump'], sneak:['Shift', 'Sneak'], paw:['F', 'Paw'], pip:['1', 'Pip\'s button'], nib:['2', 'Nibbles\' button'], cam:['V', 'the camera button'], meow:['Z', 'Cat'], loaf:['X', 'Cat'], knead:['G', 'Cat'], blink:['B', 'Cat'] };
+const HOLO_KEYS = { move:['WASD', 'Drag on the left'], look:['Drag the mouse', 'Drag on the right'], jump:['Space', 'Jump'], sneak:['Shift', 'Sneak'], paw:['F', 'Paw'], photo:['O', 'Pause, then Photo mode'], pip:['1', 'Pip\'s button'], nib:['2', 'Nibbles\' button'], cam:['V', 'the camera button'], meow:['Z', 'Cat'], loaf:['X', 'Cat'], knead:['G', 'Cat'], blink:['B', 'Cat'] };
 const kb = k => `<kbd>${HOLO_KEYS[k][isTouch ? 1 : 0]}</kbd>`;
 const holoCol = () => TR.flip ? 15 - P.x / TS : P.x / TS;   // how far across the room Callie is, whichever way round it's built
 const HOLO_WALL = 'YYYYYYYYYYYYYYYY', HOLO_ROW = 'Y..............Y', HOLO_MID = 'YS............XY';
@@ -14044,6 +14317,8 @@ const HOW = {
     { pic:'knead', name:'Knead', k:['knead'], text:'Make biscuits. Kittens love it.' },
     { pic:'kitten', name:'Kittens at home', k:['paw'], text:'Cuddle them, bat their toys and find the trick each one loves. Best friends get a bedtime story at Callie\'s bed.' },
     { pic:'blink', name:'Win over the town', k:['blink'], text:'Neighbours stand outside each place. Do a heist there, or use a cat button near them, and they warm to Callie.' },
+    { pic:'kitten', name:'Play together', text:'Pause and pick Play together. A second player joins as Pip or a rescued kitten, on the arrow keys, a controller or by tapping.' },
+    { pic:'look', name:'Photo mode', k:['photo'], text:'Freeze the world, pick a pose and snap a picture. Hang the best ones on the cottage wall.' },
     { pic:'stars', name:'How tricky?', text:'Pick Cosy, Classic or Master Thief before a heist, or on the pause screen.' },
   ] },
   heist:{ name:'Winning a heist', cards:[
@@ -14066,7 +14341,7 @@ function setHowTab(t) {
   });
   $('howto').scrollTop = 0;
 }
-const OVERLAYS = ['holo', 'cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story', 'film', 'codename', 'missions'];
+const OVERLAYS = ['holo', 'cases', 'title', 'howto', 'worlds', 'levels', 'brief', 'pause', 'done', 'final', 'mapView', 'mini', 'story', 'film', 'codename', 'missions', 'album', 'palPick'];
 function show(id) { OVERLAYS.forEach(o => $(o).classList.toggle('on', o === id)); }
 function setPlaying(on) { document.body.classList.toggle('playing', on); }
 function setKeyText() {
@@ -14197,6 +14472,7 @@ function finishLevel() {
   else if (L.kit && L.kit.mode === 'wait') kitTxt += '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
   if (!L.holo) { const h0 = heistsDone(), wl = guardsLearn(); RUN.learn = wl.find(q => wiseLv(q[0])) ? wl.find(q => wiseLv(q[0]))[0] : null; const pp = printPaper(); kitTxt += wl.map(q => `<div>${q[1]}</div>`).join(''); save.heists = h0 + 1;
     kitTxt += `<div class="paper">📰 <b>${pp.h}</b><br>${pp.s}</div>`; if (!RUN.bumble && LEVELS[levelIdx].world >= 0 && !L.mission && W.id !== 'xmas') kitTxt += `<div>🐶 ${bumFriend() ? BUM_LATE[4] : BUM_LATE[heistsDone() % 4]}</div>`; }
+  if (PAL.on) { const f = RUN.palFish || 0, k = RUN.palTrick || 0; kitTxt = `<div>👥 Teamwork! ${palName()} ${f || k ? [f ? `found ${f} fish treat${f > 1 ? 's' : ''}` : '', k ? `helped out ${k === 1 ? 'once' : k + ' times'}` : ''].filter(Boolean).join(' and ') : 'kept Callie company'}.</div>` + kitTxt; }
   persist();
   $('doneTitle').textContent = xs ? xs.title : 'Escaped!';
   const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${(L.def.prizeName || "loot").toLowerCase()}`;
@@ -14292,6 +14568,15 @@ function refreshTitleCases() {
 $('caseBookBtn').onclick = () => openCases('title'); $('chalBtn').onclick = () => openCases('title', 'challenges'); $('funBtn').onclick = () => openCases('title', 'fun');
 for (const k of ['cases', 'challenges', 'fun']) { $('pt_' + k).onclick = () => { sfx.click(); setPlayTab(k); }; $('pz_' + k).onclick = () => openCases('pause', k); }
 $('trainBtn').onclick = () => { sfx.click(); openHolo('title'); }; $('pauseTrain').onclick = () => { sfx.click(); if (L.holo) openHolo(TR.from); else openHolo('pause'); }; $('pauseHow').onclick = () => openHow('pause');
+$('pausePal').onclick = openPal; $('palBack').onclick = () => { sfx.click(); show('pause'); }; $('palGo').onclick = () => { sfx.click(); state = 'play'; show(null); setPlaying(true); canvas.focus(); palStart(palSel.id, palSel.how); }; $('palOff').onclick = () => { sfx.click(); state = 'play'; show(null); canvas.focus(); palStop(); };
+addEventListener('gamepadconnected', () => { if ($('palPick').classList.contains('on')) drawPal(); });
+$('pausePhoto').onclick = photoOpen; $('phClose').onclick = photoClose; $('phSnap').onclick = photoSnap; $('phHang').onclick = photoHang; $('phAlbum').onclick = () => albumOpen('photo'); $('albumBack').onclick = albumClose;
+$('phSave').onclick = () => { sfx.click(); if (PH.shot) photoSave(PH.shot); }; $('phBin').onclick = () => { sfx.click(); PH.shot = null; $('phShot').classList.remove('on'); };
+$('phZoom').onclick = () => { sfx.click(); PH.dist = PH.dist > 7 ? 2.2 : PH.dist > 3.4 ? 9 : 4.4; };
+{ const el = $('photo'), pt = PH.ptr, gap = () => { const [a, b] = [...pt.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  el.addEventListener('pointerdown', e => { if (e.target !== el) return; el.setPointerCapture(e.pointerId); pt.set(e.pointerId, { x:e.clientX, y:e.clientY }); });
+  el.addEventListener('pointermove', e => { const q = pt.get(e.pointerId); if (!q) return; const g0 = pt.size === 2 ? gap() : 0, dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; if (pt.size === 2) { PH.dist = clamp(PH.dist * g0 / Math.max(20, gap()), 1.6, 12); PH.up += dy * .002; } else { PH.yaw += dx * .007; PH.pitch += dy * .005; } });
+  for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => pt.delete(e.pointerId)); el.addEventListener('wheel', e => { PH.dist = clamp(PH.dist + e.deltaY * .01, 1.6, 12); e.preventDefault(); }, { passive:false }); }
 $('holoPanel').onclick = () => $('holoPanel').classList.toggle('mini'); $('holoBack').onclick = closeHolo; $('hpSkip').onclick = e => { e.stopPropagation(); holoSkip(); };
 $('casesBack').onclick = closeCases;
 const goClub = () => { heistEnd('quit'); location.href = CLUBHOUSE_URL; };

@@ -68,6 +68,8 @@ A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calic
 - **Constable Bumble,** the smallest guard in Whiskerton, nearly catches Callie every time. He has a new chat in the square after each heist, and after five he's a friend: once in each heist (not in Master Thief or secret missions) he distracts a guard who catches her by shouting about a squirrel.
 - **Headlines:** every heist ends with a Gazette headline about what actually happened (too much meowing, loafs, haunted boxes, a record time). The news stand in the square keeps the last three.
 - **Guards that learn:** lean on the same trick for a couple of heists and guards everywhere catch on, and dress for it. Magnifying glasses mean they walk over and look inside boxes (Callie pops out with a moment to run), earmuffs mean they ignore meowing, sunglasses mean a slow blink bounces off, and bibs mean they aren't fooled by a loaf. First every other guard, then all of them, and never more than two tricks at once. Leave a trick alone and they forget. The briefing says what they've learned. Cosy mode, the Training Room and Christmas are free of it; Master Thief guards learn twice as fast.
+- **Photo mode:** pause (or press O) and pick *Photo mode*. The world freezes, Callie strikes a pose (sit, wave, leap, loaf, sing...), everyone nearby says cheese, and the camera goes anywhere round her. Five looks, from plain to old film. Hang up to eight photos on the cottage wall, or save a copy. Photos stay on the device; they're never part of the cloud save.
+- **Play together:** pause and pick *Play together*, and a second player joins on the same screen as Pip or any rescued kitten, on the arrow keys, a controller, or by tapping where to go. Pip flies and coos to lure guards; kittens melt any guard they get close to. Sidekicks collect fish treats and knock over vases, are never chased, and tag along by themselves when nobody's steering.
 - **Boxes:** a guard who sees a box move stops and stares; freeze and they shrug it off, keep moving and they twig. There are five kinds: the cardboard box; a shoebox that's too small, so Callie's tail sticks out and guards up close can spot it; a laundry basket she scurries along in, peeking out over the washing with a sock on her head; a paper bag that rustles when she moves; and a present, which guards love, so they stare but don't mind a little wobble. Every kind of box she's been in turns up in her cottage.
 - **More tricks:** pounce (sneak + jump) for a long, silent leap; hop into a box (Paw) and stand still to vanish; sneak onto a vent to crawl out the other end; glowing paw prints are checkpoints.
 - **More trouble:** sniffer hounds follow Callie's scent trail (sneaking, riding or hiding in a box leaves none); robo-vacuums beep for the guards if you bump them, but you can ride on top; sprinklers hiss and then spray; sweeping lasers glide back and forth.
@@ -91,9 +93,12 @@ A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calic
 | Agent gadgets: yarn grapple, disguise | 4 / 5 | round buttons |
 | Camera: Free, Follow (right behind Callie), Cat's eye (first person) | V | Camera button (top right), gamepad Y |
 | Town map (click a place to travel there; pinch, scroll or + and − to zoom, drag to look around; C switches to the case file) | Tab | Map button |
+| Photo mode | O | II button, then Photo mode |
 | Pause / restart / mute | P or Esc / R / M | II button |
 
 Gamepads work too (A jump, B or left trigger sneak, X paw, Start pause, d-pad cat buttons).
+
+Playing together, the second player uses the arrow keys (Enter to hop or fly, right Shift for the trick), a controller (stick, A, X), or taps where to go. With one controller plugged in it's theirs; with two, Callie gets the first.
 
 ## Tech
 
