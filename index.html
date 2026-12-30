@@ -329,6 +329,10 @@
   body.playing #kitCard.on { opacity:1; transform:translateX(-50%) scale(1); } #kitCard > b { font-size:23px; margin-right:9px; } #kitCard > span { color:#7a4fc4; font-weight:600; }
   #kitCard ul { list-style:none; margin:5px 0 0; padding:0; color:#6a6080; } #kitCard li.on { color:#2b2340; } #kitCard li i { font-style:normal; display:inline-block; width:22px; color:#c8b8b0; } #kitCard li.on i { color:#e8508a; } #kitCard p { margin:6px 0 0; font-weight:600; color:#b03a6a; }
   #night { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .8s; background:radial-gradient(ellipse at 50% 42%, rgba(255,170,80,.10) 0%, rgba(16,14,52,.55) 62%, rgba(8,6,34,.85) 100%); } #night.on { opacity:1; }
+  #tinyCard { position:fixed; left:calc(14px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top)); display:none; background:rgba(255,248,236,.94); color:#2b2340; border-radius:18px; padding:8px 12px; font:600 14px Fredoka, sans-serif; box-shadow:0 3px 0 rgba(0,0,0,.25); pointer-events:none; } body.playing.town #tinyCard.on { display:block; }
+  @media (max-width:760px) { #tinyCard { top:calc(150px + env(safe-area-inset-top)); } }
+  @media (max-height:500px) { #tinyCard { top:calc(124px + env(safe-area-inset-top)); } }
+  #tinyCard .tk { display:flex; gap:12px; } #tinyCard .tk span { text-align:center; } #tinyCard .tk i { display:block; font-style:normal; font-size:24px; line-height:1.15; } #tinyCard .off { opacity:.55; } #tinyCard .tg { display:flex; align-items:center; gap:8px; margin-top:5px; border-top:2px solid #ece3d4; padding-top:5px; } #tinyCard .tg b { display:inline-block; color:#e8508a; font-size:20px; width:22px; text-align:center; }
   /* photo mode */
   #photo, #phShot { display:none; } body.photo #photo { display:block; position:fixed; inset:0; z-index:4; cursor:grab; } body.photo #toast { z-index:7; top:auto; bottom:calc(156px + env(safe-area-inset-bottom)); }
   #phFrame { --w:min(calc(100vw - 28px), calc((100vh - 300px) * 4 / 3)); position:absolute; left:50%; top:50%; width:var(--w); aspect-ratio:4/3; transform:translate(-50%, -50%); border:4px solid #fffaf0; border-radius:6px; box-shadow:0 0 0 200vmax rgba(12,14,34,.55); pointer-events:none; }
@@ -555,6 +559,7 @@
 </div></div>
 
 <!-- pause -->
+<div id="tinyCard" aria-live="polite"></div>
 <div id="photo"><div id="phFrame"></div><div id="phTop"><span>Drag to look round, pinch to zoom</span><button class="pill" id="phClose">Done</button></div>
   <div class="phRow" id="phPoses"></div><div class="phRow" id="phLooks"></div>
   <div id="phBar"><button class="pill" id="phAlbum" aria-label="Your photos"></button><button id="phSnap" aria-label="Take the photo"></button><button class="pill" id="phZoom" aria-label="Zoom">Zoom</button></div>
@@ -3302,6 +3307,7 @@ function kitCard(k) {
 const bedAt = () => { const d = L.def; for (let r = 0; r < d.floors[0].length; r++) { const c = d.floors[0][r].indexOf('b'); if (c >= 0) return [c * TS, -r * TS]; } return null; };
 let homeTip = '';
 function kittenInput() {
+  if (L.tiny) return tinyInput();
   if (!L.def.home || L.def.den) { if (homeTip) { homeTip = ''; $('pawTip').classList.remove('on'); } return false; }
   let tip = '', act = null;
   if (!P.box && L.kits.length && state === 'play') {
@@ -5410,6 +5416,8 @@ function buildHome(def, root, Wt) {
   for (const k of [-.3, 0, .3]) sph(fp, .32, mat('#ff9a3c', { emit:'#ff7a1a' }), -.2, .35 + Math.abs(k) * -.3 + .1, k, .8, 1.4, .8, 8);
   caster(fp);
   if (!def.den) hangPhotos();
+  if (save.tiny && save.tiny.done && !def.den) { const n = node(root, 20.9, 3.55, -5.1), pk = mat('#ff7ab0'), wh = mat('#fffaf0'); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; sph(n, .26, i % 2 ? pk : wh, 0, Math.sin(a) * .3, Math.cos(a) * .3, .4, 1, 1, 8); } for (const sx of [-1, 1]) { const t = box(n, .04, .7, .17, pk, 0, -.55, sx * .13); t.rotation.x = sx * .18; }
+    const fc = MB.CreatePlane('rosette', { size:.58 }, scene); fc.parent = n; fc.position.set(-.1, 0, 0); fc.rotation.y = Math.PI / 2; fc.material = signMat('Best Auntie', '#7a4fc4', '#ffe27a', 256, 256); glow.addExcludedMesh(fc); }
   // the secret: a brass cat on the mantelpiece, and stairs behind the fireplace
   { const bc = node(fp, -.12, 2.32, 0); sph(bc, .34, LM.brass, 0, .16, 0, .8, 1.1, .9, 10); sph(bc, .26, LM.brass, 0, .42, 0, 1, .9, 1, 10); for (const s of [-1, 1]) cyl(bc, { diameterTop:0, diameterBottom:.1, height:.13, tessellation:6 }, LM.brass, 0, .56, s * .08);
     const eye = sph(bc, .07, mat('#8affa0', { emit:'#40e060' }), -.12, .44, .05, 1, 1, 1, 8); bc.setEnabled(hasAgent());
@@ -10606,7 +10614,7 @@ function step(dt, gp) {
   else if (P.belly && (!P.sneak || !P.grounded && P.y < (snowY(P.x, P.z) ?? P.y) - .3 || P.speed < .9 || !onSnowGround && P.grounded)) P.belly = false;
   const m = moveInput(gp);
   P.inPit = tile === 'm' && P.y < .3;
-  const maxv = (P.belly ? RUN_V * 1.1 : P.box ? SNEAK_V * (P.box.kind === 'basket' ? 1.05 : .85) : P.sneak ? SNEAK_V : P.disg > 0 ? STROLL_V : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = P.belly ? 2.2 : onIce ? 5 : P.grounded ? 50 : 24;
+  const maxv = (P.belly ? RUN_V * 1.1 : P.box ? SNEAK_V * (P.box.kind === 'basket' ? 1.05 : .85) : P.sneak ? SNEAK_V : P.disg > 0 ? STROLL_V : tinyLoad() ? 4.9 : RUN_V) * (onIce ? 1.2 : 1) * (P.inPit && P.grounded ? .55 : 1), acc = P.belly ? 2.2 : onIce ? 5 : P.grounded ? 50 : 24;
   let dvx = m.x * maxv - P.vx, dvz = m.z * maxv - P.vz; const dl = Math.hypot(dvx, dvz), mx = acc * dt;
   if (dl > mx) { dvx *= mx / dl; dvz *= mx / dl; }
   if (P.flingT > 0) P.flingT -= dt; else { P.vx += dvx; P.vz += dvz; }
@@ -10866,18 +10874,18 @@ function setupTown(spot) {
   refreshEntrances();
   const e = L.entrances.find(e => e.bi === spot) || L.entrances.find(e => e.b.home);
   if (e.moving) placeCat(63.5, RAIL.z - 3.4, L.terrain(63.5, RAIL.z - 3.4) + .05); else {   // where the street climbs steeply away from the door (the aquarium), start on top of it, not underneath
-    const x = e.x + e.nx * 2.4, z = e.z + e.nz * 2.4, g = L.terrain ? L.terrain(x, z) : 0, s = support(x, z, g + .1);
+    const hm = !!e.b.home, x = e.x + (hm ? 2.4 : e.nx * 2.4), z = e.z + (hm ? -.5 : e.nz * 2.4), g = L.terrain ? L.terrain(x, z) : 0, s = support(x, z, g + .1);
     placeCat(x, z, (s && Math.abs(s.top - g) < .1 ? Math.max(e.y || 0, g) : e.y || 0) + .05);
   } townSafe = null;
   resetFerry(!!e.b.island);
-  P.face = Math.atan2(e.nx, e.nz); callie.root.rotation.y = P.face; callie.root.scaling.setAll(1);
+  P.face = e.b.home ? Math.PI / 2 : Math.atan2(e.nx, e.nz); callie.root.rotation.y = P.face; callie.root.scaling.setAll(1);   // (the cottage door faces its own garden wall, so she steps out sideways, towards the road)
   yaw = P.face + .5; pitch = .55; camDist = camDistWant; camTgt.set(P.x, .8, P.z); input.lastCam = performance.now() / 1000;   // look back at the building you just left
   lastEnt = e; setupLurker(); setupTownLife(); refreshCrewHud();
   $('hudName').textContent = 'Whiskerton'; $('hudFishChip').style.display = ''; lastHud = ''; $('flash').classList.remove('on');
 }
 function enterTown(spot) {
   townSpot = spot; save.spot = spot; persist(); document.body.classList.remove('home');
-  if (!L || L.idx !== TOWN_IDX || !!L.xmasTown !== xmasTownOn()) buildLevel(TOWN_IDX);   // (rebuilt when Christmas mode is switched)
+  if (!L || L.idx !== TOWN_IDX || !!L.xmasTown !== xmasTownOn() || tinyStale()) buildLevel(TOWN_IDX);   // (rebuilt when Christmas mode is switched)
   setupTown(spot);
   document.body.classList.add('town');
   show(null); state = 'play'; setPlaying(true); canvas.focus(); clubPlay();
@@ -10894,7 +10902,7 @@ function goTown(spot = townSpot, force) {
 // fell in the harbour? splash, and paddle back to the last dry spot
 let townSafe = null;
 function stepTown() {
-  stepNpcs(); if (state !== 'play') return; stepTownMemory(STEP); if (state !== 'play') return; stepFerry(STEP); stepLurker(STEP); stepTownLife(STEP);
+  stepNpcs(); if (state !== 'play') return; stepTownMemory(STEP); if (state !== 'play') return; stepTiny(STEP); if (state !== 'play') return; stepFerry(STEP); stepLurker(STEP); stepTownLife(STEP);
   { const tl = tileAt(P.x, P.z), onBoat = L.ferry && P.onC === L.ferry.deck, wet = (tl === 'w' || tl === 'v') && !onBoat;
     const lost = P.y < -1.5 || (L.walkOut ? !L.walkOut(P.x, P.z) : P.x < -TS || P.z > TS || P.x > L.cols * TS || P.z < -L.rows * TS);
     if (!wet && !lost && P.grounded && tl !== 'Y' && (tl !== '#' || !L.inTown(P.x, P.z))) townSafe = { x:P.x, z:P.z, y:P.y };
@@ -11105,6 +11113,8 @@ function drawMap() {
     c.fillStyle = '#ff9a3c'; c.beginPath(); c.ellipse(x, y, ts * .3, ts * .2, 0, 0, 7); c.fill();
     c.beginPath(); c.moveTo(x + ts * .25, y); c.lineTo(x + ts * .45, y - ts * .18); c.lineTo(x + ts * .45, y + ts * .18); c.fill();
   }
+  // the tiny kittens' trail, or the basket they're waiting in
+  if (L && L.tiny) { const T = L.tiny, q = T.go ? T.go.stops[T.go.leg] : T.box, x = px(q.x), y = py(q.z), R0 = Math.max(9, ts * .7); c.fillStyle = '#ff5a92'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y + R0); c.bezierCurveTo(x - R0 * 1.9, y - R0 * .3, x - R0 * .8, y - R0 * 1.5, x, y - R0 * .5); c.bezierCurveTo(x + R0 * .8, y - R0 * 1.5, x + R0 * 1.9, y - R0 * .3, x, y + R0); c.fill(); c.stroke(); }
   // Callie, with an arrow for the way she faces
   if (L && L.def.hub) {
     const x = px(P.x), y = py(P.z), a = P.face, R0 = Math.max(8, ts * .6);
@@ -12277,16 +12287,165 @@ function inStreet(x, z) {
 // hand-picked spots where the road runs close to the door: [metres along the wall, metres out, which way to face]
 const NB_SPOTS = { aquarium:{ nb:[3.4, -.6], mark:[-3.6, -.8], pic:[-6.2, -.8] }, library:{ nb:[3, 1.4], mark:[5.6, 1.1], pic:[8, 1.1] }, museum:{ nb:[-3, .2], mark:[5.8, .2], pic:[8.4, .2] }, mansion:{ nb:[2.7, .9], mark:[5.4, 1.2], pic:[5.2, -1.4] }, play:{ nb:[7.4, .2], mark:[10.2, .5], pic:[9.8, 3.4] }, bakery:{ nb:[-2.4, 1.9, Math.PI / 2], mark:[-4.2, 2.7, Math.PI / 2], pic:[-1.2, 3.6, Math.PI / 2] }, ship:{ nb:[2.8, 8.4, 0], mark:[2.8, 11.4, 0], pic:[2.8, 14.2, 0] } };
 function besideDoor(e, side, ts, kind) {
-  const own = (NB_SPOTS[WORLDS[e.b.world].id] || {})[kind]; if (own) { const [t, n, f] = own, x = e.x + e.nx * n + e.nz * t, z = e.z + e.nz * n - e.nx * t, sp = support(x, z, (e.y || 0) + 1.8); return { x, z, y:sp ? sp.top : e.y || 0, face:f ?? Math.atan2(e.nx, e.nz) }; }
+  const own = (NB_SPOTS[(WORLDS[e.b.world] || {}).id] || {})[kind]; if (own) { const [t, n, f] = own, x = e.x + e.nx * n + e.nz * t, z = e.z + e.nz * n - e.nx * t, sp = support(x, z, (e.y || 0) + 1.8); return { x, z, y:sp ? sp.top : e.y || 0, face:f ?? Math.atan2(e.nx, e.nz) }; }
   const ns = [1.4, .9, 2, 2.8, 3.6, 4.6];
-  const y0 = e.y || 0, free = (x, z, y) => COL.every(c => { if (c.sea || c.ground || c.mover || c.train) return true; const hw = c.type === 'cyl' ? c.r : c.hw, hd = c.type === 'cyl' ? c.r : c.hd; if (!(hw < 30 && hd < 30) || Math.abs(c.x - x) > hw + 1.5 || Math.abs(c.z - z) > hd + 1.5) return true; return !(c.top > y + .35 && (c.bottom ?? -99) < y + 1.6 && inside(c, x, z, .55)); });
+  const y0 = e.y || 0, free = (x, z, y) => COL.every(c => { if (c.sea || c.ground || c.mover || c.train) return true; const hw = c.type === 'cyl' ? c.r : c.hw, hd = c.type === 'cyl' ? c.r : c.hd; if (!(hw < 30 && hd < 30) || Math.abs(c.x - x) > hw + 1.5 || Math.abs(c.z - z) > hd + 1.5) return true; return !(c.top > y + .35 && (c.bottom ?? -99) < y + 1.6 && inside(c, x, z, kind === 'tiny' ? 1.1 : .55)); });
   for (const sd of [side, -side]) for (const n of ns) for (const t of ts) {
     const x = e.x + e.nx * n + e.nz * sd * t, z = e.z + e.nz * n - e.nx * sd * t, h = L.terrain ? L.terrain(x, z) : 0, sp = support(x, z, y0 + 1.8); if (!sp || Math.abs(sp.top - y0) > 1.6 || inStreet(x, z) || (sp.ground && 'wv'.includes(tileAt(x, z))) || (Math.abs(h - y0) < 1.5 && h > sp.top + .2)) continue;
+    if (kind === 'tiny' && !(sp.ground || sp.terrain)) continue;
     if (!free(x, z, sp.top) || L.townBits.some(b => Math.hypot(b.x - x, b.z - z) < 1.9) || L.npcs.some(b => Math.hypot(b.x - x, b.z - z) < 1.9) || L.entrances.some(q => Math.hypot(q.x - x, q.z - z) < 1.9)) continue;
     return { x, z, y:sp.top, face:Math.atan2(e.nx, e.nz) };
   }
   return null;
 }
+/* ---------------- three tiny kittens ----------------
+   A box of kittens too small to walk far. Callie carries them (one by the scruff, two on her back) and looks after them on the way: every so often
+   one is cold, hungry, frightened or sleepy, and the cat buttons are how she helps. Follow the trail to their mum. Nothing here can go wrong for good. */
+const TINY = [{ name:'Bean', coat:'tux' }, { name:'Dumpling', coat:'cream' }, { name:'Figgy', coat:'tortie' }], MUM = { name:'Juniper', coat:'grey' };
+const CARE = {
+  cold:{ icon:'🥶', act:'loaf', secs:2.4, say:n => `${n} is shivering! `, how:() => (isTouch ? 'Tap Cat, then Loaf' : 'Press X to loaf') + ' so they can snuggle up.', done:n => `Warm as toast. ${n} is snug again.` },
+  sleepy:{ icon:'🥱', act:'knead', secs:2.4, say:n => `${n} can't stop yawning. `, how:() => (isTouch ? 'Tap Cat, then Knead' : 'Press G to knead') + ' and purr them a little nap.', done:n => `${n} had a tiny nap and is full of beans.` },
+  scared:{ icon:'😿', act:'blink', secs:.9, say:n => `${n} heard a noise and is frightened. `, how:() => (isTouch ? 'Tap Cat, then Slow blink' : 'Press B for a slow blink') + '. In cat, that means "you\'re safe".', done:n => `${n} blinked back. Not scared any more!` },
+  hungry:{ icon:'🍼', act:'milk', secs:2.6, say:n => `${n}'s tummy is rumbling! `, how:() => 'Find a saucer of milk. They\'re glowing.', done:n => `Slurp! ${n} has a milk moustache.` },
+};
+const TRAIL = [
+  { id:'clock', name:'the Clock Tower', clue:'A tuft of silver fur', lines:[['callie', 'Silver fur, caught on the stone. And it smells of... mum.'], ['tiny0', 'That\'s HER! That\'s her smell!'], ['narrator', 'Paw prints lead away, quick and close together. Somebody was in a hurry, following the smell of warm bread.'], ['callie', 'To the bakery, then. Hold on tight!']] },
+  { id:'bakery', name:'Butterpaw Bakery', clue:'Paw prints in the flour', lines:[['callie', 'Paw prints in spilled flour. Grown-up ones. And three saucers, licked clean... no, not licked. Never touched.'], ['tiny1', 'Mum went to get us supper.'], ['callie', 'She did. She got milk for three. But the wind blew your box down the street, and when she came back, you were gone.'], ['tiny2', 'So she\'s looking for US?'], ['callie', 'All night long. And I can hear somebody calling, down by the fish market.']] },
+  { id:'fishmarket', name:'the fish market', mum:true },
+];
+const SIGHTS = { station:['Whiskerton Station', '"It goes TOOT!" All three of them toot back.'], museum:['the museum', 'Bean wants to know which statue is the best at sitting still. (It\'s Bean.)'], clock:['the Clock Tower', 'BONG! Dumpling says it again, but smaller.'], petshop:['Pawsome Pets', 'Figgy presses a nose to the window. A puppy presses one back.'], toys:['Whirligig Toys', 'Three kittens, one toy mouse in the window, a great deal of breath on the glass.'], library:['the library', 'They are very, very quiet for eleven whole seconds.'], bakery:['the bakery', 'Everybody gets one crumb. Dumpling gets two.'], play:['the Play Place', '"Boing," whispers Bean, very seriously.'] };
+const tinyOK = () => TEST_MODE || heistsDone() >= 2, tinySt = () => (save.tiny = save.tiny || { st:0, leg:0, done:0 });   // st 0: in the box, 1: on the trail, 2: home with mum
+const townDoor = id => L.entrances.find(e => !e.moving && (id === 'home' ? e.b.home : e.b.world != null && WORLDS[e.b.world].id === id));
+const TINY_OUT = [2.7, 3.4, 4.4, 5.4, 6.4, 7.6, 9];
+const TINY_ICON = {}, tinyIcon = k => TINY_ICON[k] || (TINY_ICON[k] = bubbleTex(CARE[k].icon, '#fff8ec', '#2b2340', 70));
+[0, 1, 2].forEach(i => { WHO['tiny' + i] = TINY[i].name; FACE_BG['tiny' + i] = ['#b8d0f0', '#f8d0c0', '#cfe6b8'][i]; FACES['tiny' + i] = c => { const o = curKit; curKit = TINY[i]; FACES.kit(c); curKit = o; }; });
+WHO.mum = MUM.name; FACE_BG.mum = '#d8c8f0'; FACES.mum = c => { const o = curKit; curKit = MUM; FACES.kit(c); curKit = o; };
+function tinySpot(id, dists) {
+  const e = townDoor(id); if (!e) return null;
+  if (id === 'home') { const x = e.x + 5, z = e.z + 1.8, f = support(x, z, (e.y || 0) + 1.2); return { x, z, y:f ? f.top : e.y || 0, face:Math.PI, e, id }; }   // the open corner of the cottage garden, clear of the door and the path
+  const q = besideDoor(e, -1, dists, 'tiny'); return q && { ...q, e, id };
+}
+function tinyBasket(q) {
+  const n = node(L.root), w = mat('#b8864a'), d = mat('#8a5f30'); n.position.set(q.x, q.y, q.z); n.rotation.y = q.face; cyl(n, { diameter:2.0, height:.1, tessellation:26 }, d, 0, .05, 0);
+  for (let i = 0; i < 3; i++) tor(n, { diameter:1.95 + i * .05, thickness:.17, tessellation:30 }, i % 2 ? d : w, 0, .12 + i * .13, 0); sph(n, 1.75, mat('#e86a8a'), 0, .1, 0, 1, .16, 1, 16); n.getChildMeshes().forEach(m => { m.isPickable = false; shadows.addShadowCaster(m); }); return n;
+}
+function tinySaucer(q) {
+  const n = node(L.root); n.position.set(q.x, q.y, q.z); cyl(n, { diameterTop:.8, diameterBottom:.5, height:.1, tessellation:24 }, mat('#7ab8e8'), 0, .05, 0); cyl(n, { diameter:.66, height:.02, tessellation:24 }, mat('#f4f1ea', { emit:'#2a2a30' }), 0, .1, 0);
+  const ring = tor(n, { diameter:1.25, thickness:.07, tessellation:28 }, mat('#ffe27a', { emit:'#c09020' }), 0, .06, 0); n.getChildMeshes().forEach(m => { m.isPickable = false; if (m !== ring) glow.addExcludedMesh(m); }); L.townBits.push({ x:q.x, z:q.z, n }); L.dynamic.push(n); return { ...q, n, ring };
+}
+function buildTiny() {
+  L.tiny = null; if (!tinyOK()) return; const sv = tinySt(), T = L.tiny = { kits:[], bowls:[], need:null, walk:0, go:null, st:sv.st, mewT:4, tip:null };
+  const box = T.box = tinySpot('home', [4.6, 5.4, 3.8, 6.4, 3]); if (!box) { L.tiny = null; return; }
+  T.bed = tinyBasket(box); L.townBits.push({ x:box.x, z:box.z, n:T.bed });
+  TINY.forEach((kd, i) => { const k = makeKitten(kd, L.root); k.sc.scaling.setAll(.33); k.i = i; k.bub = part(MB.CreatePlane('tinyb', { size:.62 }, scene), k.root, tinyIcon('cold'), 0, .95, 0); k.bub.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; k.bub.isPickable = false; k.bub.setEnabled(false); glow.addExcludedMesh(k.bub); T.kits.push(k); (L.dynamic = L.dynamic || []).push(k.root); });
+  tinyBowl(box); tinyTuck();
+  if (sv.st === 2) { tinyMum(box); T.mum.home = true; } else T.stops = TRAIL.map(t => ({ ...t, ...tinySpot(t.id, TINY_OUT) }));
+  const od = L.onDispose; L.onDispose = () => { if (od) od(); T.kits.forEach(k => k.skel.dispose()); if (T.mum) T.mum.skel.dispose(); $('tinyCard').classList.remove('on'); $('pawTip').classList.remove('on'); homeTip = ''; };
+}
+// a clear bit of ground a step or two away
+function tinySpotNear(q, d = 1.9) { for (const a of [0, .9, -.9, 1.8, -1.8, 2.7, 3.5]) { const x = q.x + Math.sin(q.face + a) * d, z = q.z + Math.cos(q.face + a) * d, f = support(x, z, q.y + .8); if (f && (f.ground || f.terrain) && Math.abs(f.top - q.y) < .7 && !inStreet(x, z) && !(L.townBits || []).some(b => Math.hypot(b.x - x, b.z - z) < 1.5) && !L.entrances.some(e => Math.hypot(e.x - x, e.z - z) < 2.4) && !COL.some(c => !c.ground && !c.sea && c.hw < 30 && c.top > f.top + .35 && (c.bottom ?? -99) < f.top + .8 && inside(c, x, z, .5))) return { x, z, y:f.top, face:q.face }; } return null; }
+function tinyBowl(q) { const f = tinySpotNear(q); if (f) L.tiny.bowls.push(tinySaucer(f)); }
+function tinyTuck() { const T = L.tiny, b = T.box; T.kits.forEach((k, i) => { const a = b.face + (i - 1) * .95; Object.assign(k, { mode:'box', x:b.x + Math.sin(a) * .42, z:b.z + Math.cos(a) * .42, y:b.y + .2, face:a, sit:true, nap:false, spd:0, slot:-1 }); }); }
+function tinyMum(q) { const T = L.tiny, k = T.mum = makeKitten(MUM, L.root); k.sc.scaling.setAll(.84); k.head.scaling.setAll(1.02); k.n = 0; wearBow(k); const back = T.st === 2 ? -.55 : 0; Object.assign(k, { x:q.x + Math.sin(q.face) * back, z:q.z + Math.cos(q.face) * back, y:q.y + (T.st === 2 ? .16 : 0), face:q.face, sit:true, mode:'mum' }); L.dynamic.push(k.root); return k; }
+const tinyStale = () => tinyOK() !== !!L.tiny || !!(L.tiny && (L.tiny.go || L.tiny.st !== tinySt().st));   // left halfway through, or another player's town
+const tinyRiders = () => L && L.tiny ? L.tiny.kits.filter(k => k.mode === 'ride') : [], tinyLoad = () => !!(L && L.tiny && L.tiny.kits.some(k => k.mode === 'ride'));
+function tinyUp(k) { const used = tinyRiders().map(q => q.slot); k.slot = [0, 1, 2].find(i => !used.includes(i)); k.mode = 'ride'; k.nap = false; k.mew = .4; sfx.paw(); mewSound(.7); burst(k.x, k.y + .3, k.z, '#ff8ab0', 6, { grav:0, pmax:1, max:.18 }); }
+function tinyOff(list, mode, spread = .85) { const T = L.tiny; list.forEach((k, i) => { const a = P.face + (i - (list.length - 1) / 2) * 1.15, d = spread, x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d, f = support(x, z, P.y + .7); Object.assign(k, { mode, x, z, y:f && Math.abs(f.top - P.y) < 1 ? f.top : P.y, hop:1, sit:true, spd:0, face:a + Math.PI, slot:-1 }); }); }
+// what comes next: which stops, and what the kittens will need on the way there
+function tinyGo(outing) {
+  const T = L.tiny, sv = tinySt(), mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(q => q[1]);
+  if (outing) { const ids = mix(Object.keys(SIGHTS).filter(id => townDoor(id) && tinySpot(id, TINY_OUT))).slice(0, 2), n = mix(Object.keys(CARE)); T.go = { outing:true, leg:0, stops:[...ids.map(id => ({ id, name:SIGHTS[id][0], ...tinySpot(id, TINY_OUT) })), { id:'home', name:'home to Juniper', ...T.box, back:true }], needs:[[n[0]], [n[1], n[2]], [n[3]]] }; }
+  else T.go = { leg:sv.leg, stops:T.stops, needs:[['cold'], ['hungry', 'scared'], ['sleepy']] };
+  for (const q of T.go.stops) if (!q.back && !q.bowl) { q.bowl = true; tinyBowl(q); } tinyLeg();
+}
+function tinyLeg() {
+  const T = L.tiny, g = T.go, q = g.stops[g.leg]; T.walk = 0; T.due = [...g.needs[g.leg]]; T.lx = P.x; T.lz = P.z; if (T.mark) { T.mark.dispose(); T.mark = null; }
+  if (q.mum && !T.mum) { tinyMum(q); L.townBits.push({ x:q.x, z:q.z, n:T.mum.root }); }
+  if (!q.back) { const n = T.mark = node(L.root); n.position.set(q.x, q.y, q.z); if (!q.mum) { for (let i = 0; i < 5; i++) { const t = sph(n, .11, mat('#aab0c0', { emit:'#20222a' }), Math.sin(i * 1.3) * .12, .1 + i * .02, Math.cos(i * 1.3) * .12, .5, 1.7, .5, 8); t.rotation.set(i * .3, i, i * .4); } }
+    const m = mat('#ff8ab0', { alpha:.26, emit:'#c04070' }), bm = cyl(n, { diameterTop:.9, diameterBottom:1.5, height:4.5, tessellation:20, cap:BABYLON.Mesh.NO_CAP }, m, 0, 2.25, 0); glow.addExcludedMesh(bm); n.getChildMeshes().forEach(w => { w.isPickable = false; }); }
+}
+function tinyNeed(kind) {
+  const T = L.tiny, c = CARE[kind], who = T.kits[(T.lastWho = ((T.lastWho ?? -1) + 1) % 3)]; T.need = { kind, k:who, t:0, on:false }; who.bub.material = tinyIcon(kind); who.mew = .6; mewSound(1); toast(c.say(who.name || who.kd.name) + c.how(), 4.6);
+}
+function tinyCared() {
+  const T = L.tiny, q = T.need, c = CARE[q.kind]; T.need = null; T.cares = (T.cares || 0) + 1; sfx.fish(); for (const k of T.kits) { k.nap = false; k.hearts = 1.2; if (k.mode === 'care') { k.mode = 'ride'; } } T.kits.forEach((k, i) => { if (k.mode === 'ride' && k.slot < 0) k.slot = i; k.hop = 0; });
+  burst(P.x, P.y + 1, P.z, '#ff8ab0', 20, { col2:'#ffe27a', grav:0, pmax:1.6, max:.26 }); toast(c.done(q.k.kd.name), 2.8); CAT.act = null;
+}
+// Paw, near the kittens. Returns true when it has used the button up
+function tinyInput() {
+  const T = L.tiny; let tip = '', act = null;
+  if (state === 'play' && P.grounded) {
+    const dn = T.kits.filter(k => k.mode === 'down').map(k => [Math.hypot(k.x - P.x, k.z - P.z), k]).sort((a, b) => a[0] - b[0])[0], dB = Math.hypot(T.box.x - P.x, T.box.z - P.z);
+    if (dn && dn[0] < 1.5) { const k = dn[1]; tip = 'Pick up ' + k.kd.name; act = () => { tinyUp(k); }; }
+    else if (T.need && T.need.kind === 'hungry' && tinyRiders().length === 3 && T.bowls.some(b => Math.hypot(b.x - P.x, b.z - P.z) < 1.7)) { tip = 'Milk time'; act = tinyMilk; }
+    else if (!T.go && dB < 2.3) { if (T.st === 2) { tip = 'Take the kittens out'; act = tinyOuting; } else { tip = T.st === 1 ? 'Scoop up the kittens' : 'Look in the basket'; act = tinyMeet; } }
+  }
+  if (tip !== homeTip) { homeTip = tip; const e = $('pawTip'); e.innerHTML = tip ? `${isTouch ? '<b>Paw</b>' : '<kbd>F</kbd>'} ${tip}` : ''; e.classList.toggle('on', !!tip); }
+  if (act && input.paw) { input.paw = false; callie.swipe = .6; act(); return true; } return false;
+}
+function tinyScene(lines, npc, done) { $('toast').classList.remove('on'); P.vx = P.vz = 0; P.face = Math.atan2(npc.x - P.x, npc.z - P.z); SCENES.__tiny = lines.map(([w, t]) => [w, t, 'town']); playScene('__tiny', () => { delete story.seen.__tiny; backToPlay(); done(); }, { inworld:true, npc }); }
+function tinyAll() { L.tiny.kits.forEach(k => { k.mode = 'down'; k.slot = -1; }); L.tiny.kits.forEach((k, i) => setTimeout(() => { if (L && L.tiny && L.tiny.kits[i] === k && k.mode === 'down') tinyUp(k); }, 250 + i * 380)); }
+function tinyMeet() {
+  const T = L.tiny, sv = tinySt(); if (T.st === 1) { tinyAll(); tinyGo(false); toast(`All aboard! Next stop: ${T.go.stops[T.go.leg].name}.`, 3); return; }
+  tinyScene([['narrator', 'Three tiny kittens in a windblown basket. Not a grown-up cat in sight.'], ['tiny0', 'Are you our mum?'], ['callie', 'No, little one. But I\'m very good at finding things.'], ['tiny1', 'Mum went to fetch supper. Then the wind came, and the basket went WHOOSH.'], ['tiny2', 'We\'re not scared. Figgy\'s a bit scared.'], ['callie', 'You\'re much too small to walk. Up you come, all three. We\'ll find her together.']], { x:T.box.x, z:T.box.z }, () => {
+    sv.st = T.st = 1; sv.leg = 0; persist(); tinyAll(); tinyGo(false); toast('Carry the kittens gently! The pink light marks the trail. First stop: the Clock Tower.', 4.6); });
+}
+function tinyOuting() { const T = L.tiny; tinyAll(); tinyGo(true); toast(`Juniper: "Be good for Auntie Callie!" First stop: ${T.go.stops[0].name}.`, 4); }
+function tinyMilk() { const T = L.tiny, b = T.bowls.map(q => [Math.hypot(q.x - P.x, q.z - P.z), q]).sort((a, c) => a[0] - c[0])[0][1]; T.need.on = true; T.need.t = 0; T.kits.forEach((k, i) => { const a = i * 2.1 + .6; Object.assign(k, { mode:'care', x:b.x + Math.sin(a) * .56, z:b.z + Math.cos(a) * .56, y:b.y, face:a + Math.PI, hop:1, sit:false, spd:0, drink:true }); }); P.face = Math.atan2(b.x - P.x, b.z - P.z); P.vx = P.vz = 0; }
+function tinyArrive() {
+  const T = L.tiny, g = T.go, q = g.stops[g.leg], sv = tinySt();
+  if (q.mum) return tinyReunion();
+  if (q.back) { T.go = null; tinyTuck(); T.mum.hearts = 1.2; T.mum.mew = .5; sv.done++; persist(); sfx.prize(); burst(T.box.x, T.box.y + 1, T.box.z, '#ff8ab0', 26, { col2:'#ffe27a', grav:0, pmax:2, max:.28 }); toast(['Juniper: "They haven\'t stopped talking about it! Thank you, Callie."', 'Juniper: "Fast asleep already. You\'re a wonder."', 'Juniper: "Same time tomorrow?"'][sv.done % 3], 3.8); return; }
+  sfx.prize(); burst(q.x, q.y + .8, q.z, '#ff8ab0', 22, { col2:'#ffffff', grav:0, pmax:1.8, max:.26 });
+  const next = () => { g.leg++; if (!g.outing) { sv.leg = g.leg; persist(); } tinyLeg(); };
+  if (g.outing) { toast(SIGHTS[q.id][1], 4.4); T.kits.forEach(k => { k.hearts = 1.2; }); next(); } else tinyScene(q.lines, { x:q.x, z:q.z }, () => { next(); toast(`Next stop: ${g.stops[g.leg].name}.`, 3); });
+}
+function tinyReunion() {
+  const T = L.tiny, m = T.mum, sv = tinySt(); T.meet = 1; if (T.mark) { T.mark.dispose(); T.mark = null; } P.vx = P.vz = 0; tinyOff(tinyRiders(), 'run'); m.mew = .6; m.hearts = 1.2; calMeow(); T.kits.forEach((k, i) => { const a = Math.atan2(P.x - m.x, P.z - m.z) + (i - 1) * .9; k.to = [m.x + Math.sin(a) * .8, m.z + Math.cos(a) * .8]; });
+  setTimeout(() => { if (!L || L.tiny !== T || state !== 'play') { if (T.meet) T.meet = 0; return; } sfx.win(); burst(m.x, m.y + 1.2, m.z, '#ff8ab0', 40, { col2:'#ffe27a', grav:0, pmax:2.4, max:.3 });
+    tinyScene([['mum', 'BEAN! Dumpling! Figgy! Oh, my loves. My little loves.'], ['tiny1', 'Mum! We went on an ADVENTURE!'], ['tiny2', 'This is Callie. She\'s warm.'], ['mum', 'I turned round for one moment, and the wind took them. I\'ve looked under every boat in the harbour.'], ['callie', 'They were never lost. They were just travelling the long way round.'], ['mum', 'You kept them fed and warm and brave. That makes you family.'], ['tiny0', 'AUNTIE CALLIE!']], m, () => {
+      sv.st = 2; sv.leg = 0; sv.done = 1; save.papers = save.papers || []; save.papers.unshift({ h:'MUM FOUND! THREE TINY KITTENS HOME AT LAST', s:'Bean, Dumpling and Figgy are back with their mum, Juniper. "Somebody carried them all the way," says a neighbour. "Somebody with calico fur."' }); save.papers.length = Math.min(save.papers.length, 6); persist();
+      fade(() => { if (!L || L.tiny !== T) return; T.go = null; T.meet = 0; T.need = null; T.st = 2; if (T.mark) { T.mark.dispose(); T.mark = null; } T.mum.skel.dispose(); T.mum.root.dispose(false, false); L.townBits = L.townBits.filter(b => b.n !== m.root); tinyMum(T.box); T.mum.home = true; tinyTuck(); const q = tinySpotNear(T.box, 2.7) || { x:T.box.x, z:T.box.z - 1.9, y:T.box.y }; placeCat(q.x, q.z, q.y); P.face = callie.root.rotation.y = Math.atan2(T.box.x - P.x, T.box.z - P.z); yaw = P.face + Math.PI + .5; lastEnt = L.entrances.find(e => Math.hypot(e.x - P.x, e.z - P.z) < 1.5) || null; townSafe = null;
+        toast('Juniper and the kittens live next to Callie\'s cottage now. Visit any time to take them out! There\'s a rosette waiting for you indoors, too.', 6); }); }); }, 1500);
+}
+function stepTiny(dt) {
+  const T = L.tiny; if (!T || T.meet) { if (T) T.kits.forEach(k => { if (k.mode === 'run') moveKitten(k, k.to[0], k.to[1], T.mum.y, dt); }); return; }
+  const dB = Math.hypot(T.box.x - P.x, T.box.z - P.z);
+  if ((T.mewT -= dt) <= 0) { T.mewT = 4 + Math.random() * 4; const k = T.kits[Math.floor(Math.random() * 3)]; if (!T.go && T.st < 2 && dB < 26) { k.mew = .6; k.ping = 1.6; mewSound(Math.max(.15, 1 - dB / 26)); hint('tinyhear', 'Listen! Tiny mews, by Callie\'s cottage. Somebody needs help.'); } else if (T.go && !T.need && Math.random() < .5) { k.mew = .5; mewSound(.35); } else if (T.need) { T.need.k.mew = .6; mewSound(.7); }
+    const q = T.go && T.go.stops[T.go.leg]; if (q && q.mum && Math.hypot(q.x - P.x, q.z - P.z) < 45) { T.mum.mew = .6; T.mum.ping = 2; tone(430, .2, 'triangle', .035, 640); tone(640, .45, 'triangle', .035, 380, .2); hint('mumcall', '"Mrrrow?" Somebody is calling, not far away!'); } }
+  // a hard bump or a dunking, and it's everybody off. No harm done
+  if (!P.grounded) T.vy = P.vy; else { if (T.vy < -14.5 && tinyLoad()) { tinyOff(tinyRiders(), 'down', 1); T.need && (T.need.on = false); toast('Oops-a-daisy, everybody off! Nobody\'s hurt. Pick them up again, and mind the big drops.', 3.6); mewSound(1); } T.vy = 0; }
+  const g = T.go; if (!g) return; const all = tinyRiders().length === 3, q = g.stops[g.leg], d = Math.hypot(P.x - T.lx, P.z - T.lz); T.lx = P.x; T.lz = P.z; if (all && d < 1) T.walk += d;
+  const left = T.kits.filter(k => k.mode === 'down'); if (left.length && left.every(k => Math.hypot(k.x - P.x, k.z - P.z) > 14)) { tinyOff(left, 'down', 1); hint('tinyback', 'The kittens came pattering after you. Pick them up!'); }
+  if (!T.need && all && T.due.length && T.walk > (T.due.length === g.needs[g.leg].length ? 9 : 26)) { tinyNeed(T.due.shift()); }
+  const N = T.need; if (N) { const c = CARE[N.kind];
+    if (c.act === 'milk') { if (N.on) { P.vx = P.vz = 0; if ((N.t += dt) > c.secs) { T.kits.forEach(k => { k.drink = false; }); tinyCared(); } } }
+    else { const on = c.act === 'blink' ? CAT.slow > .2 : CAT.act === c.act; if (on && all && !N.on) { N.on = true; N.t = 0; if (c.act !== 'blink') { tinyOff(tinyRiders(), 'care', c.act === 'loaf' ? .62 : .8); T.kits.forEach(k => { k.nap = N.kind === 'sleepy'; }); } }
+      if (N.on) { if (on) { N.t += dt; if (N.t > c.secs) return tinyCared(); } else if (N.t < c.secs) { N.on = false; T.kits.forEach((k, i) => { if (k.mode === 'care') { k.mode = 'ride'; k.slot = i; k.nap = false; } }); } } } }
+  if (Math.hypot(q.x - P.x, q.z - P.z) < (q.mum ? 3.4 : q.back ? 2.4 : 1.7) && Math.abs(P.y - q.y) < 1.6 && all && P.grounded && !(L.inTown(P.x, P.z) && 'wv'.includes(tileAt(P.x, P.z)) && P.y < q.y - .5)) {
+    if (N) { if (!(T.nag > worldT)) { T.nag = worldT + 6; toast(`${N.k.kd.name} first! ` + CARE[N.kind].how(), 3); } } else if (T.due.length) tinyNeed(T.due.shift()); else tinyArrive(); }
+}
+const tinyV = new V3(), tinyW = new V3(); let tinyHud = '';
+function animTiny(dt, t, live) {
+  const T = L.tiny; if (!T) return; const run = state === 'play' || state === 'story' || state === 'photo', look = state === 'photo' && PH.cheese ? [camera.position.x, 1, camera.position.z] : [P.x, P.y + .6, P.z];
+  const near = Math.hypot(T.box.x - P.x, T.box.z - P.z) < 46; if (tinyLoad()) { callie.root.computeWorldMatrix(true); callie.body.computeWorldMatrix(true); callie.head.computeWorldMatrix(true); }
+  for (const k of T.kits) {
+    const ride = k.mode === 'ride' && k.slot >= 0; k.root.setEnabled(live && (k.mode !== 'box' || near)); if (!k.root.isEnabled()) continue;
+    if (ride) { const m = k.slot === 0; tinyV.set(...(m ? [0, -.17, .5] : [0, .74, k.slot === 1 ? .02 : -.3])); BABYLON.Vector3.TransformCoordinatesToRef(tinyV, (m ? callie.head : callie.body).getWorldMatrix(), tinyW); k.x = tinyW.x; k.y = tinyW.y - (m ? .3 : 0); k.z = tinyW.z; k.face = callie.root.rotation.y + (m ? Math.PI / 2 : 0); k.sit = !m; k.spd = 0; }
+    poseKitten(k, run ? dt : 0, t, ride && k.slot === 0 ? null : look);
+    if (ride && k.slot === 0) { const sw = Math.sin(t * 7) * .1 * Math.min(1, P.speed / 3); k.sitK = 0; k.body.rotation.x = -.85; k.root.rotation.z = sw; k.legs.forEach((l, i) => { l.rotation.x = (i < 2 ? .5 : .9) + Math.sin(t * 6 + i) * .08; }); k.head.rotation.x = .55; } else k.root.rotation.z = 0;
+    if (k.drink) { k.body.rotation.x = .3; k.head.rotation.x = .5 + Math.sin(t * 14) * .06; }
+    const b = !!(T.need && T.need.k === k && state === 'play'); k.bub.setEnabled(b); if (b) { k.bub.position.y = .95 + Math.sin(t * 4) * .05; k.heart.setEnabled(false); }
+  }
+  const m = T.mum; if (m) { const on = live && Math.hypot(m.x - P.x, m.z - P.z) < 60; m.root.setEnabled(on); if (on) { if (T.go && !T.go.outing && !T.meet) m.face = m.face + angDiff(m.face, Math.atan2(P.x - m.x, P.z - m.z)) * Math.min(1, dt * 2); poseKitten(m, run ? dt : 0, t, look); } }
+  for (const b of T.bowls) b.ring.setEnabled(!!(T.need && T.need.kind === 'hungry')); if (T.mark) T.mark.scaling.setAll(1 + Math.sin(t * 3) * .03);
+  // the card: who's aboard, what they need, and which way to go
+  const card = $('tinyCard'), on = !!T.go && state === 'play' && !T.meet; card.classList.toggle('on', on); if (!on) { tinyHud = ''; return; }
+  const q = T.need && T.need.kind === 'hungry' ? T.bowls.map(b => [Math.hypot(b.x - P.x, b.z - P.z), b]).sort((a, b) => a[0] - b[0])[0][1] : T.go.stops[T.go.leg], h = T.kits.map(k => k.mode === 'down' ? 'd' : T.need && T.need.k === k ? T.need.kind : 'ok').join() + T.go.leg + (q.name || '');
+  if (h !== tinyHud) { tinyHud = h; card.innerHTML = `<div class="tk">${T.kits.map(k => `<span class="${k.mode === 'down' ? 'off' : ''}"><i>${T.need && T.need.k === k ? CARE[T.need.kind].icon : k.mode === 'down' ? '🐾' : '😺'}</i>${k.kd.name}</span>`).join('')}</div><div class="tg"><b id="tinyArrow">➤</b><span></span></div>`; card.querySelector('.tg span').textContent = T.need ? (T.need.kind === 'hungry' ? 'Nearest milk' : `${T.need.k.kd.name} needs you`) : T.go.stops[T.go.leg].mum ? 'That calling, by the fish market' : T.go.stops[T.go.leg].name; }
+  $('tinyArrow').style.transform = `rotate(${angDiff(Math.atan2(q.x - P.x, q.z - P.z), yaw + Math.PI) * 180 / Math.PI - 90}deg)`;
+}
+
 function buildTownMemory() {
   L.townBits = []; const dyn = L.dynamic = L.dynamic || [];
   for (const e of L.entrances) {
@@ -12312,6 +12471,7 @@ function buildTownMemory() {
     for (const [px, k] of [[-.45, 3], [.08, 5], [.52, 2]]) box(n, .4, .035 * k, .46, mat('#f3ead6'), px, .95 + .0175 * k, .02);
     facePlane(n, 1.4, .4, boardMat('gazette', 512, 146, (c, R, w, h) => { c.fillStyle = '#f3ead6'; c.fillRect(0, 0, w, h); c.fillStyle = '#2b2340'; c.textAlign = 'center'; c.font = '700 50px Georgia, serif'; c.fillText('The Gazette', w / 2, 92); }), 0, 1.72, -.2);
     addCol({ type:'box', x, z, hw:.75, hd:.55, top:y + 1, bottom:y - 1, noLos:true }); L.stand = { x, z }; L.townBits.push({ x, z, n }); }
+  buildTiny();
   L.bitT = 0; for (const b of L.townBits) b.n.setEnabled(false);
 }
 const nbNews = id => (save.fondSeen[id] ?? -1) < fondLv(id);   // something new to say
@@ -12871,7 +13031,7 @@ engine.runRenderLoop(() => {
     if (P.box && live) { if (inBasket) { callie.root.position.y = P.box.n.position.y - BASKET_SINK; callie.idleT = 0; } else callie.root.setEnabled(false); }
     setSockHat(inBasket); callie.tail.setEnabled(!inBasket); }
   animKittens(dt, t, live && (state === 'play' || state === 'story'));
-  animPal(dt, t, live);
+  animPal(dt, t, live); animTiny(dt, t, live);
   for (const it of L.spin || []) it.rotation.y = t * 1.2;
   for (const sp of L.spots || []) sp.ring.rotation.y = t;
   for (const f of L.swim || []) {
@@ -14317,6 +14477,7 @@ const HOW = {
     { pic:'knead', name:'Knead', k:['knead'], text:'Make biscuits. Kittens love it.' },
     { pic:'kitten', name:'Kittens at home', k:['paw'], text:'Cuddle them, bat their toys and find the trick each one loves. Best friends get a bedtime story at Callie\'s bed.' },
     { pic:'blink', name:'Win over the town', k:['blink'], text:'Neighbours stand outside each place. Do a heist there, or use a cat button near them, and they warm to Callie.' },
+    { pic:'kitten', name:'Tiny kittens', k:['paw'], text:'Hear mewing by the cottage? Carry the kittens gently, help when one is cold, hungry, scared or sleepy, and follow the pink lights to their mum.' },
     { pic:'kitten', name:'Play together', text:'Pause and pick Play together. A second player joins as Pip or a rescued kitten, on the arrow keys, a controller or by tapping.' },
     { pic:'look', name:'Photo mode', k:['photo'], text:'Freeze the world, pick a pose and snap a picture. Hang the best ones on the cottage wall.' },
     { pic:'stars', name:'How tricky?', text:'Pick Cosy, Classic or Master Thief before a heist, or on the pause screen.' },
