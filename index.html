@@ -14,6 +14,7 @@
   body.playing .hud { display:flex; }
   #hudL { left:calc(14px + env(safe-area-inset-left)); right:80px; }
   #hudR { right:calc(14px + env(safe-area-inset-right)); pointer-events:auto; }
+  @media (max-width:760px) { #hudL { right:calc(166px + env(safe-area-inset-right)); } }   /* keep clear of the map, camera and pause buttons */
   .chip { background:rgba(255,248,236,.92); color:#2b2340; border-radius:22px; padding:6px 14px 6px 8px; font-weight:700; font-size:19px; display:flex; align-items:center; gap:6px; box-shadow:0 3px 0 rgba(0,0,0,.25); }
   .chip svg { width:26px; height:26px; }
   .chip.name { padding:6px 14px; font-weight:600; font-size:16px; }
@@ -41,7 +42,7 @@
   #xlist.on { display:block; } #xlist h3 { margin:0 0 6px; font-size:20px; color:#c81e28; } #xlist ul { list-style:none; margin:0; padding:0; } #xlist li { padding:3px 0; display:flex; gap:8px; align-items:baseline; }
   #xlist li.done { color:#2a7a3e; text-decoration:line-through; text-decoration-color:rgba(42,122,62,.5); } #xlist li b { width:20px; flex:none; text-align:center; } #xlist p { margin:8px 0 0; font-size:14px; opacity:.8; }
   #toast { position:fixed; left:50%; top:calc(74px + env(safe-area-inset-top)); transform:translateX(-50%) scale(.9); opacity:0; transition:opacity .25s, transform .25s;
-           background:#fff8ec; color:#2b2340; padding:10px 22px; border-radius:24px; font-weight:600; font-size:19px; box-shadow:0 5px 0 rgba(0,0,0,.25); pointer-events:none; text-align:center; max-width:90vw; }
+           background:#fff8ec; color:#2b2340; padding:10px 22px; border-radius:24px; font-weight:600; font-size:19px; box-shadow:0 5px 0 rgba(0,0,0,.25); pointer-events:none; text-align:center; width:max-content; max-width:min(88vw, 560px); box-sizing:border-box; }
   #toast.on { opacity:1; transform:translateX(-50%) scale(1); }
   #flash { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, rgba(255,60,60,0) 40%, rgba(255,40,40,.55) 100%); opacity:0; transition:opacity .2s; }
   #flash.on { opacity:1; }
@@ -104,7 +105,11 @@
   #worlds .lv { display:grid; grid-template-columns:1fr 1fr; gap:10px; } #worlds .card { max-width:900px; }
   @media (max-width:760px) { #worlds .lv { grid-template-columns:1fr; } .bMission, .bTricks, .bLoot, .bLootT { margin-left:18px; margin-right:18px; } }
   .mapWrap { display:flex; gap:16px; align-items:flex-start; margin-top:8px; }
-  #mapCanvas { flex:1 1 auto; min-width:0; width:100%; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); cursor:pointer; background:#1e4a24; }
+  .mapBox { flex:1 1 auto; min-width:0; position:relative; }
+  .mapZoom { position:absolute; right:10px; bottom:14px; display:flex; flex-direction:column; gap:8px; }
+  .mapZoom button { width:46px; height:46px; border:0; border-radius:14px; background:#fff8ec; color:#2b2340; font:700 26px/1 Fredoka, sans-serif; box-shadow:0 3px 0 rgba(0,0,0,.35); cursor:pointer; padding:0; }
+  .mapZoom button:active { transform:translateY(2px); } .mapZoom button:disabled { opacity:.5; } #mapMe { font-size:21px; }
+  #mapCanvas { display:block; width:100%; border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.2); cursor:pointer; background:#1e4a24; }
   #mapPlaces { flex:0 0 290px; display:flex; flex-direction:column; gap:8px; text-align:left; }
   .placeBtn { display:flex; align-items:center; gap:10px; border:none; border-radius:14px; padding:8px 12px; background:#ece3d4; color:#2b2340; font:600 15px Fredoka, sans-serif; box-shadow:0 3px 0 #c9bba6; cursor:pointer; text-align:left; }
   .placeBtn .dot { width:14px; height:14px; border-radius:50%; flex:none; border:2px solid rgba(0,0,0,.25); }
@@ -112,7 +117,7 @@
   .placeBtn.here { outline:3px solid #7a4fc4; }
   .mapLegend { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; font-size:13px; color:#6e6385; margin-top:10px; }
   .mapLegend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; background:var(--c); border:1.5px solid #2b2340; }
-  @media (max-width:760px) { .mapWrap { flex-direction:column; } #mapPlaces { flex:none; width:100%; } }
+  @media (max-width:760px) { .mapWrap { flex-direction:column; } .mapBox { flex:none; width:100%; } .mapZoom { position:static; flex-direction:row; justify-content:center; gap:14px; margin-top:12px; } .mapZoom button { width:74px; height:44px; background:#ece3d4; box-shadow:0 3px 0 #c9bba6; } #mapPlaces { flex:none; width:100%; } }
   .card.miniCard { max-width:720px; padding:16px 20px; }
   .card.miniCard h1 { font-size:32px; } .card.miniCard h2 { font-size:16px; margin-bottom:6px; }
   .miniBar { display:flex; justify-content:space-between; font-weight:700; font-size:19px; margin:2px 6px 6px; }
@@ -177,6 +182,7 @@
   .overlay.on { display:flex; }
   /* menus must scroll under a finger: the no-touch rule at the top is only for the game itself. */
   .overlay, .overlay *, #xlist, #xlist * { touch-action:pan-y; }
+  #mapCanvas { touch-action:none; }   /* drag and pinch move the map */
   .overlay { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
   .card { background:#fff8ec; color:#2b2340; border-radius:28px; padding:24px 28px; max-width:580px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.45); margin:auto; }
   .card h1 { margin:0 0 4px; font-size:40px; line-height:1.05; }
@@ -458,7 +464,7 @@
   <h1>Whiskerton</h1>
   <h2 id="mapSub"></h2>
   <div class="mapTabs"><button id="tabMap" class="on">🗺 Map</button><button id="tabCase">🔍 Case file</button></div>
-  <div class="mapWrap"><canvas id="mapCanvas"></canvas><div id="mapPlaces"></div></div>
+  <div class="mapWrap"><div class="mapBox"><canvas id="mapCanvas"></canvas><div class="mapZoom"><button id="mapIn" aria-label="Zoom in">+</button><button id="mapOut" aria-label="Zoom out">−</button><button id="mapMe" aria-label="Find Callie">🐾</button></div></div><div id="mapPlaces"></div></div>
   <div id="caseFile"></div>
   <div class="mapLegend"><span style="--c:#58e070">Open</span><span style="--c:#ff9ec8">Home</span><span style="--c:#ff5a4a">Locked</span><span style="--c:#e9b23b">Coming soon</span><span style="--c:#ff9a3c">Fish treat</span><span style="--c:#fbf6ee">Callie</span></div>
   <p class="keys" id="mapKeys"></p>
@@ -1679,7 +1685,7 @@ const LEVELS = [
     ],
     guards:[], cams:[] },
   // ---------- The Night Express, heist 1: a roof run along the top of the speeding train ----------
-  { world:17, name:'Roof Run', express:true, roofRun:true, checks:[[37, 2, 1], [28, 2, 1], [19, 2, 1], [10, 2, 1]], chests:[], open:true, indoor:true, need:3, house:[1, 1, 44, 3], prizeName:'Treasures',
+  { world:17, name:'Roof Run', express:true, roofRun:true, kitten:[21, 1, 1], checks:[[37, 2, 1], [28, 2, 1], [19, 2, 1], [10, 2, 1]], chests:[], open:true, indoor:true, need:3, house:[1, 1, 44, 3], prizeName:'Treasures',
     brief:'Callie has jumped onto the roof of the Night Express as it thunders through the countryside! Run along the carriage roofs from the caboose to the <b>hatch</b> on the luggage van, grabbing <b>at least 3 of the 5</b> treasures blown up there on the way.<br><b>Jump the gaps</b> between the carriages (fall and you go back to the last checkpoint), and when you hear the whistle, a <b>bridge</b> is coming: <b>duck!</b> (hold Shift, or tap Sneak).',
     loot:[ { type:'coin', name:'A bag of gold coins' }, { type:'ticket', name:'Ruby ticket' }, { type:'bell', name:'The guard\'s brass bell' }, { type:'gem', name:'A runaway sapphire' }, { type:'ring', name:'A lost wedding ring' } ],
     floors:[
@@ -1700,7 +1706,7 @@ const LEVELS = [
     ],
     guards:[], seals:[], cams:[] },
   // ---------- The Night Express, heist 2: down the hatch and through the carriages ----------
-  { world:17, name:'The Night Express', express:true, barrels:[[4, 1, 3, 0], [6, 1, 3, 2.2]], lunchCart:{ c0:19.4, c1:26.6, r:2 },
+  { world:17, name:'The Night Express', express:true, kitten:[11, 1], clueAt:[34, 1], barrels:[[4, 1, 3, 0], [6, 1, 3, 2.2]], lunchCart:{ c0:19.4, c1:26.6, r:2 },
     boxes:[[3, 3], [41, 1]], checks:[[10, 2], [19, 2], [28, 2], [37, 2]], chests:[[33, 3]], open:true, indoor:true, need:3, house:[1, 1, 44, 3], prizeName:'Treasures',
     brief:'Down the hatch! Callie has dropped into the luggage van of the Night Express. Steal <b>at least 3 of the 5</b> treasures as you creep back through the sleeping car, the dining car and the lounge to the <b>caboose</b>, then hop off the back platform.<br><b>Mind the train!</b> Trunks slide about when it sways, the <b>lunch cart</b> rattles up and down the dining car aisle (duck in beside a table), and the conductor dogs have very good ears.',
     loot:[ { type:'ticket', name:'Golden ticket' }, { type:'watch', name:'The conductor\'s pocket watch' }, { type:'lantern', name:'Brass carriage lamp' }, { type:'whistle', name:'Silver whistle' }, { type:'train', name:'Model locomotive' } ],
@@ -2898,8 +2904,9 @@ const KITTENS = [   // one for each heist, in heist order
   { name:'Biscuit', coat:'ginger' }, { name:'Pebble', coat:'grey' }, { name:'Socks', coat:'tux' }, { name:'Mochi', coat:'cream' },
   { name:'Tilly', coat:'tortie' }, { name:'Snowdrop', coat:'snow' }, { name:'Nutmeg', coat:'tabby' }, { name:'Pumpkin', coat:'ginger' },
   { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' },
-  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' }, { name:'Sprat', coat:'snow' }, { name:'Toffee', coat:'cream' } ];
-const heistNo = i => LEVELS.slice(0, i).filter(l => l.world >= 0).length;
+  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' }, { name:'Sprat', coat:'snow' }, { name:'Toffee', coat:'cream' },
+  { name:'Whistle', coat:'snow' }, { name:'Tuppence', coat:'tortie' } ];
+const heistNo = i => LEVELS[i] && LEVELS[i].noKitten ? -1 : LEVELS.slice(0, i).filter(l => l.world >= 0 && !l.noKitten).length;   // counting only heists with a kitten in them
 const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 && !LEVELS[i].noKitten ? KITTENS[heistNo(i)] : null;
 const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
 const kittensHome = () => KITTENS.filter((k, n) => save.kittens && save.kittens[n]);
@@ -9805,6 +9812,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyV' && !e.repeat && state !== 'title') cycleCam();
   if (e.code === 'KeyF') input.paw = true;
   if (e.code === 'Tab') { e.preventDefault(); if (state === 'map') closeMap(); else openMap(); return; }
+  if (state === 'map' && mapTab === 'map' && (e.key === '+' || e.key === '=' || e.key === '-')) { zoomMap(e.key === '-' ? 1 / 1.4 : 1.4); return; }
   if (state === 'map' && e.code === 'Escape') { closeMap(); return; }
   if (state === 'map' && e.code === 'KeyC' && !e.repeat) { sfx.click(); setMapTab(mapTab === 'map' ? 'case' : 'map'); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
@@ -10617,29 +10625,37 @@ function drawMapWorld(c, cw, chh, X, Z, K) {
     c.fillStyle = '#f2eee4'; c.beginPath(); c.arc(X(ISLE.lh[0]), Z(ISLE.lh[1]), Math.max(3, 2.6 * K), 0, 7); c.fill(); c.fillStyle = '#b8382e'; c.beginPath(); c.arc(X(ISLE.lh[0]), Z(ISLE.lh[1]), Math.max(1.5, 1.2 * K), 0, 7); c.fill(); }
 }
 // drawn over the top of the town: the ferry's route and the district names
-function drawMapWorldTop(c, X, Z, K) {
+function drawMapWorldTop(c, X, Z, K, hit) {
   const line = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = Math.max(1.5, w * K); c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, z], i) => i ? c.lineTo(X(x), Z(z)) : c.moveTo(X(x), Z(z))); c.stroke(); };
   // the ferry's route across
   if (L && L.ferry) { const F = L.ferry; c.save(); c.setLineDash([5, 5]); line([[F.A.x, F.A.z], [F.A.x + 5, (F.A.z + F.B.z) / 2], [F.B.x, F.B.z]], .6, 'rgba(255,248,236,.75)'); c.restore(); }
   // names of the districts
   c.font = '700 12px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  for (const [t, x, z] of [['UPPER TOWN', 60, 46], ['SALTWHISTLE QUAY', 222, -42], ['GULL ISLAND', 34, -178], ['WEST BEACH', -78, -62], ['FERRY ⛴', 72, -100]]) { c.strokeStyle = 'rgba(20,16,40,.8)'; c.lineWidth = 4; c.strokeText(t, X(x), Z(z)); c.fillStyle = '#fff4d8'; c.fillText(t, X(x), Z(z)); }
+  for (const [t, x, z] of [['UPPER TOWN', 60, 46], ['SALTWHISTLE QUAY', 222, -42], ['GULL ISLAND', 34, -178], ['WEST BEACH', -78, -62], ['FERRY ⛴', 72, -100]]) { const w = c.measureText(t).width; if (hit({ x:X(x) - w / 2 - 2, y:Z(z) - 9, w:w + 4, h:18 })) continue; c.strokeStyle = 'rgba(20,16,40,.8)'; c.lineWidth = 4; c.strokeText(t, X(x), Z(z)); c.fillStyle = '#fff4d8'; c.fillText(t, X(x), Z(z)); }
 }
 function drawMap() {
   const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
   const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
   // the map covers the whole world round the town: Upper Town behind, the fair and the west beach, Saltwhistle Quay in the east, Gull Island out at sea
   const WX0 = -150, WX1 = 302, WZT = 72, WZB = -246;
-  const cw = Math.max(280, cv.clientWidth || 600), K = cw / (WX1 - WX0), ts = TS * K, chh = K * (WZT - WZB), ox = (-TS / 2 - WX0) * K, oy = (WZT - TS / 2) * K;
-  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.height = chh + 'px'; $('mapPlaces').style.maxHeight = (window.innerWidth > 760 ? chh : 320) + 'px';
+  // cw and chh are the window on the map; MV says how far it is zoomed in and which spot is in the middle
+  const small = window.innerWidth <= 760, cw = Math.max(240, cv.clientWidth || 600), whole = cw / (WX1 - WX0) * (WZT - WZB);
+  const chh = Math.round(small ? Math.min(cw * 1.1, window.innerHeight * .52) : Math.min(whole, Math.max(200, window.innerHeight * .72)));
+  const K0 = Math.min(cw / (WX1 - WX0), chh / (WZT - WZB)), K = K0 * MV.z, ts = TS * K;
+  const fit = (v, lo, hi, half) => hi - lo <= half * 2 ? (lo + hi) / 2 : clamp(v, lo + half, hi - half);
+  MV.x = fit(MV.x, WX0, WX1, cw / 2 / K); MV.y = fit(MV.y, WZB, WZT, chh / 2 / K); MV.K = K;
+  const mx = MV.x * K - cw / 2, my = -MV.y * K - chh / 2, ox = -TS / 2 * K - mx, oy = -TS / 2 * K - my;
+  const placed = [], hit = a => placed.some(p => a.x < p.x + p.w && a.x + a.w > p.x && a.y < p.y + p.h && a.y + a.h > p.y);   // where labels already are, so none overlap (in the town's frame)
+  $('mapIn').disabled = MV.z >= MAP_ZMAX; $('mapOut').disabled = MV.z <= 1;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.height = chh + 'px'; cv.style.cursor = MV.z > 1 ? 'grab' : 'pointer'; $('mapPlaces').style.maxHeight = (window.innerWidth > 760 ? chh : 320) + 'px';
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cw, chh);
   const px = x => (x / TS + .5) * ts, py = z => (-z / TS + .5) * ts;
-  drawMapWorld(c, cw, chh, x => (x - WX0) * K, z => (WZT - z) * K, K);
+  drawMapWorld(c, cw, chh, x => x * K - mx, z => -z * K - my, K);
   c.translate(ox, oy);   // from here on, drawn in the town's own tile frame
   // ground
   const BASE = ',=-sYwkvt^_q';
   const groundOf = (r, k) => { const ch = map[r][k]; if (BASE.includes(ch)) return ch; for (const [dr, dk] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const n = (map[r + dr] || '')[k + dk]; if (n && BASE.includes(n)) return n; } return ','; };
-  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const ch = map[r][k]; c.fillStyle = MAP_TILE['lbO'.includes(ch) ? ch : groundOf(r, k)] || '#2f5a32'; c.fillRect(k * ts, r * ts, ts + .5, ts + .5); }
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { if (k * ts + ox > cw || (k + 1) * ts + ox < 0 || r * ts + oy > chh || (r + 1) * ts + oy < 0) continue; const ch = map[r][k]; c.fillStyle = MAP_TILE['lbO'.includes(ch) ? ch : groundOf(r, k)] || '#2f5a32'; c.fillRect(k * ts, r * ts, ts + .5, ts + .5); }
   // the winding road
   for (const rd of def.roads || []) {
     const cpts = roadCurve(rd.pts, .25); c.lineJoin = c.lineCap = 'round';
@@ -10668,7 +10684,7 @@ function drawMap() {
   def.terraces.forEach(([c0, r0, c1, r1], i) => { const n = Math.max(1, Math.round((c1 - c0 + 1) * TS / 4.2)), uw = (c1 - c0 + 1) * ts / n; for (let k = 0; k < n; k++) { c.fillStyle = TERRACE_PAL[(i * 7 + k) % TERRACE_PAL.length]; c.fillRect(c0 * ts + k * uw, r0 * ts, uw - 1, (r1 - r0 + 1) * ts); } });
   for (const [c0, r0, c1, r1] of def.cottages || []) { c.fillStyle = '#f6f3ea'; c.fillRect(c0 * ts, r0 * ts, (c1 - c0 + 1) * ts, (r1 - r0 + 1) * ts); }
   if (L && L.ferry) { const F = L.ferry, x = px(F.pos.x), y = py(F.pos.z); c.fillStyle = '#fbf6ee'; c.strokeStyle = '#1f4e8a'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, ts * .6, ts * 1.5, 0, 0, 7); c.fill(); c.stroke(); }
-  { const isl = def.buildings.find(b => b.island && b.rect); if (isl) { c.fillStyle = 'rgba(255,248,236,.9)'; c.font = `700 ${Math.max(11, ts * .8)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.fillText('Gull Island', (isl.rect[0] - 9) * ts, (isl.rect[3] + 1.6) * ts); } }
+  if (MV.z > 1) { const isl = def.buildings.find(b => b.island && b.rect); if (isl) { c.fillStyle = 'rgba(255,248,236,.9)'; c.font = `700 ${Math.max(11, ts * .8)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.fillText('Gull Island', (isl.rect[0] - 9) * ts, (isl.rect[3] + 1.6) * ts); } }
   // buildings
   mapHits = []; const tags = [];
   def.buildings.forEach((b, bi) => {
@@ -10679,7 +10695,7 @@ function drawMap() {
     c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
     if (st === 'soon') { c.save(); c.globalAlpha = .25; c.fillStyle = '#000'; c.fillRect(x, y, w, h); c.restore(); }
     if (bi === mapHover || bi === townSpot) { c.save(); c.strokeStyle = bi === mapHover ? '#ffe27a' : '#7a4fc4'; c.lineWidth = 4; c.shadowColor = c.strokeStyle; c.shadowBlur = 12; c.strokeRect(x - 2, y - 2, w + 4, h + 4); c.restore(); }
-    tags.push({ text:b.name, cx:x + w / 2, cy:y + h / 2, top:y, bot:y + h, st, hot:bi === mapHover });
+    tags.push({ text:b.name, cx:x + w / 2, cy:y + h / 2, top:y, bot:y + h, st, bi, hot:bi === mapHover });
     mapHits.push({ x, y, w, h, bi });
   });
   // the ship in the harbour, and an arrow at the edge of the map for places beyond it (the cove, the fair)
@@ -10690,7 +10706,7 @@ function drawMap() {
     if (b.ship) {
       c.fillStyle = '#5a3a22'; c.strokeStyle = bi === mapHover ? '#ffe27a' : '#2b2340'; c.lineWidth = bi === mapHover ? 4 : 2; c.beginPath(); c.ellipse(tx, ty, ts * 3, ts * 1.1, 0, 0, 7); c.fill(); c.stroke();
       c.fillStyle = '#f4efe0'; for (const dx of [-1.4, .3, 1.8]) { c.beginPath(); c.ellipse(tx + dx * ts, ty, ts * .25, ts * .9, 0, 0, 7); c.fill(); }
-      const ly = ty - ts * 2; c.textAlign = 'center'; c.strokeStyle = 'rgba(20,16,40,.85)'; c.lineWidth = 4; c.strokeText(b.name, tx, ly); c.fillStyle = '#fff4d8'; c.fillText(b.name, tx, ly);
+      const ly = ty - ts * 2, sw = c.measureText(b.name).width; placed.push({ x:tx - sw / 2, y:ly - 9, w:sw, h:18 }); c.textAlign = 'center'; c.strokeStyle = 'rgba(20,16,40,.85)'; c.lineWidth = 4; c.strokeText(b.name, tx, ly); c.fillStyle = '#fff4d8'; c.fillText(b.name, tx, ly);
       mapHits.push({ x:tx - ts * 3, y:ty - ts * 2.6, w:ts * 6, h:ts * 3.8, bi });
       return;
     }
@@ -10700,6 +10716,8 @@ function drawMap() {
     else { c.moveTo(ex + Math.cos(a) * 11, ey + Math.sin(a) * 11); c.lineTo(ex + Math.cos(a + 2.4) * 9, ey + Math.sin(a + 2.4) * 9); c.lineTo(ex + Math.cos(a - 2.4) * 9, ey + Math.sin(a - 2.4) * 9); c.closePath(); }
     c.fill(); c.stroke();
     const label = (b.xmas ? '🎄 ' : '') + b.name + (b.isle ? ' (by ferry)' : ''), right = ex + ox < cw / 2, lx = ex + (right ? 10 : -10), ly = ey, tw = c.measureText(label).width;
+    const lb = { x:right ? lx - 4 : lx - tw - 4, y:ly - 9, w:tw + 8, h:18 };
+    if (bi !== mapHover && hit(lb)) { mapHits.push({ x:ex - 14, y:ey - 14, w:28, h:28, bi }); return; } placed.push(lb);
     c.textAlign = right ? 'left' : 'right'; c.fillStyle = bi === mapHover ? '#ffe27a' : 'rgba(20,16,40,.8)'; c.fillRect(right ? lx - 4 : lx - tw - 4, ly - 9, tw + 8, 18); c.fillStyle = bi === mapHover ? '#2b2340' : '#fff4d8'; c.fillText(label, lx, ly);
     mapHits.push({ x:right ? ex - 10 : lx - tw - 6, y:ey - 11, w:tw + 22, h:22, bi });
   });
@@ -10711,12 +10729,12 @@ function drawMap() {
     mapHits.push({ x:x - ts, y:y - ts, w:ts * 2, h:ts * 2, bi:e.bi });
   }
   // name tags: little dark pills, nudged above or below a building if they would overlap another, and dropped if there's no room (the list has them all)
-  { const fs = Math.max(10, Math.min(14, ts * .62)), placed = []; c.font = `700 ${fs}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const hit = (a) => placed.some(p => a.x < p.x + p.w && a.x + a.w > p.x && a.y < p.y + p.h && a.y + a.h > p.y);
+  { const fs = Math.max(11, Math.min(15, ts * .62)); c.font = `700 ${fs}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (const tg of tags.sort((a, b) => b.hot - a.hot)) {
+      if (tg.cx + ox < 0 || tg.cx + ox > cw || tg.bot + oy < 0 || tg.top + oy > chh) continue;
       const tw = c.measureText(tg.text).width + 12, th = fs + 8;
-      const spot = [tg.cy, tg.top - th / 2 - 2, tg.bot + th / 2 + 2].map(cy => ({ x:Math.max(2, Math.min(cw - tw - 2, tg.cx - tw / 2)), y:cy - th / 2, w:tw, h:th })).find(r => !hit(r));
-      if (!spot) continue; placed.push(spot);
+      const spot = [tg.cy, tg.top - th / 2 - 2, tg.bot + th / 2 + 2].map(cy => ({ x:Math.max(2 - ox, Math.min(cw - ox - tw - 2, tg.cx - tw / 2)), y:cy - th / 2, w:tw, h:th })).find(r => !hit(r));
+      if (!spot) continue; placed.push(spot); mapHits.push({ ...spot, bi:tg.bi });
       c.fillStyle = tg.hot ? '#ffe27a' : tg.st === 'locked' || tg.st === 'soon' ? 'rgba(43,35,64,.62)' : 'rgba(43,35,64,.86)';
       c.beginPath(); c.roundRect(spot.x, spot.y, spot.w, spot.h, th / 2); c.fill();
       c.fillStyle = tg.hot ? '#2b2340' : '#fff4d8'; c.fillText(tg.text, spot.x + spot.w / 2, spot.y + spot.h / 2 + .5);
@@ -10729,7 +10747,7 @@ function drawMap() {
   }
   // Callie, with an arrow for the way she faces
   if (L && L.def.hub) {
-    const x = px(P.x), y = py(P.z), a = P.face, R0 = ts * .6;
+    const x = px(P.x), y = py(P.z), a = P.face, R0 = Math.max(8, ts * .6);
     c.fillStyle = '#7a4fc4'; c.beginPath(); c.moveTo(x + Math.sin(a) * R0 * 1.8, y - Math.cos(a) * R0 * 1.8); c.lineTo(x + Math.sin(a + 2.4) * R0, y - Math.cos(a + 2.4) * R0); c.lineTo(x + Math.sin(a - 2.4) * R0, y - Math.cos(a - 2.4) * R0); c.fill();
     c.fillStyle = '#e98a2f'; c.beginPath(); c.moveTo(x - R0 * .9, y - R0 * .3); c.lineTo(x - R0 * .6, y - R0 * 1.3); c.lineTo(x - R0 * .1, y - R0 * .7); c.fill();
     c.fillStyle = '#2a2426'; c.beginPath(); c.moveTo(x + R0 * .9, y - R0 * .3); c.lineTo(x + R0 * .6, y - R0 * 1.3); c.lineTo(x + R0 * .1, y - R0 * .7); c.fill();
@@ -10738,10 +10756,20 @@ function drawMap() {
     c.fillStyle = '#58c86a'; c.beginPath(); c.arc(x - R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.arc(x + R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.fill();
   }
   c.setTransform(dpr, 0, 0, dpr, 0, 0); for (const hh of mapHits) { hh.x += ox; hh.y += oy; }   // hits back in canvas pixels
-  drawMapWorldTop(c, x => (x - WX0) * K, z => (WZT - z) * K, K);
+  placed.forEach(q => { q.x += ox; q.y += oy; });
+  drawMapWorldTop(c, x => x * K - mx, z => -z * K - my, K, hit);
   // compass
   c.fillStyle = 'rgba(255,248,236,.85)'; c.font = '700 13px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('N ▲', cw - 24, 20);
 }
+/* the map's view: + and −, the mouse wheel or a pinch zoom it; a drag moves it; the paw button jumps to Callie */
+const MV = { z:1, x:76, y:-87, K:1 }, MAP_ZMAX = 7;
+let mapDrawQ = false;
+const redrawMap = () => { if (mapDrawQ) return; mapDrawQ = true; requestAnimationFrame(() => { mapDrawQ = false; if (state === 'map' && mapTab === 'map') drawMap(); }); };
+function zoomMap(f, sx, sy) {   // keep the spot under (sx, sy) where it is
+  const cv = $('mapCanvas'), dx = (sx ?? cv.clientWidth / 2) - cv.clientWidth / 2, dy = (sy ?? cv.clientHeight / 2) - cv.clientHeight / 2, z = clamp(MV.z * f, 1, MAP_ZMAX), K2 = MV.K * z / MV.z;
+  MV.x += dx / MV.K - dx / K2; MV.y -= dy / MV.K - dy / K2; MV.K = K2; MV.z = z; redrawMap();
+}
+function mapToCallie(z) { MV.z = Math.max(MV.z, z); MV.x = P.x; MV.y = P.z; redrawMap(); }
 let mapHover = -1;
 function listPlaces() {
   const def = LEVELS[TOWN_IDX], box = $('mapPlaces'); box.innerHTML = '';
@@ -10753,7 +10781,7 @@ function listPlaces() {
     for (const { b, bi, st } of items) {
       const btn = document.createElement('button'); btn.className = 'placeBtn' + (bi === townSpot ? ' here' : '') + (st === 'locked' || st === 'soon' ? ' locked' : ''); btn.dataset.bi = bi;
       let sub = st === 'home' ? 'Home sweet home' : st === 'soon' ? 'Coming soon' : st === 'locked' ? (b.needClues ? `Sealed: find ${b.needClues} clues (${clueCount()} so far)` : `Finish ${LEVELS[b.needs].name} first`) : '', right = '';
-      if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0), kits = wl.filter(i => rescued(i)).length; sub = b.xmas ? 'Up the hill behind Callie\'s cottage · 3 adventures' : (b.fair ? 'Up the west road · ' : b.cave ? 'On the west beach · ' : '') + (kits ? `🐱 ${kits === wl.length ? 'kitten safe' : kits + ' safe'}` : `🐱 kitten to rescue`); right = `<span class="stars${stars ? '' : ' none'}">★ ${stars}/${wl.length * 3}</span>`; }
+      if (st === 'open') { const wl = worldLevels(b.world), stars = wl.reduce((a, i) => a + (save.stars[i] || 0), 0), kits = wl.filter(i => rescued(i)).length; sub = b.xmas ? 'Up the hill behind Callie\'s cottage · 3 adventures' : (b.fair ? 'Up the west road · ' : b.cave ? 'On the west beach · ' : '') + (kits ? `🐱 ${kits === wl.length ? (kits > 1 ? 'kittens safe' : 'kitten safe') : `${kits} of ${wl.length} kittens safe`}` : `🐱 ${wl.length > 1 ? wl.length + ' kittens' : 'kitten'} to rescue`); right = `<span class="stars${stars ? '' : ' none'}">★ ${stars}/${wl.length * 3}</span>`; }
       const col = b.home ? '#ff9ec8' : b.world != null ? WORLDS[b.world].color : '#999', num = b.home ? '🏠' : b.world != null ? (WORLDS[b.world].id === 'clock' ? '★' : WORLDS[b.world].special ? '🎄' : WORLDS[b.world].bonus ? '🚂' : chapterOf(b.world)) : '';
       btn.innerHTML = `<span class="chip" style="background:${st === 'open' || st === 'home' ? col : '#b8aea0'}">${num}</span><span class="info"><b>${b.name}${bi === townSpot ? '<span class="here-tag">here</span>' : ''}</b><small>${sub}</small></span>${right}`;
       btn.onclick = () => travelTo(bi);
@@ -10769,11 +10797,12 @@ function listPlaces() {
 let mapTab = 'map';
 function setMapTab(t) {
   mapTab = t; $('mapView').classList.toggle('caseTab', t === 'case'); $('tabMap').classList.toggle('on', t === 'map'); $('tabCase').classList.toggle('on', t === 'case');
-  $('mapKeys').textContent = t === 'map' ? 'Click a place to travel to its door · C for the case file · Tab or Esc to close' : 'Press C for the map · Tab or Esc to close';
+  $('mapKeys').textContent = t === 'map' ? isTouch ? 'Tap a place to travel to its door. Pinch or tap + to zoom, and drag to look around.' : 'Click a place to travel to its door · scroll or + and − to zoom, drag to look around · C for the case file · Tab or Esc to close' : 'Press C for the map · Tab or Esc to close';
   if (t === 'map') requestAnimationFrame(drawMap); else drawCaseFace($('caseFace'), curCase());
 }
 function openMap(tab) {
   if (state !== 'play' || !L || !L.def.hub) return;
+  MV.z = window.innerWidth <= 760 ? 2.4 : 1; MV.x = P.x; MV.y = P.z;   // on a phone, start close in on Callie
   sfx.click(); state = 'map'; show('mapView'); listPlaces(); setMapTab(tab || mapTab);
 }
 $('tabMap').onclick = () => { sfx.click(); setMapTab('map'); };
@@ -10785,14 +10814,34 @@ function travelTo(bi) {
 }
 $('xlistBtn').addEventListener('click', e => { e.stopPropagation(); xlistDraw(); $('xlist').classList.toggle('on'); canvas.focus(); });
 $('xlist').addEventListener('click', () => $('xlist').classList.remove('on'));
+// what's under a click or a tap: the closest thing within reach (thumbs aren't precise)
+function mapPick(x, y, near) {
+  let best = null, bd = near;
+  for (const h of mapHits) { const d = Math.hypot(Math.max(h.x - x, 0, x - h.x - h.w), Math.max(h.y - y, 0, y - h.y - h.h)); if (d === 0) return h; if (d < bd) { bd = d; best = h; } }
+  return best;
+}
+const mapPts = new Map(); let mapMoved = 0;
+{ const cv = $('mapCanvas'), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); if (!mapPts.size) mapMoved = 0; mapPts.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    const a = mapPts.get(e.pointerId); if (!a) return; const b = at(e), dx = b[0] - a[0], dy = b[1] - a[1], o = [...mapPts].find(([id]) => id !== e.pointerId);
+    mapMoved += Math.hypot(dx, dy); mapPts.set(e.pointerId, b);
+    if (o) { const q = o[1]; mapMoved += 20; MV.x -= dx / 2 / MV.K; MV.y += dy / 2 / MV.K; zoomMap(Math.hypot(b[0] - q[0], b[1] - q[1]) / Math.max(20, Math.hypot(a[0] - q[0], a[1] - q[1])), (b[0] + q[0]) / 2, (b[1] + q[1]) / 2); }
+    else if (mapMoved > 6) { MV.x -= dx / MV.K; MV.y += dy / MV.K; redrawMap(); }
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => mapPts.delete(e.pointerId));
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoomMap(Math.exp(-clamp(e.deltaY, -60, 60) * .006), ...at(e)); }, { passive:false });
+  $('mapIn').onclick = () => zoomMap(1.6); $('mapOut').onclick = () => zoomMap(1 / 1.6); $('mapMe').onclick = () => mapToCallie(3.2); }
 $('mapCanvas').addEventListener('click', e => {
+  if (mapMoved > 6) return;   // that was a drag or a pinch, not a tap
   const r = $('mapCanvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const h = mapHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+  const h = mapPick(x, y, isTouch ? 16 : 1);
   if (h) travelTo(h.bi);
 });
 $('mapCanvas').addEventListener('mousemove', e => {
+  if (mapPts.size) return;
   const r = $('mapCanvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const h = mapHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h), bi = h ? h.bi : -1;
+  const h = mapPick(x, y, 1), bi = h ? h.bi : -1;
   if (bi === mapHover) return; mapHover = bi; drawMap();
   document.querySelectorAll('#mapPlaces .placeBtn').forEach(b => b.classList.toggle('hot', +b.dataset.bi === bi));
   const hot = document.querySelector('#mapPlaces .placeBtn.hot'); if (hot) hot.scrollIntoView({ block:'nearest', behavior:'smooth' });
@@ -11240,6 +11289,7 @@ const MYSTERIES = [
       ship:['Ship\'s log', 'The captain\'s log: "Took on one passenger at Whiskerton. Very grand. Paid in gold. Initials D.V."', 'D.V. was on this ship! Where were they going?'],
       fishmarket:['Fancy order', 'An order slip: "Finest caviar, delivered to the Duchess. Charge it to the museum."', 'Charge it to the MUSEUM? That\'s not very honest.'],
       fair:['Fortune teller\'s card', 'A fortune teller\'s card: "A grand lady with the initials D.V. will find what she has lost... in the clock tower."', 'The clock tower? That\'s where all of this started!'],
+      express:['Monogrammed ticket', 'A first-class ticket for one, with a diamond pin through it: "D.V., and forty-one trunks. Do NOT open the trunks."', 'Forty-one trunks? Nobody needs THAT many hats.'],
     },
     unlock:['Fake calico fur. A velvet glove. Pink painted claws. A gala at the Clock Tower...', 'The Shadow Paw is hiding everything in the old Clock Tower. Tonight, I\'m going in.'],
     ending:[
@@ -11271,6 +11321,7 @@ const MYSTERIES = [
       ship:['Feathered hat', 'A huge feathered captain\'s hat, three sizes too big, stuffed with sardine tins.', 'Captain G\'s hat! Sardines... it HAS to be Captain G.'],
       fishmarket:['Sardine order', 'An order for one million sardines, signed with a big inky gull\'s footprint.', 'One million sardines... the exact amount Captain G owes the library!'],
       fair:['Coconut shy prize', 'A prize ticket from the coconut shy: "Winner: Capt. G. Prize: one golden sardine (collect from the fish market)."', 'He stole the Golden Sardine as a PRIZE?'],
+      express:['Sandy seat', 'A lounge seat full of sand, one long white feather, and a note: "Reserved for Capt. G. No cats."', 'No cats? How rude. And how very suspicious.'],
     },
     unlock:['A feather. Three-toed footprints. A sailor\'s knot. A map of a nest...', 'The Shadow Paw has built a NEST of treasures on top of the Clock Tower. Tonight, I\'m climbing up.'],
     ending:[
@@ -11304,6 +11355,7 @@ const MYSTERIES = [
       ship:['Trunk of costumes', 'A trunk full of glittery costumes: a captain, a duchess, a mayor, a pirate... and a cat.', 'A cat costume?! Somebody has been dressing up as ME.'],
       fishmarket:['Vanishing fish', 'A poster: "FIFI\'S AMAZING VANISHING FISH! Tonight only!" Somebody has scribbled out "fish" and written "treasure".', 'Fifi\'s next trick is making treasure disappear!'],
       fair:['Magic show poster', 'A poster for Fifi\'s Magic Show at the fair, with a glittery paw print in the corner.', 'A paw print... Fifi wants everyone to think it was me!'],
+      express:['Never-ending hankies', 'A string of silk hankies tied end to end, pulled out of the lounge car lamp. It goes on, and on, and on.', 'Only a magician packs like this!'],
     },
     unlock:['Glitter. A playing card. A trick box. A poster for a vanishing show...', 'The Shadow Paw is putting on a show at the Clock Tower. Time to steal the spotlight.'],
     ending:[
@@ -11337,6 +11389,7 @@ const MYSTERIES = [
       ship:['Election poster', 'A poster rolled up in the hold: "VOTE FOR THE MAYOR: HE CAUGHT THE SHADOW PAW!"', 'But nobody has caught the Shadow Paw. Yet.'],
       fishmarket:['Speech notes', 'Notes for a speech: "...and so, I caught the Shadow Paw red-pawed in the fish market. Applause."', 'He\'s planning to catch me HERE. I\'d better be quick.'],
       fair:['Ribbon and scissors', 'A huge pair of golden scissors and a ribbon: "Opening of the fair, by the Mayor (hero of Whiskerton)".', 'He opened the fair, and the prizes vanished the same night...'],
+      express:['Campaign badges', 'A box of badges, all ready for next week: "I WAS SAVED BY MAYOR WHISKERBOTTOM."', 'Saved from what? Nothing has happened yet!'],
     },
     unlock:['A costume tag. A gold chain. Grey striped hairs. A speech about finding the treasures...', 'Somebody wants to "find" every treasure at a Clock Tower ceremony. Not if I find them first.'],
     ending:[
@@ -11475,7 +11528,7 @@ function applyMystery() {
 const storyTally = () => (story.replays || story.solved.length || story.mystery) ? `Now playing: Case ${(story.mystery || 0) % MYSTERIES.length + 1}, ${mystery().title} · ${story.solved.length} of ${MYSTERIES.length} solved` : '';
 
 // ---------- drawing the scene panels ----------
-const SB = { xmas:['#0c1838', '#2a5a7a'], town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
+const SB = { express:['#1a0e14', '#8a2a2a'], xmas:['#0c1838', '#2a5a7a'], town:['#1c2450', '#3a4a8a'], roof:['#141a3a', '#4a3a6a'], museum:['#2a1a3a', '#6a3a5a'], mansion:['#1a2a2a', '#3a6a5a'], aquarium:['#06243a', '#1a6a8a'], play:['#3a1a4a', '#c8508a'],
   station:['#2a1a1a', '#8a4a38'], lighthouse:['#0e1828', '#3a6a8a'], petshop:['#2a1a3a', '#3aa8a0'], market:['#2a1408', '#c8783a'], clock:['#1a1020', '#6a4a8a'], cove:['#06141c', '#2a6a7a'], bakery:['#2a140a', '#c8784a'], toyshop:['#14123a', '#3a8ad8'], library:['#1a1008', '#6a4a2a'], ship:['#060a14', '#2a4a7a'], fishmarket:['#08121a', '#3a8aa8'], fair:['#0a0818', '#d83a6a'] };
 function drawBackdrop(c, w, h, key) {
   if (key.startsWith('gazette:')) return drawGazette(c, w, h, key.slice(8));
@@ -11783,11 +11836,12 @@ function stepNpcs() {
     playScene('__talk', () => { delete story.seen.__talk; state = 'play'; setPlaying(true); canvas.focus(); }, { inworld:true, npc:n }); }
   else if (!n) lastNpc = null;
 }
+const clueLevel = id => LEVELS.findIndex(l => l.clueAt && l.world >= 0 && WORLDS[l.world].id === id);
 function caseFileHtml() {
-  const m = mystery(), rows = Object.keys(CLUES).map(id => `<li class="${story.clues[id] ? 'got' : ''}">${story.clues[id] ? '🔍 <b>' + CLUES[id].name + '</b>' : '❔ <span>Not found yet</span>'}</li>`).join('');
+  const m = mystery(), rows = Object.keys(CLUES).map(id => `<li class="${story.clues[id] ? 'got' : ''}">${story.clues[id] ? '🔍 <b>' + CLUES[id].name + '</b>' : `❔ <span>Still hidden in <b>${(LEVELS[clueLevel(id)] || {}).name || 'town'}</b></span>`}</li>`).join('');
   const crew = ['pip', 'nibbles', 'hazel'].map(id => hasCrew(id) ? `<b>${CREW[id].name}</b> the ${CREW[id].who}` : '<span>???</span>').join(' · ');
   return `<div class="caseHead"><canvas id="caseFace"></canvas><div><span class="num">Case ${curCase() + 1} of ${MYSTERIES.length}</span><h3>${m.title}</h3><p class="goal">${goalText()}</p></div></div>
-    <p>Clues: ${clueCount()} of ${Object.keys(CLUES).length} (the Clock Tower opens at ${CLUES_FOR_FINALE})</p><ul>${rows}</ul><p>Crew: ${crew}</p><p>Golden fishbones: ${Object.keys(story.bones).length} · cases solved: ${story.solved.length} of ${MYSTERIES.length}</p>
+    <p>Clues: ${clueCount()} of ${Object.keys(CLUES).length} (the Clock Tower opens at ${CLUES_FOR_FINALE})</p><p>Look for a floating magnifying glass under a tall pale blue light.</p><ul>${rows}</ul><p>Crew: ${crew}</p><p>Golden fishbones: ${Object.keys(story.bones).length} · cases solved: ${story.solved.length} of ${MYSTERIES.length}</p>
     <div class="btns"><button class="big alt" id="mapCases">📖 Case Book: switch or replay a case</button></div>`;
 }
 function toast(msg, secs = 2.2) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); toastTimer = secs; }
@@ -13532,7 +13586,7 @@ function fillBrief(i, wl) {
   for (const sn of body.split(/(?<=[.!?])\s+(?=<b>|[A-Z])/)) { if (!sn.trim()) continue; if (!pts.length || sn.includes('<b>')) pts.push(sn); else pts[pts.length - 1] += ' ' + sn; }
   $('briefText').innerHTML = mission; $('briefTricks').innerHTML = pts.map(p => `<li>${p.replace(/^((?:<[^>]+>)*)([a-z])/, (m, t, ch) => t + ch.toUpperCase())}</li>`).join('');
   const st = save.stars[i] || 0, kit = kittenFor(i), loot = lv.loot && lv.loot.length ? lv.loot : null;
-  $('briefStats').innerHTML = `<span>${starHtml(st)}</span><span>⏱ ${save.best[i] ? 'Best ' + fmt(save.best[i]) : 'No best time yet'}</span>` + (lv.goal ? `<span>${lv.goal}</span>` : loot ? `<span>💰 Steal ${lv.need || loot.length} of ${loot.length}</span>` : '') + (kit ? (rescued(i) ? `<span class="safe">🐱 ${kit.name} is safe at home</span>` : `<span class="lost">🐱 ${kit.name} is lost in here!</span>`) : '');
+  $('briefStats').innerHTML = `<span>${starHtml(st)}</span><span>⏱ ${save.best[i] ? 'Best ' + fmt(save.best[i]) : 'No best time yet'}</span>` + (lv.goal ? `<span>${lv.goal}</span>` : loot ? `<span>💰 Steal ${lv.need || loot.length} of ${loot.length}</span>` : '') + (kit ? (rescued(i) ? `<span class="safe">🐱 ${kit.name} is safe at home</span>` : `<span class="lost">🐱 ${kit.name} is lost in here!</span>`) : '') + (lv.clueAt && lv.world >= 0 && CLUES[WORLDS[lv.world].id] ? (story.clues[WORLDS[lv.world].id] ? '<span class="safe">🔍 Clue found</span>' : '<span class="lost">🔍 A clue is hidden here</span>') : '');
   $('briefLootT').style.display = $('briefLoot').style.display = loot ? '' : 'none'; $('briefLootT').textContent = lv.lootTitle || 'Treasures inside';
   $('briefLoot').innerHTML = (loot || []).map(l => `<span><i>${LOOT_EMOJI[l.type] || '✨'}</i>${l.name}</span>`).join('');
 }
