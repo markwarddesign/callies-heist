@@ -331,6 +331,7 @@
   #night { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .8s; background:radial-gradient(ellipse at 50% 42%, rgba(255,170,80,.10) 0%, rgba(16,14,52,.55) 62%, rgba(8,6,34,.85) 100%); } #night.on { opacity:1; }
   .modes { margin:12px 20px 4px; } .mRow { display:flex; gap:4px; background:#ece3d4; border-radius:18px; padding:4px; max-width:440px; margin:0 auto; }
   .mRow button { flex:1; border:0; border-radius:14px; padding:9px 4px; min-height:42px; background:none; color:#4a4060; font:600 15px/1.1 Fredoka, sans-serif; cursor:pointer; } .mRow button.on { background:#7a4fc4; color:#fff; }
+  .wise { margin:8px auto 0; max-width:440px; background:#fff0c8; border-radius:14px; padding:9px 13px; color:#4a3a10; font-size:14.5px; line-height:1.35; text-align:left; } .wise b, .wise span, .wise i { display:block; } .wise i { color:#7a5a10; margin-top:3px; }
   .card .modes p { font-size:15px; line-height:1.3; margin:7px auto 0; max-width:440px; color:#4a4060; min-height:39px; }
   body.touch.moving #stickHint { display:none; }
 </style>
@@ -3319,7 +3320,7 @@ function catAct(id, force) {
   if (id === 'meow') {
     if (CAT.cool > 0) return; CAT.cool = 1.1; CAT.mew = .55; calMeow();
     if (heist) {
-      noiseAt(P.x, P.z, P.y, 7, true); const k = L.kit;
+      noiseAt(P.x, P.z, P.y, 7, true, 'meow'); const k = L.kit;
       if (k && k.mode === 'wait') setTimeout(() => { if (!L || L.kit !== k || k.mode !== 'wait' || state !== 'play') return; k.mew = .6; k.ping = 2.6; mewSound(1.2);
         const a = angDiff(yaw + Math.PI, Math.atan2(k.x - P.x, k.z - P.z)), far = Math.hypot(k.x - P.x, k.z - P.z), up = k.y - P.y > 1.6 ? ', upstairs' : k.y - P.y < -1.6 ? ', downstairs' : '';
         toast(`"Mew!" That's ${k.kd.name}, ${far < 5 ? 'very close' : Math.abs(a) < .8 ? 'somewhere ahead' : Math.abs(a) > 2.3 ? 'somewhere behind you' : a > 0 ? 'off to the right' : 'off to the left'}${up}.`, 2.6); }, 650);
@@ -3332,6 +3333,7 @@ function catAct(id, force) {
     for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 5) k.slow = 2.6;
     if (heist) {
       for (const g of L.guards) if (!g.robot && !g.ghost && !g.tail && !g.asleep && !g.charmed && Math.hypot(g.x - P.x, g.z - P.z) < G_RANGE && Math.abs(g.y - P.y) < 1.6 && Math.abs(angDiff(g.face, Math.atan2(P.x - g.x, P.z - g.z))) < 1 && los(g.x, g.y + G_EYE, g.z, P.x, P.y + .5, P.z) && !P.box) {
+        if (g.wise && g.wise.blink) { hint('wiseblink', 'The blink bounced right off those sunglasses!'); continue; }
         did('charm'); g.charmed = true; g.smit = [5, 3.2, 2][modeNow()]; g.alert = 0; g.look = null; g.inv = null; if (g.home) { g.home = null; } tone(660, .2, 'sine', .05, 990); toast('"Awww..." The guard has gone all soppy. It only works once on each guard, so run!', 2.6); break;
       }
     } else if (!homeK.length && !charmNeighbour() && loveFolk(6)) hint('aww', 'A slow blink means "I love you" in cat.');
@@ -3358,9 +3360,9 @@ const MODES = [{ name:'Cosy', icon:'🧶', text:'Slow, sleepy guards. If they ca
   { name:'Master Thief', icon:'🎩', text:'Sharp, speedy guards, and getting caught sends you back to the way in.', spd:1.18, see:1.45 }];
 let tickles = 0, masterRun = false, safeSpots = [], safeT = 0;
 const modeNow = () => L && L.holo ? 1 : save.mode, tricky = () => MODES[modeNow()];   // training always plays by the usual rules
-function setMode(i) { save.mode = i; if (i !== 2) masterRun = false; persist(); drawModes(); }
+function setMode(i) { save.mode = i; if (i !== 2) masterRun = false; persist(); drawModes(); if (L && L.guards && L.guards.length) dressGuards(); }
 function drawModes() {
-  const el = $('briefModes'); el.innerHTML = `<div class="mRow" role="group" aria-label="How tricky?">${MODES.map((m, i) => `<button class="${i === save.mode ? 'on' : ''}" aria-pressed="${i === save.mode}">${m.icon} ${m.name}</button>`).join('')}</div><p>${MODES[save.mode].text}</p>`;
+  const el = $('briefModes'); el.innerHTML = `<div class="mRow" role="group" aria-label="How tricky?">${MODES.map((m, i) => `<button class="${i === save.mode ? 'on' : ''}" aria-pressed="${i === save.mode}">${m.icon} ${m.name}</button>`).join('')}</div><p>${MODES[save.mode].text}</p>${wiseText()}`;
   [...el.querySelectorAll('button')].forEach((b, i) => b.onclick = () => { sfx.click(); setMode(i); if (i === 2) masterRun = true; });
   $('modePause').textContent = `${MODES[save.mode].icon} Mode: ${MODES[save.mode].name}`;
 }
@@ -10292,6 +10294,55 @@ const beaten = i => save.story.beat ? !!save.story.beat[i] : (save.stars[i] || 0
 const unlocked = i => { const w = worldLevels(LEVELS[i].world); return TEST_MODE || WORLDS[LEVELS[i].world].special || w[0] === i || beaten(i - 1); };   // the Christmas adventures are all open at once
 const worldStars = w => worldLevels(w).reduce((a, i) => a + (save.stars[i] || 0), 0);
 
+// ---------- guards that learn: lean on one trick and they catch on (and dress for it); try something else and they forget ----------
+// use: how often in one heist counts as leaning on it. Two heists running and every other guard is wise to it, two more and they all are
+const WISE = {
+  box:{ use:3, count:'box', icon:'🔍', gear:'carry magnifying glasses', means:'they look inside boxes', learn:'The guards have bought magnifying glasses. They\'re going to start looking in boxes!', forget:'The guards have stopped looking in boxes.' },
+  meow:{ use:3, count:'meow', icon:'🎧', gear:'wear earmuffs', means:'they ignore meowing', learn:'The guards have knitted earmuffs. That meowing won\'t fool them now!', forget:'The guards have put their earmuffs away.' },
+  blink:{ use:2, count:'charm', icon:'🕶️', gear:'wear sunglasses', means:'a slow blink bounces right off', learn:'The guards have ordered sunglasses. No more going soppy!', forget:'The guards have lost their sunglasses.' },
+  loaf:{ use:2, count:'loaf', icon:'🍴', gear:'wear bibs', means:'a loaf makes them look twice', learn:'The guards have put on bibs. They know a loaf when they see one!', forget:'The guards have stopped looking for loaves.' },
+};
+const wisePts = k => (save.wise || {})[k] || 0, wiseLv = k => wisePts(k) >= 4 ? 2 : wisePts(k) >= 2 ? 1 : 0;
+const canLearn = g => !g.robot && !g.ghost && !g.tail && !!(g.m && g.m.head && g.m.body && g.m.arms);
+// never more than two tricks at once, so there's always something that works
+const wiseNow = () => !L || modeNow() === 0 || L.holo || W.id === 'xmas' ? [] : Object.keys(WISE).filter(k => wiseLv(k)).sort((a, b) => wisePts(b) - wisePts(a)).slice(0, 2);
+function wiseGear(g, k) {
+  const h = g.m.head, B0 = mat('#17171f', { spec:.8 });
+  if (k === 'blink') { const n = node(h, 0, .08, .33); for (const sx of [-1, 1]) { sph(n, .22, B0, sx * .15, 0, 0, 1.15, .9, .5, 12); box(n, .03, .03, .34, B0, sx * .29, .03, -.17); } box(n, .14, .035, .04, B0, 0, .03, .03); return n; }
+  if (k === 'meow') { const n = node(h, 0, 0, -.02); for (const sx of [-1, 1]) sph(n, .34, mat('#ff7ab0'), sx * .41, 0, 0, .7, 1, 1, 12); const t = tor(n, { diameter:.8, thickness:.07, tessellation:26 }, mat('#7a4fc4'), 0, .12, 0); t.rotation.x = Math.PI / 2; return n; }
+  if (k === 'box') { const n = node(g.m.arms[0], 0, -.72, .08); n.rotation.x = -.5; cyl(n, { diameter:.06, height:.34, tessellation:8 }, mat('#6a4428'), 0, -.02, 0); const t = tor(n, { diameter:.4, thickness:.05, tessellation:20 }, GM.gold, 0, -.38, 0); t.rotation.x = Math.PI / 2; const q = cyl(n, { diameter:.37, height:.02, tessellation:18 }, mat('#bfe8ff', { alpha:.45, spec:.9 }), 0, -.38, 0); q.rotation.x = Math.PI / 2; return n; }
+  const n = node(g.m.body, 0, 1.3, .36); sph(n, .62, mat('#fbfbf8'), 0, 0, 0, 1, 1.05, .28, 14); sph(n, .24, mat('#d89a4a'), 0, -.02, .09, 1.3, .75, .3, 10); for (const x of [-.07, 0, .07]) box(n, .02, .1, .02, mat('#a86a2a'), x, .01, .125).rotation.z = -.4; return n;
+}
+function dressGuards() {
+  if (!L || !L.guards) return; const on = wiseNow(); let i = 0;
+  for (const g of L.guards) { for (const n of g.gear || []) n.dispose(); g.gear = []; g.wise = {}; if (!canLearn(g)) continue;
+    on.forEach((k, j) => { if (wiseLv(k) === 2 || (i + j) % 2 === 0) { g.wise[k] = 1; const n = wiseGear(g, k); n.getChildMeshes().forEach(m => { m.isPickable = false; }); g.gear.push(n); } }); i++; }
+}
+// what they've learned, for the briefing
+function wiseText() {
+  const on = L && (L.guards || []).some(canLearn) ? wiseNow() : []; if (!on.length) return '';
+  return `<div class="wise"><b>The guards have been learning!</b>${on.map(k => `<span>${WISE[k].icon} ${wiseLv(k) === 2 ? 'They all' : 'Half of them'} ${WISE[k].gear}, so ${WISE[k].means}.</span>`).join('')}<i>Try different tricks and they'll forget.</i></div>`;
+}
+// after a heist: lean on a trick and it goes up, leave it alone and it fades
+function guardsLearn() {
+  if (!L.guards.some(canLearn) || modeNow() === 0 || L.holo || W.id === 'xmas') return [];
+  const out = []; save.wise = save.wise || {};
+  for (const k in WISE) { const was = wiseLv(k), used = (RUN[WISE[k].count] || 0) >= WISE[k].use; save.wise[k] = clamp(wisePts(k) + (used ? (masterRun ? 2 : 1) : -1), 0, 5); const lv = wiseLv(k);
+    if (lv > was) out.push([k, WISE[k].icon + ' ' + (was ? `Now every guard is in on it: they all ${WISE[k].gear}.` : WISE[k].learn)]); else if (was && !lv) out.push([k, '💭 ' + WISE[k].forget]); }
+  return out;
+}
+// a guard with a magnifying glass walks over to a box they can see, and lifts the lid. There's a moment to run while they get over the surprise
+function boxCheck(g, dt, near, sameFloor) {
+  g.boxCd = Math.max(0, (g.boxCd || 0) - dt); if (!g.wise || !g.wise.box || !P.box || !sameFloor) { g.boxWalk = false; return; }
+  if (g.boxWalk && (near < 1.75 || g.inv && !g.inv.back && g.inv.look > 0 && near < 3.2)) {
+    g.boxWalk = false; g.boxCd = 9; g.startle = 1.5; g.inv = null; g.boxStare = null; g.alert = .4; g.look = { x:P.x, z:P.z }; g.face = Math.atan2(P.x - g.x, P.z - g.z); leaveBox(true); P.hidden = false; callie.squash = 1.2;
+    burst(P.x, P.y + .8, P.z, '#d8a868', 18, { col2:'#ffffff', up:2, grav:-6, max:.24 }); tone(700, .12, 'square', .04, 1100); toast(['"Aha! A cat in a box!" Run, while they get over the surprise!', '"Knock knock! ...EEK! It\'s got whiskers!" Run!', '"This box has a cat in it!" Go, go, go!'][Math.floor(Math.random() * 3)], 2.6); return;
+  }
+  if (g.boxWalk) { if (!g.inv || g.inv.back) g.boxWalk = false; return; }
+  if (g.boxCd > 0 || P.speed > .3 || near > 5.5 || Math.abs(angDiff(g.face, Math.atan2(P.x - g.x, P.z - g.z))) > G_FOV / 2 || !los(g.x, g.y + G_EYE, g.z, P.x, P.y + .5, P.z)) return;
+  g.boxStare = null; g.alert = Math.min(g.alert, .15); g.look = null; goInvestigate(g, P.x, P.z); if (!g.inv) { g.look = null; g.boxCd = 4; return; }
+  g.boxWalk = true; g.startle = .9; g.alert = .15; sfx.huh(); hint('wisebox', 'That guard has a magnifying glass, and is coming to look in the box. Hop out and run!');
+}
 function catSeenBy(ex, ey, ez, face, fov, range) {
   const tailOut = P.box && P.box.kind === 'shoe' && P.speed < .3;   // a shoebox is too small: her tail sticks out
   if (!tailOut && (P.hidden || (P.box && P.speed < .3))) return 0;
@@ -10306,9 +10357,10 @@ function catSeenBy(ex, ey, ez, face, fov, range) {
 const G_FOV = .95, G_RANGE = 8.5, G_EYE = 1.95;
 function guardSpeed(g) { return (g.robot ? 2.6 : g.ghost ? 1.7 : 2.3) * (alarm ? 1.38 : 1) * tricky().spd; }
 function wake(g) { if (g.asleep) { g.asleep = false; sfx.wake(); } g.awakeT = 6; }
-function noiseAt(x, z, y, radius, investigate) {
+function noiseAt(x, z, y, radius, investigate, trick) {
   for (const g of L.guards) {
     if (g.robot || Math.abs(g.y - y) > 2 || Math.hypot(x - g.x, z - g.z) > radius) continue;
+    if (trick && g.wise && g.wise[trick]) { hint('wisemeow', 'Earmuffs! That guard can\'t hear a meow.'); continue; }
     wake(g);
     if (investigate) { g.alert = Math.max(g.alert, .15); goInvestigate(g, x, z); }
     else { g.alert = Math.max(g.alert, .5); g.look = { x, z }; }
@@ -10347,6 +10399,8 @@ function stepGuard(g, dt) {
   const touch = near < .95 && sameFloor && !P.hidden;
   g.seen = false;
   if (g.smit > 0) { g.smit -= dt; g.alert = 0; g.face += clamp(angDiff(g.face, Math.atan2(P.x - g.x, P.z - g.z)), -2 * dt, 2 * dt); return false; }   // melted by a slow blink
+  if (g.startle > 0) { g.startle -= dt; return false; }   // still getting over finding a cat in a box
+  boxCheck(g, dt, near, sameFloor);
   if (g.asleep) {
     g.alert = 0;
     if (touch) { wake(g); return true; }
@@ -10403,8 +10457,10 @@ function stepGuard(g, dt) {
   }
   // follow the floor, up and down the stairs
   { const f = support(g.x, g.z, g.y + .6); if (f) g.y = f.top; }
-  const s = Math.abs(P.y - g.y) < 2 ? catSeenBy(g.x, g.y + G_EYE, g.z, g.face, G_FOV, g.robot ? 9 : G_RANGE) : 0;
-  if (boxStare(g, s, dt)) {}
+  const s = Math.abs(P.y - g.y) < 2 ? catSeenBy(g.x, g.y + G_EYE, g.z, g.face, G_FOV, g.robot ? 9 : G_RANGE) * (g.wise && g.wise.loaf && CAT.act === 'loaf' && CAT.t > .5 ? 2.4 : 1) : 0;
+  if (s > 0 && g.wise && g.wise.loaf && CAT.act === 'loaf') hint('wiseloaf', '"That\'s no loaf!" Guards with bibs know a loaf when they see one.');
+  if (g.boxWalk) {}
+  else if (boxStare(g, s, dt)) {}
   else if (s > 0) {
     g.alert += dt * 1.55 * s * (P.sneak ? .45 : 1) * (alarm ? 1.3 : 1) * tricky().see;
     g.look = { x:P.x, z:P.z }; g.seen = true;
@@ -10705,7 +10761,7 @@ function resetWatchers() {
     g.x = g.wp[0][0]; g.z = g.wp[0][1]; g.i = g.wp.length > 1 ? 1 : 0; g.wait = 0; g.alert = 0; g.look = null; g.wasSus = false;
     g.face = g.base = g.sleep || g.stand ? g.face0 : g.wp.length > 1 ? Math.atan2(g.wp[1][0] - g.x, g.wp[1][1] - g.z) : Math.atan2(L.cols * TS / 2 - g.x, -L.rows * TS / 2 - g.z);
     g.asleep = g.sleep && !alarm; g.awakeT = alarm ? 99 : 6;
-    g.smit = 0; g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null; g.boxStare = null; g.shrugT = 0;
+    g.smit = 0; g.startle = 0; g.boxWalk = false; g.boxCd = 0; g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null; g.boxStare = null; g.shrugT = 0;
     { const f = support(g.x, g.z, (g.s0 || 0) * STOREY + .6); g.y = f ? f.top : 0; }
   }
   for (const c of L.cams) { c.alert = 0; c.face = c.base; c.t = 0; c.look = null; c.wasSus = false; }
@@ -12273,6 +12329,7 @@ let RUN = {}; const did = k => { RUN[k] = (RUN[k] || 0) + 1; };
 function headline(r) {
   const at = r.at, U = at.toUpperCase(), t = Math.round(r.t), o = [];
   if (r.kit) o.push(['kit', `LOST KITTEN ${r.kit.toUpperCase()} FOUND SAFE!`, `Little ${r.kit} went missing at ${at}, and was carried home by "a kind stranger with whiskers".`]);
+  if (r.learn) o.push(['learn' + r.learn, { box:'GUARDS TO CHECK EVERY BOX', meow:'EARMUFFS SELL OUT ACROSS TOWN', blink:'GUARDS SPOTTED IN SUNGLASSES, AT NIGHT', loaf:'BEWARE OF THE LOAF, SAY GUARDS' }[r.learn], { box:'"We found a cat in one," says a guard. "Or it found us." Magnifying glasses have been handed out.', meow:'"We keep hearing a cat," say guards. "Now we don\'t." Miss Quill at the library is delighted.', blink:'"It\'s for the blinking," explains one guard, walking into a door.', loaf:'Guards have been told that bread does not have ears. Bibs will be worn.' }[r.learn]]);
   if (r.bumble) o.push(['bumble', `SQUIRREL ALERT AT ${U}`, 'Every guard ran to look. "It was enormous," says Constable Bumble. Nobody else saw a squirrel. Or anything else.']);
   if (r.caught + r.tickles > 2) o.push(['caught', `CAT CAUGHT ${r.caught + r.tickles} TIMES, GETS AWAY ${r.caught + r.tickles} TIMES`, `Guards at ${at} are "very proud" of catching her and "a bit confused" about the rest.`]);
   if (r.master) o.push(['master', `THE PERFECT CRIME AT ${U}?`, 'The sharpest guards in Whiskerton were on duty. They would like a rest now.']);
@@ -12289,7 +12346,7 @@ function headline(r) {
 }
 function printPaper() {
   const w = L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box') ? L.kit.kd.name : null, places = L.mission ? 'a top secret place' : W.id === 'xmas' ? 'Snowpeak Village' : theName(LEVELS[levelIdx].world);
-  const q = headline({ at:places, t:gameT, kit:w, caught:timesCaught, tickles, master:masterRun, clean:!timesCaught && !tickles, all:L.loot.length > 1 ? lootGot === L.loot.length : L.treats.length > 0 && fishGot === L.treats.length, meow:RUN.meow || 0, loaf:RUN.loaf || 0, knead:RUN.knead || 0, blink:RUN.charm || 0, box:RUN.box || 0, bumble:RUN.bumble || 0 });
+  const q = headline({ at:places, t:gameT, kit:w, caught:timesCaught, tickles, master:masterRun, clean:!timesCaught && !tickles, all:L.loot.length > 1 ? lootGot === L.loot.length : L.treats.length > 0 && fishGot === L.treats.length, meow:RUN.meow || 0, loaf:RUN.loaf || 0, knead:RUN.knead || 0, blink:RUN.charm || 0, box:RUN.box || 0, bumble:RUN.bumble || 0, learn:RUN.learn });
   save.papers.unshift(q); save.papers.length = Math.min(save.papers.length, 6); return q;
 }
 function readPapers() {
@@ -13983,6 +14040,7 @@ const HOW = {
     { pic:'meow', name:'Meow', k:['meow'], text:'Lost kittens mew back and tell you which way they are. Guards come to look, too.' },
     { pic:'blink', name:'Slow blink', k:['blink'], text:'Blink at a guard who has seen you and they go soppy for a moment. It works once on each guard.' },
     { pic:'loaf', name:'Loaf', k:['loaf'], text:'Tuck in your paws. Guards take longer to notice a loaf.' },
+    { pic:'box', name:'Mix it up', text:'Use one trick in every heist and the guards catch on. Look at what they wear! Try something else and they forget. Not in Cosy.' },
     { pic:'knead', name:'Knead', k:['knead'], text:'Make biscuits. Kittens love it.' },
     { pic:'kitten', name:'Kittens at home', k:['paw'], text:'Cuddle them, bat their toys and find the trick each one loves. Best friends get a bedtime story at Callie\'s bed.' },
     { pic:'blink', name:'Win over the town', k:['blink'], text:'Neighbours stand outside each place. Do a heist there, or use a cat button near them, and they warm to Callie.' },
@@ -14097,7 +14155,7 @@ function fillBrief(i, wl) {
   $('briefLootT').style.display = $('briefLoot').style.display = loot ? '' : 'none'; $('briefLootT').textContent = lv.lootTitle || 'Treasures inside';
   $('briefLoot').innerHTML = (loot || []).map(l => `<span><i>${LOOT_EMOJI[l.type] || '✨'}</i>${l.name}</span>`).join('');
 }
-function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && (L.mission || worldLevels(LEVELS[levelIdx].world)[0] === levelIdx)) chapterCard(LEVELS[levelIdx].world); toast(L.mission ? `${jobNow().d.hud}.` : L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
+function beginPlay() { initAudio(); heistStart(); dressGuards(); show(null); state = 'play'; setPlaying(true); canvas.focus(); if (!L.def.hub && !L.def.home && LEVELS[levelIdx].world != null && (L.mission || worldLevels(LEVELS[levelIdx].world)[0] === levelIdx)) chapterCard(LEVELS[levelIdx].world); toast(L.mission ? `${jobNow().d.hud}.` : L.loot.length > 1 ? `Find the treasures! You need ${L.need}.` : `Find the ${L.def.prizeName.toLowerCase()}!`); }
 function restartLevel() { if (L && L.holo) return holoRestart(); startLevel(levelIdx); beginPlay(); }
 const PAWS_SUBS = ['Callie\'s having a little catnap.', 'Purr... five more minutes.', 'Dreaming of sardines.', 'Even master thieves need a nap.', 'Curled up in a sunny spot.'];
 function fillPaws() {
@@ -14137,7 +14195,7 @@ function finishLevel() {
   if (masterRun && !L.holo) { save.master[levelIdx] = 1; kitTxt += '<div>🎩 Master Thief! You did it the hard way.</div>'; }
   if (L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box')) { save.kittens[heistNo(levelIdx)] = 1; kitTxt += `<div>🐱 Rescued ${L.kit.kd.name}! ${L.kit.kd.name} will be waiting at home.</div>`; }
   else if (L.kit && L.kit.mode === 'wait') kitTxt += '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
-  if (!L.holo) { const h0 = heistsDone(), pp = printPaper(); save.heists = h0 + 1;
+  if (!L.holo) { const h0 = heistsDone(), wl = guardsLearn(); RUN.learn = wl.find(q => wiseLv(q[0])) ? wl.find(q => wiseLv(q[0]))[0] : null; const pp = printPaper(); kitTxt += wl.map(q => `<div>${q[1]}</div>`).join(''); save.heists = h0 + 1;
     kitTxt += `<div class="paper">📰 <b>${pp.h}</b><br>${pp.s}</div>`; if (!RUN.bumble && LEVELS[levelIdx].world >= 0 && !L.mission && W.id !== 'xmas') kitTxt += `<div>🐶 ${bumFriend() ? BUM_LATE[4] : BUM_LATE[heistsDone() % 4]}</div>`; }
   persist();
   $('doneTitle').textContent = xs ? xs.title : 'Escaped!';
