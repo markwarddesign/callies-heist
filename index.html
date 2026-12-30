@@ -294,6 +294,7 @@
   @keyframes pawsZ { 0% { opacity:0; transform:translate(0, 10px) scale(.7); } 20% { opacity:1; } 100% { opacity:0; transform:translate(-26px, -34px) scale(1.25); } }
   .pawsCard h1 { display:flex; align-items:center; justify-content:center; gap:8px; }
   .pawsCard h1 svg { width:30px; height:30px; }
+  .tally .paper { background:#f3ead6; color:#2b2340; border-radius:10px; padding:8px 12px; margin:6px auto; font-family:Georgia, serif; font-size:14px; line-height:1.3; text-align:center; }
   .pawsStats { display:flex; justify-content:center; gap:10px; margin:12px 0 14px; flex-wrap:wrap; }
   .pawsStats div { background:#ece3d4; border-radius:16px; padding:8px 14px 6px; min-width:96px; line-height:1.1; }
   .pawsStats b { display:block; font-size:22px; color:#2b2340; } .pawsStats span { font-size:13px; color:#6e6385; }
@@ -3314,7 +3315,7 @@ const folkNear = d => [...(L.npcs || []), ...(L.elves || [])].filter(e => Math.h
 function loveFolk(d) { const f = folkNear(d).slice(0, 6); for (const e of f) burst(e.x, (e.y != null ? e.y : e.m ? e.m.root.position.y : P.y) + 1.9, e.z, '#ff8ab0', 9, { col2:'#ffc0d8', grav:0, pmax:1.2, max:.24 }); return f.length; }
 function catAct(id, force) {
   if (!force && state !== 'play') return;
-  const heist = !L.def.hub && !L.def.home && !L.vilHub, homeK = L.def.home && !L.def.den ? L.kits : [];
+  if (id !== 'meow' || CAT.cool <= 0) did(id); const heist = !L.def.hub && !L.def.home && !L.vilHub, homeK = L.def.home && !L.def.den ? L.kits : [];
   if (id === 'meow') {
     if (CAT.cool > 0) return; CAT.cool = 1.1; CAT.mew = .55; calMeow();
     if (heist) {
@@ -3325,22 +3326,22 @@ function catAct(id, force) {
       else hint('meow', 'Meow! Guards come to look for that cat. Handy, if you\'re not there when they arrive.');
     }
     for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 9 && k.act !== 'boxed' && k.act !== 'gobox') { k.mewWait = 9; setTimeout(() => { k.mew = .6; mewSound(.5); }, 350 + Math.random() * 700); if (k.act !== 'fetch') { k.nap = false; k.act = 'visit'; k.actT = 4; k.quiet = true; } }
-    if (!heist && !homeK.length && loveFolk(6)) hint('aww', 'Aww! Everybody loves a meow.');
+    if (!heist && !homeK.length && !charmNeighbour() && loveFolk(6)) hint('aww', 'Aww! Everybody loves a meow.');
   } else if (id === 'blink') {
     CAT.slow = 1.7; tone(420, .5, 'sine', .035, 340);
     for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 5) k.slow = 2.6;
     if (heist) {
       for (const g of L.guards) if (!g.robot && !g.ghost && !g.tail && !g.asleep && !g.charmed && Math.hypot(g.x - P.x, g.z - P.z) < G_RANGE && Math.abs(g.y - P.y) < 1.6 && Math.abs(angDiff(g.face, Math.atan2(P.x - g.x, P.z - g.z))) < 1 && los(g.x, g.y + G_EYE, g.z, P.x, P.y + .5, P.z) && !P.box) {
-        g.charmed = true; g.smit = [5, 3.2, 2][modeNow()]; g.alert = 0; g.look = null; g.inv = null; if (g.home) { g.home = null; } tone(660, .2, 'sine', .05, 990); toast('"Awww..." The guard has gone all soppy. It only works once on each guard, so run!', 2.6); break;
+        did('charm'); g.charmed = true; g.smit = [5, 3.2, 2][modeNow()]; g.alert = 0; g.look = null; g.inv = null; if (g.home) { g.home = null; } tone(660, .2, 'sine', .05, 990); toast('"Awww..." The guard has gone all soppy. It only works once on each guard, so run!', 2.6); break;
       }
-    } else if (!homeK.length && loveFolk(6)) hint('aww', 'A slow blink means "I love you" in cat.');
+    } else if (!homeK.length && !charmNeighbour() && loveFolk(6)) hint('aww', 'A slow blink means "I love you" in cat.');
   } else {
     if (!force && (!P.grounded || P.box || P.climbing || P.ladder || P.zip || P.ride || P.sled || P.disg > 0)) return;
     if (CAT.act === id && !force) { CAT.act = null; return; }
     CAT.act = id; CAT.t = 0; P.vx = P.vz = 0; input.sneakToggle = false; $('sneakBtn').classList.remove('on'); sfx.paw();
     if (id === 'loaf') { if (heist) hint('loaf', 'A perfect loaf. Guards take longer to notice a loaf.'); for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 4 && k.act !== 'boxed' && k.act !== 'gobox') { k.act = 'sit'; k.nap = true; k.actT = 5; } }
     else for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 4) k.hearts = 1.2;
-    if (!heist && !homeK.length) loveFolk(5);
+    if (!heist && !homeK.length && !charmNeighbour()) loveFolk(5);
   }
   if (!force) { const fan = homeK.filter(k => k.kd.trick === id && k.act !== 'boxed' && Math.hypot(k.x - P.x, k.z - P.z) < 3.6).sort((a, b) => (loveOf(a.n) & 4) - (loveOf(b.n) & 4) || Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (fan) { fan.nap = false; befriend(fan, 'trick'); } }
 }
@@ -3365,6 +3366,7 @@ function drawModes() {
 }
 // Cosy: remember quiet places Callie has just been, so a tickle only costs a few steps
 function stepSafe(dt) {
+  stepPup(dt);
   if (modeNow() !== 0 || (safeT -= dt) > 0) return; safeT = .5;
   if (!P.grounded || P.climbing || P.box || P.zip || !P.onC || P.onC.mover || P.onC.spin || P.onC.bouncy || P.onC.water || (L.lifts || []).some(l => l.c === P.onC) || L.guards.some(g => (g.alert || 0) > .1)) return;
   const l = safeSpots[safeSpots.length - 1]; if (l && Math.hypot(l.x - P.x, l.z - P.z) < 1.2) return;
@@ -9765,7 +9767,7 @@ function extrasInput(m) {
   const b = P.grounded && L.boxes.find(b => Math.hypot(b.x - P.x, b.z - P.z) < 1.0 && Math.abs(b.y - P.y) < .4);
   if (b) {
     hint('box_' + b.kind, BOX_HINT[b.kind].replace('{key}', isTouch ? 'Tap Paw' : 'Press F'));
-    if (input.paw) { input.paw = false; P.box = b; b.eyes.setEnabled(true); sfx.paw(); tone(700, .08, 'triangle', .05, 900, .05); P.vx = P.vz = 0; }
+    if (input.paw) { input.paw = false; P.box = b; did('box'); b.eyes.setEnabled(true); sfx.paw(); tone(700, .08, 'triangle', .05, 900, .05); P.vx = P.vz = 0; }
   }
 }
 // sneak + jump on the ground: a long, low, silent pounce
@@ -10215,7 +10217,7 @@ function loadSave() {
   if (st) { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, d.story || {}); save.story = st; } else save.story = d.story || {};
   save.stars = save.stars || []; save.best = save.best || []; save.town = save.townV === 8 && save.town || []; save.townV = 8; save.mini = save.mini || {};
   const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {}; s.solved = s.solved || [];
-  save.kittens = save.kittens || {}; save.kitLove = save.kitLove || {}; save.kitTales = save.kitTales || {}; save.master = save.master || {}; if (![0, 1, 2].includes(save.mode)) save.mode = 1; save.boxKinds = save.boxKinds || {};
+  save.kittens = save.kittens || {}; save.kitLove = save.kitLove || {}; save.kitTales = save.kitTales || {}; save.master = save.master || {}; for (const k of ['fond', 'fondAt', 'fondSeen', 'marks']) save[k] = save[k] || {}; save.papers = save.papers || []; if (![0, 1, 2].includes(save.mode)) save.mode = 1; save.boxKinds = save.boxKinds || {};
 }
 loadSave();
 let cloudAt = 0, cloudBusy = false, cloudDirty = false, cloudNote = '';
@@ -10663,6 +10665,7 @@ function stepMachines(dt) {
   for (const pe of L.pends) { const th = Math.sin(worldT * pe.speed + pe.ph) * pe.amp; pe.piv.rotation.z = th; pe.c.x = pe.px - Math.sin(th) * pe.len; const by = pe.len + 1 - Math.cos(th) * pe.len; pe.c.top = by + .75; pe.c.bottom = by - .75; }
 }
 function getCaught(who) {
+  if (bumbleSaves(who)) return;
   const cosy = modeNow() === 0;
   if (!cosy) heistSetback();
   state = 'caught'; caughtT = 1.5; caughtBy = who; if (cosy) tickles++; else timesCaught++;
@@ -10799,7 +10802,7 @@ function goTown(spot = townSpot, force) {
 // fell in the harbour? splash, and paddle back to the last dry spot
 let townSafe = null;
 function stepTown() {
-  stepNpcs(); stepFerry(STEP); stepLurker(STEP); stepTownLife(STEP);
+  stepNpcs(); if (state !== 'play') return; stepTownMemory(STEP); if (state !== 'play') return; stepFerry(STEP); stepLurker(STEP); stepTownLife(STEP);
   { const tl = tileAt(P.x, P.z), onBoat = L.ferry && P.onC === L.ferry.deck, wet = (tl === 'w' || tl === 'v') && !onBoat;
     const lost = P.y < -1.5 || (L.walkOut ? !L.walkOut(P.x, P.z) : P.x < -TS || P.z > TS || P.x > L.cols * TS || P.z < -L.rows * TS);
     if (!wet && !lost && P.grounded && tl !== 'Y' && (tl !== '#' || !L.inTown(P.x, P.z))) townSafe = { x:P.x, z:P.z, y:P.y };
@@ -11833,7 +11836,7 @@ const FACES = {
 const sceneCv = $('storyCanvas'), sceneCtx = sceneCv.getContext('2d');
 // the morning paper, on the table at dawn after each big night out
 function drawGazette(c, w, h, wid) {
-  const [head] = NEWS[wid] || ['EXTRA! EXTRA!'], R = rng(wid.length * 31 + 7);
+  const you = /^you(\d)/.exec(wid), [head] = you && save.papers[+you[1]] ? [save.papers[+you[1]].h] : NEWS[wid] || [wid === 'none' ? 'QUIET NIGHT IN WHISKERTON' : 'EXTRA! EXTRA!'], R = rng(wid.length * 31 + 7);
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4a2c1c'); g.addColorStop(1, '#2a1810'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.save(); c.translate(w / 2, h / 2 + 8); c.rotate(-.025);
   const pw = w * .78, ph = h * .86; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 24; c.fillStyle = '#f3ead6'; c.fillRect(-pw / 2, -ph / 2, pw, ph); c.shadowBlur = 0;
@@ -12070,6 +12073,7 @@ function buildTownNpcs() {
   if (hasCrew('pip')) add('pip', 2.6, 16.4, Math.PI * .8, (() => { const m = makePip(L.root); m.root.scaling.setAll(.9); return m; })());
   if (hasCrew('nibbles')) add('nibbles', 14.3, 15.8, -Math.PI / 2, (() => { const m = makeMouseNpc(L.root); m.root.scaling.setAll(.8); return m; })());
   if (hasCrew('hazel')) add('hazel', 17.2, 15.0, -Math.PI * .7, (() => { const m = makeHamsterNpc(L.root); m.root.scaling.setAll(.8); return m; })());
+  buildTownMemory();
 }
 const NPC_LINES = {
   chief:() => story.seen.ending ? ['Callie! The hero of Whiskerton! Fish treats are on me, forever.'] : clueCount() >= CLUES_FOR_FINALE ? ['The Clock Tower, you say? I\'ll have my officers waiting at the bottom. Go get that thief!'] : clueCount() ? [`Hmm. ${clueCount()} clue${clueCount() > 1 ? 's' : ''} already... Maybe you really ARE innocent, Callie.`, 'Keep digging. Bring me proof and I\'ll listen.'] : ['I\'ve got my eye on you, Callie. Calico fur at every crime scene...', 'If you\'re innocent, prove it!'],
@@ -12079,6 +12083,220 @@ const NPC_LINES = {
 };
 let lastNpc = null;
 // the crew and the Chief are alive: they breathe, turn to watch Callie, wave hello as she comes up, and talk with their whole bodies
+// ---------- a town that remembers: neighbours who warm to Callie, marks each heist leaves, Bumble the guard pup, and the news stand ----------
+// one neighbour per place. say: how they talk to her while wary, curious, a friend, and best friends
+const NEIGHBOURS = {
+  museum:{ name:'Professor Tumble', style:'hound', say:['A cat? Near MY museum? Hands in your pockets, please. Oh. You haven\'t got pockets.', 'The Moonstone came back with a paw print on it. I haven\'t told anybody. It\'s rather a nice paw print.', 'I leave the little window open on Tuesdays now. For the air. Purely for the air.', 'I\'ve hung your portrait by the door, Callie. It is the finest thing in my collection.'],
+    mark:['LOST & FOUND', 'One Moonstone. Returned!', 'The museum\'s Moonstone is back, and the sign has a paw print on it. How did that get there?'] },
+  mansion:{ name:'Mr Pockle', style:'butler', say:['Sir Barkington is not at home to cats.', 'Sir Barkington has asked for a second cushion by the fire. He did not say who it was for.', 'I may have left a saucer of cream on the step, miss. An accident. The same accident as yesterday.', 'Sir Barkington calls you "our cat" now. I have ironed a very small napkin.'],
+    mark:['FOR THE CAT', 'Cream. Freshly spilled.', 'A cushion and a saucer of cream, left out on purpose. The manor has gone soft.'] },
+  aquarium:{ name:'Keeper Dilly', style:'keeper', say:['Eyes off the goldfish, whiskers!', 'I counted the fish this morning. All there! So what WERE you doing in there?', 'The sea lion claps when you go by. He never claps for me.', 'You\'re an honorary otter, Callie. We had a vote. It was all otters, so it was easy.'],
+    mark:['HELP YOURSELF', 'Spare fish. No tank diving!', 'A whole bucket of spare fish, just for Callie. Best sign in town.'] },
+  play:{ name:'Bobbin', style:'fairhand', say:['No claws on the trampolines! That is rule one. And rule two.', 'Somebody wound up all the toy robots and they danced till breakfast. Was it you? It was brilliant.', 'I made a tiny trampoline. It\'s too small for people. It\'s cat-sized, by total coincidence.', 'Best bouncer in Whiskerton, that\'s you. I had a badge made, but it bounced off.'],
+    mark:['CATS BOUNCE FREE', 'One at a time, please', 'A cat-sized trampoline! Somebody built that specially.'] },
+  station:{ name:'Stationmaster Pugh', style:'gendarme', say:['Ticket, please. No? Then no loitering, no lurking and no licking the luggage.', 'Someone found those crates before they left on the midnight train. Whoever it was, the railway is obliged.', 'There\'s a suitcase on the platform nobody has claimed. It has a blanket in it. I can\'t think why.', 'I\'ve named the 7.15 after you. It\'s quiet, it\'s quick and nobody ever sees it arrive.'],
+    mark:['UNCLAIMED', 'One suitcase, one blanket', 'A suitcase made up as a cat bed. Lost property has never looked so cosy.'] },
+  lighthouse:{ name:'Old Marnie', style:'sailor', say:['Who goes there? Speak up! Or... meow up.', 'The ghosts say a cat beat them at cards. They won\'t stop talking about it.', 'I light the lamp a bit earlier when I think you\'re coming over. Mind the rocks, love.', 'When it\'s foggy I blow the horn twice. That means "goodnight, Callie".'],
+    mark:['GHOSTS\' CARD CLUB', 'Cat plays Thursdays', 'The ghosts have saved Callie a seat at their card table.'] },
+  petshop:{ name:'Penny Pawsome', style:'parka', say:['Hmm. The hamsters are nervous. Keep that tail where I can see it.', 'Hazel told me who let her out of that cage. Thank you. Truly.', 'I put a climbing post outside. The parrots chose the colour, so I\'m sorry about the colour.', 'The puppies do an impression of you now. They sneak up on their dinner.'],
+    mark:['TRY ME!', 'Scratching allowed', 'A scratching post, right out on the street. Go on, Callie, just one scratch.'] },
+  market:{ name:'Cook Miso', style:'itamae', say:['Shoo! These dumplings are counted!', 'Funny thing. Ever since that rooftop runner came by, everybody wants a stall under the rooftops.', 'I made one dumpling too many. I make one too many every night, about when you walk past.', 'New on the menu: the Callie Special. It\'s fish, with a side of fish.'],
+    mark:['THE CALLIE SPECIAL', 'Fish. With extra fish.', 'Callie is on the menu! Well, not ON the menu. Named on the menu.'] },
+  cove:{ name:'Gruff Nell', style:'smuggler', say:['You saw nothing, cat. There\'s nothing to see. Stop looking at it.', 'We\'ve given up smuggling. It\'s all cockles now. Terrible hours, but nobody chases you.', 'Tide\'s turning, puss. I\'ll shout if it comes in fast.', 'You did us a favour, you know. I sleep nights now. Here, have a cockle.'],
+    mark:['NO SMUGGLING', 'Cats welcome', 'The smugglers have painted a new sign. The spelling is perfect.'] },
+  bakery:{ name:'Rosie Crumb', style:'baker', say:['My flour has paw prints in it. PAW prints. I\'m not saying anything. I\'m just looking at your paws.', 'I followed those floury prints all night long. Do you know, I haven\'t laughed like that in years.', 'I bake one extra pie now, and put it out to cool. I never see who takes it. I don\'t look very hard.', 'I\'ve named a bun after you! It\'s warm, it\'s sweet and it vanishes the moment you turn round.'],
+    mark:['FOR THAT', 'MYSTERIOUS CAT', 'A pie, still warm, with a tiny paw print in the pastry. It\'s for Callie!'] },
+  toyshop:{ name:'Mr Whirligig', style:'toymaker', say:['The tin soldiers are on the lookout for you. When they\'re wound up.', 'My soldiers want to know if you\'d come back and be sneaky again. They enjoyed being needed.', 'I carved a little calico cat for the window. Children keep asking what she\'s called.', 'The Callie toy has sold out three times. It sneaks off the shelf by itself. I can\'t explain it.'],
+    mark:['NEW TOY!', 'Sneaks by itself', 'A toy calico cat with a tiny mask. That\'s Callie!'] },
+  library:{ name:'Miss Quill', style:'librarian', say:['Shhh. No running, no purring, and no sleeping on the atlases.', 'You found a room I\'d walked past for thirty years. I read a whole shelf in there last night.', 'There\'s a new book in: "The Cat Detective". I kept it back for you.', 'I\'ve written one of my own. It\'s about a cat everybody was wrong about.'],
+    mark:['BOOK OF THE WEEK', '"The Cat Detective"', 'A whole stack of books about a clever cat. Somebody in there is a fan.'] },
+  ship:{ name:'Captain Brine', style:'captain', say:['No cats aboard! Bad luck, cats. Or is it good luck? I forget. No cats!', 'I looked it up. A ship\'s cat is GOOD luck. I\'ve been getting it wrong for forty years.', 'There\'s a hammock swinging free below deck, if you were ever passing. And tired.', 'You\'re in the ship\'s log, Callie. First Mate. The parrot is furious.'],
+    mark:['CREW WANTED', 'Must have whiskers', 'A job notice, and a flag with a paw on it. The Silver Gull wants a ship\'s cat!'] },
+  fishmarket:{ name:'Haddie Finn', style:'fishmonger', say:['I know that look. That is a sardine look. Move along!', 'The gulls saw everything, you know. They say you were magnificent.', 'I keep the wonky sardines in a crate for you. They taste the same as the straight ones.', 'If anyone says a bad word about you, they get the smelly end of the queue.'],
+    mark:['WONKY SARDINES', 'Free to good cats', 'A crate of wonky sardines, free to good cats. Callie is a good cat!'] },
+  fair:{ name:'Ringmaster Rolo', style:'ringmaster', say:['Roll up, roll up! Not you, cat. You roll along.', 'I found my ferris wheel stopped at the very top. What a view it must have been!', 'The golden horse on the carousel is yours. I had your name painted under the saddle.', 'LADIES AND GENTLEMEN! The one, the only... sorry. I practise that for when you walk by.'],
+    mark:['TOP PRIZE', 'A cuddle with Callie?', 'The top prize at the fair is a toy Callie. Everybody wants one.'] },
+};
+const FOND = [['wary of Callie', 0], ['curious about Callie', 1], ['a friend', 3], ['a best friend', 5]], nbIds = Object.keys(NEIGHBOURS);
+const heistsDone = () => save.heists != null ? save.heists : (save.heists = LEVELS.filter((l, i) => l.world >= 0 && beaten(i)).length);
+const doneAt = id => { const wi = WORLDS.findIndex(w => w.id === id); return worldLevels(wi).filter(i => beaten(i)).length; };
+// a heist at their place wins them over a little (nothing stays stolen for long); cat buttons do the rest, once after each heist
+const fondPts = id => (doneAt(id) ? 1 + doneAt(id) : 0) + (save.fond[id] || 0);
+const fondLv = id => { const n = fondPts(id); return n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0; };
+const friendCount = () => nbIds.filter(id => fondLv(id) >= 2).length;
+const heartRow = lv => '♥'.repeat(lv) + '♡'.repeat(3 - lv);
+let curNb = null;
+
+// Bumble, the smallest guard in Whiskerton: a chat after each heist, until they're friends
+const BUMBLE = [
+  [['bumble', 'HALT! Constable Bumble, night watch! I nearly had you last night, Callie. I was THIS close.'], ['callie', 'You were behind a hedge. Facing the wrong way.'], ['bumble', '...Tactically!']],
+  [['bumble', 'It\'s you again! I ran so fast my hat came off, and then I had to go back for my hat.'], ['callie', 'It\'s a very big hat.'], ['bumble', 'I\'ll grow into it. Then you\'ll be sorry!']],
+  [['bumble', 'I followed your paw prints for an hour! They went right round the pond and back to my own bed.'], ['callie', 'Those were YOUR paw prints, Bumble.'], ['bumble', 'Oh. That explains why they smelled so nice.']],
+  [['bumble', 'Callie? I\'ve been thinking. Everything you take comes back the next day. That\'s not what a thief does.'], ['callie', 'No. It isn\'t.'], ['bumble', 'The other guards say I\'m too little to have a theory. But I have one. I think you\'re GOOD.']],
+  [['bumble', 'I saved you half my biscuit. It was a whole biscuit when I set off.'], ['callie', 'Bumble, that\'s the nicest half a biscuit I\'ve ever had.'], ['bumble', 'If you\'re ever about to get caught, I\'ll be there. I\'ll shout about a squirrel. Nobody can ignore a squirrel!'], ['callie', 'Friends, then?'], ['bumble', 'Friends! ...I still nearly had you, though.']],
+];
+const BUM_LATE = ['Constable Bumble got there four seconds too late. His hat got there a bit after that.', 'Constable Bumble arrested a dustbin by mistake.', 'Constable Bumble nearly had you! (He was in the next street.)', 'Constable Bumble saw you go. He waved, then remembered he was chasing you.', 'Constable Bumble told everyone you went the other way.'];
+const bumFriend = () => (save.bum || 0) >= BUMBLE.length, bumReady = () => !bumFriend() && heistsDone() > 0 && save.bumAt !== heistsDone();
+WHO.bumble = 'Constable Bumble'; FACE_BG.bumble = '#9ad0f0'; FACE_BG.nb = '#f4dcb4';
+FACES.bumble = c => { ell(c, -54, 26, 20, 40, '#7a4a28', .25); ell(c, 54, 26, 20, 40, '#7a4a28', -.25); ell(c, 0, 18, 58, 54, '#e0b47c'); ell(c, 0, 40, 32, 24, '#fbeccc'); eyes(c, 8, 23, '#5a3a20', 12); ell(c, 0, 30, 11, 8, '#1a1414');
+  c.fillStyle = '#2d4a8a'; c.fillRect(-64, -76, 128, 54); ell(c, 0, -76, 64, 14, '#3a5aa0'); ell(c, 0, -20, 76, 13, '#22386a'); ell(c, 0, -48, 13, 13, '#f2c440'); c.strokeStyle = '#2b2340'; c.lineWidth = 3; c.beginPath(); c.arc(0, 46, 9, .2, 2.9); c.stroke(); ell(c, 4, 58, 6, 8, '#f08a9a'); };
+FACES.nb = c => { const S = GSTYLE[NEIGHBOURS[curNb].style], cat = fondLv(curNb) >= 2; ell(c, -58, 10, 20, 44, S.ear, .2); ell(c, 58, 10, 20, 44, S.ear, -.2); ell(c, 0, 84, 74, 40, S.suit); ell(c, 0, 4, 66, 62, S.fur); ell(c, 0, 30, 40, 30, S.muz); eyes(c, -4, 24, '#5a3a20', 9); ell(c, 0, 18, 14, 10, '#1a1414');
+  if (cat) for (const sx of [-1, 1]) ell(c, sx * 46, 22, 11, 8, '#f4a3a0'); ell(c, 0, -54, 48, 16, S.dk); ell(c, 0, -46, 62, 8, S.suit);
+  c.strokeStyle = '#2b2340'; c.lineWidth = 3; c.beginPath(); if (fondLv(curNb)) c.arc(0, 36, 13, .3, 2.8); else { c.moveTo(-11, 44); c.lineTo(11, 44); } c.stroke(); };
+
+// signs and Callie's portrait are painted once and kept
+const boardMats = {};
+function boardMat(id, w, h, draw) { if (boardMats[id]) return boardMats[id]; const m = new BABYLON.StandardMaterial('sign_' + id, scene); m.diffuseTexture = paintTex('sign_' + id, w, h, draw); m.specularColor = C3.Black(); return boardMats[id] = m; }
+function facePlane(par, w, h, m, x, y, z) { const q = BABYLON.MeshBuilder.CreatePlane('sgn', { width:w, height:h, sideOrientation:BABYLON.Mesh.DOUBLESIDE }, scene); q.parent = par; q.position.set(x, y, z); q.rotation.y = Math.PI; q.material = m; q.isPickable = false; return q; }
+function fitText(c, t, y, w, px, font) { do { c.font = font.replace('$', px); px -= 2; } while (c.measureText(t).width > w && px > 10); c.fillText(t, 256, y); }
+function townSign(par, id, a, b, x, y, z) {
+  box(par, 1.5, .82, .06, mat('#6a4428'), x, y, z);
+  facePlane(par, 1.4, .72, boardMat(id, 512, 264, (c, R, w, h) => { c.fillStyle = '#fdf4dc'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c99a34'; c.lineWidth = 10; c.strokeRect(12, 12, w - 24, h - 24); c.textAlign = 'center'; c.fillStyle = '#2b2340'; fitText(c, a, 104, 440, 62, '800 $px Fredoka, sans-serif'); c.fillStyle = '#7a4fc4'; fitText(c, b, 172, 440, 44, '600 $px Fredoka, sans-serif');
+    for (const [k, px] of [[0, 226], [1, 286]]) { ell(c, px, 222 - k * 6, 11, 9, '#e98a2f'); for (const d of [-11, 0, 11]) ell(c, px + d, 207 - k * 6 - (d ? 0 : 3), 4.5, 5.5, '#e98a2f'); } }), x, y, z + .035);
+}
+// a little calico toy, for the shop window and the fair
+function toyCallie(n, s, y) { const W0 = CM.white, O = CM.orange, B = mat('#2a2426'); sph(n, .5 * s, W0, 0, y + .24 * s, 0, 1, 1.1, .9, 10); sph(n, .22 * s, O, .16 * s, y + .3 * s, .1 * s, 1, 1, 1, 8); const hy = y + .66 * s; sph(n, .44 * s, W0, 0, hy, 0, 1.1, .95, 1, 12); sph(n, .24 * s, O, -.12 * s, hy + .1 * s, .02 * s, 1, 1, 1, 8); sph(n, .24 * s, B, .12 * s, hy + .1 * s, .0, 1, 1, 1, 8);
+  box(n, .42 * s, .1 * s, .06 * s, B, 0, hy + .02 * s, .2 * s); for (const sx of [-1, 1]) { sph(n, .08 * s, mat('#58c86a', { emit:'#1a4a22' }), sx * .1 * s, hy + .02 * s, .23 * s, 1, 1, .5, 8); const e = cyl(n, { diameterTop:0, diameterBottom:.17 * s, height:.2 * s, tessellation:4 }, sx < 0 ? O : B, sx * .14 * s, hy + .24 * s, 0); e.rotation.z = -sx * .25; } }
+function fishOn(n, x, y, z, ry, s = 1, col = '#8fb4c8') { const f = node(n, x, y, z); f.rotation.y = ry; sph(f, .3 * s, mat(col, { spec:.5 }), 0, 0, 0, 1.7, .5, .7, 8); const t = cyl(f, { diameterTop:0, diameterBottom:.2 * s, height:.16 * s, tessellation:3 }, mat(col, { spec:.5 }), -.3 * s, 0, 0); t.rotation.z = -Math.PI / 2; sph(f, .04 * s, GM.eye, .18 * s, .05 * s, .06 * s, 1, 1, 1, 6); return f; }
+// what each heist leaves behind, laid out in front of the sign (n faces the street)
+const MARK_BUILD = {
+  museum:n => { cyl(n, { diameter:.6, height:.7, tessellation:14 }, mat('#d8d0c0'), 0, .35, .3); sph(n, .4, mat('#cfe4ff', { emit:'#4a6a9a', spec:.8 }), 0, .9, .3, 1, 1, 1, 14); },
+  mansion:n => { sph(n, .95, mat('#8a2a4a'), -.3, .14, .35, 1, .3, 1, 14); for (const [x, z] of [[-.7, .35], [.1, .35]]) sph(n, .1, GM.gold, x, .16, z, 1, 1, 1, 6); cyl(n, { diameterTop:.44, diameterBottom:.28, height:.1, tessellation:16 }, mat('#f4f4f8'), .55, .06, .45); cyl(n, { diameter:.36, height:.02, tessellation:16 }, mat('#fff8e4', { emit:'#4a4638' }), .55, .105, .45); },
+  aquarium:n => { cyl(n, { diameterTop:.62, diameterBottom:.48, height:.6, tessellation:14 }, mat('#5a9ab8', { spec:.4 }), 0, .3, .35); for (const [x, z, a] of [[-.1, .3, .5], [.12, .42, 2], [0, .24, 3.6]]) { const f = fishOn(n, x, .66, z, a, .9); f.rotation.z = .9; } },
+  play:n => { tor(n, { diameter:1.0, thickness:.1, tessellation:22 }, mat('#e8508a'), 0, .32, .4); cyl(n, { diameter:.94, height:.03, tessellation:20 }, mat('#2a2a4a'), 0, .32, .4); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .8; cyl(n, { diameter:.07, height:.32, tessellation:6 }, mat('#f2b62b'), Math.sin(a) * .46, .16, .4 + Math.cos(a) * .46); } },
+  station:n => { box(n, 1.05, .28, .7, mat('#8a4a2a'), 0, .15, .4); box(n, .95, .08, .6, mat('#e8c8a0'), 0, .28, .4); const l = box(n, 1.05, .7, .1, mat('#8a4a2a'), 0, .58, .02); l.rotation.x = -.2; sph(n, .8, mat('#c8303a'), 0, .3, .42, 1, .22, .66, 12); for (const x of [-.35, .35]) box(n, .08, .3, .72, mat('#c99a34'), x, .15, .4); },
+  lighthouse:n => { cyl(n, { diameter:.8, height:.06, tessellation:16 }, mat('#6a4428'), 0, .52, .4); cyl(n, { diameter:.12, height:.5, tessellation:8 }, mat('#4a2c1c'), 0, .26, .4); for (const [x, z, a] of [[-.2, .3, .3], [.02, .5, -.4], [.2, .32, .9]]) { const c = box(n, .16, .012, .24, mat('#fbfbf4'), x, .56, z); c.rotation.y = a; } const lt = cyl(n, { diameter:.18, height:.26, tessellation:8 }, mat('#ffe27a', { emit:'#c89a30' }), .24, .68, .58); cyl(n, { diameter:.48, height:.34, tessellation:12 }, mat('#3a6a8a'), -.62, .17, .75); },
+  petshop:n => { cyl(n, { diameter:.8, height:.1, tessellation:16 }, mat('#e8508a'), 0, .05, .4); cyl(n, { diameter:.26, height:1.0, tessellation:12 }, mat('#d8b87a'), 0, .58, .4); for (let k = 0; k < 7; k++) tor(n, { diameter:.27, thickness:.035, tessellation:12 }, mat('#b8904a'), 0, .16 + k * .14, .4); cyl(n, { diameter:.75, height:.09, tessellation:16 }, mat('#7ac8c0'), 0, 1.1, .4); sph(n, .16, mat('#ffe27a'), .3, .8, .4, 1, 1, 1, 8); },
+  market:n => { box(n, .9, .5, .6, mat('#8a4a2a'), 0, .25, .4); cyl(n, { diameterTop:.62, diameterBottom:.34, height:.2, tessellation:16 }, mat('#c8303a'), 0, .6, .4); cyl(n, { diameter:.54, height:.02, tessellation:16 }, mat('#f0d090'), 0, .69, .4); fishOn(n, 0, .74, .4, .5, 1.1); const l = sph(n, .3, mat('#ff8a4a', { emit:'#c85a20' }), -.62, .55, .3, 1, 1.1, 1, 10); },
+  cove:n => { for (const [x, z, a] of [[-.3, .35, .3], [.25, .45, -.5]]) { const l = cyl(n, { diameter:.2, height:.9, tessellation:8 }, mat('#a89a84'), x, .1, z); l.rotation.z = Math.PI / 2; l.rotation.y = a; } sph(n, .3, mat('#f4c8b0'), 0, .3, .5, 1, .5, 1, 8); for (const [x, z] of [[-.5, .6], [.5, .65], [.1, .75]]) sph(n, .16, mat('#e8e0d0'), x, .05, z, 1, .6, 1, 6); },
+  bakery:n => { box(n, 1.0, .06, .62, mat('#8a5a32'), 0, .56, .4); for (const x of [-.42, .42]) for (const z of [.18, .62]) box(n, .07, .54, .07, mat('#6a4224'), x, .27, z); cyl(n, { diameterTop:.62, diameterBottom:.48, height:.14, tessellation:18 }, mat('#c8c8d0', { spec:.6 }), 0, .66, .4); sph(n, .58, mat('#e8b060'), 0, .73, .4, 1, .36, 1, 14); sph(n, .12, mat('#a86a2a'), 0, .82, .44, 1, .4, .9, 8); for (const x of [-.09, 0, .09]) sph(n, .05, mat('#a86a2a'), x, .825, .34 - (x ? 0 : .02), 1, .5, 1, 6); },
+  toyshop:n => { box(n, .8, .5, .6, mat('#3a8ad8'), 0, .25, .4); box(n, .82, .08, .62, mat('#ffe27a'), 0, .5, .4); toyCallie(n.__q = node(n, 0, .54, .4), .95, 0); },
+  library:n => { [['#8a2a3a', .1], ['#2a5a8a', -.15], ['#3a7a4a', .2], ['#c99a34', -.08], ['#6a3a8a', .12]].forEach(([c, a], i) => { const b = node(n, 0, .09 + i * .15, .4); b.rotation.y = a; box(b, .8, .13, .56, mat(c), 0, 0, 0); box(b, .74, .09, .54, mat('#f8f0dc'), .04, 0, .03); }); },
+  ship:m => { const n = node(m, .95, 0, .1); cyl(n, { diameter:.66, height:.8, tessellation:14 }, mat('#8a5a32'), 0, .4, .35); for (const y of [.15, .65]) tor(n, { diameter:.67, thickness:.05, tessellation:16 }, mat('#4a4a52'), 0, y, .35); cyl(n, { diameter:.05, height:1.3, tessellation:6 }, mat('#6a4428'), .2, 1.3, .35); box(n, .6, .4, .02, mat('#2a4a7a'), .5, 1.7, .35); sph(n, .17, CM.white, .5, 1.66, .37, 1, .8, .3, 8); for (const x of [-.12, 0, .12]) sph(n, .08, CM.white, .5 + x, 1.79 + (x ? 0 : .03), .37, 1, 1, .4, 6); },
+  fishmarket:n => { box(n, 1.0, .34, .66, mat('#b88a52'), 0, .17, .4); box(n, .92, .04, .58, mat('#e8f4ff', { spec:.6 }), 0, .34, .4); [[-.28, .3, .2], [.05, .28, -.2], [.28, .4, .4], [-.12, .52, 2.9], [.2, .58, 3.3]].forEach(([x, z, a]) => fishOn(n, x, .42, z, a, .75, '#a8c4d4')); },
+  fair:n => { cyl(n, { diameter:.8, height:.5, tessellation:16 }, mat('#c8303a'), 0, .25, .4); tor(n, { diameter:.8, thickness:.07, tessellation:18 }, GM.gold, 0, .5, .4); toyCallie(node(n, 0, .5, .4), 1.05, 0); for (const [x, c] of [[-.6, '#ffe27a'], [-.72, '#7ac8ff']]) { cyl(n, { diameter:.015, height:1.2, tessellation:4 }, CM.whisker, x, .9, .3); sph(n, .36, mat(c, { spec:.6 }), x, 1.6, .3, 1, 1.15, 1, 10); } },
+};
+// a clear bit of ground beside a doorway: t metres along the wall and n out from it, on the side asked for if there's room
+// on (or overhanging) a road?
+function inStreet(x, z) {
+  for (const rd of [...(L.roads || []), ...(L.outRoads || [])]) for (let i = 1; i < rd.pts.length; i++) { const a = rd.pts[i - 1], b = rd.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < (rd.w || 3.6) / 2 + .55) return true; }
+  return false;
+}
+// hand-picked spots where the road runs close to the door: [metres along the wall, metres out, which way to face]
+const NB_SPOTS = { aquarium:{ nb:[3.4, -.6], mark:[-3.6, -.8], pic:[-6.2, -.8] }, library:{ nb:[3, 1.4], mark:[5.6, 1.1], pic:[8, 1.1] }, museum:{ nb:[-3, .2], mark:[5.8, .2], pic:[8.4, .2] }, mansion:{ nb:[2.7, .9], mark:[5.4, 1.2], pic:[5.2, -1.4] }, play:{ nb:[7.4, .2], mark:[10.2, .5], pic:[9.8, 3.4] }, bakery:{ nb:[-2.4, 1.9, Math.PI / 2], mark:[-4.2, 2.7, Math.PI / 2], pic:[-1.2, 3.6, Math.PI / 2] }, ship:{ nb:[2.8, 8.4, 0], mark:[2.8, 11.4, 0], pic:[2.8, 14.2, 0] } };
+function besideDoor(e, side, ts, kind) {
+  const own = (NB_SPOTS[WORLDS[e.b.world].id] || {})[kind]; if (own) { const [t, n, f] = own, x = e.x + e.nx * n + e.nz * t, z = e.z + e.nz * n - e.nx * t, sp = support(x, z, (e.y || 0) + 1.8); return { x, z, y:sp ? sp.top : e.y || 0, face:f ?? Math.atan2(e.nx, e.nz) }; }
+  const ns = [1.4, .9, 2, 2.8, 3.6, 4.6];
+  const y0 = e.y || 0, free = (x, z, y) => COL.every(c => { if (c.sea || c.ground || c.mover || c.train) return true; const hw = c.type === 'cyl' ? c.r : c.hw, hd = c.type === 'cyl' ? c.r : c.hd; if (!(hw < 30 && hd < 30) || Math.abs(c.x - x) > hw + 1.5 || Math.abs(c.z - z) > hd + 1.5) return true; return !(c.top > y + .35 && (c.bottom ?? -99) < y + 1.6 && inside(c, x, z, .55)); });
+  for (const sd of [side, -side]) for (const n of ns) for (const t of ts) {
+    const x = e.x + e.nx * n + e.nz * sd * t, z = e.z + e.nz * n - e.nx * sd * t, h = L.terrain ? L.terrain(x, z) : 0, sp = support(x, z, y0 + 1.8); if (!sp || Math.abs(sp.top - y0) > 1.6 || inStreet(x, z) || (sp.ground && 'wv'.includes(tileAt(x, z))) || (Math.abs(h - y0) < 1.5 && h > sp.top + .2)) continue;
+    if (!free(x, z, sp.top) || L.townBits.some(b => Math.hypot(b.x - x, b.z - z) < 1.9) || L.npcs.some(b => Math.hypot(b.x - x, b.z - z) < 1.9) || L.entrances.some(q => Math.hypot(q.x - x, q.z - z) < 1.9)) continue;
+    return { x, z, y:sp.top, face:Math.atan2(e.nx, e.nz) };
+  }
+  return null;
+}
+function buildTownMemory() {
+  L.townBits = []; const dyn = L.dynamic = L.dynamic || [];
+  for (const e of L.entrances) {
+    if (e.b.world == null || e.moving) continue; const id = WORLDS[e.b.world].id, nb = NEIGHBOURS[id]; if (!nb) continue;
+    const q = besideDoor(e, 1, [3.8, 3.2, 4.6, 2.6], 'nb');
+    if (q) { const m = villagerModel(nb.style, .9); m.root.position.set(q.x, q.y, q.z); m.root.rotation.y = q.face; if (m.bq) m.bq.position.y = 3.0; const n = { id:'nb', nb:id, x:q.x, z:q.z, y:q.y, m, face:q.face }; L.npcs.push(n); dyn.push(m.root); L.townBits.push({ x:q.x, z:q.z, n:m.root }); }
+    if (doneAt(id)) {
+      const k = besideDoor(e, -1, [3.6, 3.0, 4.4, 5.2], 'mark');
+      if (k) { const n = node(L.root); n.position.set(k.x, k.y, k.z); n.rotation.y = k.face; for (const sx of [-1, 1]) box(n, .09, 1.7, .09, mat('#5a3a22'), sx * .62, .85, -.24); townSign(n, id, nb.mark[0], nb.mark[1], 0, 1.72, -.18); MARK_BUILD[id](n); L.townBits.push({ x:k.x, z:k.z, y:k.y, n, mark:id }); addCol({ type:'cyl', x:k.x + Math.sin(k.face) * .3, z:k.z + Math.cos(k.face) * .3, r:.5, top:k.y + .6, bottom:k.y - .5, noLos:true }); }
+    }
+    if (fondLv(id) >= 3) {   // best friends hang her portrait outside
+      const k = besideDoor(e, 1, [5.6, 6.2, 5.0, 2.6, 6.8], 'pic');
+      if (k) { const n = node(L.root); n.position.set(k.x, k.y, k.z); n.rotation.y = k.face; for (const a of [-1, 1]) { const l = box(n, .07, 1.7, .07, mat('#6a4428'), a * .36, .8, 0); l.rotation.z = a * .14; } const bk = box(n, .07, 1.6, .07, mat('#6a4428'), 0, .76, -.36); bk.rotation.x = .3;
+        box(n, 1.0, 1.2, .07, GM.gold, 0, 1.3, .06); facePlane(n, .84, 1.04, boardMat('portrait', 336, 416, (c, R, w, h) => { const g = c.createRadialGradient(w / 2, h * .45, 20, w / 2, h / 2, w * .8); g.addColorStop(0, '#f8d8a0'); g.addColorStop(1, '#7a4a6a'); c.fillStyle = g; c.fillRect(0, 0, w, h); ell(c, w / 2, h + 10, 110, 130, '#fbf6ee'); P2(c, FACES.callie, w / 2, h * .48, 1.5); }), 0, 1.3, .1); L.townBits.push({ x:k.x, z:k.z, n }); }
+    }
+  }
+  if (heistsDone() > 0) {   // Bumble keeps watch in the square
+    const m = makeGuard(L.root, 'dog'); m.root.scaling.setAll(.6); m.head.scaling.setAll(1.35); m.arms[1].rotation.x = 0; m.arms[1].getChildMeshes().forEach(c => { if (c.material === GM.torch || c.material === GM.lens) c.setEnabled(false); });
+    const x = 52, z = -31.4, y = L.H(x, z); m.root.position.set(x, y, z); if (m.bq) m.bq.position.y = 3.2; m.root.rotation.y = Math.PI * .8; L.npcs.push({ id:'bumble', x, z, m }); dyn.push(m.root); L.townBits.push({ x, z, n:m.root });
+  }
+  { const x = 47.5, z = -25, y = L.H(x, z), n = node(L.root); n.position.set(x, y, z); n.rotation.y = Math.PI * 1.1;   // the news stand
+    box(n, 1.5, .9, .6, mat('#3a7a4a'), 0, .45, 0); box(n, 1.6, .06, .7, mat('#2a5a36'), 0, .92, 0); for (const sx of [-1, 1]) box(n, .07, 1.2, .07, mat('#2a5a36'), sx * .7, 1.5, -.26); const rf = box(n, 1.8, .08, 1.0, mat('#c8303a'), 0, 2.12, .05); rf.rotation.x = .16;
+    for (const [px, k] of [[-.45, 3], [.08, 5], [.52, 2]]) box(n, .4, .035 * k, .46, mat('#f3ead6'), px, .95 + .0175 * k, .02);
+    facePlane(n, 1.4, .4, boardMat('gazette', 512, 146, (c, R, w, h) => { c.fillStyle = '#f3ead6'; c.fillRect(0, 0, w, h); c.fillStyle = '#2b2340'; c.textAlign = 'center'; c.font = '700 50px Georgia, serif'; c.fillText('The Gazette', w / 2, 92); }), 0, 1.72, -.2);
+    addCol({ type:'box', x, z, hw:.75, hd:.55, top:y + 1, bottom:y - 1, noLos:true }); L.stand = { x, z }; L.townBits.push({ x, z, n }); }
+  L.bitT = 0; for (const b of L.townBits) b.n.setEnabled(false);
+}
+const nbNews = id => (save.fondSeen[id] ?? -1) < fondLv(id);   // something new to say
+function stepTownMemory(dt) {
+  if (!L.townBits) return;
+  if ((L.bitT -= dt) <= 0) { L.bitT = .3;   // only the ones nearby are drawn, to keep phones quick
+    for (const b of L.townBits) b.n.setEnabled(Math.hypot(b.x - P.x, b.z - P.z) < 46);
+    for (const n of L.npcs) if (n.m.bq && n.id !== 'chief') { const on = n.id === 'nb' ? nbNews(n.nb) && fondLv(n.nb) > 0 : n.id === 'bumble' && bumReady(); n.m.bq.setEnabled(on); } }
+  for (const b of L.townBits) if (b.mark) { const d = Math.hypot(b.x - P.x, b.z - P.z);
+    if (d < 1.9 && !b.hi && Math.abs(P.y - b.y) < 1.5) { b.hi = true; const first = !save.marks[b.mark]; if (first) { save.marks[b.mark] = 1; persist(); sfx.prize(); burst(b.x, b.y + 1.2, b.z, '#ff8ab0', 14, { col2:'#ffe27a', up:1.6, grav:-1, max:.26 }); } toast(NEIGHBOURS[b.mark].mark[2], 3.2); }
+    else if (d > 6) b.hi = false; }
+  const st = L.stand; if (st) { const d = Math.hypot(st.x - P.x, st.z - P.z); if (d < 1.55 && !st.hi) { st.hi = true; readPapers(); } else if (d > 3) st.hi = false; }
+}
+const backToPlay = () => { state = 'play'; setPlaying(true); canvas.focus(); };
+// walking up to a neighbour: a proper chat when they feel differently about her, otherwise a word in passing
+function meetNeighbour(n) {
+  const id = n.nb, lv = fondLv(id), nb = NEIGHBOURS[id], old = save.fondSeen[id] ?? -1; curNb = id;
+  if (old >= lv) { if (!(n.cd > worldT)) { n.cd = worldT + 12; toast(`${nb.name} ${heartRow(lv)}  "${nb.say[lv]}"`, 4); if (lv >= 2) loveBurst(n); } return; }
+  $('toast').classList.remove('on'); save.fondSeen[id] = lv; persist(); WHO.nb = `${nb.name} ${heartRow(lv)}`; P.vx = P.vz = 0; P.face = Math.atan2(n.x - P.x, n.z - P.z);
+  SCENES.__nb = [['nb', nb.say[lv], 'town']];
+  playScene('__nb', () => { delete story.seen.__nb; backToPlay();
+    if (lv > 0) { sfx.prize(); loveBurst(n); toast(lv === 3 ? `${nb.name} is Callie's best friend, and has hung up her portrait! Look out for it next time you're in town.` : `${nb.name} is now ${FOND[lv][0]}. ${heartRow(lv)}`, 3.6); }
+    else hint('fond', `${nb.name} isn't sure about Callie yet. Try a cat button: ${isTouch ? 'tap Cat' : 'press Z, X, G or B'}.`); }, { inworld:true, npc:n });
+}
+function loveBurst(n) { burst(n.x, n.m.root.position.y + 1.9, n.z, '#ff8ab0', 12, { col2:'#ffc0d8', grav:0, pmax:1.3, max:.26 }); }
+function meetBumble(n) {
+  if (!bumReady()) { if (!(n.cd > worldT)) { n.cd = worldT + 12; const k = Math.floor(Math.random() * 3); toast('Bumble: ' + (bumFriend() ? ['"Psst. I\'m practising my squirrel voice."', '"I told the Chief you\'re good. He said hmm. That\'s nearly yes!"', '"Best friends don\'t arrest each other. I looked it up."'] : ['"I\'m watching you! ...What are you doing now?"', '"One day this hat will fit, and then you\'ll see."', '"You can go. But SLOWLY."'])[k], 3.4); } return; }
+  $('toast').classList.remove('on'); const k = save.bum || 0; SCENES.__bum = BUMBLE[k].map(([w, t]) => [w, t, 'town']); P.vx = P.vz = 0; P.face = Math.atan2(n.x - P.x, n.z - P.z);
+  playScene('__bum', () => { delete story.seen.__bum; save.bum = k + 1; save.bumAt = heistsDone(); persist(); backToPlay();
+    if (bumFriend()) { sfx.prize(); loveBurst(n); toast('Bumble is your friend! Once in each heist, he\'ll distract a guard who catches you.', 4.5); } else hint('bum', 'Bumble will have more to say after your next heist.'); }, { inworld:true, npc:n });
+}
+// a cat button near a neighbour wins them over, once after each heist
+function charmNeighbour() {
+  const n = (L.npcs || []).filter(q => q.id === 'nb').map(q => [Math.hypot(q.x - P.x, q.z - P.z), q]).filter(q => q[0] < 5).sort((a, b) => a[0] - b[0])[0]; if (!n) return false;
+  const id = n[1].nb, nb = NEIGHBOURS[id], h = heistsDone(); loveBurst(n[1]);
+  if (save.fondAt[id] === h) { hint('fondwait', `${nb.name} is still smiling from last time. Come back after another heist.`); return true; }
+  const was = fondLv(id); save.fondAt[id] = h; if (fondPts(id) < 5) save.fond[id] = (save.fond[id] || 0) + 1; persist(); const lv = fondLv(id); n[1].wave = 1.8;
+  toast(lv > was ? `${nb.name} can't help smiling! ${heartRow(lv)}  Go and say hello.` : `${nb.name} likes Callie a little bit more. ${heartRow(lv)}`, 3.2); if (lv > was) { lastNpc = null; tone(660, .14, 'triangle', .05, 990); } L.bitT = 0; return true;
+}
+// Bumble to the rescue: once in each heist, a guard who catches Callie looks the other way instead
+function bumbleSaves(g) {
+  if (!bumFriend() || RUN.bumble || modeNow() === 2 || L.holo || L.mission || W.id === 'xmas' || !g.m || !L.guards.includes(g) || g.robot || g.ghost) return false;
+  RUN.bumble = 1; for (const q of L.guards) if (Math.hypot(q.x - P.x, q.z - P.z) < 9) { q.smit = 5; q.alert = 0; q.look = null; q.inv = null; }
+  const m = makeGuard(L.root, 'dog'); m.root.scaling.setAll(.55); m.head.scaling.setAll(1.35); if (m.bq) m.bq.setEnabled(false); const a = g.face + Math.PI, x = g.x + Math.sin(a) * .9, z = g.z + Math.cos(a) * .9; m.root.position.set(x, g.y, z); L.pup = { m, t:0, y:g.y, face:a };
+  tone(520, .09, 'square', .05, 700); tone(560, .1, 'square', .05, 760, .16); burst(x, g.y + 1, z, '#ffe27a', 16, { col2:'#ffffff', up:1.5, max:.24 }); toast('Bumble: "SARGE! LOOK! A SQUIRREL!" Quick, Callie, run!', 3.2); return true;
+}
+function stepPup(dt) { const q = L.pup; if (!q) return; q.t += dt; q.m.root.position.y = q.y + Math.abs(Math.sin(q.t * 9)) * .35; q.m.root.rotation.y = q.face + Math.sin(q.t * 5) * .5; q.m.arms[0].rotation.x = -2.4 + Math.sin(q.t * 14) * .4; if (q.t > 4.6) { burst(q.m.root.position.x, q.y + .6, q.m.root.position.z, '#ffffff', 14, { grav:0, max:.3 }); q.m.root.dispose(); L.pup = null; } }
+
+// what Callie got up to this time, and what the Gazette makes of it
+let RUN = {}; const did = k => { RUN[k] = (RUN[k] || 0) + 1; };
+function headline(r) {
+  const at = r.at, U = at.toUpperCase(), t = Math.round(r.t), o = [];
+  if (r.kit) o.push(['kit', `LOST KITTEN ${r.kit.toUpperCase()} FOUND SAFE!`, `Little ${r.kit} went missing at ${at}, and was carried home by "a kind stranger with whiskers".`]);
+  if (r.bumble) o.push(['bumble', `SQUIRREL ALERT AT ${U}`, 'Every guard ran to look. "It was enormous," says Constable Bumble. Nobody else saw a squirrel. Or anything else.']);
+  if (r.caught + r.tickles > 2) o.push(['caught', `CAT CAUGHT ${r.caught + r.tickles} TIMES, GETS AWAY ${r.caught + r.tickles} TIMES`, `Guards at ${at} are "very proud" of catching her and "a bit confused" about the rest.`]);
+  if (r.master) o.push(['master', `THE PERFECT CRIME AT ${U}?`, 'The sharpest guards in Whiskerton were on duty. They would like a rest now.']);
+  if (r.meow > 3) o.push(['meow', `MYSTERY MEOWING KEEPS ${U} AWAKE`, `Witnesses counted ${r.meow} meows. "Lovely voice," says one guard. "Shame about the hour."`]);
+  if (r.loaf > 1) o.push(['loaf', `WHO LEFT A LOAF AT ${U}?`, 'Guards walked past a warm, furry loaf of bread. It was gone by morning. The bakery denies everything.']);
+  if (r.blink) o.push(['blink', 'GUARD "WENT ALL SOPPY" ON DUTY', `"She blinked at me, ever so slowly," says a guard at ${at}. "I forgot what I was for."`]);
+  if (r.knead) o.push(['knead', `BISCUITS MADE AT ${U}`, 'Not real biscuits. Somebody stood in the middle of a robbery and kneaded the floor.']);
+  if (r.box > 2) o.push(['box', `HAUNTED BOXES AT ${U}`, `Guards say they checked ${r.box} boxes and every one of them was "just a box, with eyes".`]);
+  if (r.clean && t < 75) o.push(['fast', `BLINK AND YOU MISSED IT: ${t} SECONDS!`, `The whole thing at ${at} was over before the kettle boiled.`]);
+  if (r.clean && r.all) o.push(['neat', `NOT A WHISKER OUT OF PLACE AT ${U}`, 'Everything gone and nobody saw a thing. "Very tidy," says Chief Barkley, crossly.']);
+  if (r.clean) o.push(['clean', `NOBODY SAW ANYTHING AT ${U}`, 'Guards are certain that nothing happened. The empty shelf says something did.']);
+  o.push(['paw', `PAW PRINTS AT ${U}!`, 'Four small paws in, four small paws out, and a trail that ended at a garden wall.'], ['hush', `BUMP IN THE NIGHT AT ${U}`, '"It was probably the wind," say guards. The wind does not usually take the best things.'], ['who', `WHO WAS THAT MASKED CAT AT ${U}?`, 'Readers have sent in 14 drawings. Twelve of them are of the same cat. Two are of a horse.']);
+  const last = save.papers.slice(0, 3).map(q => q.k), p = o.find(q => !last.includes(q[0])) || o[0]; return { k:p[0], h:p[1], s:p[2] };
+}
+function printPaper() {
+  const w = L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box') ? L.kit.kd.name : null, places = L.mission ? 'a top secret place' : W.id === 'xmas' ? 'Snowpeak Village' : theName(LEVELS[levelIdx].world);
+  const q = headline({ at:places, t:gameT, kit:w, caught:timesCaught, tickles, master:masterRun, clean:!timesCaught && !tickles, all:L.loot.length > 1 ? lootGot === L.loot.length : L.treats.length > 0 && fishGot === L.treats.length, meow:RUN.meow || 0, loaf:RUN.loaf || 0, knead:RUN.knead || 0, blink:RUN.charm || 0, box:RUN.box || 0, bumble:RUN.bumble || 0 });
+  save.papers.unshift(q); save.papers.length = Math.min(save.papers.length, 6); return q;
+}
+function readPapers() {
+  P.vx = P.vz = 0; $('toast').classList.remove('on'); const ps = save.papers.slice(0, 3);
+  SCENES.__paper = ps.length ? ps.map((q, i) => ['gazette', (i ? 'And before that: ' : '') + q.s, 'gazette:you' + i]) : [['gazette', 'No news at all today. The Gazette hopes that somebody will do something interesting soon.', 'gazette:none']];
+  playScene('__paper', () => { delete story.seen.__paper; show(null); backToPlay(); });
+}
 function animNpcs(dt, t) {
   if (!L || !L.npcs) return;
   const speaking = state === 'story' && sceneQ && sceneQ[sceneI] ? sceneQ[sceneI][0] : null;
@@ -12086,6 +12304,7 @@ function animNpcs(dt, t) {
     const m = n.m, d = Math.hypot(P.x - n.x, P.z - n.z), talk = speaking === n.id;
     n.ph = n.ph ?? Math.random() * 6;
     if (d < 12) m.root.rotation.y += angDiff(m.root.rotation.y, Math.atan2(P.x - n.x, P.z - n.z)) * Math.min(1, dt * 4);
+    if (n.id === 'nb' && (d > 46 || !fondLv(n.nb))) n.waved = true;
     if (d < 7 && !n.waved) { n.waved = true; n.wave = 1.8; } else if (d > 12) n.waved = false;
     n.wave = Math.max(0, (n.wave || 0) - dt); const wv = n.wave > 0 ? Math.sin(clamp(n.wave / 1.8, 0, 1) * Math.PI) : 0;
     const by = n.baseY ?? (n.baseY = m.root.position.y);
@@ -12100,7 +12319,9 @@ function animNpcs(dt, t) {
 function stepNpcs() {
   if (!L.npcs) return;
   const n = L.npcs.find(n => Math.hypot(n.x - P.x, n.z - P.z) < 1.8);
-  if (n && n !== lastNpc) { lastNpc = n; P.vx = P.vz = 0; P.face = Math.atan2(n.x - P.x, n.z - P.z);
+  if (n && n !== lastNpc && n.id === 'nb') { lastNpc = n; meetNeighbour(n); }
+  else if (n && n !== lastNpc && n.id === 'bumble') { lastNpc = n; meetBumble(n); }
+  else if (n && n !== lastNpc) { lastNpc = n; P.vx = P.vz = 0; P.face = Math.atan2(n.x - P.x, n.z - P.z);
     const ls = NPC_LINES[n.id](); SCENES.__talk = ls.map(t => Array.isArray(t) ? [t[0], t[1], 'town'] : [n.id, t, 'town']);
     playScene('__talk', () => { delete story.seen.__talk; state = 'play'; setPlaying(true); canvas.focus(); }, { inworld:true, npc:n }); }
   else if (!n) lastNpc = null;
@@ -13764,6 +13985,7 @@ const HOW = {
     { pic:'loaf', name:'Loaf', k:['loaf'], text:'Tuck in your paws. Guards take longer to notice a loaf.' },
     { pic:'knead', name:'Knead', k:['knead'], text:'Make biscuits. Kittens love it.' },
     { pic:'kitten', name:'Kittens at home', k:['paw'], text:'Cuddle them, bat their toys and find the trick each one loves. Best friends get a bedtime story at Callie\'s bed.' },
+    { pic:'blink', name:'Win over the town', k:['blink'], text:'Neighbours stand outside each place. Do a heist there, or use a cat button near them, and they warm to Callie.' },
     { pic:'stars', name:'How tricky?', text:'Pick Cosy, Classic or Master Thief before a heist, or on the pause screen.' },
   ] },
   heist:{ name:'Winning a heist', cards:[
@@ -13837,7 +14059,7 @@ function resetRunState() {
   L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOff; L.exit.nagged = false;
   if (L.paw) { L.paw.m.root.dispose(); L.paw = null; } if (L.toy) { L.toy.n.dispose(); L.toy = null; } lookT = 0; crewCool.pip = crewCool.nibbles = crewCool.ghost = P.ghostT = 0; refreshCrewHud();
   for (const t of L.trains) { t.s = 0; t.dir = 1; t.wait = 0; t.c.x = t.ax; t.c.z = t.az; }
-  checkpoint = { x:L.start.x, z:L.start.z, y:L.start.y || 0 }; tickles = 0; masterRun = save.mode === 2; safeSpots = []; safeT = 0; CAT.act = null; CAT.slow = 0; for (const g of L.guards) g.charmed = false; resetExtras(true);
+  checkpoint = { x:L.start.x, z:L.start.z, y:L.start.y || 0 }; tickles = 0; RUN = {}; heistsDone(); if (L.pup) { L.pup.m.root.dispose(); L.pup = null; } masterRun = save.mode === 2; safeSpots = []; safeT = 0; CAT.act = null; CAT.slow = 0; for (const g of L.guards) g.charmed = false; resetExtras(true);
   placeCat(L.start.x, L.start.z, L.start.y || 0);
   callie.root.scaling.setAll(1);
   const [lc, lr] = L.def.lookAt || [(L.cols - 1) / 2, (L.rows - 1) / 2], cx = lc * TS, cz = -lr * TS;
@@ -13884,6 +14106,7 @@ function fillPaws() {
   const stars = save.stars.reduce((a, s) => a + (s || 0), 0), gg = (save.ggulls || []).length, rows = [];
   if (L && L.def && L.def.hub && L.treats) rows.push([`${fishGot}/${L.treats.length}`, '🐟 fish treats']);
   else if (L && L.loot && L.loot.length) rows.push([`${L.loot.filter(l => l.got).length}/${L.loot.length}`, '💎 treasures']);
+  if (L && L.def && L.def.hub) rows.push([`${friendCount()}/${nbIds.length}`, '♥ friends in town']);
   rows.push([`${gg}/${GG_TOTAL}`, '✨ golden gulls'], [`★ ${stars}`, 'stars earned']);
   $('pawsStats').innerHTML = rows.map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join('');
   $('pawsSub').textContent = PAWS_SUBS[Math.floor(Math.random() * PAWS_SUBS.length)];
@@ -13914,14 +14137,16 @@ function finishLevel() {
   if (masterRun && !L.holo) { save.master[levelIdx] = 1; kitTxt += '<div>🎩 Master Thief! You did it the hard way.</div>'; }
   if (L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box')) { save.kittens[heistNo(levelIdx)] = 1; kitTxt += `<div>🐱 Rescued ${L.kit.kd.name}! ${L.kit.kd.name} will be waiting at home.</div>`; }
   else if (L.kit && L.kit.mode === 'wait') kitTxt += '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
+  if (!L.holo) { const h0 = heistsDone(), pp = printPaper(); save.heists = h0 + 1;
+    kitTxt += `<div class="paper">📰 <b>${pp.h}</b><br>${pp.s}</div>`; if (!RUN.bumble && LEVELS[levelIdx].world >= 0 && !L.mission && W.id !== 'xmas') kitTxt += `<div>🐶 ${bumFriend() ? BUM_LATE[4] : BUM_LATE[heistsDone() % 4]}</div>`; }
   persist();
   $('doneTitle').textContent = xs ? xs.title : 'Escaped!';
   const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${(L.def.prizeName || "loot").toLowerCase()}`;
   $('doneSub').textContent = `${L.def.name}: Callie got ${lootTxt}`;
   $('doneStars').innerHTML = starHtml(stars);
   $('doneTally').innerHTML = `<div>✔ Got ${lootTxt} and escaped</div><div>${allFish ? '✔' : '✘'} ${L.loot.length > 1 ? `Every treasure: ${lootGot} of ${L.loot.length}` : `Fish treats: ${fishGot} of ${L.treats.length}`}</div><div>${clean ? '✔ Never caught' : '✘ Caught ' + timesCaught + (timesCaught === 1 ? ' time' : ' times')}</div><div>⏱ ${fmt(gameT)}${nb ? ' · new best!' : ' · best ' + fmt(save.best[levelIdx])}</div>${CLUES[W.id] && L.def.clueAt ? `<div>${story.clues[W.id] ? '🔍 Clue: ' + CLUES[W.id].name : '✘ You missed the clue! Look again next time.'}</div>` : ''}`;
-  $('doneTally').innerHTML += kitTxt;
-  if (xs) { $('doneSub').textContent = xs.sub; $('doneTally').innerHTML = xs.lines.map(l => `<div>${l}</div>`).join(''); }
+  $('doneTally').innerHTML += kitTxt; L.runTxt = kitTxt;
+  if (xs) { $('doneSub').textContent = xs.sub; $('doneTally').innerHTML = xs.lines.map(l => `<div>${l}</div>`).join('') + kitTxt; }
   $('nextBtn').style.display = lastOfWorld(levelIdx) ? 'none' : ''; $('nextBtn').textContent = xs ? 'Next adventure' : 'Next heist';
 }
 function showDone() {
@@ -13930,7 +14155,7 @@ function showDone() {
     const w = L.mission ? L.def : WORLDS[worldIdx], n = worldLevels(worldIdx).length;
     $('finalTitle').textContent = L.def.mission ? 'Mission complete!' : 'Heist complete!'; $('finalNext').textContent = L.def.mission ? 'Back to the Hideout' : 'Back to town';
     $('finalSub').textContent = L.lastXs ? L.lastXs.sub : L.loot.length > 1 ? `Callie got ${lootGot} of ${L.loot.length} treasures` : `Callie got the ${L.def.prizeName.toLowerCase()}`;
-    $('finalStars').innerHTML = L.mission ? starHtml(L.lastXs.stars) : `<span class="star on">★</span> ${worldStars(worldIdx)} / ${n * 3}`; $('finalTally').innerHTML = L.mission ? L.lastXs.lines.map(l => `<div>${l}</div>`).join('') : '';
+    $('finalStars').innerHTML = L.mission ? starHtml(L.lastXs.stars) : `<span class="star on">★</span> ${worldStars(worldIdx)} / ${n * 3}`; $('finalTally').innerHTML = L.mission ? L.lastXs.lines.map(l => `<div>${l}</div>`).join('') : ''; $('finalTally').innerHTML += L.runTxt || '';
     $('finalP1').innerHTML = w.ending[0]; $('finalP2').innerHTML = w.ending[1];
     show('final');
   } else show('done');
