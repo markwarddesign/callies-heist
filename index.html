@@ -306,13 +306,31 @@
   #stick { position:fixed; width:130px; height:130px; margin:-65px 0 0 -65px; border-radius:50%; background:rgba(255,255,255,.15); border:2px solid rgba(255,255,255,.5); display:none; pointer-events:none; }
   #knob { position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:rgba(255,255,255,.55); }
   #stickHint { position:fixed; left:calc(70px + env(safe-area-inset-left)); bottom:calc(60px + env(safe-area-inset-bottom)); width:110px; height:110px; border-radius:50%; border:2px dashed rgba(255,255,255,.5); display:none; pointer-events:none; color:rgba(255,255,255,.8); font-weight:600; font-size:14px; align-items:center; justify-content:center; text-align:center; }
-  .tbtn { position:fixed; border-radius:50%; background:rgba(255,255,255,.2); border:3px solid rgba(255,255,255,.6); color:#fff; font:700 19px Fredoka, sans-serif; display:none; align-items:center; justify-content:center; }
-  .tbtn.on { background:rgba(255,255,255,.5); }
+  .tbtn { position:fixed; border-radius:50%; background:rgba(43,35,64,.42); border:3px solid rgba(255,255,255,.75); text-shadow:0 1px 3px rgba(20,14,40,.7); color:#fff; font:700 19px Fredoka, sans-serif; display:none; align-items:center; justify-content:center; }
+  .tbtn.on { background:rgba(122,79,196,.75); }
   #jumpBtn { right:calc(40px + env(safe-area-inset-right)); bottom:calc(44px + env(safe-area-inset-bottom)); width:92px; height:92px; }
   #sneakBtn { right:calc(146px + env(safe-area-inset-right)); bottom:calc(30px + env(safe-area-inset-bottom)); width:78px; height:78px; font-size:16px; }
-  #sneakBtn.on { background:rgba(170,130,255,.65); }
+  #sneakBtn.on { background:rgba(122,79,196,.85); }
   #pawBtn { right:calc(54px + env(safe-area-inset-right)); bottom:calc(150px + env(safe-area-inset-bottom)); width:70px; height:70px; font-size:16px; }
   body.touch.playing .tbtn, body.touch.playing #stickHint { display:flex; }
+  #catBtn { right:calc(140px + env(safe-area-inset-right)); bottom:calc(122px + env(safe-area-inset-bottom)); width:58px; height:58px; font-size:15px; }
+  #catBtn.on { background:rgba(214,74,130,.85); }
+  #catMenu { position:fixed; display:none; right:calc(16px + env(safe-area-inset-right)); bottom:calc(230px + env(safe-area-inset-bottom)); gap:6px; }
+  body.touch.playing #catMenu.on { display:flex; }
+  #catMenu button { border:0; border-radius:16px; padding:7px 9px 8px; min-width:62px; background:rgba(255,248,236,.95); color:#2b2340; font:600 13px/1.1 Fredoka, sans-serif; box-shadow:0 3px 0 rgba(0,0,0,.28); touch-action:none; }
+  #catMenu i { display:block; font-style:normal; font-size:23px; line-height:1.2; }
+  @media (max-height:430px) { #catMenu { right:calc(212px + env(safe-area-inset-right)); bottom:calc(112px + env(safe-area-inset-bottom)); } }
+  #pawTip { position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:none; background:#fff8ec; color:#2b2340; border-radius:18px; padding:8px 16px; font:600 17px Fredoka, sans-serif; box-shadow:0 4px 0 rgba(0,0,0,.25); pointer-events:none; white-space:nowrap; }
+  body:has(.overlay.on) :is(#crewBar, #catMenu, #pawTip, #kitCard) { display:none !important; }
+  #pawTip b { color:#7a4fc4; } body.playing #pawTip.on { display:block; } body.touch #pawTip { left:auto; transform:none; right:calc(16px + env(safe-area-inset-right)); bottom:calc(232px + env(safe-area-inset-bottom)); } body.touch #catMenu.on ~ #pawTip { bottom:calc(306px + env(safe-area-inset-bottom)); }
+  @media (max-height:430px) { body.touch #pawTip, body.touch #catMenu.on ~ #pawTip { right:calc(240px + env(safe-area-inset-right)); bottom:calc(14px + env(safe-area-inset-bottom)); } }
+  #kitCard { position:fixed; left:50%; top:calc(74px + env(safe-area-inset-top)); transform:translateX(-50%) scale(.92); opacity:0; transition:opacity .2s, transform .2s; width:max-content; max-width:min(88vw, 400px); box-sizing:border-box; background:#fff8ec; color:#2b2340; border-radius:22px; padding:12px 20px; box-shadow:0 5px 0 rgba(0,0,0,.25); pointer-events:none; text-align:left; font:500 16px/1.35 Fredoka, sans-serif; z-index:4; }
+  body.playing #kitCard.on { opacity:1; transform:translateX(-50%) scale(1); } #kitCard > b { font-size:23px; margin-right:9px; } #kitCard > span { color:#7a4fc4; font-weight:600; }
+  #kitCard ul { list-style:none; margin:5px 0 0; padding:0; color:#6a6080; } #kitCard li.on { color:#2b2340; } #kitCard li i { font-style:normal; display:inline-block; width:22px; color:#c8b8b0; } #kitCard li.on i { color:#e8508a; } #kitCard p { margin:6px 0 0; font-weight:600; color:#b03a6a; }
+  #night { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .8s; background:radial-gradient(ellipse at 50% 42%, rgba(255,170,80,.10) 0%, rgba(16,14,52,.55) 62%, rgba(8,6,34,.85) 100%); } #night.on { opacity:1; }
+  .modes { margin:12px 20px 4px; } .mRow { display:flex; gap:4px; background:#ece3d4; border-radius:18px; padding:4px; max-width:440px; margin:0 auto; }
+  .mRow button { flex:1; border:0; border-radius:14px; padding:9px 4px; min-height:42px; background:none; color:#4a4060; font:600 15px/1.1 Fredoka, sans-serif; cursor:pointer; } .mRow button.on { background:#7a4fc4; color:#fff; }
+  .card .modes p { font-size:15px; line-height:1.3; margin:7px auto 0; max-width:440px; color:#4a4060; min-height:39px; }
   body.touch.moving #stickHint { display:none; }
 </style>
 </head>
@@ -369,6 +387,11 @@
 <div class="tbtn" id="sneakBtn">Sneak</div>
 <div class="tbtn" id="jumpBtn">Jump</div>
 <div class="tbtn" id="pawBtn">Paw</div>
+<div class="tbtn" id="catBtn">Cat</div>
+<div id="catMenu"></div>
+<div id="pawTip"></div>
+<div id="kitCard" aria-live="polite"></div>
+<div id="night"></div>
 
 <!-- title -->
 <div class="overlay" id="title"><div class="card">
@@ -444,6 +467,7 @@
   <p id="briefText" class="bMission"></p>
   <ul id="briefTricks" class="bTricks"></ul>
   <div class="bLootT" id="briefLootT">Treasures inside</div><div id="briefLoot" class="bLoot"></div>
+  <div class="modes" id="briefModes"></div>
   <p class="keys" id="briefKeys"></p>
   <div class="btns"><button class="big" id="goBtn">Let's sneak!</button><button class="big soft" id="briefBack">‹ Back</button></div>
 </div></div>
@@ -539,6 +563,7 @@
     <button class="big soft" id="pauseTrain">🎯 Training Room</button>
     <button class="big soft" id="pauseHow">? How to Play</button>
     <button class="big soft" id="camPause">Camera: Free</button>
+    <button class="big soft" id="modePause">Mode: Classic</button>
     <button class="big soft" id="muteBtn">Sound: on</button>
     <button class="big soft" id="xmasBtn">🎄 Christmas town: on</button>
   </div>
@@ -2900,12 +2925,47 @@ const KCOATS = {
   snow:{ base:[.97, .96, .94], cap:[.6, .63, .7] },
   tabby:{ base:[.62, .47, .31], stripe:[.3, .2, .12] },
 };
-const KITTENS = [   // one for each heist, in heist order
-  { name:'Biscuit', coat:'ginger' }, { name:'Pebble', coat:'grey' }, { name:'Socks', coat:'tux' }, { name:'Mochi', coat:'cream' },
-  { name:'Tilly', coat:'tortie' }, { name:'Snowdrop', coat:'snow' }, { name:'Nutmeg', coat:'tabby' }, { name:'Pumpkin', coat:'ginger' },
-  { name:'Smudge', coat:'grey' }, { name:'Button', coat:'tux' }, { name:'Clover', coat:'tabby' },
-  { name:'Barnacle', coat:'tortie' }, { name:'Crumpet', coat:'cream' }, { name:'Domino', coat:'tux' }, { name:'Inky', coat:'grey' }, { name:'Bosun', coat:'tabby' }, { name:'Sprat', coat:'snow' }, { name:'Toffee', coat:'cream' },
-  { name:'Whistle', coat:'snow' }, { name:'Tuppence', coat:'tortie' } ];
+const KITTENS = [   // one for each heist, in heist order. trick: the cat button it loves; quirk: how it spends its days; tale: its bedtime story (> is the kitten talking)
+  { name:"Biscuit", coat:'ginger', trait:"Sock thief", toy:'sock', trick:'meow', quirk:'toy',
+    tale:["Biscuit once stole forty-one socks in a single night. Not one pair. All odd ones.", "> I was making a nest!", "The whole street had cold toes on one foot. So Biscuit gave them back, one by one, each with a crumb of shortbread inside."] },
+  { name:"Pebble", coat:'grey', trait:"Thinks before pouncing", toy:'ball', trick:'blink', quirk:'sit',
+    tale:["Pebble sat so still in the museum that somebody gave them a label. \"Small Cat, about 900 BC.\"", "> I got my own spotlight.", "Forty visitors came to look. Then Pebble sneezed, and that was the end of the Ancient Cat."] },
+  { name:"Socks", coat:'tux', trait:"Always dressed up", toy:'bow', trick:'loaf', quirk:'shadow',
+    tale:["Socks was born wearing a little black suit, so everybody thought Socks was the manager.", "> I told the guards to take the day off.", "And do you know what? They did."] },
+  { name:"Mochi", coat:'cream', trait:"Champion napper", toy:'cushion', trick:'loaf', quirk:'nap',
+    tale:["Mochi can nap anywhere. On a drum. In a teapot. Once, on a sea lion.", "> He was warm.", "The sea lion didn't move for three hours. He said it was the nicest hat he ever wore."] },
+  { name:"Tilly", coat:'tortie', trait:"Never stops bouncing", toy:'ball', trick:'meow', quirk:'zoom',
+    tale:["Tilly bounced into the ball pit on a Monday and didn't stop bouncing until Thursday.", "> Boing!", "Even now, if you listen to her tummy, you can hear a tiny boing. Listen... there."] },
+  { name:"Snowdrop", coat:'snow', trait:"Loves trains", toy:'mouse', trick:'knead', quirk:'sit',
+    tale:["Snowdrop waited at the station every day to wave at the trains.", "> One waved back!", "It was the driver, with a hanky. Now he toots twice whenever he goes by. That's train for goodnight."] },
+  { name:"Nutmeg", coat:'tabby', trait:"Scared of nothing (nearly)", toy:'feather', trick:'blink', quirk:'shadow',
+    tale:["Nutmeg climbed all the way up the lighthouse in the dark, to ask the lamp to stop staring.", "> It was rude!", "The lamp winked. It has winked every night since, just for Nutmeg."] },
+  { name:"Pumpkin", coat:'ginger', trait:"Friend to everybody", toy:'mouse', trick:'knead', quirk:'shadow',
+    tale:["Pumpkin made friends with the pet shop puppy by giving him half a biscuit.", "> The smaller half.", "The puppy knew. He didn't mind. That's how you can tell it was a real friend."] },
+  { name:"Smudge", coat:'grey', trait:"Covered in soot", toy:'feather', trick:'meow', quirk:'box',
+    tale:["Smudge came down a chimney at the Clock Tower and left a paw print on every hour.", "> That's why it's always half past paw!", "Now when the clock strikes, the pigeons all say \"bless you, Smudge\"."] },
+  { name:"Button", coat:'tux', trait:"Collects shiny things", toy:'bow', trick:'blink', quirk:'toy',
+    tale:["Button found a pirate's treasure chest and took only one thing: a button.", "> It matched me.", "The pirates still have all their gold. But not one of them can do up his trousers."] },
+  { name:"Clover", coat:'tabby', trait:"Very lucky", toy:'ball', trick:'loaf', quirk:'toy',
+    tale:["Clover fell off the bookshelf, bounced off a cushion, slid down a scarf and landed in a bowl of cream.", "> I meant to do that.", "That was the unluckiest day of Clover's life."] },
+  { name:"Barnacle", coat:'tortie', trait:"Wants to be a captain", toy:'fish', trick:'meow', quirk:'box',
+    tale:["Barnacle sailed across the bath in a slipper to discover the Land of Soap.", "> I planted a flag!", "It was very slippery there. Nobody has ever stood up in the Land of Soap."] },
+  { name:"Crumpet", coat:'cream', trait:"Always hungry", toy:'fish', trick:'knead', quirk:'nap',
+    tale:["Crumpet licked every bun in the bakery, so that they'd all belong to Crumpet.", "> That's the law.", "The baker wasn't cross. He just put up a sign: Crumpet's Buns, two for a penny."] },
+  { name:"Domino", coat:'tux', trait:"Knocks things over", toy:'ball', trick:'blink', quirk:'zoom',
+    tale:["Domino bumped one toy soldier, who bumped a duck, who bumped a drum, who bumped a train...", "> It went all round the shop!", "It took nine minutes and rang the front door bell. The toymaker clapped until his glasses fell off."] },
+  { name:"Inky", coat:'grey', trait:"Lives in boxes", toy:'cushion', trick:'loaf', quirk:'box',
+    tale:["Inky lives in boxes. Big ones, small ones, one that was really a hat.", "> If I fits, I sits.", "One day a huge box came, and Inky climbed in, and it was so big that all of us could fit. It's this house."] },
+  { name:"Bosun", coat:'tabby', trait:"Knows every knot", toy:'sock', trick:'knead', quirk:'toy',
+    tale:["Bosun can tie eleven knots. Bosun can untie none.", "> Yet.", "So if you ever find your shoelaces done up in a bow with a fish in the middle, you know who loves you."] },
+  { name:"Sprat", coat:'snow', trait:"Small but very loud", toy:'fish', trick:'meow', quirk:'chat',
+    tale:["Sprat has the biggest mew in Whiskerton. It once turned a ship around.", "> MEW.", "Exactly like that. The captain said sorry, and brought the ship back, and asked if there was anything else."] },
+  { name:"Toffee", coat:'cream', trait:"Sticks to you like glue", toy:'cushion', trick:'knead', quirk:'shadow',
+    tale:["Toffee rode home from the fair on Callie's back and wouldn't let go for a week.", "> Your back is the best back.", "I had to go on two heists like that. The guards all said, \"What a very lumpy cat.\""] },
+  { name:"Whistle", coat:'snow', trait:"Loves the wind", toy:'feather', trick:'blink', quirk:'zoom',
+    tale:["Whistle rode on the roof of the Night Express with both ears flapping like flags.", "> I went so fast my mew got left behind!", "It turned up on Tuesday, by post. Mew, it said."] },
+  { name:"Tuppence", coat:'tortie', trait:"Sleeps in the best bunk", toy:'mouse', trick:'loaf', quirk:'nap',
+    tale:["Tuppence bought a first-class ticket with two pennies and a very sweet face.", "> And a pillow mint!", "She slept all the way to the sea and all the way back again. She says it was the best holiday she ever missed."] } ];
 const heistNo = i => LEVELS[i] && LEVELS[i].noKitten ? -1 : LEVELS.slice(0, i).filter(l => l.world >= 0 && !l.noKitten).length;   // counting only heists with a kitten in them
 const kittenFor = i => LEVELS[i] && LEVELS[i].world >= 0 && !LEVELS[i].noKitten ? KITTENS[heistNo(i)] : null;
 const rescued = i => !!(save.kittens && save.kittens[heistNo(i)]);
@@ -3039,13 +3099,14 @@ function poseKitten(k, dt, t, lookAt) {
   k.ears.forEach(e => { e.rotation.z = -e.sx * (k.tilt * e.sx > 0 ? .15 : 0); });
   // blink, shut eyes for a nap, and mew
   k.blink -= dt; if (k.blink < 0) k.blink = 1.8 + Math.random() * 3;
-  const shut = k.blink < .1 || lie > .6;
+  k.slow = Math.max(0, (k.slow || 0) - dt); k.ping = Math.max(0, (k.ping || 0) - dt);
+  const shut = k.blink < .1 || lie > .6 || k.slow > .5 && k.slow < 1.6;
   k.lidK = lerp(k.lidK, shut ? 1 : 0, Math.min(1, dt * (shut ? 30 : 14)));
   k.eyes.forEach(e => { e.lid.rotation.x = lerp(e.lidOpen, e.lidShut, k.lidK); e.look.rotation.y = clamp(k.lookY * .4, -.3, .3); });
   k.mew = Math.max(0, k.mew - dt);
   const mf = k.mew > 0 ? Math.round(Math.sin(clamp(1 - k.mew / .6, 0, 1) * Math.PI) * 4) : 0;
   k.mouthMat.diffuseTexture = callie.mouthFrames[mf];
-  k.heart.setEnabled(k.mew > 0 || k.hearts > 0); if (k.heart.isEnabled()) { k.heart.position.y = 1.0 + (k.hearts > 0 ? (1.2 - k.hearts) * .5 : 0); k.heart.scaling.setAll(.8 + Math.sin(t * 9) * .08); }
+  k.heart.setEnabled(k.mew > 0 || k.hearts > 0 || k.ping > 0); { const rg = k.ping > 0 ? 1 : 0; if (k.heart.renderingGroupId !== rg) k.heart.renderingGroupId = rg; } if (k.heart.isEnabled()) { k.heart.position.y = 1.0 + (k.hearts > 0 ? (1.2 - k.hearts) * .5 : 0); k.heart.scaling.setAll((.8 + Math.sin(t * 9) * .08) * (k.ping > 0 ? 1.9 : 1)); }
   if (k.hearts > 0) k.hearts -= dt;
   kittenTail(k, t);
   k.root.position.set(k.x, k.y, k.z); k.root.rotation.y = k.face;
@@ -3072,7 +3133,7 @@ function kittenSpot(def) {
 }
 function freeAt(x, z, y) { return !boxesAt(x, z).some(b => b.top > y + .35 && (b.bottom ?? -99) < y + .3 && inBox(b, x, z)) && !!support(x, z, y + .3); }
 function buildKittens(def) {
-  L.kits = []; L.ktrail = [];
+  L.kits = []; L.ktrail = []; L.toys = [];
   if (def.home && !def.den) {
     // every rescued kitten lives at home now
     const spots = []; for (let r = 1; r < L.rows - 1; r++) for (let c = 1; c < L.cols - 1; c++) { const x = c * TS, z = -r * TS; if (freeAt(x, z, 0) && !(L.spots || []).some(sp => Math.hypot(sp.x - x, sp.z - z) < 1.2)) spots.push([x, z]); }
@@ -3081,7 +3142,9 @@ function buildKittens(def) {
       if (!save.kittens[n]) return;
       const k = makeKitten(kd, L.root), [x, z] = spots[(n * 7) % spots.length] || [L.start.x, L.start.z];
       Object.assign(k, { mode:'home', x, z, y:0, face:Math.random() * 6, act:'sit', actT:1 + Math.random() * 3 });
-      k.tag = nameTag(kd.name, k.root); L.kits.push(k); L.dynamic.push(k.root);
+      k.n = n; k.tag = nameTag(kd.name, k.root); L.kits.push(k); L.dynamic.push(k.root);
+      if (loveOf(n) === 7) wearBow(k);
+      addKitToy(k, spots[(n * 7 + 3) % spots.length] || [x, z]);
     });
     return;
   }
@@ -3155,7 +3218,168 @@ function moveKitten(k, tx, tz, ty, dt) {
   if (v > .4) { k.still = 0; k.sit = false; } else { k.still = (k.still || 0) + dt; k.sit = k.still > .5; }
 }
 // at home: the kittens wander about, sit and wash, nap, hop in the boxes and trot over to say hello
+// ---------- making friends: a cuddle, a game with its toy and its favourite trick earn a kitten's three hearts ----------
+const LOVE = { cuddle:1, play:2, trick:4 }, loveOf = n => save.kitLove[n] || 0, hearts3 = v => [1, 2, 4].filter(b => v & b).length;
+const TOY_NAMES = { sock:'a stripy sock', ball:'a ball of yarn', bow:'a red bow tie', cushion:'a tiny cushion', mouse:'a toy mouse', feather:'a big feather', fish:'a squeaky fish' };
+const CAT_NAMES = { meow:'Meow', loaf:'Loaf', knead:'Knead', blink:'Slow blink' };
+const BOW_COLS = ['#e8508a', '#3a8ad8', '#f2b62b', '#58b868', '#a060e0', '#e8603a'];
+function wearBow(k) {
+  if (k.bow) return; const m = mat(BOW_COLS[k.n % BOW_COLS.length], { spec:.4 }), b = k.bow = node(k.body, 0, .66, .56);
+  for (const sx of [-1, 1]) { const w = sph(b, .2, m, sx * .11, 0, 0, 1.1, .85, .5, 10); w.rotation.z = sx * .3; } sph(b, .1, m, 0, 0, .03, 1, 1, .8, 8);
+  b.getChildMeshes().forEach(q => { q.isPickable = false; glow.addExcludedMesh(q); });
+}
+function addKitToy(k, [x, z]) {
+  const n = node(L.root, x, 0, z), kind = k.kd.toy, spin = node(n), c = BOW_COLS[(k.n * 5 + 2) % BOW_COLS.length], m = mat(c), w = mat('#fff4e0');
+  if (kind === 'ball') { sph(spin, .3, m, 0, .15, 0, 1, 1, 1, 12); for (const a of [0, 1, 2]) { const t = tor(spin, { diameter:.29, thickness:.03, tessellation:16 }, w, 0, .15, 0); t.rotation.set(a * 1.1, a * .9, a * .6); } }
+  else if (kind === 'sock') { for (let i = 0; i < 4; i++) cyl(spin, { diameter:.15, height:.08, tessellation:10 }, i % 2 ? w : m, -.12 + i * .08, .075, 0).rotation.z = Math.PI / 2; sph(spin, .17, m, .2, .08, .07, .9, .9, 1.6, 10); }
+  else if (kind === 'bow') { for (const sx of [-1, 1]) sph(spin, .2, mat('#c8303a'), sx * .11, .08, 0, 1.1, .7, .8, 10); sph(spin, .1, mat('#8a1a24'), 0, .09, 0); }
+  else if (kind === 'cushion') { sph(spin, .46, m, 0, .09, 0, 1, .36, 1, 14); sph(spin, .06, w, 0, .175, 0, 1, .6, 1, 8); }
+  else if (kind === 'mouse') { sph(spin, .2, mat('#a8b0c0'), 0, .09, 0, .9, .85, 1.5, 10); for (const sx of [-1, 1]) sph(spin, .1, mat('#f4a3b4'), sx * .07, .18, .08, 1, 1, .4, 8); const t = cyl(spin, { diameter:.025, height:.22, tessellation:6 }, mat('#f4a3b4'), 0, .08, -.24); t.rotation.x = Math.PI / 2; }
+  else if (kind === 'feather') { const f = sph(spin, .16, m, 0, .05, .08, 1, .3, 2.6, 10); f.rotation.y = .3; const q = cyl(spin, { diameter:.025, height:.5, tessellation:6 }, w, 0, .05, -.04); q.rotation.x = Math.PI / 2; }
+  else { sph(spin, .2, mat('#ff9a3c'), 0, .09, 0, .6, .85, 1.7, 10); const t = sph(spin, .16, mat('#ff9a3c'), 0, .09, -.2, .3, 1, .7, 8); t.rotation.x = .4; for (const sx of [-1, 1]) sph(spin, .035, mat('#2b2340'), sx * .055, .12, .1); }
+  n.getChildMeshes().forEach(q => { q.isPickable = false; shadows.addShadowCaster(q); });
+  k.toy = { n, spin, x, z, vx:0, vz:0, k, played:0, roll:kind === 'ball' }; L.toys.push(k.toy); L.dynamic.push(n);
+}
+function kickToy(ty, dx, dz, v) { const d = Math.hypot(dx, dz) || 1; ty.vx = dx / d * v; ty.vz = dz / d * v; ty.hop = 1; tone(ty.k.kd.toy === 'fish' || ty.k.kd.toy === 'mouse' ? 1500 : 520, .08, 'triangle', .035, ty.k.kd.toy === 'fish' || ty.k.kd.toy === 'mouse' ? 1900 : 700); }
+function stepToys(dt) {
+  for (const ty of L.toys) {
+    const dP = Math.hypot(ty.x - P.x, ty.z - P.z);
+    if (dP < .5 && P.speed > 1 && P.y < .4 && !(ty.hop > .5)) { kickToy(ty, ty.x - P.x + P.vx * .2, ty.z - P.z + P.vz * .2, 4); callKit(ty); }
+    const v = Math.hypot(ty.vx, ty.vz);
+    if (v > .05) {
+      if (freeAt(ty.x + ty.vx * dt + Math.sign(ty.vx) * .18, ty.z, 0)) ty.x += ty.vx * dt; else ty.vx *= -.6;
+      if (freeAt(ty.x, ty.z + ty.vz * dt + Math.sign(ty.vz) * .18, 0)) ty.z += ty.vz * dt; else ty.vz *= -.6;
+      const f = Math.max(0, 1 - dt * 1.8); ty.vx *= f; ty.vz *= f; if (ty.roll) ty.spin.rotation.y += v * dt * 3; else ty.n.rotation.y += v * dt * 1.4;
+    }
+    ty.hop = Math.max(0, (ty.hop || 0) - dt * 2.4); ty.n.position.set(ty.x, Math.sin(ty.hop * Math.PI) * .35, ty.z);
+  }
+}
+// Callie sent a toy flying: its kitten comes tearing after it
+function callKit(ty) { const k = ty.k; ty.played = 3; if (k.act === 'boxed' || k.act === 'gobox') { if (k.box) k.box.kit = null; if (k.act === 'boxed') k.hop = 1; k.box = null; k.y = 0; } k.nap = false; k.act = 'fetch'; k.actT = 6; k.bats = 2; }
+function befriend(k, what) {
+  const was = loveOf(k.n), now = was | LOVE[what]; k.hearts = 1.6; k.mew = .6; mewSound(1.1);
+  if (now !== was) {
+    save.kitLove[k.n] = now; persist(); burst(k.x, k.y + .6, k.z, '#ff8ab0', 18, { col2:'#ffe27a', max:.24 }); sfx.fish();
+    if (now === 7) { wearBow(k); k.hop = 1; setTimeout(sfx.win, 250); }
+  }
+  kitCard(k);
+}
+let kitCardT = 0;
+function kitCard(k) {
+  const v = loveOf(k.n), el = $('kitCard'), row = (b, t) => `<li class="${v & b ? 'on' : ''}"><i>${v & b ? '♥' : '♡'}</i>${t}</li>`;
+  el.innerHTML = `<b>${k.kd.name}</b><span>${k.kd.trait}</span><ul>${row(1, 'Loves a cuddle')}${row(2, `Loves to chase ${TOY_NAMES[k.kd.toy]}`)}${row(4, v & 4 ? `Loves it when Callie ${{ meow:'meows', loaf:'loafs', knead:'kneads', blink:'slow-blinks' }[k.kd.trick]}` : 'Loves one of Callie\'s cat tricks. Which one?')}</ul>${v === 7 ? `<p>${save.kitTales[k.n] ? 'Best friends!' : 'Best friends! There\'s a new story at Callie\'s bed.'}</p>` : ''}`;
+  $('toast').classList.remove('on'); el.classList.add('on'); kitCardT = v === 7 ? 5.5 : 4.5;
+}
+// ---------- the Paw button at home: cuddles, toys and bedtime ----------
+const bedAt = () => { const d = L.def; for (let r = 0; r < d.floors[0].length; r++) { const c = d.floors[0][r].indexOf('b'); if (c >= 0) return [c * TS, -r * TS]; } return null; };
+let homeTip = '';
+function kittenInput() {
+  if (!L.def.home || L.def.den) { if (homeTip) { homeTip = ''; $('pawTip').classList.remove('on'); } return false; }
+  let tip = '', act = null;
+  if (!P.box && L.kits.length && state === 'play') {
+    const bed = L.bedXZ || (L.bedXZ = bedAt()), near = L.kits.filter(k => k.act !== 'boxed').map(k => [Math.hypot(k.x - P.x, k.z - P.z), k]).sort((a, b) => a[0] - b[0])[0], ty = L.toys.map(q => [Math.hypot(q.x - P.x, q.z - P.z), q]).sort((a, b) => a[0] - b[0])[0];
+    if (bed && Math.hypot(bed[0] - P.x, bed[1] - P.z) < 1.75) { tip = 'Bedtime story'; act = bedtime; }
+    else if (near && near[0] < 1.15 && !(ty && ty[0] < near[0] * .7)) { const k = near[1]; tip = `Cuddle ${k.kd.name}`; act = () => { k.act = 'sit'; k.nap = false; k.actT = 3; k.face = Math.atan2(P.x - k.x, P.z - k.z); P.face = Math.atan2(k.x - P.x, k.z - P.z); CAT.purr = 2; callie.nuz = 1; befriend(k, 'cuddle'); }; }
+    else if (ty && ty[0] < 1) { const q = ty[1]; tip = `Bat ${q.k.kd.name}'s toy`; act = () => { callie.swipe = 1; sfx.paw(); kickToy(q, q.x - P.x, q.z - P.z, 5.5); callKit(q); }; }
+  }
+  if (tip !== homeTip) { homeTip = tip; const e = $('pawTip'); e.innerHTML = tip ? `${isTouch ? '<b>Paw</b>' : '<kbd>F</kbd>'} ${tip}` : ''; e.classList.toggle('on', !!tip); }
+  if (act && input.paw) { input.paw = false; act(); return true; }
+  return false;
+}
+// ---------- bedtime: the lights go down, everyone piles onto the rug, and Callie tells a story ----------
+function bedtime() {
+  const pals = L.kits.filter(k => loveOf(k.n) === 7), fresh = pals.filter(k => !save.kitTales[k.n]), all = KITTENS.every((k, n) => save.kitTales[n]);
+  if (!pals.length) { toast('Bedtime stories are for best friends. Fill all three of a kitten\'s hearts first!', 3.6); return; }
+  const last = all && !save.kitTales.all, k = (fresh.length ? fresh : pals)[Math.floor(Math.random() * (fresh.length || pals.length))], [bx, bz] = L.bedXZ;
+  curKit = k.kd;
+  SCENES.__bed = last ? [['narrator', 'The lamp is low. Twenty kittens are in one heap, and nobody knows whose paw is whose.'], ['callie', 'Once there was a cat who stole things. Rings and crowns and jewels. But every time she came home, the house was quiet.'], ['kit', 'Then what did she steal?'], ['callie', 'Nothing. She went out looking for treasure and found twenty lost kittens instead. She never got to keep a single crown.'], ['kit', 'Was she sad?'], ['callie', 'Not for one minute. Goodnight, my treasures.']]
+    : [['narrator', `The lamp is low. ${k.kd.name} climbs into the warm bit next to Callie.`], ...k.kd.tale.map(t => t[0] === '>' ? ['kit', t.slice(2)] : ['callie', t]), ['narrator', L.kits.length > 1 ? 'One by one, the kittens fall asleep. Goodnight, everybody.' : `${k.kd.name} is already asleep. Goodnight.`]];
+  fade(() => {
+    // Callie lies down beside the bed with the storybook kitten tucked in and the others round about
+    const face = 2.1; placeCat(bx + 2, bz - .6, 0); P.face = callie.root.rotation.y = face; catAct('loaf', true); CAT.story = true; callie.sitK = callie.lieK = 1; callie.idleT = 17;
+    [k, ...L.kits.filter(q => q !== k)].forEach((q, i) => { if (q.box) { q.box.kit = null; q.box = null; } const sd = i % 2 ? -1 : 1, j = i >> 1, a = face + sd * (.95 + (j % 5) * .42), d = .95 + (j % 5 ? .15 : 0) + Math.floor(j / 5) * .75;
+      let x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; if (!freeAt(x, z, 0)) { const m = 1.7 + (i % 3) * .3, b2 = face + sd * (.75 + (i % 4) * .12); x = P.x + Math.sin(b2) * m; z = P.z + Math.cos(b2) * m; } if (!freeAt(x, z, 0)) [x, z] = L.homeSpots[(i * 5) % L.homeSpots.length];
+      Object.assign(q, { x, z, y:0, spd:0, act:'sit', actT:8 + Math.random() * 5, nap:i > 0, sit:true, face:Math.atan2(P.x - x, P.z - z) }); });
+    $('night').classList.add('on'); $('toast').classList.remove('on'); $('kitCard').classList.remove('on');
+    playScene('__bed', () => { delete story.seen.__bed; if (last) save.kitTales.all = 1; else save.kitTales[k.n] = 1; persist(); L.kits.forEach(q => { q.nap = true; q.hearts = 0; }); $('night').classList.remove('on'); CAT.story = false;
+      state = 'play'; setPlaying(true); canvas.focus(); const left = KITTENS.filter((q, n) => save.kitTales[n]).length; toast(last ? 'Every story told. Sweet dreams!' : `Bedtime stories: ${left} of ${KITTENS.length}`, 3); }, { inworld:true, bed:true, npc:{ x:k.x, z:k.z } });
+  });
+}
+let curKit = KITTENS[0];
+
+/* ---------- Callie's cat buttons: meow, loaf, knead and slow blink ---------- */
+const CAT = { act:null, t:0, mew:0, cool:0, slow:0, purr:0, story:false }, CAT_ACTS = [['meow', '😺', 'Z'], ['loaf', '🍞', 'X'], ['knead', '🐾', 'G'], ['blink', '😌', 'B']];
+function calMeow() { tone(560, .12, 'triangle', .07, 820); tone(820, .3, 'triangle', .07, 470, .11); }
+const folkNear = d => [...(L.npcs || []), ...(L.elves || [])].filter(e => Math.hypot(e.x - P.x, e.z - P.z) < d);
+function loveFolk(d) { const f = folkNear(d).slice(0, 6); for (const e of f) burst(e.x, (e.y != null ? e.y : e.m ? e.m.root.position.y : P.y) + 1.9, e.z, '#ff8ab0', 9, { col2:'#ffc0d8', grav:0, pmax:1.2, max:.24 }); return f.length; }
+function catAct(id, force) {
+  if (!force && state !== 'play') return;
+  const heist = !L.def.hub && !L.def.home && !L.vilHub, homeK = L.def.home && !L.def.den ? L.kits : [];
+  if (id === 'meow') {
+    if (CAT.cool > 0) return; CAT.cool = 1.1; CAT.mew = .55; calMeow();
+    if (heist) {
+      noiseAt(P.x, P.z, P.y, 7, true); const k = L.kit;
+      if (k && k.mode === 'wait') setTimeout(() => { if (!L || L.kit !== k || k.mode !== 'wait' || state !== 'play') return; k.mew = .6; k.ping = 2.6; mewSound(1.2);
+        const a = angDiff(yaw + Math.PI, Math.atan2(k.x - P.x, k.z - P.z)), far = Math.hypot(k.x - P.x, k.z - P.z), up = k.y - P.y > 1.6 ? ', upstairs' : k.y - P.y < -1.6 ? ', downstairs' : '';
+        toast(`"Mew!" That's ${k.kd.name}, ${far < 5 ? 'very close' : Math.abs(a) < .8 ? 'somewhere ahead' : Math.abs(a) > 2.3 ? 'somewhere behind you' : a > 0 ? 'off to the right' : 'off to the left'}${up}.`, 2.6); }, 650);
+      else hint('meow', 'Meow! Guards come to look for that cat. Handy, if you\'re not there when they arrive.');
+    }
+    for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 9 && k.act !== 'boxed' && k.act !== 'gobox') { k.mewWait = 9; setTimeout(() => { k.mew = .6; mewSound(.5); }, 350 + Math.random() * 700); if (k.act !== 'fetch') { k.nap = false; k.act = 'visit'; k.actT = 4; k.quiet = true; } }
+    if (!heist && !homeK.length && loveFolk(6)) hint('aww', 'Aww! Everybody loves a meow.');
+  } else if (id === 'blink') {
+    CAT.slow = 1.7; tone(420, .5, 'sine', .035, 340);
+    for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 5) k.slow = 2.6;
+    if (heist) {
+      for (const g of L.guards) if (!g.robot && !g.ghost && !g.tail && !g.asleep && !g.charmed && Math.hypot(g.x - P.x, g.z - P.z) < G_RANGE && Math.abs(g.y - P.y) < 1.6 && Math.abs(angDiff(g.face, Math.atan2(P.x - g.x, P.z - g.z))) < 1 && los(g.x, g.y + G_EYE, g.z, P.x, P.y + .5, P.z) && !P.box) {
+        g.charmed = true; g.smit = [5, 3.2, 2][modeNow()]; g.alert = 0; g.look = null; g.inv = null; if (g.home) { g.home = null; } tone(660, .2, 'sine', .05, 990); toast('"Awww..." The guard has gone all soppy. It only works once on each guard, so run!', 2.6); break;
+      }
+    } else if (!homeK.length && loveFolk(6)) hint('aww', 'A slow blink means "I love you" in cat.');
+  } else {
+    if (!force && (!P.grounded || P.box || P.climbing || P.ladder || P.zip || P.ride || P.sled || P.disg > 0)) return;
+    if (CAT.act === id && !force) { CAT.act = null; return; }
+    CAT.act = id; CAT.t = 0; P.vx = P.vz = 0; input.sneakToggle = false; $('sneakBtn').classList.remove('on'); sfx.paw();
+    if (id === 'loaf') { if (heist) hint('loaf', 'A perfect loaf. Guards take longer to notice a loaf.'); for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 4 && k.act !== 'boxed' && k.act !== 'gobox') { k.act = 'sit'; k.nap = true; k.actT = 5; } }
+    else for (const k of homeK) if (Math.hypot(k.x - P.x, k.z - P.z) < 4) k.hearts = 1.2;
+    if (!heist && !homeK.length) loveFolk(5);
+  }
+  if (!force) { const fan = homeK.filter(k => k.kd.trick === id && k.act !== 'boxed' && Math.hypot(k.x - P.x, k.z - P.z) < 3.6).sort((a, b) => (loveOf(a.n) & 4) - (loveOf(b.n) & 4) || Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (fan) { fan.nap = false; befriend(fan, 'trick'); } }
+}
+function stepCat(dt, m) {
+  CAT.cool = Math.max(0, CAT.cool - dt); CAT.mew = Math.max(0, CAT.mew - dt); CAT.slow = Math.max(0, CAT.slow - dt); CAT.purr = Math.max(0, CAT.purr - dt);
+  if (kitCardT > 0 && (kitCardT -= dt) <= 0) $('kitCard').classList.remove('on');
+  if (!CAT.act) return; CAT.t += dt;
+  if (CAT.t > .15 && (m.mag > .1 || Math.abs(m.turn || 0) > .3) || !P.grounded || P.box || P.sneak) CAT.act = null;
+}
+
+/* ---------- how tricky: Cosy, Classic or Master Thief ---------- */
+const MODES = [{ name:'Cosy', icon:'🧶', text:'Slow, sleepy guards. If they catch you, it\'s a tickle and you carry on close by.', spd:.68, see:.42 },
+  { name:'Classic', icon:'🐾', text:'The usual heist. Get caught and you go back to the last paw print.', spd:1, see:1 },
+  { name:'Master Thief', icon:'🎩', text:'Sharp, speedy guards, and getting caught sends you back to the way in.', spd:1.18, see:1.45 }];
+let tickles = 0, masterRun = false, safeSpots = [], safeT = 0;
+const modeNow = () => L && L.holo ? 1 : save.mode, tricky = () => MODES[modeNow()];   // training always plays by the usual rules
+function setMode(i) { save.mode = i; if (i !== 2) masterRun = false; persist(); drawModes(); }
+function drawModes() {
+  const el = $('briefModes'); el.innerHTML = `<div class="mRow" role="group" aria-label="How tricky?">${MODES.map((m, i) => `<button class="${i === save.mode ? 'on' : ''}" aria-pressed="${i === save.mode}">${m.icon} ${m.name}</button>`).join('')}</div><p>${MODES[save.mode].text}</p>`;
+  [...el.querySelectorAll('button')].forEach((b, i) => b.onclick = () => { sfx.click(); setMode(i); if (i === 2) masterRun = true; });
+  $('modePause').textContent = `${MODES[save.mode].icon} Mode: ${MODES[save.mode].name}`;
+}
+// Cosy: remember quiet places Callie has just been, so a tickle only costs a few steps
+function stepSafe(dt) {
+  if (modeNow() !== 0 || (safeT -= dt) > 0) return; safeT = .5;
+  if (!P.grounded || P.climbing || P.box || P.zip || !P.onC || P.onC.mover || P.onC.spin || P.onC.bouncy || P.onC.water || (L.lifts || []).some(l => l.c === P.onC) || L.guards.some(g => (g.alert || 0) > .1)) return;
+  const l = safeSpots[safeSpots.length - 1]; if (l && Math.hypot(l.x - P.x, l.z - P.z) < 1.2) return;
+  safeSpots.push({ x:P.x, z:P.z, y:P.y }); if (safeSpots.length > 14) safeSpots.shift();
+}
+function safeSpot(who) {
+  if (modeNow() === 2 && !L.mission && W.id !== 'xmas') return { x:L.start.x, z:L.start.z, y:L.start.y || 0 };
+  if (modeNow() === 0 && !L.mission && W.id !== 'xmas') for (let i = safeSpots.length - 1; i >= 0; i--) {
+    const q = safeSpots[i], f = support(q.x, q.z, q.y + .3); if (!f || Math.abs(f.top - q.y) > .15 || !freeAt(q.x, q.z, q.y)) continue;
+    if (L.guards.every(g => g.asleep ? Math.hypot(g.x - q.x, g.z - q.z) > 2 : Math.abs(g.y - q.y) > 1.6 || Math.hypot(g.x - q.x, g.z - q.z) > 5) && !(L.lasers || []).length) return q;
+  }
+  return checkpoint;
+}
 function stepHomeKittens(dt) {
+  stepToys(dt);
   const clear = (ax, az, bx, bz) => { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / .3); for (let i = 1; i <= n; i++) if (!freeAt(lerp(ax, bx, i / n), lerp(az, bz, i / n), 0)) return false; return true; };
   for (const k of L.kits) {
     const dC = Math.hypot(k.x - P.x, k.z - P.z);
@@ -3163,16 +3387,25 @@ function stepHomeKittens(dt) {
     if (k.act === 'walk' || k.act === 'visit') {
       const [tx, tz] = k.act === 'visit' ? [P.x - Math.sin(P.face) * .2 + (k.x - P.x) * .3, P.z - Math.cos(P.face) * .2 + (k.z - P.z) * .3] : k.to;
       moveKitten(k, tx, tz, 0, dt); k.spd = Math.min(k.spd, .55);
-      if (Math.hypot(tx - k.x, tz - k.z) < (k.act === 'visit' ? .75 : .1) || (k.actT -= dt) <= 0) { if (k.act === 'visit') { k.mew = .6; mewSound(.8); k.hearts = 1.2; } k.act = 'sit'; k.actT = 2 + Math.random() * 3; }
+      if (Math.hypot(tx - k.x, tz - k.z) < (k.act === 'visit' ? .75 : .1) || (k.actT -= dt) <= 0) { if (k.act === 'visit') { k.hearts = 1.2; if (!k.quiet) { k.mew = .6; mewSound(.8); } k.quiet = false; } if (k.zoom > 0) { k.zoom--; const o = L.homeSpots.filter(([x, z]) => Math.hypot(x - k.x, z - k.z) > 2 && clear(k.x, k.z, x, z)); if (o.length) { k.to = o[Math.floor(Math.random() * o.length)]; k.act = 'walk'; k.actT = 4; k.hop = .6; continue; } } k.act = 'sit'; k.actT = 2 + Math.random() * 3; }
       continue;
     }
+    if (k.act === 'fetch') {   // chasing its toy: pounce, bat it on, chase again
+      const ty = k.toy; moveKitten(k, ty.x, ty.z, 0, dt * .6);
+      if (Math.hypot(ty.x - k.x, ty.z - k.z) < .42) {
+        if (ty.played > 0) { ty.played = 0; befriend(k, 'play'); }
+        if (k.bats-- > 0) { const a = k.face + (Math.random() - .5) * 1.6; kickToy(ty, Math.sin(a), Math.cos(a), 2.6); k.hop = .8; } else { k.act = 'sit'; k.actT = 3; k.hearts = 1; }
+      } else if ((k.actT -= dt) <= 0) { k.act = 'sit'; k.actT = 1; }
+      continue;
+    }
+    if (k.act === 'spin') { k.face += dt * 9; k.spd = .8; k.sit = false; if ((k.actT -= dt) <= 0) { k.act = 'sit'; k.actT = 2; k.tiltTo = .35; k.tiltWait = 1.5; } continue; }
     if (k.act === 'gobox') {
       const b = k.box; if (!b || P.box === b) { k.act = 'sit'; k.actT = 1; if (b) b.kit = null; k.box = null; continue; }
       moveKitten(k, b.x, b.z, 0, dt); k.spd = Math.min(k.spd, .6);
       if (Math.hypot(b.x - k.x, b.z - k.z) < .55) { k.act = 'boxed'; k.hop = 1; k.actT = 5 + Math.random() * 6; }
       continue;
     }
-    if (k.act === 'boxed') {
+    if (k.act === 'boxed') { if (k.kd.quirk === 'box') k.actT += dt * .5;
       if (P.box === k.box || (k.actT -= dt) <= 0) { k.act = 'sit'; k.actT = 1.5; const b = k.box; b.kit = null; k.box = null; k.hop = 1; k.x = b.x + Math.sin(k.face) * .7; k.z = b.z + Math.cos(k.face) * .7; k.y = 0; continue; }
       kittenInBox(k, k.box, 0); if ((k.mewWait -= dt) <= 0) { k.mewWait = 4 + Math.random() * 4; k.mew = .6; mewSound(.3); }
       continue;
@@ -3181,6 +3414,16 @@ function stepHomeKittens(dt) {
     k.spd = lerp(k.spd, 0, Math.min(1, dt * 8)); k.sit = true;
     if ((k.actT -= dt) > 0) continue;
     k.nap = false;
+    // half the time it does what it loves best
+    if (Math.random() < .5) {
+      const q = k.kd.quirk;
+      if (q === 'nap') { k.act = 'sit'; k.nap = true; k.actT = 9 + Math.random() * 8; continue; }
+      if (q === 'shadow' && dC > 1.2 && dC < 12) { k.act = 'visit'; k.actT = 5; k.quiet = Math.random() < .7; continue; }
+      if (q === 'toy') { k.act = 'fetch'; k.actT = 6; k.bats = 2; continue; }
+      if (q === 'chat') { k.mew = .6; mewSound(.6); k.actT = 2.5; continue; }
+      if (q === 'zoom') { if (Math.random() < .4) { k.act = 'spin'; k.actT = 1.6; continue; } k.zoom = 3; }
+      if (q === 'box') { const fb = (L.boxes || []).filter(b => !b.kit && P.box !== b); if (fb.length) { k.box = fb[Math.floor(Math.random() * fb.length)]; k.box.kit = k; k.act = 'gobox'; k.actT = 8; continue; } }
+    }
     const roll = Math.random(), freeBox = (L.boxes || []).filter(b => !b.kit && P.box !== b);
     if (roll < .22 && dC < 6) { k.act = 'visit'; k.actT = 5; }
     else if (roll < .42 && freeBox.length) { k.box = freeBox[Math.floor(Math.random() * freeBox.length)]; k.box.kit = k; k.act = 'gobox'; k.actT = 8; }
@@ -3370,10 +3613,11 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
   // standing still for a while, she sits down; sitting a while longer, she has a wash
   const guardNear = L && L.guards && L.guards.some(g => Math.hypot(g.x - P.x, g.z - P.z) < 6 || (g.alert || 0) > .2);
   c.idleT = (!moving && !air && !sneak && state === 'play' && !P.climbing && !guardNear) ? c.idleT + dt : 0;
+  const loaf = CAT.act === 'loaf', kn = CAT.act === 'knead'; if (loaf) c.idleT = 17; else if (kn || CAT.slow > 0 || c.wasLoaf) c.idleT = 0; c.wasLoaf = loaf;
   c.sitK = lerp(c.sitK, c.idleT > 3 ? 1 : 0, Math.min(1, dt * (c.idleT > 3 ? 3.5 : 12)));
   // sit long enough and she lies down, curls up and purrs
   c.lieK = lerp(c.lieK || 0, c.idleT > 16 ? 1 : 0, Math.min(1, dt * (c.idleT > 16 ? 1.6 : 10)));
-  const lie = c.lieK; setPurr(lie > .5 && state === 'play' ? (lie - .5) * 2 : 0);
+  const lie = c.lieK; setPurr(kn || CAT.purr > 0 ? 1.2 : lie > .5 && (state === 'play' || CAT.story) ? (lie - .5) * 2 : 0);
   if (c.sitK > .9 && lie < .1) { if ((c.groomWait -= dt) <= 0 && c.groom <= 0) { c.groom = 2.6; c.groomWait = 5 + Math.random() * 5; } } else c.groomWait = 2.5;
   c.groom = Math.max(0, c.groom - dt);
   const gr = c.groom > 0 ? Math.sin(clamp(1 - c.groom / 2.6, 0, 1) * Math.PI) : 0, sit = c.sitK;
@@ -3391,6 +3635,7 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
     l.rotation.x = rx; l.scaling.y = sy; l.rotation.z = 0;
   });
   if (gr > 0) { c.legs[1].rotation.x = .5 - 2.3 * gr; c.legs[1].rotation.z = -.3 * gr; }
+  if (kn) for (const i of [0, 1]) { const u = Math.max(0, Math.sin(t * 5 + i * Math.PI)); c.legs[i].rotation.x = -.55 - u * .3; c.legs[i].scaling.y = 1 - u * .22; }   // making biscuits
   if (c.swipe > 0) { c.swipe = Math.max(0, c.swipe - dt * 3); c.legs[1].rotation.x = -1.6 * Math.sin(c.swipe * Math.PI); }
   // body: bob in step, lean into turns, low and slinky when sneaking, nose up when sitting
   const yaw = c.root.rotation.y, turn = dt > 0 ? angDiff(c.lastYaw, yaw) / dt : 0; c.lastYaw = yaw;
@@ -3399,6 +3644,7 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
   c.body.rotation.x = air ? clamp(-vy * .035, -.35, .35) : -sit * .5 * (1 - lie) + Math.sin(c.phase * 2) * .03 * spd;
   if ((P.sled || P.ride || P.chute) && c === callie) { c.legs.forEach((l, i) => { l.rotation.x = i < 2 ? -.75 : -1.5; l.scaling.y = .85; }); c.body.position.y = -.16; c.body.rotation.x = -.18; }
   if (P.belly && c === callie) { c.legs.forEach((l, i) => { l.rotation.x = i < 2 ? -1.45 : 1.4; l.scaling.y = .8; }); c.body.position.y = -.24; c.body.rotation.x = .08; }
+  if (kn) { c.body.rotation.x = .1; c.body.rotation.z = Math.sin(t * 5) * .035; c.body.position.y -= .03; }
   c.body.position.y -= lie * .2; c.body.scaling.set(1 + lie * Math.sin(t * 3.4) * .015, 1 + lie * Math.sin(t * 3.4) * .025, 1);
   c.body.rotation.z = c.lean + sk * Math.sin(c.phase) * .05 * spd;
   // head: watch whatever matters (a guard, the clue), glance about when idle, wash when grooming
@@ -3411,15 +3657,18 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
   c.head.rotation.x = c.lookX + sk * .18 + (air ? (vy > 0 ? -.15 : .12) : 0) + sit * .35 + gr * (.35 + Math.sin(t * 11) * .08);
   c.head.rotation.z = Math.sin(t * 1.3) * .04 * (1 - spd) * (1 - lie) + c.lean * .5 + gr * .25 + lie * .22;
   if (lie > .01) { c.head.rotation.x = lerp(c.head.rotation.x, .3, lie); c.head.rotation.y *= 1 - lie; }
+  if (loaf && lie > .01) { c.head.rotation.x = lerp(c.head.rotation.x, .02 + Math.sin(t * 1.1) * .03, lie); c.head.rotation.z *= 1 - lie; }
+  if (kn) { c.head.rotation.x = .22 + Math.sin(t * 5) * .03; c.head.rotation.y *= .2; }
+  if (c.nuz > 0) { c.nuz = Math.max(0, c.nuz - dt * .7); const u = Math.sin(c.nuz * Math.PI); c.head.rotation.x += u * .5; c.head.rotation.z += Math.sin(c.nuz * 18) * .22 * u; }
   // ears: flick now and then, flatten back when sneaking or when a guard gets suspicious
   const wary = Math.min(1, sk + (L && L.guards ? Math.max(0, ...L.guards.map(g => (g.alert || 0) * (Math.hypot(g.x - P.x, g.z - P.z) < 10 ? 1 : 0))) : 0) * 1.5 + c.poof);
   if ((c.twitchWait -= dt) <= 0) { c.twitch[Math.random() < .5 ? 0 : 1] = 1; c.twitchWait = 1.5 + Math.random() * 3.5; }
   c.ears.forEach((e, i) => { c.twitch[i] = Math.max(0, c.twitch[i] - dt * 7); const tw = Math.sin(c.twitch[i] * Math.PI);
     e.rotation.z = e.base - e.sx * (wary * .75 + tw * .25); e.rotation.x = -wary * .55 - tw * .35 + (air ? -.2 : 0); });
   // blink (eyes go wide when she's caught)
-  c.blink -= dt; const shut = c.blink < .11 || gr > .3 || lie > .6;
+  c.blink -= dt; const shut = c.blink < .11 || gr > .3 || lie > .6 && !loaf || kn || c.nuz > .15 || CAT.slow > .35 && CAT.slow < 1.35;
   if (c.blink < 0) c.blink = 2.2 + Math.random() * 3.2;
-  c.lidK = lerp(c.lidK, shut ? 1 : -c.poof * .15 + (sneak ? .22 : 0), Math.min(1, dt * (shut ? 30 : 14)));
+  c.lidK = lerp(c.lidK, shut ? 1 : -c.poof * .15 + (sneak ? .22 : 0), Math.min(1, dt * (CAT.slow > 0 ? 5 : shut ? 30 : 14)));
   c.eyes.forEach(e => { e.lid.rotation.x = lerp(e.lidOpen, e.lidShut, clamp(c.lidK, -.12, 1)); e.scaling.y = 1 + c.poof * .15; e.scaling.x = 1 + c.poof * .1;
     e.look.rotation.y = clamp(c.lookY * .5, -.3, .3); e.look.rotation.x = clamp(-c.lookX * .4, -.2, .2); });
   // the mask ribbon flutters as she runs
@@ -3451,7 +3700,7 @@ function poseCallie(dt, t, spd, air, vy, sneak) {
   if (sit > .9 && gr <= 0) { if ((c.yawnWait -= dt) <= 0 && c.yawn <= 0) { c.yawn = 1.8; c.yawnWait = 9 + Math.random() * 8; } } else c.yawnWait = Math.max(c.yawnWait, 4);
   c.yawn = Math.max(0, c.yawn - dt); const yw = c.yawn > 0 ? Math.sin(clamp(1 - c.yawn / 1.8, 0, 1) * Math.PI) : 0;
   const talking = state === 'story' && sceneQ && sceneQ[sceneI] && sceneQ[sceneI][0] === 'callie' && sceneTyped < sceneQ[sceneI][1].length;
-  const lick = gr > .2 ? (.55 + Math.sin(t * 11) * .35) : 0, mw = Math.max(lick, yw * 1.2, talking ? .35 + Math.sin(t * 16) * .3 : 0, c.poof * .9);
+  const lick = gr > .2 ? (.55 + Math.sin(t * 11) * .35) : 0, mw = Math.max(lick, yw * 1.2, talking ? .35 + Math.sin(t * 16) * .3 : 0, c.poof * .9, CAT.mew > 0 ? Math.sin(clamp(1 - CAT.mew / .55, 0, 1) * Math.PI) * 1.2 : 0);
   c.mouthK = lerp(c.mouthK, mw, Math.min(1, dt * 14));
   const mf = Math.round(clamp(c.mouthK, 0, 1) * (MOUTH_FRAMES - 1)); if (mf !== c.mouthF) { c.mouthF = mf; c.mouthMat.diffuseTexture = c.mouthFrames[mf]; }
   c.tongue.isVisible = lick > .15; c.tongue.position.set(0, -.012 - lick * .012, .012 + lick * .03); c.tongue.scaling.set(1, .8 + lick * .3, .6 + lick * .9);
@@ -9496,6 +9745,7 @@ function leaveBox(quiet) {
 }
 // before the paw: hop into a box or out again
 function extrasInput(m) {
+  stepCat(1 / 120, m); if (kittenInput()) return;
   if (agentInput()) return;
   if (!L.boxes) return;
   if (L.wk && xmasInput()) return;
@@ -9725,7 +9975,7 @@ function stepExtras(dt) {
 function seenMul() {
   if (P.box) return P.speed < .3 ? 0 : P.box.kind === 'basket' ? .5 : .35;
   if (P.grounded && P.onC && (P.onC.vac || P.onC.ride)) return .35;
-  return 1;
+  return CAT.act === 'loaf' && CAT.t > .5 ? .5 : 1;
 }
 function animExtras(dt, t) {
   if (!L.vacs) return;
@@ -9803,6 +10053,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Digit3') useCrew('ghost');
   if (e.code === 'Digit4') useCrew('yarn');
   if (e.code === 'Digit5') useCrew('tache');
+  if (!e.repeat && !e.metaKey && !e.ctrlKey) { const ca = CAT_ACTS.find(a => e.code === 'Key' + a[2]); if (ca) catAct(ca[0]); }
   if (KEY_MOVE[e.code]) { keys[KEY_MOVE[e.code]] = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'KeyJ') { if (!input.jumpHeld) input.jumpPressed = true; input.jumpHeld = true; e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') keys.sneak = true;
@@ -9868,6 +10119,11 @@ jb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => jb.addEventListener(t, () => { input.jumpHeld = false; jb.classList.remove('on'); }));
 const pb = $('pawBtn');
 pb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input.paw = true; pb.classList.add('on'); setTimeout(() => pb.classList.remove('on'), 150); });
+// the cat button opens a little fan of tricks
+const cb = $('catBtn'), cm = $('catMenu');
+cm.innerHTML = CAT_ACTS.map(([id, ic]) => `<button data-a="${id}"><i>${ic}</i>${CAT_NAMES[id]}</button>`).join('');
+cb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); cm.classList.toggle('on'); cb.classList.toggle('on', cm.classList.contains('on')); });
+cm.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation(); initAudio(); catAct(b.dataset.a); });
 const sb = $('sneakBtn');
 sb.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); input.sneakToggle = !input.sneakToggle; sb.classList.toggle('on', input.sneakToggle); });
 ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive:false }));
@@ -9878,6 +10134,7 @@ function readGamepad() {
   const j = gp.buttons[0] && gp.buttons[0].pressed;
   if (j && !input.gpJump) input.jumpPressed = true;
   input.gpJump = j;
+  for (const [i, a] of [[12, 'meow'], [13, 'loaf'], [14, 'knead'], [15, 'blink']]) { const d = gp.buttons[i] && gp.buttons[i].pressed; if (d && !(input.gpD || {})[a]) catAct(a); (input.gpD = input.gpD || {})[a] = d; }
   const pw = gp.buttons[2] && gp.buttons[2].pressed; if (pw && !input.gpPaw) input.paw = true; input.gpPaw = pw;
   const cb = gp.buttons[3] && gp.buttons[3].pressed; if (cb && !input.gpCam && (state === 'play' || state === 'paused')) cycleCam(); input.gpCam = cb;
   const sn = (gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[6] && gp.buttons[6].value > .4);
@@ -9958,7 +10215,7 @@ function loadSave() {
   if (st) { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, d.story || {}); save.story = st; } else save.story = d.story || {};
   save.stars = save.stars || []; save.best = save.best || []; save.town = save.townV === 8 && save.town || []; save.townV = 8; save.mini = save.mini || {};
   const s = save.story; s.clues = s.clues || {}; s.crew = s.crew || []; s.seen = s.seen || {}; s.pending = s.pending || []; s.bones = s.bones || {}; s.solved = s.solved || [];
-  save.kittens = save.kittens || {}; save.boxKinds = save.boxKinds || {};
+  save.kittens = save.kittens || {}; save.kitLove = save.kitLove || {}; save.kitTales = save.kitTales || {}; save.master = save.master || {}; if (![0, 1, 2].includes(save.mode)) save.mode = 1; save.boxKinds = save.boxKinds || {};
 }
 loadSave();
 let cloudAt = 0, cloudBusy = false, cloudDirty = false, cloudNote = '';
@@ -10045,7 +10302,7 @@ function catSeenBy(ex, ey, ez, face, fov, range) {
   return (1 - d / range * .55) * (tailOut ? .6 : seenMul());
 }
 const G_FOV = .95, G_RANGE = 8.5, G_EYE = 1.95;
-function guardSpeed(g) { return (g.robot ? 2.6 : g.ghost ? 1.7 : 2.3) * (alarm ? 1.38 : 1); }
+function guardSpeed(g) { return (g.robot ? 2.6 : g.ghost ? 1.7 : 2.3) * (alarm ? 1.38 : 1) * tricky().spd; }
 function wake(g) { if (g.asleep) { g.asleep = false; sfx.wake(); } g.awakeT = 6; }
 function noiseAt(x, z, y, radius, investigate) {
   for (const g of L.guards) {
@@ -10087,6 +10344,7 @@ function stepGuard(g, dt) {
   const near = Math.hypot(P.x - g.x, P.z - g.z), sameFloor = Math.abs(P.y - g.y) < 1.6;
   const touch = near < .95 && sameFloor && !P.hidden;
   g.seen = false;
+  if (g.smit > 0) { g.smit -= dt; g.alert = 0; g.face += clamp(angDiff(g.face, Math.atan2(P.x - g.x, P.z - g.z)), -2 * dt, 2 * dt); return false; }   // melted by a slow blink
   if (g.asleep) {
     g.alert = 0;
     if (touch) { wake(g); return true; }
@@ -10146,7 +10404,7 @@ function stepGuard(g, dt) {
   const s = Math.abs(P.y - g.y) < 2 ? catSeenBy(g.x, g.y + G_EYE, g.z, g.face, G_FOV, g.robot ? 9 : G_RANGE) : 0;
   if (boxStare(g, s, dt)) {}
   else if (s > 0) {
-    g.alert += dt * 1.55 * s * (P.sneak ? .45 : 1) * (alarm ? 1.3 : 1);
+    g.alert += dt * 1.55 * s * (P.sneak ? .45 : 1) * (alarm ? 1.3 : 1) * tricky().see;
     g.look = { x:P.x, z:P.z }; g.seen = true;
   } else if (!g.robot && !P.sneak && P.speed > 3 && near < 4.2 && sameFloor && los(g.x, g.y + 1, g.z, P.x, P.y + .5, P.z)) {
     g.alert = Math.min(.6, g.alert + dt * 1.2); g.look = { x:P.x, z:P.z };
@@ -10164,7 +10422,7 @@ function stepSeal(sl, dt) {
   if (sl.cool > 0) { sl.cool -= dt; sl.alert = Math.max(0, sl.alert - dt); sl.face += angDiff(sl.face, sl.base) * Math.min(1, dt * 2); return; }
   const s = P.y < 2 ? catSeenBy(sl.x, sl.eye, sl.z, sl.face, .95, sl.range) : 0;
   if (s > 0) {
-    sl.alert += dt * 1.3 * s * (P.sneak ? .5 : 1);
+    sl.alert += dt * 1.3 * s * (P.sneak ? .5 : 1) * tricky().see;
     sl.face += clamp(angDiff(sl.face, Math.atan2(P.x - sl.x, P.z - sl.z)), -2.5 * dt, 2.5 * dt);
   } else { sl.alert = Math.max(0, sl.alert - dt * .4); sl.face = sl.base + Math.sin(worldT * (sl.kind === 'owl' ? .3 : .55)) * sl.sweep; }
   if (sl.kind === 'owl' && Math.hypot(P.x - sl.x, P.z - sl.z) < 9) hint('owl', P.y < 2 ? 'The owl is watching the floor! Keep out of her sight, or climb up to the gallery.' : 'Up here on the gallery, the owl can\'t see you.');
@@ -10187,7 +10445,7 @@ function stepCam(cm, dt) {
   else if (cm.spin) cm.face += cm.spin * dt * (alarm ? 1.4 : 1);
   else { const want = cm.base + Math.sin(cm.t * cm.speed) * cm.sweep; cm.face += clamp(angDiff(cm.face, want), -1.2 * dt, 1.2 * dt); }
   const s = catSeenBy(cm.x, cm.y - .2, cm.z, cm.face, cm.fov, cm.range);
-  if (s > 0) { cm.alert += dt * 1.25 * s * (P.sneak ? .5 : 1); cm.look = { x:P.x, z:P.z }; }
+  if (s > 0) { cm.alert += dt * 1.25 * s * (P.sneak ? .5 : 1) * tricky().see; cm.look = { x:P.x, z:P.z }; }
   else cm.alert = Math.max(0, cm.alert - dt * .35);
   if (cm.alert > .22 && !cm.wasSus) sfx.huh();
   cm.wasSus = cm.alert > .22;
@@ -10379,6 +10637,7 @@ function step(dt, gp) {
     if (!ex.nagged) { ex.nagged = true; sfx.locked(); if (L.mission) toast(`Not yet! First: ${jobNow().d.hud}.`, 2.4); else if (L.wk) toast(`Not yet! ${L.wk.toys.length - L.wk.sorted} toys to sort and ${L.wk.machines.length - L.wk.fixed} machines to fix.`); else if (W.id === 'xmas') toast(`Deliver to at least ${L.need} houses first (${lootGot} so far)`); else toast(L.loot.length > 1 ? `Steal at least ${L.need} treasures first (${lootGot} so far)` : `Grab the ${L.def.prizeName.toLowerCase()} first!`); }
   } else ex.nagged = false;
 
+  stepSafe(dt);
   for (const g of L.guards) if (stepGuard(g, dt)) return getCaught(g);
   for (const c of L.cams) if (stepCam(c, dt)) return getCaught(c);
   for (const sl of L.seals || []) stepSeal(sl, dt);
@@ -10386,7 +10645,7 @@ function step(dt, gp) {
     const lp = L.lamp; lp.face += lp.speed * dt;
     const ox = lp.x + Math.sin(lp.face) * lp.r, oz = lp.z + Math.cos(lp.face) * lp.r;
     const sn = (lp.roofs ? P.y > 2.4 : P.y < 4) ? catSeenBy(ox, lp.eye || 2.2, oz, lp.face, lp.fov, lp.range) : 0;
-    lp.alert = sn > 0 ? lp.alert + dt * 3.2 : Math.max(0, lp.alert - dt * 1.5);
+    lp.alert = sn > 0 ? lp.alert + dt * 3.2 * tricky().see : Math.max(0, lp.alert - dt * 1.5);
     if (sn > 0) hint('lamp', 'The beam! Get behind something, quick!');
     if (lp.alert >= 1) { lp.alert = 0; return getCaught(lp); }
   }
@@ -10404,17 +10663,20 @@ function stepMachines(dt) {
   for (const pe of L.pends) { const th = Math.sin(worldT * pe.speed + pe.ph) * pe.amp; pe.piv.rotation.z = th; pe.c.x = pe.px - Math.sin(th) * pe.len; const by = pe.len + 1 - Math.cos(th) * pe.len; pe.c.top = by + .75; pe.c.bottom = by - .75; }
 }
 function getCaught(who) {
-  heistSetback();
-  state = 'caught'; caughtT = 1.5; caughtBy = who; timesCaught++;
-  P.vx = P.vz = 0; callie.poof = 1; callie.squash = 1;
-  burst(P.x, P.y + .6, P.z, '#ffffff', 34, { grav:0, pmax:3.2, max:.42, col2:'#ffd0e0' });
-  sfx.caught(); $('flash').classList.add('on');
+  const cosy = modeNow() === 0;
+  if (!cosy) heistSetback();
+  state = 'caught'; caughtT = 1.5; caughtBy = who; if (cosy) tickles++; else timesCaught++;
+  CAT.act = null; P.vx = P.vz = 0; callie.poof = cosy ? .3 : 1; callie.squash = 1;
+  burst(P.x, P.y + .6, P.z, cosy ? '#ff8ab0' : '#ffffff', 34, { grav:0, pmax:3.2, max:.42, col2:'#ffd0e0' });
+  if (cosy) { for (let i = 0; i < 5; i++) tone(700 + (i % 2) * 220 + i * 40, .09, 'triangle', .05, 1000 + i * 40, i * .1); } else { sfx.caught(); $('flash').classList.add('on'); }
+  if (cosy && who.m) toast(['Tickle tickle tickle! Off you trot, little cat.', 'Got you! One belly rub, then off you go.', '"Who\'s a fluffy burglar? You are!"'][tickles % 3], 2.6); else
   toast(who.lostTail ? 'You lost them! The trail has gone cold…' : who.tooSlow ? 'Too slow! The ship is locked up tight…' : who.tail ? 'The Courier spotted you!' : who === L.lamp ? (who.roofs ? 'The searchlight spotted you on the rooftops!' : 'The lighthouse beam spotted you!') : who.ghost ? 'Boo! A ghost caught Callie!' : who.beam ? 'Zap! The laser tripped the alarm.' : who.m ? 'Caught! Back to the checkpoint…' : who.spin ? 'The searchlight spotted you!' : 'The camera spotted you!', 1.5);
 }
 function respawn() {
   $('flash').classList.remove('on');
   placeCat(checkpoint.x, checkpoint.z, checkpoint.y || 0);
   resetWatchers();
+  const q = safeSpot(); if (q !== checkpoint) placeCat(q.x, q.z, q.y || 0);
   state = 'play';
 }
 function tileAtY(x, z, y) {
@@ -10440,7 +10702,7 @@ function resetWatchers() {
     g.x = g.wp[0][0]; g.z = g.wp[0][1]; g.i = g.wp.length > 1 ? 1 : 0; g.wait = 0; g.alert = 0; g.look = null; g.wasSus = false;
     g.face = g.base = g.sleep || g.stand ? g.face0 : g.wp.length > 1 ? Math.atan2(g.wp[1][0] - g.x, g.wp[1][1] - g.z) : Math.atan2(L.cols * TS / 2 - g.x, -L.rows * TS / 2 - g.z);
     g.asleep = g.sleep && !alarm; g.awakeT = alarm ? 99 : 6;
-    g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null; g.boxStare = null; g.shrugT = 0;
+    g.smit = 0; g.wind = 0; g.windT = 3 + Math.random() * 4; g.inv = null; g.home = null; g.boxStare = null; g.shrugT = 0;
     { const f = support(g.x, g.z, (g.s0 || 0) * STOREY + .6); g.y = f ? f.top : 0; }
   }
   for (const c of L.cams) { c.alert = 0; c.face = c.base; c.t = 0; c.look = null; c.wasSus = false; }
@@ -10508,7 +10770,10 @@ function setupTown(spot) {
   fishGot = L.treats.filter(t => t.got).length;
   refreshEntrances();
   const e = L.entrances.find(e => e.bi === spot) || L.entrances.find(e => e.b.home);
-  if (e.moving) placeCat(63.5, RAIL.z - 3.4, L.terrain(63.5, RAIL.z - 3.4) + .05); else placeCat(e.x + e.nx * 2.4, e.z + e.nz * 2.4, (e.y || 0) + .05); townSafe = null;
+  if (e.moving) placeCat(63.5, RAIL.z - 3.4, L.terrain(63.5, RAIL.z - 3.4) + .05); else {   // where the street climbs steeply away from the door (the aquarium), start on top of it, not underneath
+    const x = e.x + e.nx * 2.4, z = e.z + e.nz * 2.4, g = L.terrain ? L.terrain(x, z) : 0, s = support(x, z, g + .1);
+    placeCat(x, z, (s && Math.abs(s.top - g) < .1 ? Math.max(e.y || 0, g) : e.y || 0) + .05);
+  } townSafe = null;
   resetFerry(!!e.b.island);
   P.face = Math.atan2(e.nx, e.nz); callie.root.rotation.y = P.face; callie.root.scaling.setAll(1);
   yaw = P.face + .5; pitch = .55; camDist = camDistWant; camTgt.set(P.x, .8, P.z); input.lastCam = performance.now() / 1000;   // look back at the building you just left
@@ -10580,7 +10845,7 @@ function startHome() {
   lastSpot = null; state = 'play'; setPlaying(true); show(null); canvas.focus(); clubPlay();
   $('hudName').textContent = 'Callie\'s cottage';
   { const ks = kittensHome().map(k => k.name), who = ks.length > 2 ? ks.slice(0, -1).join(', ') + ' and ' + ks[ks.length - 1] : ks.join(' and ');
-    toast(ks.length ? `Home sweet home! ${who} ${ks.length > 1 ? 'are' : 'is'} happy to see you.` : 'Home sweet home! Walk onto a glowing spot to play.', 3.2); }
+    toast(ks.length ? ks.length > 5 ? `Home sweet home! ${ks.length} kittens are happy to see you.` : `Home sweet home! ${who} ${ks.length > 1 ? 'are' : 'is'} happy to see you.` : 'Home sweet home! Walk onto a glowing spot to play.', 3.2); }
 }
 function useEntrance(e) {
   const b = e.b;
@@ -11587,7 +11852,11 @@ function drawGazette(c, w, h, wid) {
   c.restore();
 }
 let sceneQ = null, sceneI = 0, sceneTyped = 0, sceneTimer = null, sceneDone = null, sceneId = null, sceneOpts = {};
-const FACE_BG = { callie:'#f0c8a0', chief:'#6a8ad8', pip:'#8ad0c0', nibbles:'#c8b8e8', hazel:'#f8d890', paw:'#6a2a8a', culprit:'#c07aff' };
+FACES.kit = c => { const cd = KCOATS[curKit.coat], h = a => '#' + a.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join(''), b = h(cd.base), q = h(cd.stripe || cd.patch || cd.cap || cd.base);
+  for (const sx of [-1, 1]) { tri(c, [sx * 54, -34, sx * 48, -92, sx * 8, -54], q); tri(c, [sx * 46, -44, sx * 44, -76, sx * 20, -54], '#f4a3b4'); } ell(c, 0, 0, 68, 58, b); if (q !== b) for (const k of [-1, 0, 1]) ell(c, k * 15, -42, 4, 12, q); ell(c, 0, 26, 32, 22, '#fff8ee');
+  eyes(c, -2, 27, '#3a8ad8', 13); ell(c, 0, 18, 6, 4, '#f4a3b4'); whiskers(c, 24); };
+FACES.narrator = c => { ell(c, 0, 0, 62, 62, '#ffe9a8'); ell(c, 26, -14, 52, 54, '#2b2340'); ell(c, 40, 18, 5, 5, '#fff8ec'); ell(c, 22, -28, 4, 4, '#fff8ec'); };   // a crescent moon, for whoever is telling the story
+const FACE_BG = { kit:'#b8d0f0', callie:'#f0c8a0', chief:'#6a8ad8', pip:'#8ad0c0', nibbles:'#c8b8e8', hazel:'#f8d890', paw:'#6a2a8a', culprit:'#c07aff' };
 function sceneLines(id) { const sc = SCENES[id]; return (typeof sc === 'function' ? sc() : sc || []).filter(l => !l[3] || hasCrew(l[3])); }
 function playScene(id, done, opts = {}) {
   const lines = sceneLines(id); sceneOpts = opts;
@@ -11608,7 +11877,7 @@ function showLine() {
   if (sceneOpts.inworld || who === 'gazette') ; else if (who !== 'narrator') { c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 20; P2(c, FACES[who], who === 'callie' ? w * .28 : w * .72, h * .56, 1.35); c.restore();
     if (who !== 'callie' && sceneQ.some(l => l[0] === 'callie')) { c.globalAlpha = .55; P2(c, FACES.callie, w * .2, h * .68, .8); c.globalAlpha = 1; } }
   else { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, w, h); c.font = '700 64px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffe27a'; c.fillText(sceneId === 'ending' ? '★ ★ ★' : '…', w / 2, h * .56); }
-  $('storyWho').textContent = WHO[who]; $('storyWho').style.display = WHO[who] ? '' : 'none';
+  if (who === 'kit') WHO.kit = curKit.name; $('storyWho').textContent = WHO[who]; $('storyWho').style.display = WHO[who] ? '' : 'none';
   $('storyBox').classList.toggle('narr', who === 'narrator');
   sceneTyped = 0; clearInterval(sceneTimer);
   const el = $('storyText'); el.textContent = '';
@@ -11909,6 +12178,9 @@ function talkShot(side, mx, my, mz, dx, dz, d) {   // the clearest distance for 
   return R;
 }
 function talkCam(dt) {
+  if (sceneOpts.bed) {   // bedtime: look at the whole sleepy heap from the front
+    const w = innerWidth < innerHeight ? 5.2 : 4.1; camera.position.set(P.x + Math.sin(P.face) * w, 2.5, P.z + Math.cos(P.face) * w); camera.setTarget(new V3(P.x, innerWidth < innerHeight ? -.25 : .3, P.z)); return;
+  }
   const n = sceneOpts.npc, dx = n.x - P.x, dz = n.z - P.z, d = Math.hypot(dx, dz) || 1, mx = (P.x + n.x) / 2, mz = (P.z + n.z) / 2, my = P.y + .8;
   if (!sceneOpts.side) {   // pick the side with the most room, starting from where the camera already is
     const here = ((camera.position.x - mx) * -dz + (camera.position.z - mz) * dx) >= 0 ? 1 : -1, a = talkShot(here, mx, my, mz, dx, dz, d), b = talkShot(-here, mx, my, mz, dx, dz, d);
@@ -12032,12 +12304,12 @@ engine.runRenderLoop(() => {
     const caughtMe = state === 'caught' && caughtBy === g;
     const giftStare = !!(g.boxStare && P.box && P.box.kind === 'gift');
     r.bx.setEnabled(caughtMe); r.bq.setEnabled(!caughtMe && !g.asleep && !giftStare && !(g.shrugT > 0) && (g.alert > .12 || (g.inv && !g.inv.back)));
-    if (r.bh) r.bh.setEnabled(giftStare && !caughtMe);
+    if (r.bh) r.bh.setEnabled((giftStare || g.smit > 0) && !caughtMe);
     r.bz.setEnabled(!!g.asleep && !caughtMe); r.bw.setEnabled((winding || g.shrugT > 0) && !caughtMe);
     r.head.rotation.z = g.shrugT > 0 ? Math.sin(g.shrugT * 10) * .2 : 0;
     if (r.bq.isEnabled()) r.bq.scaling.setAll(.7 + g.alert * .5);
     if (r.bz.isEnabled()) { r.bz.position.y = 2.8 + Math.sin(t * 2) * .12; r.bz.scaling.setAll(.85 + Math.sin(t * 2) * .1); }
-    const blind = (g.asleep || winding) && !caughtMe, vis = !L.up || (g.y || 0) < 2.4 || L.up.isEnabled();
+    const blind = (g.asleep || winding || g.smit > 0) && !caughtMe, vis = !L.up || (g.y || 0) < 2.4 || L.up.isEnabled();
     r.root.setEnabled(vis);
     g.cone.m.setEnabled(!blind && vis);
     if (!blind && vis) updateCone(g.cone, g.x + Math.sin(g.face) * .45, g.z + Math.cos(g.face) * .45, g.face, G_FOV, g.robot ? 9 : G_RANGE, caughtMe ? 1 : g.alert, g.y || 0);
@@ -12049,7 +12321,7 @@ engine.runRenderLoop(() => {
   { const inBasket = !!(P.box && P.box.kind === 'basket' && live);
     if (P.box && live) { if (inBasket) { callie.root.position.y = P.box.n.position.y - BASKET_SINK; callie.idleT = 0; } else callie.root.setEnabled(false); }
     setSockHat(inBasket); callie.tail.setEnabled(!inBasket); }
-  animKittens(dt, t, live && state === 'play');
+  animKittens(dt, t, live && (state === 'play' || state === 'story'));
   for (const it of L.spin || []) it.rotation.y = t * 1.2;
   for (const sp of L.spots || []) sp.ring.rotation.y = t;
   for (const f of L.swim || []) {
@@ -12145,7 +12417,7 @@ function frameFX(dt) {
    mirrored every other time, so the pad she finishes on is the pad the next one starts from: she stands still and the room changes. */
 const HOLO_IDX = LEVELS.findIndex(l => l.training);
 const TR = { mode:'one', i:0, les:null, flip:false, s:{}, done:[], t:0, room:0, clock:0, pounces:0, from:'title', caught:0, tick:0 };
-const HOLO_KEYS = { move:['WASD', 'Drag on the left'], look:['Drag the mouse', 'Drag on the right'], jump:['Space', 'Jump'], sneak:['Shift', 'Sneak'], paw:['F', 'Paw'], pip:['1', 'Pip\'s button'], nib:['2', 'Nibbles\' button'], cam:['V', 'the camera button'] };
+const HOLO_KEYS = { move:['WASD', 'Drag on the left'], look:['Drag the mouse', 'Drag on the right'], jump:['Space', 'Jump'], sneak:['Shift', 'Sneak'], paw:['F', 'Paw'], pip:['1', 'Pip\'s button'], nib:['2', 'Nibbles\' button'], cam:['V', 'the camera button'], meow:['Z', 'Cat'], loaf:['X', 'Cat'], knead:['G', 'Cat'], blink:['B', 'Cat'] };
 const kb = k => `<kbd>${HOLO_KEYS[k][isTouch ? 1 : 0]}</kbd>`;
 const holoCol = () => TR.flip ? 15 - P.x / TS : P.x / TS;   // how far across the room Callie is, whichever way round it's built
 const HOLO_WALL = 'YYYYYYYYYYYYYYYY', HOLO_ROW = 'Y..............Y', HOLO_MID = 'YS............XY';
@@ -13456,6 +13728,10 @@ const HOW_PICS = {
   loot:() => '<path d="M80 12 L108 34 L80 70 L52 34Z" fill="#9fd8ff"/><path d="M52 34 H108 M80 12 L70 34 L80 70 L90 34Z" stroke="#fff" stroke-width="2.5" fill="none"/>',
   clue:() => '<circle cx="72" cy="36" r="20" fill="#9ff0ff" opacity=".35"/><circle cx="72" cy="36" r="20" stroke="#fff8ec" stroke-width="6" fill="none"/><path d="M87 51 L106 70" stroke="#e98a2f" stroke-width="9" stroke-linecap="round"/><g fill="#ffe27a"><ellipse cx="72" cy="42" rx="7" ry="5"/><circle cx="64" cy="33" r="3"/><circle cx="72" cy="29" r="3"/><circle cx="80" cy="33" r="3"/></g>',
   stars:() => '<g fill="#f2b62b" font-size="40"><text x="20" y="58">★</text><text x="60" y="48">★</text><text x="100" y="58">★</text></g>',
+  meow:() => catPic(62, 52, 1.1) + '<text x="98" y="34" font-size="19" font-weight="700" fill="#ffe27a">meow!</text>',
+  blink:() => '<ellipse cx="80" cy="42" rx="42" ry="30" fill="#fbf6ee"/><rect x="36" y="30" width="88" height="17" rx="8" fill="#1d1b2e"/><path d="M50 38 q9 7 18 0 M92 38 q9 7 18 0" stroke="#8ee07a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M76 54 h8 l-4 5z" fill="#f4a3b4"/><text x="128" y="26" font-size="22" fill="#ff7ab0">♥</text>',
+  loaf:() => '<path d="M34 74 Q30 34 66 34 H100 Q132 34 128 74Z" fill="#fbf6ee"/><path d="M66 34 H92 Q92 54 70 52 Q58 48 66 34Z" fill="#e98a2f"/><ellipse cx="112" cy="48" rx="13" ry="10" fill="#2a2426"/><path d="M36 36 L38 18 L52 28 Z" fill="#e98a2f"/><path d="M58 28 L70 18 L72 36 Z" fill="#2a2426"/><ellipse cx="54" cy="42" rx="22" ry="18" fill="#fbf6ee"/><rect x="33" y="35" width="42" height="9" rx="4" fill="#1d1b2e"/><circle cx="46" cy="39.5" r="3" fill="#7ae88a"/><circle cx="62" cy="39.5" r="3" fill="#7ae88a"/>',
+  knead:() => catPic(78, 48, 1.1) + '<g fill="#e8b878" stroke="#b8803a" stroke-width="2"><ellipse cx="116" cy="70" rx="13" ry="5"/><ellipse cx="116" cy="62" rx="13" ry="5"/></g><text x="124" y="40" font-size="18" fill="#ff7ab0">♥</text>',
   kitten:() => catPic(96, 50, 1) + catPic(42, 62, .55) + '<text x="22" y="32" font-size="14" font-weight="700" fill="#fff8ec">mew!</text>',
 };
 const HOW = {
@@ -13481,6 +13757,14 @@ const HOW = {
     { pic:'vent', name:'Vents', k:['sneak'], text:'Sneak onto a vent to crawl out of the other one.', les:'vent' },
     { pic:'ride', name:'Robo-vacs', text:'Bump one and it beeps for a guard. Jump on top and it\'s a taxi.', les:'ride' },
     { pic:'crew', name:'Your crew', k:['pip', 'nib'], text:'You meet them in the story. Pip spots guards through walls. Nibbles sends a toy mouse for guards to chase.', les:'crew' },
+  ] },
+  cat:{ name:'Being a cat', cards:[
+    { pic:'meow', name:'Meow', k:['meow'], text:'Lost kittens mew back and tell you which way they are. Guards come to look, too.' },
+    { pic:'blink', name:'Slow blink', k:['blink'], text:'Blink at a guard who has seen you and they go soppy for a moment. It works once on each guard.' },
+    { pic:'loaf', name:'Loaf', k:['loaf'], text:'Tuck in your paws. Guards take longer to notice a loaf.' },
+    { pic:'knead', name:'Knead', k:['knead'], text:'Make biscuits. Kittens love it.' },
+    { pic:'kitten', name:'Kittens at home', k:['paw'], text:'Cuddle them, bat their toys and find the trick each one loves. Best friends get a bedtime story at Callie\'s bed.' },
+    { pic:'stars', name:'How tricky?', text:'Pick Cosy, Classic or Master Thief before a heist, or on the pause screen.' },
   ] },
   heist:{ name:'Winning a heist', cards:[
     { pic:'loot', name:'Grab the loot, get out', text:'Take the treasure, then run for the glowing green way out.', les:'exam' },
@@ -13553,7 +13837,7 @@ function resetRunState() {
   L.exit.beam.setEnabled(false); L.exit.ring.material = LM.ventOff; L.exit.nagged = false;
   if (L.paw) { L.paw.m.root.dispose(); L.paw = null; } if (L.toy) { L.toy.n.dispose(); L.toy = null; } lookT = 0; crewCool.pip = crewCool.nibbles = crewCool.ghost = P.ghostT = 0; refreshCrewHud();
   for (const t of L.trains) { t.s = 0; t.dir = 1; t.wait = 0; t.c.x = t.ax; t.c.z = t.az; }
-  checkpoint = { x:L.start.x, z:L.start.z, y:L.start.y || 0 }; resetExtras(true);
+  checkpoint = { x:L.start.x, z:L.start.z, y:L.start.y || 0 }; tickles = 0; masterRun = save.mode === 2; safeSpots = []; safeT = 0; CAT.act = null; CAT.slow = 0; for (const g of L.guards) g.charmed = false; resetExtras(true);
   placeCat(L.start.x, L.start.z, L.start.y || 0);
   callie.root.scaling.setAll(1);
   const [lc, lr] = L.def.lookAt || [(L.cols - 1) / 2, (L.rows - 1) / 2], cx = lc * TS, cz = -lr * TS;
@@ -13576,6 +13860,7 @@ function startLevel(i) {
 }
 const LOOT_EMOJI = { compass:'🧭', coin:'🪙', bottle:'⛵', pearl:'⚪', ring:'💍', crown:'👑', trophy:'🏆', gem:'💎', crystal:'💎', book:'📖', feather:'🪶', globe:'🔮', bell:'🔔', marble:'🔮', goldfish:'🐟', koi:'🐟', starfish:'⭐', conch:'🐚', lens:'🔍', key:'🗝️', keycard:'💳', frostcard:'💳', necklace:'📿', collar:'📿', yoyo:'🪀', bone:'🦴', helmet:'⛑️', whisk:'🥄', fan:'🪭', luckycat:'🐱', dragon:'🐉', catnip:'🌿', mousetoy:'🐭', bowl:'🥣', train:'🚂', lantern:'🏮', gift:'🎁', teapot:'🫖', ticket:'🎟️', watch:'⌚', whistle:'📯' };
 function fillBrief(i, wl) {
+  drawModes();
   const lv = LEVELS[i], w = WORLDS[worldIdx], set = lv.mission ? wl.filter(q => !!LEVELS[q].tour === !!lv.tour) : wl, k = set.indexOf(i) + 1, dk = c => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.round(v * .62)).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
   $('briefHead').style.background = `linear-gradient(135deg, ${lv.look && lv.look.color || w.color}, ${dk(lv.look && lv.look.color || w.color)})`;
   $('briefNum').textContent = (lv.tour ? 'World tour' : chapterLabel(worldIdx)) + (wl.length > 1 ? ` · ${w.special ? 'adventure' : lv.mission ? 'mission' : 'heist'} ${k} of ${set.length}` : '');
@@ -13586,7 +13871,7 @@ function fillBrief(i, wl) {
   for (const sn of body.split(/(?<=[.!?])\s+(?=<b>|[A-Z])/)) { if (!sn.trim()) continue; if (!pts.length || sn.includes('<b>')) pts.push(sn); else pts[pts.length - 1] += ' ' + sn; }
   $('briefText').innerHTML = mission; $('briefTricks').innerHTML = pts.map(p => `<li>${p.replace(/^((?:<[^>]+>)*)([a-z])/, (m, t, ch) => t + ch.toUpperCase())}</li>`).join('');
   const st = save.stars[i] || 0, kit = kittenFor(i), loot = lv.loot && lv.loot.length ? lv.loot : null;
-  $('briefStats').innerHTML = `<span>${starHtml(st)}</span><span>⏱ ${save.best[i] ? 'Best ' + fmt(save.best[i]) : 'No best time yet'}</span>` + (lv.goal ? `<span>${lv.goal}</span>` : loot ? `<span>💰 Steal ${lv.need || loot.length} of ${loot.length}</span>` : '') + (kit ? (rescued(i) ? `<span class="safe">🐱 ${kit.name} is safe at home</span>` : `<span class="lost">🐱 ${kit.name} is lost in here!</span>`) : '') + (lv.clueAt && lv.world >= 0 && CLUES[WORLDS[lv.world].id] ? (story.clues[WORLDS[lv.world].id] ? '<span class="safe">🔍 Clue found</span>' : '<span class="lost">🔍 A clue is hidden here</span>') : '');
+  $('briefStats').innerHTML = `<span>${starHtml(st)}</span><span>⏱ ${save.best[i] ? 'Best ' + fmt(save.best[i]) : 'No best time yet'}</span>` + (save.master[i] ? '<span>🎩 Master Thief</span>' : '') + (lv.goal ? `<span>${lv.goal}</span>` : loot ? `<span>💰 Steal ${lv.need || loot.length} of ${loot.length}</span>` : '') + (kit ? (rescued(i) ? `<span class="safe">🐱 ${kit.name} is safe at home</span>` : `<span class="lost">🐱 ${kit.name} is lost in here!</span>`) : '') + (lv.clueAt && lv.world >= 0 && CLUES[WORLDS[lv.world].id] ? (story.clues[WORLDS[lv.world].id] ? '<span class="safe">🔍 Clue found</span>' : '<span class="lost">🔍 A clue is hidden here</span>') : '');
   $('briefLootT').style.display = $('briefLoot').style.display = loot ? '' : 'none'; $('briefLootT').textContent = lv.lootTitle || 'Treasures inside';
   $('briefLoot').innerHTML = (loot || []).map(l => `<span><i>${LOOT_EMOJI[l.type] || '✨'}</i>${l.name}</span>`).join('');
 }
@@ -13594,6 +13879,7 @@ function beginPlay() { initAudio(); heistStart(); show(null); state = 'play'; se
 function restartLevel() { if (L && L.holo) return holoRestart(); startLevel(levelIdx); beginPlay(); }
 const PAWS_SUBS = ['Callie\'s having a little catnap.', 'Purr... five more minutes.', 'Dreaming of sardines.', 'Even master thieves need a nap.', 'Curled up in a sunny spot.'];
 function fillPaws() {
+  drawModes();
   $('restartBtn').textContent = L && L.holo ? 'Start again' : 'Restart level'; $('pauseTrain').textContent = L && L.holo ? '🎯 Lesson list' : '🎯 Training Room';
   const stars = save.stars.reduce((a, s) => a + (s || 0), 0), gg = (save.ggulls || []).length, rows = [];
   if (L && L.def && L.def.hub && L.treats) rows.push([`${fishGot}/${L.treats.length}`, '🐟 fish treats']);
@@ -13624,8 +13910,10 @@ function finishLevel() {
   const nb = !save.best[levelIdx] || gameT < save.best[levelIdx];
   if (nb) save.best[levelIdx] = +gameT.toFixed(2);
   let kitTxt = '';
-  if (L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box')) { save.kittens[heistNo(levelIdx)] = 1; kitTxt = `<div>🐱 Rescued ${L.kit.kd.name}! ${L.kit.kd.name} will be waiting at home.</div>`; }
-  else if (L.kit && L.kit.mode === 'wait') kitTxt = '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
+  if (modeNow() === 0) kitTxt += `<div>🧶 Cosy mode${tickles ? ` · tickled ${tickles === 1 ? 'once' : tickles + ' times'}` : ''}</div>`;
+  if (masterRun && !L.holo) { save.master[levelIdx] = 1; kitTxt += '<div>🎩 Master Thief! You did it the hard way.</div>'; }
+  if (L.kit && (L.kit.mode === 'follow' || L.kit.mode === 'box')) { save.kittens[heistNo(levelIdx)] = 1; kitTxt += `<div>🐱 Rescued ${L.kit.kd.name}! ${L.kit.kd.name} will be waiting at home.</div>`; }
+  else if (L.kit && L.kit.mode === 'wait') kitTxt += '<div>🐱 A lost kitten is still hiding in here somewhere. Listen for its mew!</div>';
   persist();
   $('doneTitle').textContent = xs ? xs.title : 'Escaped!';
   const lootTxt = L.loot.length > 1 ? `${lootGot} of ${L.loot.length} treasures` : `the ${(L.def.prizeName || "loot").toLowerCase()}`;
@@ -13746,7 +14034,7 @@ $('muteBtn').onclick = toggleMute;
 const xmasLabel = () => { $('xmasBtn').textContent = '🎄 Snowy Christmas Whiskerton: ' + (xmasTownOn() ? 'on' : 'off'); };
 $('xmasBtn').onclick = () => { save.xmasTown = !xmasTownOn(); persist(); xmasLabel(); if (L && L.def.hub) { togglePause(); goTown(townSpot, true); } };
 setTimeout(xmasLabel, 0);
-$('camPause').onclick = cycleCam; $('camBtn').onclick = e => { e.stopPropagation(); initAudio(); cycleCam(); };
+$('modePause').onclick = () => { sfx.click(); setMode((save.mode + 1) % 3); toast(MODES[save.mode].text, 3); }; $('camPause').onclick = cycleCam; $('camBtn').onclick = e => { e.stopPropagation(); initAudio(); cycleCam(); };
 setCamMode(camMode, true);
 $('pauseLevels').onclick = () => showLevels(worldIdx);
 $('nextBtn').onclick = () => startLevel(levelIdx + 1);
