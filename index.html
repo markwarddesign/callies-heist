@@ -2386,6 +2386,55 @@ hemi.intensity = .78; hemi.diffuse = hex('#d6dcff'); hemi.groundColor = hex('#4a
 const moon = new BABYLON.DirectionalLight('moon', new V3(-.35, -1, .45), scene);
 moon.position = new V3(30, 60, 30); moon.intensity = .55; moon.diffuse = hex('#fff0d8'); moon.specular = hex('#222222');
 const LOW_END = matchMedia('(pointer: coarse)').matches;
+// ---------- lamps that light things ----------
+// Anything that glows (street lamps, lanterns, lit windows, warning lights) casts light on the ground, the walls and Callie.
+// Real lights are costly, so there are only a few: each frame they are handed to the glowing things nearest Callie, and fade in and out as she walks.
+const LAMP_N = LOW_END ? 2 : 4, LAMP_REACH = 34, LAMP_I = .95;
+if (LAMP_N > 2) scene.onNewMaterialAddedObservable.add(m => queueMicrotask(() => { if ('maxSimultaneousLights' in m) m.maxSimultaneousLights = 2 + LAMP_N; }));   // room for the moon, the sky and every lamp light
+const lampLights = Array.from({ length:LAMP_N }, (_, i) => { const l = new BABYLON.PointLight('lamp' + i, new V3(0, -50, 0), scene); l.intensity = 0; l.range = 8.5; return l; });
+const lampSlot = lampLights.map(() => null);
+let lampSpots = [], lampT = 0;
+function findLamps(dyn) {   // after a place is built: note every small glowing thing that stays put
+  lampSpots = []; lampSlot.fill(null); lampT = 0; const grid = new Map(), tmp = new V3();
+  const note = (x, y, z, r, e) => {   // glowing bits close together are one lamp
+    const gx = Math.floor(x / 1.5), gy = Math.floor(y / 1.5), gz = Math.floor(z / 1.5);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const c = grid.get((gx + i) + ':' + (gy + j) + ':' + (gz + k)); if (!c) continue;
+      for (const s of c) { const d = Math.hypot(s.x - x, s.y - y, s.z - z); if (d < 1.5) { s.r = Math.max(s.r, d + r); return; } } }
+    const mx = Math.max(e.r, e.g, e.b), s = { x, y, z, r, col:new C3(.35 + .65 * e.r / mx, .35 + .65 * e.g / mx, .35 + .65 * e.b / mx), w:0, want:0, d:0 };
+    lampSpots.push(s); const key = gx + ':' + gy + ':' + gz; if (!grid.has(key)) grid.set(key, []); grid.get(key).push(s);
+  };
+  for (const m of L.root.getChildMeshes(false)) {
+    const mt = m.material; if (!mt || !mt.emissiveColor || mt.emissiveTexture || mt.alpha < 1 || !m.isEnabled() || !m.isVisible) continue;
+    const e = mt.emissiveColor, sum = e.r + e.g + e.b; if (sum < .9 || (mt.disableLighting && (sum > 2.9 || mt.diffuseTexture))) continue;   // glowing, but not sparkles, speech bubbles or signs
+    let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (d) continue;
+    m.computeWorldMatrix(true); const W = m.getWorldMatrix();
+    if (m instanceof BABYLON.InstancedMesh) { const bs = m.getBoundingInfo().boundingSphere, r = bs.radiusWorld, c = bs.centerWorld; if (r >= .1 && r <= .9) note(c.x, c.y, c.z, r, e); continue; }
+    // buildings are merged into big meshes, so pick the separate glowing pieces out of the geometry
+    const pos = m.getVerticesData(BABYLON.VertexBuffer.PositionKind), ind = m.getIndices(); if (!pos || !ind || pos.length > 900000) continue;
+    const n = pos.length / 3, par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+    const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    for (let i = 0; i < ind.length; i += 3) { const a = find(ind[i]), b = find(ind[i + 1]), c = find(ind[i + 2]); par[b] = a; par[c] = a; }
+    const box = new Map(); for (let i = 0; i < n; i++) { const r = find(i), x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; let b = box.get(r); if (!b) box.set(r, b = [x, y, z, x, y, z]);
+      else { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (z < b[2]) b[2] = z; if (x > b[3]) b[3] = x; if (y > b[4]) b[4] = y; if (z > b[5]) b[5] = z; } }
+    const sc = Math.cbrt(Math.abs(W.determinant())) || 1;
+    for (const b of box.values()) { const r = Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 * sc; if (r < .07 || r > .9) continue;   // not fairy lights, not whole glowing walls
+      V3.TransformCoordinatesFromFloatsToRef((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2, W, tmp); note(tmp.x, tmp.y, tmp.z, r, e); }
+  }
+  lampSpots = lampSpots.filter(s => s.r >= .15 && s.r <= 1);   // a long run of tiny bulbs is a string of fairy lights, not a lamp
+  for (const s of lampSpots) s.k = clamp(s.r / .3, .7, 1.1);
+}
+function lampFX(dt, fx, fy, fz) {
+  if ((lampT -= dt) <= 0) {   // a few times a second: which lamps are nearest?
+    lampT = .12; const near = [];
+    for (const s of lampSpots) { s.want = 0; const d = Math.hypot(s.x - fx, (s.y - fy) * 1.6, s.z - fz); if (d < LAMP_REACH) { s.d = d; near.push(s); } }
+    near.sort((a, b) => a.d - b.d); const cut = near.length > LAMP_N ? near[LAMP_N].d : LAMP_REACH;   // each fades out just before the next-nearest takes its light
+    for (let i = 0; i < LAMP_N && i < near.length; i++) near[i].want = clamp((cut - near[i].d) / 5, 0, 1);
+    for (let i = 0; i < LAMP_N; i++) { const s = lampSlot[i]; if (s && s.want === 0 && s.w < .03) { s.w = 0; lampSlot[i] = null; } }
+    for (let i = 0; i < LAMP_N && i < near.length; i++) { const s = near[i]; if (s.want === 0 || lampSlot.includes(s)) continue; const f = lampSlot.indexOf(null); if (f < 0) break;
+      lampSlot[f] = s; s.w = 0; const l = lampLights[f]; l.position.set(s.x, s.y, s.z); l.diffuse.copyFrom(s.col); l.specular.copyFrom(s.col).scaleInPlace(.35); }
+  }
+  for (let i = 0; i < LAMP_N; i++) { const s = lampSlot[i], l = lampLights[i]; if (!s) { l.intensity = 0; continue; } s.w += (s.want - s.w) * Math.min(1, dt * 5); l.intensity = s.w * s.k * LAMP_I; }
+}
 const shadows = new BABYLON.ShadowGenerator(LOW_END ? 1024 : 2048, moon);
 // shadows only cover the area round Callie, which keeps them crisp and cheap; the light follows her
 shadows.usePercentageCloserFiltering = true; shadows.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM; shadows.bias = .002; shadows.normalBias = .02; shadows.setDarkness(.35);
@@ -4500,6 +4549,7 @@ function afterBuild() {
   (L.entrances || []).forEach(e => { add(e.ring); add(e.beam); }); L.doors.forEach(d => add(d.panel)); L.buttons.forEach(b => add(b.btn)); L.cams.forEach(c => add(c.head)); L.lasers.forEach(l => add(l.beam));
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
+  findLamps(dyn);
   if (L.terrain === vH) thinStatics(dyn);
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
   const amb = { xmas:'#e8f0ff', holo:'#7af0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0', den:'#7af0ff', agent:'#ffe2a0' }[W.id] || '#fff2a0';
@@ -7687,6 +7737,7 @@ function buildTown(idx) {
 }
 function disposeLevel() {
   if (L.onDispose) L.onDispose();
+  lampSpots = []; lampSlot.fill(null); lampLights.forEach(l => l.intensity = 0);
   L.casters.forEach(m => shadows.removeShadowCaster(m));
   L.cones.forEach(c => c.mt.dispose());
   L.floorMat.dispose();
@@ -13561,6 +13612,7 @@ function frameFX(dt) {
     for (const m of callie.root.getChildMeshes()) list.push(m);
     if (PAL.m) for (const m of PAL.m.root.getChildMeshes()) if (m !== PAL.ring && m !== PAL.m.heart) list.push(m);
   }
+  lampFX(dt, fx, camTgt.y, fz);
   fireflies.emitter.set(fx, (state === 'title' || state === 'menu' ? 0 : camTgt.y - .5), fz);
   waterTex.uOffset += dt * .03; waterTex.vOffset += dt * .017; if (oceanM) { oceanM.diffuseTexture.uOffset += dt * .02; oceanM.diffuseTexture.vOffset += dt * .011; }
   // keep it smooth: drop the resolution a little when frames get slow, raise it back when there's room
