@@ -2389,7 +2389,7 @@ const LOW_END = matchMedia('(pointer: coarse)').matches;
 // ---------- lamps that light things ----------
 // Anything that glows (street lamps, lanterns, lit windows, warning lights) casts light on the ground, the walls and Callie.
 // Real lights are costly, so there are only a few: each frame they are handed to the glowing things nearest Callie, and fade in and out as she walks.
-const LAMP_N = LOW_END ? 2 : 4, LAMP_REACH = 34, LAMP_I = .95;
+const LAMP_N = LOW_END ? 2 : 4, LAMP_REACH = 34, LAMP_I = .8;
 if (LAMP_N > 2) scene.onNewMaterialAddedObservable.add(m => queueMicrotask(() => { if ('maxSimultaneousLights' in m) m.maxSimultaneousLights = 2 + LAMP_N; }));   // room for the moon, the sky and every lamp light
 const lampLights = Array.from({ length:LAMP_N }, (_, i) => { const l = new BABYLON.PointLight('lamp' + i, new V3(0, -50, 0), scene); l.intensity = 0; l.range = 8.5; return l; });
 const lampSlot = lampLights.map(() => null);
@@ -2431,7 +2431,7 @@ function lampFX(dt, fx, fy, fz) {
     for (let i = 0; i < LAMP_N && i < near.length; i++) near[i].want = clamp((cut - near[i].d) / 5, 0, 1);
     for (let i = 0; i < LAMP_N; i++) { const s = lampSlot[i]; if (s && s.want === 0 && s.w < .03) { s.w = 0; lampSlot[i] = null; } }
     for (let i = 0; i < LAMP_N && i < near.length; i++) { const s = near[i]; if (s.want === 0 || lampSlot.includes(s)) continue; const f = lampSlot.indexOf(null); if (f < 0) break;
-      lampSlot[f] = s; s.w = 0; const l = lampLights[f]; l.position.set(s.x, s.y, s.z); l.diffuse.copyFrom(s.col); l.specular.copyFrom(s.col).scaleInPlace(.35); }
+      lampSlot[f] = s; s.w = 0; const l = lampLights[f]; l.position.set(s.x, s.y, s.z); l.diffuse.copyFrom(s.col); l.specular.copyFrom(s.col).scaleInPlace(.25); }
   }
   for (let i = 0; i < LAMP_N; i++) { const s = lampSlot[i], l = lampLights[i]; if (!s) { l.intensity = 0; continue; } s.w += (s.want - s.w) * Math.min(1, dt * 5); l.intensity = s.w * s.k * LAMP_I; }
 }
@@ -2495,7 +2495,42 @@ function mat(col, o = {}) {
 function paintTex(name, w, h, draw) {
   const t = new BABYLON.DynamicTexture(name, { width:w, height:h }, scene, true);
   const c = t.getContext(); draw(c, rng(name.length * 97 + w), w, h); t.update();
+  t.surf = surfaceOf(name);
   return t;
+}
+// ---------- realistic surfaces ----------
+// Every painted texture that stands for something rough gets relief: a bump map worked out from the painting itself (light = raised, dark = a groove),
+// so cobbles, bricks, slates and planks catch the lamps and the moon. Each also has its own shine, and water and glass reflect the sky.
+// [texture name, relief, shine, how tight the highlight is, reflects the sky]
+const SURFACES = [[/^cobble/, 1.6, .32, 48], [/^vroad/, 1.2, .22, 40], [/^flagstones/, 1.1, .2, 32], [/^drystone/, 1.5, .06, 16], [/^cliffrock/, 1.4, .08, 16], [/^cavewall/, 1.4, .12, 24],
+  [/^wetsand/, .6, .3, 48], [/^sand/, .5, .04, 8], [/^brick/, 1, .08, 16], [/^riowall/, .8, .06, 16], [/^roofslate/, 1, .22, 40], [/^redroof/, 1, .15, 32], [/^thatch/, 1, .03, 8], [/^logs/, 1.3, .08, 16],
+  [/^floor_(holo|den)/, 0, 0, 0], [/^floor_/, .7, .2, 40], [/^facade/, .6, .08, 16], [/^plaster/, .4, .04, 8], [/^whitewash/, .35, .04, 8], [/^chalk/, .6, .04, 8], [/^tealtile/, .8, .5, 64], [/^glyphs/, 1.2, .1, 16],
+  [/^vlane2/, .9, .1, 16], [/^(townsnow|snowfield|vsnow2|valleysnow)/, .6, .12, 24], [/^(ripples|oceanripples)/, 1.2, .9, 96, true], [/^wicker/, .9, .05, 8], [/^denWall/, .5, .15, 24]];
+function surfaceOf(name) { for (const r of SURFACES) if (r[0].test(name)) return /_snow/.test(name) ? [r[0], r[1] * .6, Math.min(r[2], .12), 24] : r; return null; }
+function normalOf(t) {   // the bump map for a painted texture, made once
+  if (t.nrm) return t.nrm;
+  const { width:w, height:h } = t.getSize(), src = t.getContext().getImageData(0, 0, w, h).data, H = new Float32Array(w * h), B = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) H[i] = (src[i * 4] * .3 + src[i * 4 + 1] * .59 + src[i * 4 + 2] * .11) / 255;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let a = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) a += H[((y + j + h) % h) * w + (x + i + w) % w]; B[y * w + x] = a / 9; }   // soften, wrapping round so the tiles still join
+  const n = new BABYLON.DynamicTexture(t.name + '_n', { width:w, height:h }, scene, true), c = n.getContext(), img = c.createImageData(w, h), d = img.data, k = t.surf[1] * 3;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const nx = (B[y * w + (x + 1) % w] - B[y * w + (x + w - 1) % w]) * k, ny = (B[((y + h - 1) % h) * w + x] - B[((y + 1) % h) * w + x]) * k,   /* the way round Babylon reads them: checked with a raised dome lit from one side */ q = 1 / Math.hypot(nx, ny, 1), i = (y * w + x) * 4;
+    d[i] = (nx * q * .5 + .5) * 255; d[i + 1] = (ny * q * .5 + .5) * 255; d[i + 2] = (q * .5 + .5) * 255; d[i + 3] = 255; }
+  c.putImageData(img, 0, 0); n.update(); return (t.nrm = n);
+}
+const syncNormal = t => { const n = t.nrm; if (!n) return; n.uScale = t.uScale; n.vScale = t.vScale; n.uOffset = t.uOffset; n.vOffset = t.vOffset; n.wAng = t.wAng; n.wrapU = t.wrapU; n.wrapV = t.wrapV; n.coordinatesIndex = t.coordinatesIndex; };
+const envTex = paintTex('envsky', 256, 128, (c, r, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a0e2a'); g.addColorStop(.4, '#263468'); g.addColorStop(.5, '#7a6a9a'); g.addColorStop(.56, '#2a2440'); g.addColorStop(1, '#08080f'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+envTex.coordinatesMode = BABYLON.Texture.EQUIRECTANGULAR_MODE; envTex.level = .7;
+const ENV_FRESNEL = new BABYLON.FresnelParameters(); ENV_FRESNEL.bias = .06; ENV_FRESNEL.power = 3; ENV_FRESNEL.leftColor = C3.White(); ENV_FRESNEL.rightColor = C3.Black();   // reflections show at a glancing angle, as on real water and glass
+function applySurfaces() {   // after a place is built: give its materials their relief, shine and reflections
+  for (const m of scene.materials) {
+    if (!(m instanceof BABYLON.StandardMaterial) || m.disableLighting) continue;
+    const t = m.diffuseTexture, sf = t && t.surf;
+    if (sf && sf[1]) {
+      if (m.specularColor.r < sf[2]) { m.specularColor.set(sf[2], sf[2], sf[2]); m.specularPower = sf[3]; }
+      if (!LOW_END && !t.hasAlpha) { const n = normalOf(t); if (m.bumpTexture !== n) m.bumpTexture = n; syncNormal(t); }   // (phones keep the shine but skip the relief)
+    }
+    if (!m.reflectionTexture && ((sf && sf[4]) || (m.alpha < .9 && m.specularColor.r >= .55 && !m.emissiveTexture))) { m.reflectionTexture = envTex; m.reflectionFresnelParameters = ENV_FRESNEL; }
+  }
 }
 const FLOOR_TEX = {
   museum: (c, r, s) => {
@@ -4549,7 +4584,7 @@ function afterBuild() {
   (L.entrances || []).forEach(e => { add(e.ring); add(e.beam); }); L.doors.forEach(d => add(d.panel)); L.buttons.forEach(b => add(b.btn)); L.cams.forEach(c => add(c.head)); L.lasers.forEach(l => add(l.beam));
   (L.spots || []).forEach(sp => add(sp.ring)); (L.chests || []).forEach(ch => add(ch.lid)); (L.dynamic || []).forEach(add);
   for (const m of L.root.getChildMeshes(false)) { let q = m, d = false; while (q) { if (dyn.has(q)) { d = true; break; } q = q.parent; } if (!d) { m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } }
-  findLamps(dyn);
+  findLamps(dyn); applySurfaces();
   if (L.terrain === vH) thinStatics(dyn);
   L.shadowAll = shadows.getShadowMap().renderList.slice(); L.shadowT = 0;
   const amb = { xmas:'#e8f0ff', holo:'#7af0ff', town:'#fff2a0', museum:'#d8e0ff', mansion:'#fff2a0', aquarium:'#9fe8ff', play:'#ffb0e0', station:'#ffe2b0', lighthouse:'#cfe8ff', petshop:'#fff0c8', market:'#ffc870', cove:'#ffcf8a', bakery:'#ffdcb0', toyshop:'#fff0d8', library:'#ffd8a0', ship:'#ffd8a8', fishmarket:'#e0f0ff', fair:'#ffd8e8', home:'#ffd8a0', den:'#7af0ff', agent:'#ffe2a0' }[W.id] || '#fff2a0';
@@ -13614,7 +13649,7 @@ function frameFX(dt) {
   }
   lampFX(dt, fx, camTgt.y, fz);
   fireflies.emitter.set(fx, (state === 'title' || state === 'menu' ? 0 : camTgt.y - .5), fz);
-  waterTex.uOffset += dt * .03; waterTex.vOffset += dt * .017; if (oceanM) { oceanM.diffuseTexture.uOffset += dt * .02; oceanM.diffuseTexture.vOffset += dt * .011; }
+  waterTex.uOffset += dt * .03; waterTex.vOffset += dt * .017; if (oceanM) { oceanM.diffuseTexture.uOffset += dt * .02; oceanM.diffuseTexture.vOffset += dt * .011; syncNormal(oceanM.diffuseTexture); } syncNormal(waterTex);
   // keep it smooth: drop the resolution a little when frames get slow, raise it back when there's room
   const ms = engine.getDeltaTime();
   if (ms > 26) { fxSlow += dt; fxFast = 0; } else if (ms < 15) { fxFast += dt; fxSlow = 0; } else { fxSlow = Math.max(0, fxSlow - dt); fxFast = 0; }
