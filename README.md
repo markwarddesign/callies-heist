@@ -95,6 +95,7 @@ A sneaky 3D cat caper for the browser, with a mystery to solve. Callie the calic
 | Agent gadgets: yarn grapple, disguise | 4 / 5 | round buttons |
 | Camera: Free, Follow (right behind Callie), Cat's eye (first person) | V | Camera button (top right), gamepad Y |
 | Town map (click a place to travel there; pinch, scroll or + and − to zoom, drag to look around; C switches to the case file) | Tab | Map button |
+| Snowpeak map (in Snowpeak village: every adventure, ride and way out, the snowman spots and the golden baubles still to find; click a place and Callie goes there) | Tab | Map button |
 | Photo mode | O | II button, then Photo mode |
 | Pause / restart / mute | P or Esc / R / M | II button |
 

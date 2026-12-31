@@ -53,7 +53,8 @@
   #mapBtn { display:none; align-items:center; justify-content:center; }
   #camBtn { display:none; align-items:center; justify-content:center; }
   body.playing #camBtn { display:flex; }
-  body.town #mapBtn { display:flex; }
+  body.town #mapBtn, body.xhub #mapBtn { display:flex; }
+  #mapView.snow .mapTabs { display:none; }
   .card.caseCard { max-width:860px; padding:20px 22px; }
   .caseList { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; text-align:left; }
   .caseItem { display:flex; gap:12px; background:#f3ead9; border-radius:18px; padding:12px; position:relative; border:3px solid transparent; }
@@ -508,12 +509,12 @@
 
 <!-- town map -->
 <div class="overlay" id="mapView"><div class="card mapCard">
-  <h1>Whiskerton</h1>
+  <h1 id="mapTitle">Whiskerton</h1>
   <h2 id="mapSub"></h2>
   <div class="mapTabs"><button id="tabMap" class="on">🗺 Map</button><button id="tabCase">🔍 Case file</button></div>
   <div class="mapWrap"><div class="mapBox"><canvas id="mapCanvas"></canvas><div class="mapZoom"><button id="mapIn" aria-label="Zoom in">+</button><button id="mapOut" aria-label="Zoom out">−</button><button id="mapMe" aria-label="Find Callie">🐾</button></div></div><div id="mapPlaces"></div></div>
   <div id="caseFile"></div>
-  <div class="mapLegend"><span style="--c:#58e070">Open</span><span style="--c:#ff9ec8">Home</span><span style="--c:#ff5a4a">Locked</span><span style="--c:#e9b23b">Coming soon</span><span style="--c:#ff9a3c">Fish treat</span><span style="--c:#fbf6ee">Callie</span></div>
+  <div class="mapLegend" id="mapLegend"><span style="--c:#58e070">Open</span><span style="--c:#ff9ec8">Home</span><span style="--c:#ff5a4a">Locked</span><span style="--c:#e9b23b">Coming soon</span><span style="--c:#ff9a3c">Fish treat</span><span style="--c:#fbf6ee">Callie</span></div>
   <p class="keys" id="mapKeys"></p>
   <div class="btns"><button class="big" id="mapClose">Back to Callie</button></div>
 </div></div>
@@ -8612,7 +8613,7 @@ function buildVillage(def) {
       const hs = [[bx[0], bx[1]], [bx[2], bx[1]], [bx[0], bx[3]], [bx[2], bx[3]], [cx, cz]].map(([p, q2]) => vH(p, q2)); if (Math.max(...hs) - Math.min(...hs) > 2.6) continue;
       boxes.push(bx); HS.push({ x:cx, z:cz, w, d, q, base:(Math.min(...hs) + Math.max(...hs)) / 2, eave:tall ? 5.2 : 2.6, mk:Math.floor(R() * 4), k:HS.length, shed:false, dormer:!tall && w > 6, lights:true, chim2:R() < .5, onLane:false }); } }
   HS.forEach(h => vHouse(h, def)); L.loot.sort((a, b) => a.name.localeCompare(b.name));
-  L.vilHouses = HS; L.vilLanes = LANES.map((p, li) => ({ pts:p, hw:laneHW(li) }));
+  L.vilHouses = HS; L.vilLanes = LANES.map((p, li) => ({ pts:p, hw:laneHW(li) })); L.vilBridges = bridges.map(b => b.x);
   L.vilBoxes = boxes; L.vilLanePts = lanePts; L.vilFree = (x, z, m) => ((x > VIL.x0 + 4 && x < VIL.x1 - 4 && z < VIL.z0 - 4 && z > -106) || vOutC(x, z) > .95) && z > -106 && !boxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m) && !lanesNear(x, z, x, z).some(([qx, qz]) => Math.hypot(qx - x, qz - z) < m + 2.6) && Math.abs(z - vStreamZ(x)) > m + 3 && Math.hypot(x - VIL.market[0], z - VIL.market[1]) > 12;
   // lantern posts and low stone walls along the lanes
   const nearHouse = (x, z, m) => boxes.some(o => x > o[0] - m && x < o[2] + m && z > o[1] - m && z < o[3] + m);
@@ -10173,7 +10174,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Tab') { e.preventDefault(); if (state === 'map') closeMap(); else openMap(); return; }
   if (state === 'map' && mapTab === 'map' && (e.key === '+' || e.key === '=' || e.key === '-')) { zoomMap(e.key === '-' ? 1 / 1.4 : 1.4); return; }
   if (state === 'map' && e.code === 'Escape') { closeMap(); return; }
-  if (state === 'map' && e.code === 'KeyC' && !e.repeat) { sfx.click(); setMapTab(mapTab === 'map' ? 'case' : 'map'); return; }
+  if (state === 'map' && e.code === 'KeyC' && !e.repeat && !snowMapOn()) { sfx.click(); setMapTab(mapTab === 'map' ? 'case' : 'map'); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
   if (e.code === 'KeyR' && (state === 'play' || state === 'paused') && !L.def.hub && !L.def.home && !L.vilHub) restartLevel();
   if (e.code === 'Enter' || e.code === 'Space') {
@@ -11066,6 +11067,8 @@ function drawMapWorldTop(c, X, Z, K, hit) {
   for (const [t, x, z] of [['UPPER TOWN', 60, 46], ['SALTWHISTLE QUAY', 222, -42], ['GULL ISLAND', 34, -178], ['WEST BEACH', -78, -62], ['FERRY ⛴', 72, -100]]) { const w = c.measureText(t).width; if (hit({ x:X(x) - w / 2 - 2, y:Z(z) - 9, w:w + 4, h:18 })) continue; c.strokeStyle = 'rgba(20,16,40,.8)'; c.lineWidth = 4; c.strokeText(t, X(x), Z(z)); c.fillStyle = '#fff4d8'; c.fillText(t, X(x), Z(z)); }
 }
 function drawMap() {
+  if (snowMapOn()) return drawSnowMap();
+  MV.zmin = 1;
   const def = LEVELS[TOWN_IDX], map = def.map, rows = map.length, cols = map[0].length;
   const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
   // the map covers the whole world round the town: Upper Town behind, the fair and the west beach, Saltwhistle Quay in the east, Gull Island out at sea
@@ -11197,17 +11200,174 @@ function drawMap() {
   // compass
   c.fillStyle = 'rgba(255,248,236,.85)'; c.font = '700 13px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('N ▲', cw - 24, 20);
 }
+/* ---------------- Snowpeak's map: the valley, its lanes and cottages and everything there is to do, drawn from the village's own data ---------------- */
+const snowMapOn = () => !!(L && L.vilHub && L.fun && L.vilHouses);
+const TOWN_LEGEND = $('mapLegend').innerHTML;
+const SNOW_LEGEND = '<span style="--c:#c8303a">Christmas adventure</span><span style="--c:#4a9ad8">Fun in the snow</span><span style="--c:#58e070">Way out</span><span style="--c:#ffcf3a">Golden bauble to find</span><span style="--c:#fbf6ee">Callie</span>';
+const SNOW_COL = ['#c8303a', '#4a9ad8', '#58e070'];
+let snowList = [];
+// every place on the map: g 0 = the Christmas adventures, 1 = fun in the snow, 2 = ways out; minor ones are drawn but not listed
+function snowPlaces() {
+  const F = L.fun, hs = L.hubSpots || [], done = xlistDone(), out = [];
+  const add = (g, icon, name, sub, x, z, o) => out.push({ g, icon, name, sub, x, z, ...o });
+  const stars = sp => ({ right:`★ ${save.stars[sp.idx] || 0}/3`, got:(save.stars[sp.idx] || 0) > 0 });
+  if (hs[0]) add(0, '🧸', 'The Toy Workshop', 'Help the elves mend the machines', hs[0].x, hs[0].z, stars(hs[0]));
+  if (hs[1]) add(0, '🦌', 'The Reindeer Run', 'Race Frost the fox down the mountain', hs[1].x, hs[1].z, stars(hs[1]));
+  if (hs[2]) add(0, '🎅', 'Father Christmas', 'Deliver the presents on Christmas Eve', hs[2].x, hs[2].z, stars(hs[2]));
+  if (F.tow) add(1, '🛷', 'Sledging Hill', 'The blue glow tows Callie to the top', F.tow.x, F.tow.z);
+  if (F.race) add(1, '🏁', 'The sled race', save.mini.sledBest ? `Best win: ${save.mini.sledBest.toFixed(1)}s` : 'Race the village kids down the hill', F.race.ring.x, F.race.ring.z, { tick:done.race });
+  add(1, '🎄', 'The market square', 'The big tree, the stalls and warm cocoa', VIL.market[0], VIL.market[1], { tick:done.cocoa });
+  add(1, '⛪', 'The church', 'Carol singers on the hill', VIL.church[0], VIL.church[1], { land:[48, -90], tick:done.carol });
+  if (F.skate) add(1, '⛸️', 'The skating pond', 'Catch the stars on the ice', F.skate.ring.x, F.skate.ring.z);
+  if (F.train) add(1, '🚂', 'Snowpeak Express', 'Hop aboard at the station', F.train.ring.x, F.train.ring.z, { tick:done.train });
+  if (F.deer) { const [tx, tz, rx] = VIL.train; add(1, '🦌', 'The reindeer paddock', 'Say hello to the reindeer', tx - rx + 9, tz, { land:[tx - rx + 6.4, tz + 1.5], tick:done.deer }); }
+  if (F.slide) add(1, '🧊', 'The giant ice slide', 'Climb the steps and whizz down', VIL.slide[0], VIL.slide[1], { tick:done.chute });
+  if (F.plots && F.plots.length) { const n = F.plots.filter(q => q.stage >= 4).length, nx = F.plots.find(q => q.stage < 4) || F.plots[0];
+    F.plots.forEach(q => add(1, '⛄', 'Snowman spot', '', q.x, q.z, { minor:q !== nx, dim:q.stage < 4, ...(q === nx ? { name:'Snowman spots', sub:`${n} of ${F.plots.length} snowmen built`, tick:n >= F.plots.length } : null) })); }
+  if (F.forts && F.forts.length) F.forts.forEach((q, k) => add(1, '❄️', k ? 'Snowball fort' : 'Snowball forts', k ? '' : 'Watch out: the kids are ready to ambush!', q.x, q.z, { minor:k > 0, tick:!k && done.truce }));
+  for (const [x, z] of F.cocoa || []) if (Math.hypot(x - VIL.market[0], z - VIL.market[1]) > 20) add(1, '☕', 'Cocoa stand', '', x, z, { minor:true });
+  add(1, '🎪', 'Hollyfield green', 'A bandstand and market huts, far to the east', VIL.hollyfield[0], VIL.hollyfield[1]);
+  if (hs[3]) add(2, '🏡', 'The road to Whiskerton', 'Down the hill to the harbour', hs[3].x, hs[3].z);
+  add(2, '🏘️', 'Bramblebell', 'A sister village along the west road', VOUT_DEF.vil[0].x, VOUT_DEF.vil[0].z);
+  add(2, '🏘️', 'Glimmerdale', 'A sister village with a windmill, to the south', VOUT_DEF.vil[1].x, VOUT_DEF.vil[1].z);
+  return out;
+}
+// where Callie is set down for a place: on the nearest path, a few steps short of it (never on a glowing spot, a bridge or a roof)
+function snowLand(p) {
+  if (p.land) return p.land;
+  const F = L.fun, rings = [...(L.hubSpots || []), F.tow, F.top, F.train && F.train.ring, F.race && F.race.ring, F.skate && F.skate.ring].filter(Boolean);
+  const clear = (x, z) => !rings.some(r => Math.hypot(r.x - x, r.z - z) < 2.6) && Math.abs(z - vStreamZ(x)) > 5;
+  let best = null, bs = 1e9;
+  for (const q of L.vilLanePts) { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d < 3.2 || d > 20) continue; const s = Math.abs(d - 4.6); if (s < bs && clear(q[0], q[1])) { bs = s; best = q; } }
+  if (best) return [best[0], best[1]];
+  const inHouse = (x, z) => L.vilHouses.some(h => Math.abs(x - h.x) < 5.2 && Math.abs(z - h.z) < 5.2);
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = p.x + Math.sin(a) * 3.6, z = p.z + Math.cos(a) * 3.6; if (L.walkOut(x, z) && clear(x, z) && !inHouse(x, z)) return [x, z]; }
+  return [p.x, p.z + 3.6];
+}
+function snowTravel(i) {
+  const p = snowList[i]; if (!p || !snowMapOn()) return;
+  const F = L.fun, busy = P.sled || P.ride || P.chute || (F.race && F.race.state === 'go') || (F.skate && F.skate.state === 'go');
+  if (busy) { closeMap(); toast('Finish your ride first, then pick a place on the map.', 2.6); return; }
+  sfx.click();
+  fade(() => { const [x, z] = snowLand(p); placeCat(x, z, vH(x, z) + .1); P.face = Math.atan2(p.x - x, p.z - z); yaw = P.face + Math.PI; camDist = camDistWant; camTgt.set(P.x, P.y + .8, P.z);
+    show(null); state = 'play'; canvas.focus(); toast(`${p.icon} ${p.name}`, 2.2); });
+}
+function listSnowPlaces() {
+  const F = L.fun, box = $('mapPlaces'); box.innerHTML = ''; snowList = snowPlaces();
+  let here = -1, hd = 14; snowList.forEach((p, i) => { if (p.minor) return; const d = Math.hypot(P.x - p.x, P.z - p.z); if (d < hd) { hd = d; here = i; } });
+  ['🎄 Christmas adventures', 'Fun in the snow', 'Ways out'].forEach((title, g) => {
+    const items = snowList.map((p, i) => ({ p, i })).filter(o => o.p.g === g && !o.p.minor); if (!items.length) return;
+    const h = document.createElement('h4'); h.textContent = `${title} · ${items.length}`; box.appendChild(h);
+    for (const { p, i } of items) {
+      const btn = document.createElement('button'); btn.className = 'placeBtn' + (i === here ? ' here' : ''); btn.dataset.bi = i;
+      const right = p.right ? `<span class="stars${p.got ? '' : ' none'}">${p.right}</span>` : p.tick ? '<span class="stars">✓</span>' : '';
+      btn.innerHTML = `<span class="chip" style="background:${SNOW_COL[g]}">${p.icon}</span><span class="info"><b>${p.name}${i === here ? '<span class="here-tag">here</span>' : ''}</b><small>${p.sub}</small></span>${right}`;
+      btn.onclick = () => snowTravel(i);
+      btn.onmouseenter = () => { mapHover = i; drawMap(); }; btn.onmouseleave = () => { mapHover = -1; drawMap(); };
+      box.appendChild(btn);
+    }
+  });
+  const sm = F.plots || [], bb = F.baubles || [];
+  $('mapSub').textContent = `✨ Golden baubles ${bb.filter(b => b.got).length}/${bb.length} · ⛄ Snowmen ${sm.filter(q => q.stage >= 4).length}/${sm.length} · 📜 Christmas list ${XLIST.filter(([k]) => xlistDone()[k]).length}/${XLIST.length}`;
+}
+function drawSnowMap() {
+  const cv = $('mapCanvas'), dpr = Math.min(window.devicePixelRatio || 1, 2), F = L.fun;
+  const WX0 = -152, WX1 = 592, WN = -128, WS = 128;   // the valley and the roads out of it; north (the church and the hills) is −z
+  const small = window.innerWidth <= 760, cw = Math.max(240, cv.clientWidth || 600);
+  const chh = Math.round(small ? Math.min(cw * 1.05, window.innerHeight * .5) : Math.min(cw * .6, Math.max(200, window.innerHeight * .66)));
+  // zoom 1 fills the window top to bottom; zooming out as far as it goes shows the whole valley, end to end
+  const K0 = Math.max(cw / (WX1 - WX0), chh / (WS - WN)); MV.zmin = Math.min(1, cw / (WX1 - WX0) / K0); MV.z = clamp(MV.z, MV.zmin, MAP_ZMAX);
+  const K = K0 * MV.z, fit = (v, lo, hi, half) => hi - lo <= half * 2 ? (lo + hi) / 2 : clamp(v, lo + half, hi - half);
+  MV.x = fit(MV.x, WX0, WX1, cw / 2 / K); MV.y = fit(MV.y, -WS, -WN, chh / 2 / K); MV.K = K;
+  const X = x => (x - MV.x) * K + cw / 2, Y = z => (z + MV.y) * K + chh / 2, on = (x, z, m) => X(x) > -m && X(x) < cw + m && Y(z) > -m && Y(z) < chh + m;
+  $('mapIn').disabled = MV.z >= MAP_ZMAX; $('mapOut').disabled = MV.z <= MV.zmin + 1e-6;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.height = chh + 'px'; cv.style.cursor = 'grab'; $('mapPlaces').style.maxHeight = (window.innerWidth > 760 ? chh : 320) + 'px';
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cw, chh); c.lineCap = c.lineJoin = 'round';
+  const line = (pts, w, col, min = 1.5) => { c.strokeStyle = col; c.lineWidth = Math.max(min, w * K); c.beginPath(); pts.forEach(([x, z], i) => i ? c.lineTo(X(x), Y(z)) : c.moveTo(X(x), Y(z))); c.stroke(); };
+  const disc = (x, z, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(X(x), Y(z), r * K, 0, 7); c.fill(); };
+  const rrect = (x0, z0, x1, z1, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(X(x0), Y(z0), (x1 - x0) * K, (z1 - z0) * K, r * K); c.fill(); };
+  // the snowy hills all round, the valley floor, and the roads out to the sister villages
+  c.fillStyle = '#93a2c6'; c.fillRect(0, 0, cw, chh);
+  if (!L.vilMapCv) L.vilMapCv = { lanes:L.vilLanes.map(l => ({ cv:roadCurve(l.pts, 2), hw:l.hw })), out:VOUT_DEF.roads.map(p => roadCurve(p, 2)) };
+  const MC = L.vilMapCv, SNOW = '#f2f6fd', EDGE = '#c6d1e8';
+  rrect(VIL.x0 - 9, -119, VIL.x1 + 9, VIL.z0 + 7, 16, EDGE); for (const r of MC.out) line(r, 26, EDGE); for (const v of VOUT_DEF.vil) disc(v.x, v.z, v.r + 9, EDGE);
+  rrect(VIL.x0 - 3, -113, VIL.x1 + 3, VIL.z0 + 1, 11, SNOW); for (const r of MC.out) line(r, 15, SNOW); for (const v of VOUT_DEF.vil) disc(v.x, v.z, v.r + 2, SNOW);
+  // the ground rises to the north, and Sledging Hill climbs away in the north-west corner
+  c.save(); c.beginPath(); c.roundRect(X(VIL.x0 - 3), Y(-113), (VIL.x1 - VIL.x0 + 6) * K, (VIL.z0 + 114) * K, 11 * K); c.clip();
+  { const g = c.createLinearGradient(0, Y(-113), 0, Y(-52)); g.addColorStop(0, 'rgba(150,170,215,.42)'); g.addColorStop(1, 'rgba(150,170,215,0)'); c.fillStyle = g; c.fillRect(X(VIL.x0 - 3), Y(-113), (VIL.x1 - VIL.x0 + 6) * K, 61 * K); }
+  c.strokeStyle = 'rgba(110,134,190,.5)'; c.lineWidth = Math.max(1, .5 * K); for (const r of [16, 28, 40, 52]) { c.beginPath(); c.ellipse(X(-70), Y(-114), r * K, r * 1.15 * K, 0, 0, 7); c.stroke(); }
+  c.restore();
+  // dark pine woods on the hills
+  { const G = 13, h2 = (i, j) => { let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    const i0 = Math.floor((MV.x - cw / 2 / K) / G) - 1, i1 = Math.ceil((MV.x + cw / 2 / K) / G) + 1, j0 = Math.floor((-MV.y - chh / 2 / K) / G) - 1, j1 = Math.ceil((-MV.y + chh / 2 / K) / G) + 1, s = Math.max(2.4, 3.4 * K);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = h2(i, j); if (a < .3) continue; const x = (i + h2(i + 91, j)) * G, z = (j + h2(i, j + 57)) * G;
+      if (x > VIL.x0 - 12 && x < VIL.x1 + 12 && z > -122 && z < VIL.z0 + 10) continue; if (vOutC(x, z) > .12) continue;
+      const px = X(x), py = Y(z); c.fillStyle = a > .7 ? '#2f5a48' : '#3c6c56'; c.beginPath(); c.moveTo(px, py - s); c.lineTo(px + s * .7, py + s * .6); c.lineTo(px - s * .7, py + s * .6); c.fill(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(px, py - s); c.lineTo(px + s * .3, py - s * .3); c.lineTo(px - s * .3, py - s * .3); c.fill(); } }
+  // the frozen stream and the skating pond
+  { const pts = []; for (let x = WX0; x <= WX1; x += 3) if (x > VIL.x0 - 4 && x < VIL.x1 + 4) pts.push([x, vStreamZ(x)]); line(pts, 6, '#7ea6d8'); line(pts, 4.4, '#b9d6f4', 1); }
+  disc(VIL.pond[0], VIL.pond[1], VIL.pondR + 1, '#7ea6d8'); disc(VIL.pond[0], VIL.pond[1], VIL.pondR, '#b9d6f4');
+  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = Math.max(1, .35 * K); for (const [r, a0] of [[7, .4], [4.5, 2.6], [9, 3.9]]) { c.beginPath(); c.arc(X(VIL.pond[0]), Y(VIL.pond[1]), r * K, a0, a0 + 1.5); c.stroke(); }
+  // the market square and Hollyfield green, the reindeer paddock inside the railway loop
+  disc(VIL.market[0], VIL.market[1], 11, '#e6dbc8'); disc(VIL.hollyfield[0], VIL.hollyfield[1], 11.5, '#e6dbc8');
+  { const [tx, tz, rx, rz] = VIL.train; c.fillStyle = '#e2ead4'; c.strokeStyle = '#8a6a4a'; c.lineWidth = Math.max(1, .4 * K); c.beginPath(); c.ellipse(X(tx), Y(tz), (rx - 9) * K, (rz - 5) * K, 0, 0, 7); c.fill(); c.stroke(); }
+  // the lanes: trodden paths, and the cobbled road down from the church to the market
+  for (const l of MC.lanes) line(l.cv, l.hw * 2 + 1, l.hw > 2 ? '#6f6a80' : '#b7a98f');
+  for (const l of MC.lanes) line(l.cv, l.hw * 2, l.hw > 2 ? '#a29bb0' : '#dccfb8', 1);
+  for (const bx of L.vilBridges || []) { const z = vStreamZ(bx); c.fillStyle = '#8a6a4a'; c.fillRect(X(bx - 2.5), Y(z - 4.4), 5 * K, 8.8 * K); c.fillStyle = '#c8b090'; c.fillRect(X(bx - 1.6), Y(z - 4.4), 3.2 * K, 8.8 * K); }
+  // the Snowpeak Express's loop of track, the ice slide's chute, and the runs down Sledging Hill
+  { const [tx, tz, rx, rz] = VIL.train; c.strokeStyle = '#8a6a4a'; c.lineWidth = Math.max(2.5, 2.2 * K); c.setLineDash([Math.max(1, .5 * K), Math.max(2, 1.4 * K)]); c.lineCap = 'butt'; c.beginPath(); c.ellipse(X(tx), Y(tz), rx * K, rz * K, 0, 0, 7); c.stroke(); c.setLineDash([]); c.lineCap = 'round';
+    c.strokeStyle = '#4a4a56'; c.lineWidth = Math.max(1, .3 * K); for (const o of [-.6, .6]) { c.beginPath(); c.ellipse(X(tx), Y(tz), (rx + o) * K, (rz + o) * K, 0, 0, 7); c.stroke(); } }
+  if (F.slide) { const pts = F.slide.cur.filter((q, i) => i % 6 === 0).map(q => [q.x, q.z]); line(pts, 2.6, '#6aa8d8'); line(pts, 1.8, '#c9ecff', 1); }
+  c.setLineDash([4, 5]); line([SLED.top, SLED.bottom], .8, '#4a9ad8'); line([SLED_RACE.start, ...SLED_RACE.gates, SLED_RACE.finish], .8, '#e0506a'); c.setLineDash([]);
+  // the cottages, snow on every roof
+  { const PAL = ['#a8523c', '#84594a', '#7f7d8a', '#c9b48c'];
+    for (const h of L.vilHouses) { if (!on(h.x, h.z, 8 * K)) continue; const w = (h.q % 2 ? h.d : h.w) * K, d = (h.q % 2 ? h.w : h.d) * K, x = X(h.x) - w / 2, y = Y(h.z) - d / 2;
+      c.fillStyle = PAL[h.mk % 4]; c.fillRect(x, y, w, d); if (w > 5) { const m = Math.max(1, Math.min(w, d) * .16); c.fillStyle = '#fbfcff'; c.fillRect(x + m, y + m, w - m * 2, d - m * 2); if (w > 12) { c.fillStyle = 'rgba(120,140,190,.45)'; if (w >= d) c.fillRect(x + m, y + d / 2 - .6, w - m * 2, 1.2); else c.fillRect(x + w / 2 - .6, y + m, 1.2, d - m * 2); } } } }
+  // the toy workshop's big red barn and the church up on the hill
+  { c.fillStyle = '#a8202a'; c.fillRect(X(67), Y(-106), 18 * K, 11 * K); c.fillStyle = '#fbfcff'; c.fillRect(X(68.4), Y(-104.6), 15.2 * K, 8.2 * K);
+    c.fillStyle = '#6f6d7a'; c.fillRect(X(VIL.church[0] - 3.5), Y(VIL.church[1] - 6), 7 * K, 12 * K); c.fillRect(X(VIL.church[0] - 6), Y(VIL.church[1] - 2), 12 * K, 4.5 * K); c.fillStyle = '#fbfcff'; c.fillRect(X(VIL.church[0] - 2.4), Y(VIL.church[1] - 5), 4.8 * K, 10 * K); }
+  // golden baubles still to find
+  for (const b of F.baubles || []) if (!b.got && on(b.x, b.z, 10)) { const r = Math.max(3.2, .9 * K); c.fillStyle = '#ffcf3a'; c.strokeStyle = '#7a5210'; c.lineWidth = 1.5; c.beginPath(); c.arc(X(b.x), Y(b.z), r, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(X(b.x) - r * .3, Y(b.z) - r * .3, r * .3, 0, 7); c.fill(); }
+  // the places: a badge each, then name tags that never overlap
+  mapHits = []; const placed = [], hit = a => placed.some(p => a.x < p.x + p.w && a.x + a.w > p.x && a.y < p.y + p.h && a.y + a.h > p.y), tags = [];
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const badge = (p, i) => { const x = X(p.x), y = Y(p.z), hot = i === mapHover, R = p.minor ? clamp(K * 2.2, 8, 12) : clamp(K * 3, 12, 17) + (hot ? 2 : 0); if (x < -R || x > cw + R || y < -R || y > chh + R) return;
+    c.globalAlpha = p.dim ? .78 : 1; c.fillStyle = hot ? '#ffe27a' : '#fffaf0'; c.strokeStyle = p.dim ? '#8a90a8' : SNOW_COL[p.g]; c.lineWidth = p.minor ? 2 : 3; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.stroke();
+    c.font = `${Math.round(R * 1.18)}px sans-serif`; c.fillStyle = '#2b2340'; c.fillText(p.icon, x, y + R * .08); c.globalAlpha = 1;
+    const box = { x:x - R, y:y - R, w:R * 2, h:R * 2 }; placed.push(box); mapHits.push({ ...box, bi:i }); if (!p.minor) tags.push({ text:p.name, cx:x, top:y - R, bot:y + R, hot, bi:i }); };
+  snowList.forEach((p, i) => { if (p.minor) badge(p, i); }); snowList.forEach((p, i) => { if (!p.minor && i !== mapHover) badge(p, i); }); if (snowList[mapHover] && !snowList[mapHover].minor) badge(snowList[mapHover], mapHover);
+  { const fs = clamp(K * 4.6, 11, 14); c.font = `700 ${fs}px Fredoka, sans-serif`;
+    for (const tg of tags.sort((a, b) => b.hot - a.hot)) { const tw = c.measureText(tg.text).width + 12, th = fs + 8;
+      const spot = [tg.bot + th / 2 + 2, tg.top - th / 2 - 2].map(cy => ({ x:clamp(tg.cx - tw / 2, 2, Math.max(2, cw - tw - 2)), y:cy - th / 2, w:tw, h:th })).find(r => r.y > 0 && r.y + r.h < chh && !hit(r));
+      if (!spot) continue; placed.push(spot); mapHits.push({ ...spot, bi:tg.bi });
+      c.fillStyle = tg.hot ? '#ffe27a' : 'rgba(43,35,64,.86)'; c.beginPath(); c.roundRect(spot.x, spot.y, spot.w, spot.h, th / 2); c.fill();
+      c.fillStyle = tg.hot ? '#2b2340' : '#fff4d8'; c.fillText(tg.text, spot.x + spot.w / 2, spot.y + spot.h / 2 + .5); } }
+  // Callie, with an arrow for the way she faces
+  { const x = X(P.x), y = Y(P.z), a = P.face, R0 = clamp(K * 2.4, 8, 12);
+    c.fillStyle = '#7a4fc4'; c.beginPath(); c.moveTo(x + Math.sin(a) * R0 * 1.8, y + Math.cos(a) * R0 * 1.8); c.lineTo(x + Math.sin(a + 2.4) * R0, y + Math.cos(a + 2.4) * R0); c.lineTo(x + Math.sin(a - 2.4) * R0, y + Math.cos(a - 2.4) * R0); c.fill();
+    c.fillStyle = '#e98a2f'; c.beginPath(); c.moveTo(x - R0 * .9, y - R0 * .3); c.lineTo(x - R0 * .6, y - R0 * 1.3); c.lineTo(x - R0 * .1, y - R0 * .7); c.fill();
+    c.fillStyle = '#2a2426'; c.beginPath(); c.moveTo(x + R0 * .9, y - R0 * .3); c.lineTo(x + R0 * .6, y - R0 * 1.3); c.lineTo(x + R0 * .1, y - R0 * .7); c.fill();
+    c.fillStyle = '#fbf6ee'; c.strokeStyle = '#2b2340'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R0, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#1d1b2e'; c.fillRect(x - R0 * .85, y - R0 * .3, R0 * 1.7, R0 * .45);
+    c.fillStyle = '#58c86a'; c.beginPath(); c.arc(x - R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.arc(x + R0 * .35, y - R0 * .08, R0 * .16, 0, 7); c.fill();
+    placed.push({ x:x - R0, y:y - R0, w:R0 * 2, h:R0 * 2 }); }
+  // the names of the different ends of the village
+  c.font = '700 12px Fredoka, sans-serif';
+  for (const [t, x, z] of [['LOWER HOLLYBROOK', -14, -38], ['FROSTWICK', 120, -50], ['MISTLETOE ROW', 86, 27], ['PINECREST', 216, -58], ['HOLLYFIELD', 404, -42], ['SLEDGING HILL', -47, -92]]) { const w = c.measureText(t).width; if (hit({ x:X(x) - w / 2 - 2, y:Y(z) - 9, w:w + 4, h:18 })) continue; c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 4; c.strokeText(t, X(x), Y(z)); c.fillStyle = '#4a5a8a'; c.fillText(t, X(x), Y(z)); }
+  c.fillStyle = 'rgba(43,35,64,.8)'; c.font = '700 13px Fredoka, sans-serif'; c.fillText('N ▲', cw - 24, 16);
+}
 /* the map's view: + and −, the mouse wheel or a pinch zoom it; a drag moves it; the paw button jumps to Callie */
 const MV = { z:1, x:76, y:-87, K:1 }, MAP_ZMAX = 7;
 let mapDrawQ = false;
 const redrawMap = () => { if (mapDrawQ) return; mapDrawQ = true; requestAnimationFrame(() => { mapDrawQ = false; if (state === 'map' && mapTab === 'map') drawMap(); }); };
 function zoomMap(f, sx, sy) {   // keep the spot under (sx, sy) where it is
-  const cv = $('mapCanvas'), dx = (sx ?? cv.clientWidth / 2) - cv.clientWidth / 2, dy = (sy ?? cv.clientHeight / 2) - cv.clientHeight / 2, z = clamp(MV.z * f, 1, MAP_ZMAX), K2 = MV.K * z / MV.z;
+  const cv = $('mapCanvas'), dx = (sx ?? cv.clientWidth / 2) - cv.clientWidth / 2, dy = (sy ?? cv.clientHeight / 2) - cv.clientHeight / 2, z = clamp(MV.z * f, MV.zmin || 1, MAP_ZMAX), K2 = MV.K * z / MV.z;
   MV.x += dx / MV.K - dx / K2; MV.y -= dy / MV.K - dy / K2; MV.K = K2; MV.z = z; redrawMap();
 }
-function mapToCallie(z) { MV.z = Math.max(MV.z, z); MV.x = P.x; MV.y = P.z; redrawMap(); }
+function mapToCallie(z) { MV.z = Math.max(MV.z, z); MV.x = P.x; MV.y = snowMapOn() ? -P.z : P.z; redrawMap(); }
 let mapHover = -1;
 function listPlaces() {
+  if (snowMapOn()) return listSnowPlaces();
   const def = LEVELS[TOWN_IDX], box = $('mapPlaces'); box.innerHTML = '';
   const order = def.buildings.map((b, bi) => ({ b, bi, st:placeStatus(b), ch:b.world != null ? chapterOf(b.world) : 0 }));
   const groups = [['Home', o => o.st === 'home'], ['🎄 Christmas special', o => !!o.b.xmas], ['Places to sneak into', o => o.st === 'open' && !o.b.xmas], ['Locked', o => o.st === 'locked'], ['Coming soon', o => o.st === 'soon']];
@@ -11233,13 +11393,17 @@ function listPlaces() {
 let mapTab = 'map';
 function setMapTab(t) {
   mapTab = t; $('mapView').classList.toggle('caseTab', t === 'case'); $('tabMap').classList.toggle('on', t === 'map'); $('tabCase').classList.toggle('on', t === 'case');
-  $('mapKeys').textContent = t === 'map' ? isTouch ? 'Tap a place to travel to its door. Pinch or tap + to zoom, and drag to look around.' : 'Click a place to travel to its door · scroll or + and − to zoom, drag to look around · C for the case file · Tab or Esc to close' : 'Press C for the map · Tab or Esc to close';
+  $('mapKeys').textContent = snowMapOn() ? isTouch ? 'Tap a place and Callie goes there. Pinch or tap + to zoom, and drag to look around.' : 'Click a place and Callie goes there · scroll or + and − to zoom, drag to look around · Tab or Esc to close' : t === 'map' ? isTouch ? 'Tap a place to travel to its door. Pinch or tap + to zoom, and drag to look around.' : 'Click a place to travel to its door · scroll or + and − to zoom, drag to look around · C for the case file · Tab or Esc to close' : 'Press C for the map · Tab or Esc to close';
   if (t === 'map') requestAnimationFrame(drawMap); else drawCaseFace($('caseFace'), curCase());
 }
 function openMap(tab) {
-  if (state !== 'play' || !L || !L.def.hub) return;
-  MV.z = window.innerWidth <= 760 ? 2.4 : 1; MV.x = P.x; MV.y = P.z;   // on a phone, start close in on Callie
-  sfx.click(); state = 'map'; show('mapView'); listPlaces(); setMapTab(tab || mapTab);
+  if (state !== 'play' || !L || !(L.def.hub || snowMapOn())) return;
+  const snow = snowMapOn();   // Snowpeak has its own map: no case file, and north is the other way up
+  MV.z = window.innerWidth <= 760 ? (snow ? 1.5 : 2.4) : 1; MV.x = P.x; MV.y = snow ? -P.z : P.z;   // on a phone, start close in on Callie
+  if (!snow) MV.zmin = 1;
+  $('mapView').classList.toggle('snow', snow); $('mapTitle').textContent = snow ? 'Snowpeak' : 'Whiskerton';
+  $('mapLegend').innerHTML = snow ? SNOW_LEGEND : TOWN_LEGEND;
+  sfx.click(); state = 'map'; show('mapView'); listPlaces(); setMapTab(snow ? 'map' : tab || mapTab);
 }
 $('tabMap').onclick = () => { sfx.click(); setMapTab('map'); };
 $('tabCase').onclick = () => { sfx.click(); setMapTab('case'); };
@@ -11272,7 +11436,7 @@ $('mapCanvas').addEventListener('click', e => {
   if (mapMoved > 6) return;   // that was a drag or a pinch, not a tap
   const r = $('mapCanvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const h = mapPick(x, y, isTouch ? 16 : 1);
-  if (h) travelTo(h.bi);
+  if (h) { if (snowMapOn()) snowTravel(h.bi); else travelTo(h.bi); }
 });
 $('mapCanvas').addEventListener('mousemove', e => {
   if (mapPts.size) return;
